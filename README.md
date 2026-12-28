@@ -4,6 +4,7 @@ Jeu web installable sur iPad : ouvrir l'adresse dans Safari, puis Partager > Sur
 
 - `data.js` : activités, créatures, garde-robe, îles, chapitres et répliques
 - `app.js` : le jeu
+- `vie.js` : sons, carte vivante, compagnon, défis, coffre des doublons ; `fete.js` : la fête après une activité ; `prefere.js` : cartes préférées
 - `bd/` : les dessins du jeu
 - `cartes/` : illustrations des cartes ; pour en ajouter, `python3 cartes.py dossier` (planches `planche-feu.png` découpées toutes seules, ou images seules `piquoti1.png`)
 - `sw.js` : hors ligne ; après un changement d'image, `python3 cartes.py` met à jour la liste et le numéro de version

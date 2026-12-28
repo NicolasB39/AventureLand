@@ -29,7 +29,7 @@ const gagne = (a, m) => Math.round(m * EFFORT[ACTIVITES[a].effort]);
 /* ---------- Calculs : tout se déduit du journal ---------- */
 function calcul(log = S.log) {
   const parJour = {}, parType = {}, xp = {};
-  const nees = [...S.boosters.flatMap(b => b.c.map(k => [CARTE[k].crea, b.t])), ...S.troc.map(e => [CARTE[e.c].crea, e.t])].filter(([id]) => creature(id)?.booster);
+  const nees = recues().map(e => [CARTE[e.c].crea, e.t]).filter(([id]) => creature(id)?.booster);
   let total = 0;
   for (const e of log) {
     for (const [id, t] of nees) if (t < e.id) xp[id] ??= 0;
@@ -58,6 +58,8 @@ function rythme(pas) {
 }
 const PLAFONDS = [80, 160, 240, 300];
 function reprendre() {
+  const vus = new Set();
+  for (const b of S.boosters) { b.d ??= b.c.filter(k => vus.has(k)).length; b.c.forEach(k => vus.add(k)); }
   if (S.v >= 4) return;
   if (S.v < 2) S.max = 300;
   S.max = PLAFONDS.find(m => m >= S.max) || 300;
@@ -67,8 +69,10 @@ function reprendre() {
 const stade = x => EVOLUTIONS.filter(e => x >= e).length;
 const creature = id => CREATURES.find(c => c.id === id);
 const im = (id, st) => id + st + (S.brille.includes(id) ? 'b' : '');
+// Cartes sorties des boosters ou du coffre des doublons
+const recues = (s = S) => [...s.boosters.flatMap(b => b.c.map(c => ({ c, t: b.t }))), ...s.troc];
 // Toutes les cartes gagnées : boosters, cadeaux, créatures arrivées et leurs évolutions
-const eues = (xp = calcul().xp) => new Set([...S.boosters.flatMap(b => b.c), ...S.troc.map(e => e.c), ...S.objets, ...Object.entries(xp).flatMap(([id, x]) => [1, 2, 3].slice(0, stade(x)).map(k => id + k))]);
+const eues = (xp = calcul().xp) => new Set([...recues().map(e => e.c), ...S.objets, ...Object.entries(xp).flatMap(([id, x]) => [1, 2, 3].slice(0, stade(x)).map(k => id + k))]);
 const boostersPrets = total => Math.max(0, 1 + Math.floor(total / BOOSTER) - S.boosters.length);
 // Points qui manquent avant le prochain booster
 const resteBooster = total => Math.max(0, S.boosters.length * BOOSTER - total);
@@ -126,7 +130,7 @@ function taille() {
   const r = document.body.getBoundingClientRect(), w = Math.min(innerWidth, r.width), h = reelle || Math.min(innerHeight, r.height, v && !clavier && v.scale < 1.01 ? v.height : 1e4), k = Math.min(w / 1180, h / 820);
   // La scène fait au moins 1180 x 820 et remplit tout l'écran
   Object.assign(app.style, { width: w / k + 'px', height: h / k + 'px', transform: `scale(${k})` });
-  queues();
+  cadrer(); queues();
 }
 const mesurer = () => [0, 100, 400, 1000].forEach(t => setTimeout(taille, t));
 ['resize', 'orientationchange', 'pageshow', 'focusout'].forEach(e => addEventListener(e, mesurer));
@@ -169,9 +173,9 @@ const CADENAS = `<svg width="16" height="18" viewBox="0 0 15 17" aria-label="ver
 const COFFRE = img('coffre', 74);
 
 // Une créature, avec sa tenue si c'est le compagnon
-function perso(id, st, w, tenue = id === S.ami ? S.tenue : {}) {
+function perso(id, st, w, tenue = id === S.ami ? S.tenue : {}, dort) {
   const p = POSE[id][st - 1], pose = (k, n, x, y, s, t, ox, oy) => tenue[k] ? `<img src="${src(tenue[k])}" alt="" style="position:absolute;left:${(x - ox * s) / 2.4}%;top:${(y - oy * s) / 2.4}%;width:${t * s / 2.4}%">` : '';
-  return `<span class="perso" style="width:${w}px;height:${w}px">${pose('d', 2, p[6], p[7], p[8], 300, 150, 150)}<img src="${src(im(id, st))}" width="${w}" height="${w}" alt="" style="position:relative">${pose('v', 1, p[3], p[4], p[5], 220, 110, 110)}${pose('h', 0, p[0], p[1], p[2], 220, 110, 170)}</span>`;
+  return `<span class="perso" style="width:${w}px;height:${w}px">${pose('d', 2, p[6], p[7], p[8], 300, 150, 150)}<img src="${src(im(id, st))}" width="${w}" height="${w}" alt="" style="position:relative">${pose('v', 1, p[3], p[4], p[5], 220, 110, 110)}${pose('h', 0, p[0], p[1], p[2], 220, 110, 170)}${dort ? masque(id, st) : ''}</span>${dort ? ZZZ : ''}`;
 }
 // Deux formats de cartes préférées : en hauteur (5:7) ou en largeur (3:2)
 const prefR = id => PL.find(p => p.id === id)?.r || 5 / 7;
@@ -231,15 +235,7 @@ function lance(x, y, n, quoi) {
 
 let son;
 function bip(notes) {
-  try {
-    audio();
-    notes.forEach((f, i) => {
-      const o = son.createOscillator(), g = son.createGain(), t = son.currentTime + i * .11;
-      o.type = 'triangle'; o.frequency.value = f;
-      g.gain.setValueAtTime(.18, t); g.gain.exponentialRampToValueAtTime(.001, t + .25);
-      o.connect(g).connect(sortie); o.start(t); o.stop(t + .26);
-    });
-  } catch {}
+  try { audio(); if (!S.muet) notes.forEach((f, i) => ton(f, son.currentTime + i * .11, .25, .18)); } catch {}
 }
 
 /* ---------- Premier lancement ---------- */
@@ -267,45 +263,49 @@ function nommer() {
 }
 
 /* ---------- Carte ---------- */
+const LIVRE = `<svg width="84" height="67" viewBox="0 0 100 80" stroke="#3B2436" stroke-width="4" stroke-linejoin="round"><path d="M50 20Q30 4 6 12v54q24-8 44 6 20-14 44-6V12Q70 4 50 20Z" fill="#A8432F"/><path d="M50 18Q32 6 12 12v46q20-5 38 7 18-12 38-7V12Q68 6 50 18Z" fill="#FFF3D6"/><path d="M50 18v47M20 24q12-3 22 3M20 36q12-3 22 3M58 27q10-6 22-3M58 39q10-6 22-3" fill="none" stroke-width="3"/></svg>`;
+const EVENTAIL = `<span class="eventail">${['c_feu', 'c_eau', 'c_dos'].map(n => `<img src="${src(n)}" alt="">`).join('')}</span>`;
+// La mer et ses îles remplissent l'écran, un peu réduites pour tout voir
+function cadrer() {
+  const m = $('#monde');
+  if (!m) return;
+  const W = app.offsetWidth, H = app.offsetHeight, k = Math.max(.9, H / 940, W / 1690);
+  m.style.transform = `translate(${W / 2 - 590 * k}px,${64 * k - .8 * (949 * k - H)}px) scale(${k})`;
+}
+const murmure = t => dire(t, $('.bulle[role=status]'));
 function carte(bulle) {
-  const C = calcul(), lus = S.lus.length, d = duelPret(), n = suite(C);
-  const fini = C.ouverts >= CHAPITRES.length;
+  const C = calcul(), lus = S.lus.length, d = duelPret(), n = suite(C), fini = C.ouverts >= CHAPITRES.length;
   const ici = d >= 0 ? d : Math.floor(lus / 3), quai = ILES[Math.min(7, ici)].b;
   const pret = d >= 0 ? `${ILES[d].gardien} t’attend en duel !` : n >= 0 ? `Le chapitre ${n + 1} est prêt à lire !` : '';
-  const reste = S.pas - C.voyage % S.pas;
+  const reste = S.pas - C.voyage % S.pas, chap = 2 - finis() % 2;
   const txt = pret || (fini ? 'Les 8 îles sont libres !' : `Encore ${reste} point${s_(reste)} avant le chapitre ${C.ouverts + 1}`);
-  const pct = pret ? 100 : 100 * (C.voyage % S.pas) / S.pas;
+  const tresor = dus().length ? 'gagné ! À réclamer' : d >= 0 && lus % 2 === 0 ? 'gagne le duel !' : finis() === CHAPITRES.length ? 'tous gagnés, bravo !' : `dans ${chap} chapitre${s_(chap)}`;
   const iles = ILES.map((o, i) => {
-    const pos = `style="left:${o.x}px;top:${o.y}px"`;
-    if (i === ici) return `<button class="abs nom ici" ${pos} onclick="histoire()">${img('t_' + o.type, 42)}<span><span class="f" style="font-size:20px;display:block">${o.nom}</span>${d === i ? 'Duel !' : `${lus - i * 3} chapitre${s_(lus - i * 3)} lu${s_(lus - i * 3)} sur 3`}</span></button>`;
-    if (i < ici) return `<div class="abs nom ok" ${pos}>${img('t_' + o.type, 28)}${o.nom}<span style="font-weight:600">libérée</span></div>`;
-    return [[-60, -26], [70, -64], [10, 0]].map(([x, y]) => `<div class="abs brume vogue" style="left:${o.x + x - 165}px;top:${o.y + y - 45}px;animation-delay:-${(o.x + y) % 7}s"></div>`).join('') + `<div class="abs nom" ${pos}>${img('t_' + o.type, 28)}${o.nom}${CADENAS}</div>`;
+    const pos = `left:${o.x}px;top:${o.y}px`, lu = lus - i * 3;
+    if (i === ici) return `<button class="abs nom ici" style="${pos}" onclick="histoire()" aria-label="${o.nom}, ${lu} chapitre${s_(lu)} lu${s_(lu)} sur 3">${img('t_' + o.type, 44)}<span><span class="f" style="font-size:21px;display:block">${o.nom}</span>${d === i ? 'Duel !' : `<span class="pas">${[0, 1, 2].map(k => `<i class="${k < lu ? 'lu' : ''}"></i>`).join('')}</span>`}</span></button>`;
+    if (i < ici) return `<div class="abs nom ok" style="${pos}">${img('t_' + o.type, 30)}${o.nom}</div>`;
+    return `<button class="abs jeton" style="${pos}" onclick="murmure('${o.nom} ? Elle s’ouvre au chapitre ${i * 3 + 1}. Je n’ai rien dit.')" aria-label="${o.nom}, pas encore ouverte">${img('t_' + o.type, 38)}<span>${CADENAS}</span></button>`;
   }).join('');
-  const chap = 2 - finis() % 2;
-  const tresor = dus().length ? 'Gagné ! À réclamer' : d >= 0 && lus % 2 === 0 ? 'Gagne le duel !' : finis() === CHAPITRES.length ? 'Tous gagnés, bravo !' : `Dans ${chap} chapitre${s_(chap)}`;
-  const ami = S.ami && S.ami in C.xp ? S.ami : '';
+  const ami = S.ami in C.xp ? S.ami : '', g = GRADES.findLastIndex(x => C.ouverts >= x[0]), [g0, g1] = [GRADES[g][0], GRADES[g + 1]?.[0]];
   const nb = boostersPrets(C.total), rb = resteBooster(C.total);
-  montrer(`<div class="scene"><img class="abs" src="${src(CIEL[moment()])}" alt="Carte des 8 îles" style="left:-267px;top:-64px;width:1713px"><canvas id="vie" class="abs" aria-hidden="true"></canvas>${iles}${habitants(C.xp)}<div class="abs flotte" style="pointer-events:none;left:${quai[0] - 52}px;top:${quai[1] - 60}px"><div class="roulis">${img('bateau', 104)}</div></div>
-  ${cadeauPret(C) ? `<button class="abs roulis" style="left:1072px;top:304px" onclick="surprises([{cad:1}])" aria-label="Ouvrir le cadeau">${img('cadeau', 86)}</button>` : ''}
-  </div>
-  <div class="abs row" style="left:28px;top:28px;gap:14px;align-items:stretch">
-    <div class="carte row" style="gap:14px;padding:10px 22px 10px 12px"><div style="border-radius:50%;background:#F0B77E;border:3px solid var(--t);overflow:hidden">${img('av' + S.av, 72)}</div>
-      <div class="col" style="gap:5px;width:350px"><div class="row" style="justify-content:space-between"><span class="f" style="font-size:24px">${esc(S.nom)}</span><span style="font-size:16px">${grade(C.ouverts)}</span></div>
-      <div class="jauge"><i style="width:${pct}%"></i></div><span style="font-size:16px">${txt}</span></div></div>
-    <div class="carte row" style="gap:14px;padding:10px 22px 10px 16px;max-width:320px">${COFFRE}<div class="col" style="font-size:16px;line-height:1.25"><span class="f" style="font-size:19px">Prochain trésor</span><span>${esc(S.cadeau)}</span><span style="color:#A8432F">${tresor}</span></div></div>
-  </div>
-  <button class="abs carte col ${nb ? 'appel or' : ''}" style="left:854px;top:28px;width:104px;height:110px;align-items:center;justify-content:center;gap:4px" onclick="${nb ? 'surprises([{boo:1}])' : `carte('Encore ${rb} point${s_(rb)} et je te donne un booster. Je n’ai pas regardé dedans. Presque pas.')`}" aria-label="Booster">${paquet(44)}${nb ? `<b style="font-size:15px">${nb > 1 ? nb + ' à ouvrir' : 'Ouvre !'}</b>` : `<span class="jauge" style="width:76px;height:14px;border-width:2px"><i style="width:${100 * partBooster(C.total)}%"></i></span>`}</button>
-  <button class="abs rond" style="right:24px;top:24px" onclick="codeParent()" aria-label="Espace parent">${CADENAS}</button>
-  ${pleinPossible() ? '<button class="abs rond" style="left:972px;top:28px" onclick="plein.call(ecran).then?.(() => carte())" aria-label="Plein écran"><svg width="22" height="22" viewBox="0 0 22 22"><path d="M2 8V2h6M14 2h6v6M20 14v6h-6M8 20H2v-6" fill="none" stroke="#3B2436" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' : ''}
-  <button class="abs" style="left:18px;bottom:14px" onclick="carte()" aria-label="Pincette">${img('pincette', 160)}</button>
-  <div class="abs bulle" data-de="img[src*=pincette]" style="left:182px;bottom:38px;width:290px" role="status">${bulle || hasard(PINCETTE)}</div>
-  ${ami ? `<button class="abs bob" style="left:478px;bottom:14px" onclick="cabine()" aria-label="Voir ton compagnon">${perso(ami, stade(C.xp[ami]), 104)}${auLit() ? masque(ami, stade(C.xp[ami])) + ZZZ : ''}</button>` : ''}
-  ${lus ? `<button class="abs btn sec ${defisJour() ? '' : 'or'}" style="left:494px;bottom:124px;width:100px;height:50px;padding:0;font-size:18px" onclick="X=null;defi()" aria-label="Le défi du compagnon">Défi !</button>` : ''}
-  <div class="abs col" style="right:28px;bottom:28px;width:312px;gap:12px">
-    <div class="row" style="gap:12px"><button class="btn sec" style="flex:1;height:54px;padding:0;font-size:18px" onclick="album()">Album ${eues(C.xp).size}/${CARTES.length}</button>
-    <button class="btn sec ${pret ? 'appel or' : ''}" style="flex:1;height:54px;padding:0;font-size:18px" onclick="histoire()">Histoire</button></div>
-    <button class="btn" style="font-size:32px" onclick="D={a:-1,m:0,r:-1,hier:0};declarer()">J’ai bougé !</button>
-  </div>${boutonSon('right:24px;top:86px')}`);
+  const outil = (dessin, nom, clic, label, plus = '') => `<button class="outil" onclick="${clic}" aria-label="${label}">${dessin}<span class="f">${nom}</span>${plus}</button>`;
+  montrer(`<div id="monde" class="abs"><img class="abs" src="${src(CIEL[moment()])}" alt="Carte des 8 îles" style="left:-267px;top:-64px;width:1713px"><canvas id="vie" class="abs" aria-hidden="true"></canvas>${iles}${habitants(C.xp)}<div class="abs flotte" style="pointer-events:none;left:${quai[0] - 52}px;top:${quai[1] - 60}px"><div class="roulis">${img('bateau', 110)}</div></div>
+  ${cadeauPret(C) ? `<button class="abs roulis" style="left:1072px;top:304px" onclick="surprises([{cad:1}])" aria-label="Ouvrir le cadeau">${img('cadeau', 90)}</button>` : ''}</div>
+  <div class="abs row" style="left:22px;top:18px;gap:12px"><span class="anneau" style="--p:${g1 ? 100 * (C.ouverts - g0 + C.voyage % S.pas / S.pas) / (g1 - g0) : 100}%">${img('av' + S.av, 74)}</span><span class="ombre"><span class="f" style="font-size:28px;display:block">${esc(S.nom)}</span><b>${grade(C.ouverts)}</b></span></div>
+  <button class="abs carte row ${pret ? 'or appel' : ''}" id="but" onclick="${pret ? 'histoire()' : `murmure('Bouge un peu, et la suite s’ouvrira. Moi, je garde le trésor.')`}"><span class="col"><b style="font-size:18px">${txt}</b><span class="jauge"><i style="width:${pret || fini ? 100 : 100 - 100 * reste / S.pas}%"></i></span><span class="petit">${esc(S.cadeau)} : <b>${tresor}</b></span></span>${img('coffre', 76)}</button>
+  <button class="abs ${nb ? 'secoue' : ''}" style="right:96px;top:18px" onclick="${nb ? 'surprises([{boo:1}])' : `murmure('Encore ${rb} point${s_(rb)} et je te donne un booster. Je n’ai pas regardé dedans. Presque pas.')`}" aria-label="Booster${nb ? `, ${nb} à ouvrir` : ''}">${paquet(58)}${nb ? `<span class="pastille f">${nb}</span>` : `<span class="jauge" style="display:block;width:66px;height:14px;border-width:2px;margin:5px 0 0 -4px"><i style="width:${100 * partBooster(C.total)}%"></i></span>`}</button>
+  <button class="abs rond" style="right:22px;top:18px" onclick="$('#menu').hidden=!$('#menu').hidden" aria-label="Menu"><svg width="24" height="24" viewBox="0 0 26 26" fill="none" stroke="#3B2436" stroke-width="3.4" stroke-linecap="round"><path d="M4 6h18M4 13h18M4 20h18"/></svg></button>
+  <div class="abs carte col" id="menu" hidden>${boutonSon()}${pleinPossible() ? `<button class="ligne" onclick="plein.call(ecran).then?.(() => carte())" aria-label="Plein écran"><svg width="24" height="22" viewBox="0 0 22 22"><path d="M2 8V2h6M14 2h6v6M20 14v6h-6M8 20H2v-6" fill="none" stroke="#3B2436" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Plein écran</button>` : ''}<button class="ligne" onclick="codeParent()" aria-label="Espace parent"><span style="width:24px;display:grid;place-items:center">${CADENAS}</span>Espace parent</button></div>
+  <button class="abs" style="left:14px;bottom:122px" onclick="murmure(hasard(PINCETTE))" aria-label="Pincette">${img('pincette', 126)}</button>
+  <div class="abs bulle" data-de="img[src*=pincette]" style="left:142px;bottom:150px;width:212px;padding:9px 15px;font-size:16px" role="status">${bulle || hasard(PINCETTE)}</div>
+  <div class="abs carte" id="barre">
+    ${outil(EVENTAIL, `Album <small>${eues(C.xp).size}/${CARTES.length}</small>`, 'album()', 'Album')}
+    ${outil(LIVRE, 'Histoire', 'histoire()', 'Histoire', pret ? '<span class="pastille f">!</span>' : '')}
+    <button class="btn" onclick="D={a:-1,m:0,r:-1,hier:0};declarer()">J’ai bougé !</button>
+    ${outil(img('t_foudre', 72), 'Défi', 'defi()', 'Le défi du compagnon')}
+    ${ami ? outil(`<span class="bob" style="position:relative;margin-bottom:-8px">${perso(ami, stade(C.xp[ami]), 112, S.tenue, auLit())}</span>`, hote().nom, 'cabine()', 'Voir ton compagnon') : outil(img('coeur', 60), 'Compagnon', `murmure('Ton compagnon arrivera après ta première activité. Il fait sa valise.')`, 'Compagnon')}
+  </div>`);
+  cadrer();
   vieCarte();
   ambiance(ILES[Math.min(7, ici)].type);
 }
@@ -599,7 +599,7 @@ function album(id) {
   const nb = p => { const l = CARTES.filter(c => c.page === p); return [l.filter(c => eu.has(c.id)).length, l.length]; };
   const [n, tot] = nb(pg), ile = pg in TYPES;
   const fois = {};
-  for (const x of S.boosters.flatMap(b => b.c)) fois[x] = (fois[x] || 0) + 1;
+  for (const { c } of recues()) fois[c] = (fois[c] || 0) + 1;
   const cel = liste.map(c => `<button class="mini ${eu.has(c.id) ? c.b || c.ultra || c.pref && c.rare ? 'holo' : '' : 'dos'} ${ile && !c.crea ? 'ile' : ''} ${large(c.id) ? 'large' : ''} ${c.ultra ? 'u' : ''}" aria-pressed="${c.id === VU}" aria-label="${eu.has(c.id) ? c.nom + (c.b ? ' brillante' : '') + (fois[c.id] > 1 ? `, ${fois[c.id]} fois` : '') : 'Carte mystère'}" ${c.pref ? `style="aspect-ratio:${prefForme(c.id)}"` : !eu.has(c.id) ? '' : `style="background-image:url(${src('c_' + c.fond)})"`} onclick="album('${c.id}')">${eu.has(c.id) ? `${dessin(c, '')}<b>${c.nom}</b>${fois[c.id] > 1 ? `<span class="fois f">×${fois[c.id]}</span>` : ''}` : ''}</button>`).join('');
   const vue = `${eue && k.pref ? `<h2 style="text-align:center">${k.nom}</h2>` : ''}${eue ? `<button aria-label="Voir la carte en grand" onclick="zoom('${VU}')">${carteDe(VU, k.pref ? 300 : 322)}</button>` : carteDe(VU, 322, indice(k))}${fiche(k, C, eue, fois[VU])}`;
   // Même page : on change la carte de droite sans toucher à la liste
@@ -636,19 +636,19 @@ function compagnon(id, b) {
 /* ---------- Cabine du compagnon ---------- */
 let H = { n: 0, boude: 0, tour: 0 };
 function cabine() {
-  const xp = calcul().xp, id = S.ami, nom = creature(id).noms[stade(xp[id]) - 1], dort = auLit();
+  const { nom } = hote(), dort = auLit();
   H = { n: 0, boude: 0, tour: H.tour + 1, dort };
   const agir = (k, t) => `<button class="btn sec" style="flex:1;height:64px;padding:0;font-size:20px" onclick="agir('${k}')">${t}</button>`;
   montrer(`<div class="row" style="height:100%;align-items:stretch;background:#7A4E34"><div style="position:relative;flex:1;border-right:4px solid var(--k);background:url(${src('bg_cabine')}) center/auto 100% no-repeat">
-  ${moment() === 'nuit' ? '<div class="abs" style="inset:0;background:#1D1642;opacity:.42"></div><div class="abs hublot"></div>' : ''}<div class="abs row" style="left:28px;top:28px;gap:16px">${retour()}<h1 class="pan" style="font-size:32px">${nom}</h1></div>${boutonSon('right:24px;top:28px')}
-  <div class="abs bulle" id="dit" data-de="#corps img" role="status" style="bottom:calc(16.3% + 398px);text-align:center;font-size:19px;width:fit-content;max-width:600px;left:50%;transform:translateX(-50%)">${dort ? 'Zzz…' : bonjour()}</div>
-  <button class="abs" id="ami" style="left:calc(50% - 160px);bottom:16.3%;width:320px;height:320px" onclick="agir('poke')" aria-label="Toucher ${nom}"><span id="corps" class="respire" style="display:block">${perso(id, stade(xp[id]), 320)}</span></button>
-  <div class="abs row" style="left:28px;right:28px;bottom:28px;gap:12px"><button class="btn sec or" style="flex:1;height:64px;padding:0;font-size:20px" onclick="X=null;defi()">Un défi !</button>${agir('danse', 'Danse !')}${agir('blague', 'Blague !')}${agir('chatouille', 'Chatouilles')}</div></div>
+  ${moment() === 'nuit' ? '<div class="abs" style="inset:0;background:#1D1642;opacity:.42"></div><div class="abs hublot"></div>' : ''}<div class="abs row" style="left:28px;top:28px;gap:16px">${retour()}<h1 class="pan" style="font-size:32px">${nom}</h1></div>${boutonSon('abs rond')}
+  <div class="abs bulle" id="dit" data-de="#corps img" role="status" style="bottom:calc(16.3% + 398px);text-align:center;font-size:19px;width:fit-content;max-width:600px;left:50%;transform:translateX(-50%)">${dort ? RONFLE : bonjour()}</div>
+  <button class="abs" id="ami" style="left:calc(50% - 160px);bottom:16.3%;width:320px;height:320px" onclick="agir('poke')" aria-label="Toucher ${nom}"><span id="corps" class="${dort ? 'dodo' : 'respire'}" style="display:block">${corps()}</span></button>
+  <div class="abs row" style="left:28px;right:28px;bottom:28px;gap:12px"><button class="btn sec or" style="flex:1;height:64px;padding:0;font-size:20px" onclick="defi()">Un défi !</button>${agir('danse', 'Danse !')}${agir('blague', 'Blague !')}${agir('chatouille', 'Chatouilles')}</div></div>
   <div class="col" style="width:460px;flex:none;padding:26px 24px 24px;background:var(--papier);gap:14px"><div class="row" style="justify-content:space-between"><h2 style="font-size:30px">Garde-robe</h2><b style="font-size:20px">${Object.keys(OBJETS).length - resteObjets().length} / ${Object.keys(OBJETS).length}</b></div>
   <div id="habits" style="display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(5,1fr);gap:10px;flex:1;min-height:0">${habits()}</div>
   <p style="font-size:17px">Des tenues se cachent aussi dans les boosters.</p>
   <button class="btn sec" style="height:58px;font-size:20px" onclick="album()">Changer de compagnon</button></div></div>`);
-  if (dort) couche(); else cri(id, stade(xp[id]));
+  if (!dort) criAmi();
   ambiance('lune');
   vivre();
 }
@@ -659,10 +659,10 @@ function habiller(o) {
   if (met) S.tenue[o[0]] = o; else delete S.tenue[o[0]];
   sauver();
   $('#habits').innerHTML = habits();
-  $('#corps').innerHTML = perso(S.ami, stade(calcul().xp[S.ami]), 320);
+  $('#corps').innerHTML = corps();
   if (met && !H.boude) { dire(hasard(AMI.habit)); bouge('saute', 700); lance(360, 500, 7, 'etoile'); bip([784, 988, 1175]); } else bip([523]);
 }
-const dire = t => { $('#dit').textContent = t; queues(); };
+const dire = (t, b = $('#dit')) => { b.textContent = t; queues(); };
 function bouge(cl, ms) {
   const c = $('#corps'), moi = c.jeton = {};
   c.className = ''; void c.offsetWidth; c.className = cl;
@@ -685,7 +685,7 @@ function agir(k) {
   dire(hasard(AMI[k]));
   if (k === 'danse') { bouge('danse', 3600); lance(360, 470, 12, 'note'); bip([523, 523, 784, 659, 523, 523, 784, 659, 587, 659, 698, 784, 1047]); }
   else if (k === 'chatouille') { bouge('rigole', 1200); lance(360, 480, 5, 'coeur'); bip([880, 988, 880, 988]); }
-  else { bouge(hasard(['saute', 'tourne', 'rigole']), 800); cri(S.ami, stade(calcul().xp[S.ami])); if (Math.random() < .4) lance(360, 480, 5, 'coeur'); }
+  else { bouge(hasard(['saute', 'tourne', 'rigole']), 800); criAmi(); if (Math.random() < .4) lance(360, 480, 5, 'coeur'); }
 }
 
 /* ---------- Espace parent ---------- */
@@ -708,7 +708,7 @@ function chiffre(x) {
   }
   clavier();
 }
-const JOURS = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
+const JOURS = LONGS.map(j => j.slice(0, 3));
 const date = j => { const [a, m, d] = j.split('-').map(Number); return new Date(a, m - 1, d); };
 function parent(msg = '') {
   ambiance('');
@@ -759,10 +759,10 @@ function charger(t) {
   if (typeof o.nom !== 'string' || ![o.log, o.lus, o.duels, o.remis].every(Array.isArray)) throw 0;
   const log = o.log.map(e => ({ id: +e.id, j: String(e.j), a: +e.a, m: +e.m, r: +e.r, x: +e.x || 90, ami: creature(e.ami) ? e.ami : '' }));
   if (!log.every(e => e.id && /^\d{4}-\d\d-\d\d$/.test(e.j) && ACTIVITES[e.a] && e.m > 0 && VISAGES[e.r])) throw 0;
-  const l = t => Array.isArray(t) ? t : [], objets = l(o.objets).filter(x => Object.hasOwn(OBJETS, x));
-  const boosters = l(o.boosters).map(b => ({ t: +b.t || 1, c: l(b.c).filter(k => Object.hasOwn(CARTE, k) || prefConnue(k)), x: Object.fromEntries(Object.entries(b.x || {}).filter(([id, x]) => creature(id) && x > 0).map(([id, x]) => [id, +x])), ...(b.d >= 0 && { d: +b.d }) }));
-  const defis = l(o.defis).filter(d => /^\d{4}-\d\d-\d\d$/.test(d?.j)).map(d => ({ j: d.j, id: creature(d.id) ? d.id : '' })), troc = l(o.troc).filter(e => Object.hasOwn(CARTE, e?.c) || prefConnue(e?.c)).map(e => ({ t: +e.t || 1, c: e.c }));
-  const eu = new Set([...objets, ...troc.map(e => e.c), ...boosters.flatMap(b => b.c)]), tenue = Object.fromEntries(['h', 'v', 'd'].map(k => [k, o.tenue?.[k]]).filter(([k, x]) => eu.has(x) && x[0] === k));
+  const l = t => Array.isArray(t) ? t : [], connue = k => Object.hasOwn(CARTE, k) || prefConnue(k), objets = l(o.objets).filter(x => Object.hasOwn(OBJETS, x));
+  const boosters = l(o.boosters).map(b => ({ t: +b.t || 1, c: l(b.c).filter(connue), x: Object.fromEntries(Object.entries(b.x || {}).filter(([id, x]) => creature(id) && x > 0).map(([id, x]) => [id, +x])), ...(b.d >= 0 && { d: +b.d }) }));
+  const defis = l(o.defis).filter(d => /^\d{4}-\d\d-\d\d$/.test(d?.j)).map(d => ({ j: d.j, id: creature(d.id) ? d.id : '' })), troc = l(o.troc).filter(e => connue(e?.c)).map(e => ({ t: +e.t || 1, c: e.c }));
+  const eu = new Set([...objets, ...recues({ boosters, troc }).map(e => e.c)]), tenue = Object.fromEntries(['h', 'v', 'd'].map(k => [k, o.tenue?.[k]]).filter(([k, x]) => eu.has(x) && x[0] === k));
   S = { ...neuf(), boosters, objets, tenue, defis, troc, muet: S.muet, brille: l(o.brille).filter(creature), nom: o.nom.slice(0, 12), av: [1, 2, 3, 4].includes(o.av) ? o.av : 1, code: S.code, log, lus: o.lus.map(Number), duels: o.duels.map(Number), remis: o.remis.map(Number), ami: creature(o.ami) ? o.ami : '', max: +o.max || 300, pas: +o.pas || 150, avance: +o.avance || 0, v: +o.v || 1, cadeau: String(o.cadeau || VIDE.cadeau) };
   reprendre();
   sauver();
@@ -864,10 +864,10 @@ async function ghLire() {
 }
 
 /* ---------- Démarrage ---------- */
-S.boosters.forEach(b => b.c.forEach(prefConnue)); S.troc.forEach(e => prefConnue(e.c));
+recues().forEach(e => prefConnue(e.c));
 reprendre();
 S.nom ? carte() : accueil();
-const PRE = CREATURES.flatMap(c => [1, 2, 3].map(k => c.id + k)).concat('rouille', 'pincette', 'c_dos', 'couronne', ['plage', 'mer', 'brume', 'fleuret', 'fort', 'tourbillon', 'grotte'].map(n => 'bg_' + n), 'carte', 'carte-jour', 'carte-nuit', 'gard' + S.av, 'garde' + S.av, Object.keys(TYPES).map(t => 'c_' + t), 'nuage', 'bateau', 'balise', 'bg_large', 'bg_cabine', 'cadeau', Object.keys(OBJETS)).map(n => Object.assign(new Image(), { src: src(n) }));
+const PRE = CREATURES.flatMap(c => [1, 2, 3].map(k => c.id + k)).concat('rouille', 'pincette', 'c_dos', 'couronne', ['plage', 'mer', 'brume', 'fleuret', 'fort', 'tourbillon', 'grotte'].map(n => 'bg_' + n), CIEL[moment()], 'gard' + S.av, 'garde' + S.av, Object.keys(TYPES).map(t => 'c_' + t), 'nuage', 'bateau', 'balise', 'bg_large', 'bg_cabine', 'cadeau', Object.keys(OBJETS)).map(n => Object.assign(new Image(), { src: src(n) }));
 navigator.storage?.persist?.().catch(() => {});
 navigator.serviceWorker?.register('sw.js').catch(() => {});
 prefOuvrir().then(() => { if ($('.a-pref')) album(VU); return prefSync(); });

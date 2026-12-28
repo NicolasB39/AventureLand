@@ -5,8 +5,18 @@ function audio() {
     son = new (window.AudioContext || window.webkitAudioContext)();
     sortie = son.createGain(); sortie.connect(son.destination);
   }
-  sortie.gain.value = S.muet ? 0 : 1;
-  if (!document.hidden) son.resume();
+  if (S.muet) son.suspend(); else if (!document.hidden) son.resume();
+}
+// Une note : hauteur, début, durée, volume, puis forme, glissade, sortie et attaque
+function ton(f, t, dur, vol, onde = 'triangle', vers = 0, vs = sortie, att = 0) {
+  const o = son.createOscillator(), g = son.createGain();
+  o.type = onde; o.frequency.setValueAtTime(f, t);
+  if (vers) o.frequency.exponentialRampToValueAtTime(vers, t + dur);
+  g.gain.setValueAtTime(att ? .0001 : vol, t);
+  if (att) g.gain.exponentialRampToValueAtTime(vol, t + att);
+  g.gain.exponentialRampToValueAtTime(.001, t + dur);
+  o.connect(g).connect(vs); o.start(t); o.stop(t + dur + .02);
+  return o;
 }
 const midi = n => 440 * 2 ** ((n - 69) / 12);
 // Un air par île : tempo, forme du son, pas par mesure, mélodie, basse
@@ -40,29 +50,24 @@ function lanceAmb() {
   g.gain.value = 0; g.gain.setTargetAtTime(1, son.currentTime, fort ? .05 : .8); g.connect(sortie);
   amb = { cle, g };
   if (!fort) amb.bruit = vagues(g, type);
-  const joue = (f, t, d, v, o = onde) => {
-    const os = son.createOscillator(), e = son.createGain();
-    os.type = o; os.frequency.value = f;
-    e.gain.setValueAtTime(.0001, t); e.gain.exponentialRampToValueAtTime(v, t + .012); e.gain.exponentialRampToValueAtTime(.0001, t + d);
-    os.connect(e).connect(g); os.start(t); os.stop(t + d + .02);
-    return os;
-  };
+  const joue = (f, t, d, v, o = onde, vers = 0) => ton(f, t, d, v, o, vers, g, .012);
   const vol = fort ? .11 : .04, pas = fort ? Math.min(tempo, .19) : tempo;
   let i = 0, t = son.currentTime + (fort ? .1 : 1.5);
   amb.timer = setInterval(() => {
-    if (son.state !== 'running' || amb.pause || t < son.currentTime) t = Math.max(t, son.currentTime + .1);
     if (son.state !== 'running' || amb.pause) return;
+    t = Math.max(t, son.currentTime + .1);
     while (t < son.currentTime + .5) {
       const k = i % mel.length;
       if (mel[k]) { joue(midi(mel[k]), t, .55, vol); joue(midi(mel[k] + 12), t, .3, vol * .25, 'sine'); }
       if (k % mesure === 0) joue(midi(basse[k / mesure]), t, pas * mesure * .9, vol * 1.1, 'triangle');
-      if (fort && k % 4 === 0) joue(120, t, .16, .22, 'sine').frequency.exponentialRampToValueAtTime(45, t + .15);
+      if (fort && k % 4 === 0) joue(120, t, .16, .22, 'sine', 45);
       if (fort && k % 4 === 2) joue(2600, t, .04, .02, 'square');
       t += pas; i++;
       if (!fort && i % (mel.length * 2) === 0) t += 12 + Math.random() * 10;
     }
   }, 120);
 }
+const sourdine = p => { if (amb && !!amb.pause !== p) { amb.pause = p; amb.g.gain.setTargetAtTime(p ? 0 : 1, son.currentTime, .02); } };
 // Le bruit de la mer, ou du vent sur l'Île Tourbillon
 let bruitBlanc;
 function vagues(g, type) {
@@ -100,8 +105,8 @@ function parle(t) {
   } catch {}
 }
 addEventListener('click', () => { try { audio(); lanceAmb(); } catch {} }, true);
-document.addEventListener('visibilitychange', () => { if (document.hidden) { son?.suspend(); parle(''); } else son?.resume(); });
-const boutonSon = st => `<button class="abs rond" id="son" style="${st}" onclick="S.muet=!S.muet;sauver();audio();parle('');this.outerHTML=boutonSon('${st}')" aria-label="${S.muet ? 'Remettre le son' : 'Couper le son'}"><svg width="24" height="22" viewBox="0 0 24 22" fill="none" stroke="#3B2436" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8h4l6-5v16l-6-5H2Z" fill="#3B2436"/>${S.muet ? '<path d="M16 8l6 6M22 8l-6 6"/>' : '<path d="M16 7q3 4 0 8M19 4q5.500 7 0 14"/>'}</svg></button>`;
+document.addEventListener('visibilitychange', () => { if (document.hidden) { son?.suspend(); parle(''); } else if (son) audio(); });
+const boutonSon = (cl = 'ligne') => `<button class="${cl}" id="son" onclick="S.muet=!S.muet;sauver();audio();parle('');this.outerHTML=boutonSon('${cl}')" aria-label="${S.muet ? 'Remettre le son' : 'Couper le son'}"><svg width="24" height="22" viewBox="0 0 24 22" fill="none" stroke="#3B2436" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8h4l6-5v16l-6-5H2Z" fill="#3B2436"/>${S.muet ? '<path d="M16 8l6 6M22 8l-6 6"/>' : '<path d="M16 7q3 4 0 8M19 4q5.500 7 0 14"/>'}</svg>${cl === 'ligne' ? S.muet ? 'Son coupé' : 'Son' : ''}</button>`;
 
 /* ---------- L'heure qu'il est ---------- */
 // Lever et coucher du soleil en France, selon la saison
@@ -120,36 +125,33 @@ function masque(id, st) {
 const ZZZ = '<span class="zzz" aria-hidden="true"><i>z</i><i>z</i><i>Z</i></span>';
 
 /* ---------- La carte vivante ---------- */
-// Où marchent les créatures de chaque île : x, sol, distance
-const SOLS = { acier: [175, 462, 52], air: [411, 303, 46], eau: [566, 468, 30], plante: [390, 634, 60], foudre: [714, 664, 52], roche: [985, 580, 46], feu: [818, 343, 46], lune: [1062, 246, 34] };
+const ileDe = t => ILES.find(o => o.type === t);
 function habitants(xp) {
   const dodo = auLit();
   return Object.keys(xp).filter(id => id !== S.ami).map(id => {
-    const c = creature(id), [x, y, d] = SOLS[c.type], k = CREATURES.filter(o => o.type === c.type).indexOf(c), st = stade(xp[id]), w = 54 + 6 * st;
+    const c = creature(id), [x, y, d] = ileDe(c.type).sol, k = CREATURES.filter(o => o.type === c.type).indexOf(c), st = stade(xp[id]), w = 54 + 6 * st;
     const px = x + (k ? 1 : -1) * d * (dodo || c.type === 'foudre' ? 1 : .35);
-    return `<button class="abs hab ${dodo ? 'dodo' : c.type === 'foudre' ? 'ressort' : 'marche'}" style="left:${px - w / 2}px;top:${y - w - k * 7}px;width:${w}px;height:${w}px;--d:${d * .65}px;animation-delay:-${k * 4 + x % 5}s" onclick="salue(this,'${id}',${st})" aria-label="${c.noms[st - 1]}"><span class="perso"><img src="${src(im(id, st))}" width="${w}" height="${w}" alt="">${dodo ? masque(id, st) : ''}</span>${dodo ? ZZZ : ''}</button>`;
+    return `<button class="abs hab ${dodo ? 'dodo' : c.type === 'foudre' ? 'ressort' : 'marche'}" style="left:${px - w / 2}px;top:${y - w - k * 7}px;width:${w}px;height:${w}px;--d:${d * .65}px;animation-delay:-${k * 4 + x % 5}s" onclick="salue(this,'${id}',${st})" aria-label="${c.noms[st - 1]}">${perso(id, st, w, {}, dodo)}</button>`;
   }).join('');
 }
 function salue(el, id, st) {
-  const c = creature(id), b = $('.bulle[role=status]');
+  const c = creature(id), r = el.getBoundingClientRect(), a = app.getBoundingClientRect(), z = a.width / app.offsetWidth;
   cri(id, st);
   if (!calme) el.firstChild.animate([{ transform: 'none' }, { transform: 'translateY(-26px) scale(.95,1.08)' }, { transform: 'scale(1.1,.88)' }, { transform: 'none' }], 480);
-  lance(el.offsetLeft + el.offsetWidth / 2, el.offsetTop, 3, 'coeur');
-  if (b) { b.textContent = el.matches('.dodo') ? `Chut ! ${c.noms[st - 1]} dort.` : `${c.noms[st - 1]} ! ${c.txt}`; queues(); }
+  lance((r.left + r.width / 2 - a.left) / z - (app.offsetWidth - 1180) / 2, (r.top - a.top) / z - (app.offsetHeight - 820) / 2, 3, 'coeur');
+  murmure(el.matches('.dodo') ? `Chut ! ${c.noms[st - 1]} dort.` : `${c.noms[st - 1]} ! ${c.txt}`);
 }
 const MER = [[60, 360], [310, 330], [300, 400], [560, 330], [650, 262], [705, 372], [900, 440], [860, 520], [40, 640], [235, 600], [530, 560], [590, 700], [860, 690], [930, 720], [1130, 470], [1150, 690], [330, 730], [640, 215], [250, 250], [80, 250]];
 function vieCarte() {
   const c = $('#vie'), g = c.getContext('2d'), nuit = moment() === 'nuit';
-  let W, H, ox, oy;
+  // Mêmes dimensions que l'image de la carte, dessiné aux trois quarts pour rester fluide
+  const W = 1713, H = 949, ox = 267, oy = 64, q = .75;
+  c.width = W * q; c.height = H * q;
   const al = n => { const x = Math.sin(n * 127.1) * 43758.5; return x - Math.floor(x); };
-  const halo = (x, y, r, coul, a) => { const d = g.createRadialGradient(x, y, 0, x, y, r); d.addColorStop(0, coul); d.addColorStop(1, coul.slice(0, 7) + '00'); g.globalAlpha = a; g.fillStyle = d; g.fillRect(x - r, y - r, 2 * r, 2 * r); };
-  const rond = (x, y, r, coul, a) => { g.globalAlpha = a; g.fillStyle = coul; g.beginPath(); g.arc(x, y, Math.max(0, r), 0, 7); g.fill(); };
+  const halo = (x, y, r, coul, a) => { const d = g.createRadialGradient(x, y, 0, x, y, r); d.addColorStop(0, coul); d.addColorStop(1, coul + '00'); g.globalAlpha = a; g.fillStyle = d; g.fillRect(x - r, y - r, 2 * r, 2 * r); };
+  const rond = (x, y, r, coul, a) => { g.globalAlpha = a; g.fillStyle = coul; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
   const peint = t => {
-    if (W !== app.offsetWidth || H !== app.offsetHeight) {
-      W = app.offsetWidth; H = app.offsetHeight; ox = (W - 1180) / 2; oy = (H - 820) / 2;
-      Object.assign(c, { width: W, height: H }); Object.assign(c.style, { left: -ox + 'px', top: -oy + 'px' });
-    }
-    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); g.setTransform(1, 0, 0, 1, ox, oy);
+    g.setTransform(q, 0, 0, q, ox * q, oy * q); g.clearRect(-ox, -oy, W, H);
     // Volcan
     for (let k = 0; k < 7; k++) { const u = (t * .07 + k / 7) % 1; rond(822 + 26 * u + 9 * Math.sin(t * .6 + k * 2), 150 - 105 * u, 13 + 26 * u, nuit ? '#4B4468' : '#7E6C7C', .42 * Math.sin(Math.PI * u)); }
     g.globalCompositeOperation = 'lighter';
@@ -200,25 +202,15 @@ function vieCarte() {
 }
 
 /* ---------- Le compagnon vit sa vie ---------- */
-const VIE = {
-  reveil: ['Hmm… ? Encore cinq minutes.', 'Je ne dormais pas. Je surveillais l’intérieur de mes paupières.', 'C’est déjà demain ?', 'Chut… je rêvais que je volais.'],
-  matin: ['Bonjour ! J’ai rêvé qu’on avait un trésor grand comme un canapé.', 'Déjà debout ? Attends, je mets mes pattes dans le bon ordre.', 'Le soleil et moi, on vient de se lever. Lui, il est moins décoiffé.'],
-  soir: ['Regarde par le hublot. Le ciel a mis ses plus belles couleurs.', 'Bientôt l’heure des étoiles. Je connais presque leurs noms.'],
-  etire: ['Iiiiiih… ça fait du bien.', 'Je m’étire. Je grandis de trois millimètres. Je rétrécis. Zut.', 'Étirement du matin, du midi et de quand j’ai envie.'],
-  mange: ['Miam. C’est l’heure du goûter. C’est toujours l’heure du goûter.', 'J’en ai gardé un bout pour toi. Ah non, il est tombé dans ma bouche.', 'Pincette voulait goûter. J’ai mangé plus vite.'],
-  balle: ['Pincette ! À toi ! Et on ne pince pas la balle !', 'Il a déjà crevé trois balles cette semaine.', 'Pincette triche. Il a dix pattes.'],
-  regarde: ['Tu as entendu ? Moi non plus.', 'J’ai vu passer une baleine. Ou un gros nuage.', 'Quand je regarde par là, c’est que je réfléchis.', 'La, la, la… Ah, tu écoutais ?'],
-  apres: { acier: 'J’ai encore envie de crier « Touché ! ».', air: 'Depuis, je tourne même en dormant.', eau: 'J’ai encore de l’eau dans les oreilles.', plante: 'J’ai ramené un caillou. Il s’appelle Bernard.', feu: 'Mes pattes courent encore toutes seules.', foudre: 'Boing. Pardon, ça m’a échappé.', roche: 'J’ai encore du vent dans la figure.', lune: 'Je suis souple comme une nouille.' }
-};
 const LONGS = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
 function souvenirs() {
-  const l = [], tot = S.log.reduce((s, e) => s + e.m, 0), eu = eues(), pref = prefLa().filter(k => eu.has(k.id));
-  for (const e of S.log.filter(e => e.j >= jour(-6) && e.j <= jour()).slice(-4)) l.push(`${e.j === jour() ? 'Aujourd’hui' : e.j === jour(-1) ? 'Hier' : LONGS[date(e.j).getDay()]}, ${e.ami === S.ami ? 'on a' : 'tu as'} fait ${ACTIVITES[e.a].de} pendant ${duree(e.m)}. ${VIE.apres[ACTIVITES[e.a].type]}`);
+  const C = calcul(), auj = jour(), hier = jour(-1), debut = jour(-6), l = [], tot = S.log.reduce((s, e) => s + e.m, 0), eu = eues(C.xp), pref = prefLa().filter(k => eu.has(k.id));
+  for (const e of S.log.filter(e => e.j >= debut && e.j <= auj).slice(-4)) l.push(`${e.j === auj ? 'Aujourd’hui' : e.j === hier ? 'Hier' : LONGS[date(e.j).getDay()]}, ${e.ami === S.ami ? 'on a' : 'tu as'} fait ${ACTIVITES[e.a].de} pendant ${duree(e.m)}. ${VIE.apres[ACTIVITES[e.a].type]}`);
   if (tot >= 60) l.push(`Ça fait déjà ${duree(tot)} d’aventures. Je compte sur mes pattes, et sur celles de Pincette.`);
   if (eu.size > 5) l.push(`Il y a ${eu.size} cartes dans ton album. J’ai compté deux fois. J’avais perdu le fil.`);
   if (pref.length) l.push(`J’ai regardé ta carte « ${hasard(pref).nom} ». Elle est presque aussi belle que moi.`);
   if (S.defis.length) l.push(`On a déjà réussi ${S.defis.length} défi${s_(S.defis.length)}. On forme une sacrée équipe.`);
-  if (suite(calcul()) >= 0) l.push('Un nouveau chapitre nous attend. Je n’ai pas lu la fin. Juste la première page. Bon, trois.');
+  if (suite(C) >= 0) l.push('Un nouveau chapitre nous attend. Je n’ai pas lu la fin. Juste la première page. Bon, trois.');
   return l;
 }
 function bonjour() {
@@ -227,23 +219,24 @@ function bonjour() {
 }
 // De temps en temps, il fait quelque chose tout seul
 function vivre() {
-  const moi = H.moi = {}, tour = H.tour;
+  const moi = H, tour = H.tour;
   setTimeout(() => {
-    if (H.moi !== moi || !$('#corps')) return;
-    if (H.tour === tour && !H.boude) H.dort || (H.leve && auLit()) ? couche() : oisif();
+    if (H !== moi || !$('#corps')) return;
+    if (H.tour === tour && !H.boude && !H.dort) auLit() ? couche() : oisif();
     vivre();
   }, 6500 + Math.random() * 3500);
 }
+const RONFLE = 'Zzz… crevette… zzz…';
+const corps = () => { const h = hote(); return perso(h.id, h.st, 320, S.tenue, H.dort); };
 function couche() {
-  if (H.dort && $('#corps .zzz')) return;
-  H.dort = 1; H.leve = 0;
-  $('#corps').className = 'dodo'; $('#corps .perso').insertAdjacentHTML('beforeend', masque(S.ami, stade(calcul().xp[S.ami]))); $('#corps').insertAdjacentHTML('beforeend', ZZZ);
-  dire('Zzz… crevette… zzz…');
+  H.dort = true;
+  $('#corps').className = 'dodo'; $('#corps').innerHTML = corps();
+  dire(RONFLE);
 }
 function reveille() {
-  H.dort = 0; H.leve = 1; H.tour++;
-  $('#corps .zzz')?.remove(); $('#corps .masque')?.remove();
-  dire(hasard(VIE.reveil)); bouge('etire', 1600); cri(S.ami, 2);
+  H.dort = false; H.tour++;
+  $('#corps').innerHTML = corps();
+  dire(hasard(VIE.reveil)); bouge('etire', 1600); criAmi();
 }
 function oisif(quoi) {
   const h = new Date().getHours(), gouter = h >= 12 && h < 14 || h >= 16 && h < 18, s = souvenirs();
@@ -252,7 +245,7 @@ function oisif(quoi) {
   dire(quoi === 'parle' ? hasard(s) : hasard(VIE[quoi]));
   if (quoi === 'etire') bouge('etire', 1600);
   if (quoi === 'regarde') bouge('regarde', 2400);
-  if (quoi === 'parle') { bouge('saute', 700); cri(S.ami, stade(calcul().xp[S.ami])); }
+  if (quoi === 'parle') { bouge('saute', 700); criAmi(); }
   if (quoi === 'mange') gouter_();
   if (quoi === 'balle') balle();
 }
@@ -286,26 +279,6 @@ function balle() {
 }
 
 /* ---------- Le défi du compagnon ---------- */
-const DEFI = 5, DEFIS_JOUR = 3;
-// Étapes : c = compter (nombre, secondes chacune), d = durée, v = vagues, s = statues ; puis le mouvement du compagnon
-const DEFIS = [
-  { type: 'acier', nom: 'Vingt fentes d’or', mot: 'Avec une épée imaginaire. Une vraie, c’est trop facile.', et: [['d', 'En garde ! Avance et recule', 20, 0, 'marche'], ['c', 'Fente, jambe droite devant', 10, 2.6, 'fente'], ['c', 'Fente, jambe gauche devant', 10, 2.6, 'fente'], ['d', 'Salue ton public', 8, 0, 'esquive']] },
-  { type: 'acier', nom: 'Le duel invisible', mot: 'Ton adversaire est là. Il est juste très discret.', et: [['c', 'Parade à droite, parade à gauche', 12, 1.8, 'penche'], ['c', 'Baisse-toi, il attaque !', 8, 2.8, 'esquive'], ['c', 'Bras tendu, touche !', 10, 2.4, 'fente'], ['d', 'Danse de la victoire', 15, 0, 'danse']] },
-  { type: 'air', nom: 'La danse des statues', mot: 'Danse ! Et quand la musique s’arrête, plus un poil ne bouge.', et: [['s', 'Danse !', 95, 0, 'danse']] },
-  { type: 'air', nom: 'Le grand ballet', mot: 'Le public retient son souffle. Surtout Pincette, il dort.', et: [['c', 'Un tour sur toi-même, tout doux', 6, 4, 'tourne'], ['d', 'Sur la pointe des pieds, bras en couronne', 20, 0, 'grandit'], ['c', 'Grand saut de biche', 8, 2.8, 'bond'], ['d', 'Invente ton plus beau pas', 25, 0, 'danse']] },
-  { type: 'eau', nom: 'Saute les vagues', mot: 'La mer arrive. Saute quand la vague est à tes pieds !', et: [['v', 'Saute !', 12, 3, 'bond'], ['d', 'Nage avec les bras', 18, 0, 'nage'], ['v', 'Elles accélèrent !', 14, 2.3, 'bond']] },
-  { type: 'eau', nom: 'Le poulpe pressé', mot: 'Imagine huit bras. Voilà. Maintenant, range-les.', et: [['d', 'Remue les bras comme un poulpe', 20, 0, 'vague'], ['c', 'Plonge sous le bateau : accroupis-toi', 8, 3, 'esquive'], ['d', 'Marche en crabe, à droite et à gauche', 25, 0, 'marche'], ['v', 'Saute les vagues !', 10, 2.8, 'bond']] },
-  { type: 'plante', nom: 'La grande jungle', mot: 'Attention aux racines. Et aux lianes. Et à la table basse.', et: [['d', 'Marche, genoux très hauts', 25, 0, 'marche'], ['c', 'Enjambe une grosse racine', 10, 2.4, 'bond'], ['c', 'Attrape un fruit, tout là-haut', 12, 2, 'grandit'], ['d', 'Marche comme un ours, à quatre pattes', 20, 0, 'marche']] },
-  { type: 'plante', nom: 'L’arbre et le vent', mot: 'Un arbre, ça ne tombe pas. En principe.', et: [['d', 'En équilibre sur un pied', 20, 0, 'tangue'], ['d', 'Sur l’autre pied', 20, 0, 'tangue'], ['c', 'Le vent souffle : penche-toi', 12, 2.4, 'penche'], ['c', 'Une graine pousse : accroupie, puis grandis', 6, 4, 'grandit']] },
-  { type: 'feu', nom: 'Le sol est en lave', mot: 'Ne touche plus le sol ! Enfin… le moins possible.', et: [['d', 'Cours sur place, vite !', 15, 0, 'court'], ['c', 'Saute de pierre en pierre', 12, 2, 'bond'], ['d', 'Souffle sur les flammes, doucement', 12, 0, 'repos'], ['d', 'Cours encore !', 15, 0, 'court'], ['c', 'Tape dans tes mains, tout en haut', 12, 1.8, 'grandit']] },
-  { type: 'feu', nom: 'La cuisine du dragon', mot: 'Recette du jour : une soupe d’étoiles. Mets ton tablier.', et: [['d', 'Remue la marmite géante, à deux bras', 20, 0, 'vague'], ['c', 'Lance la crêpe, et saute !', 10, 2.6, 'bond'], ['c', 'Ramasse les patates par terre', 8, 3, 'esquive'], ['d', 'Danse pour que ça cuise', 20, 0, 'danse']] },
-  { type: 'foudre', nom: 'Tout en ressorts', mot: 'Boing. C’est tout ce qu’il faut savoir.', et: [['c', 'Petits bonds', 16, 1.2, 'bond'], ['c', 'Accroupis-toi, puis saute en étoile', 8, 3.4, 'bond'], ['d', 'Secoue tout : mains, jambes, tête', 15, 0, 'charge2'], ['c', 'Saute à cloche-pied', 12, 1.6, 'bond']] },
-  { type: 'foudre', nom: 'Les éclairs', mot: 'Plus rapide que la foudre ? On va voir ça.', et: [['d', 'Cours sur place', 15, 0, 'court'], ['c', 'Touche le sol, puis le ciel', 10, 2.8, 'grandit'], ['d', 'Cours, encore plus vite', 15, 0, 'court'], ['c', 'Saute par-dessus l’éclair', 12, 2, 'bond']] },
-  { type: 'roche', nom: 'La course de bolides', mot: 'Attache ta ceinture. Tu n’en as pas ? Fais semblant.', et: [['d', 'Cours en tenant le volant', 18, 0, 'court'], ['c', 'Virage ! Penche à droite, puis à gauche', 12, 2, 'penche'], ['c', 'Saute la bosse', 8, 2.4, 'bond'], ['d', 'Dernière ligne droite : à fond !', 15, 0, 'court']] },
-  { type: 'roche', nom: 'Le sommet', mot: 'La vue est magnifique, là-haut. Il paraît.', et: [['d', 'Grimpe : lève les bras et les genoux', 25, 0, 'marche'], ['c', 'Enjambe un rocher', 10, 2.6, 'bond'], ['d', 'Assise contre un mur, sans chaise', 15, 0, 'charge2'], ['c', 'Plante ton drapeau, tout en haut !', 8, 2.6, 'grandit']] },
-  { type: 'lune', nom: 'Le réveil du chat', mot: 'Tout doux. Les étoiles dorment encore.', et: [['c', 'À quatre pattes : dos rond, puis dos creux', 6, 5, 'esquive'], ['c', 'Attrape une étoile, bien haut', 8, 3.4, 'grandit'], ['d', 'Touche tes pieds, sans forcer', 18, 0, 'esquive2'], ['c', 'Respire très lentement', 4, 6, 'grandit']] },
-  { type: 'lune', nom: 'La marche des étoiles', mot: 'Sur la Lune, on marche au ralenti. C’est la règle.', et: [['d', 'Marche au ralenti, comme une astronaute', 25, 0, 'marche2'], ['c', 'Grand pas de géante', 8, 3.4, 'fente'], ['d', 'En équilibre, comme la Lune', 18, 0, 'tangue'], ['d', 'Sur l’autre pied', 18, 0, 'tangue'], ['c', 'Respire très lentement', 3, 6, 'grandit']] }
-];
 const cloche = (p, d) => Math.sin(Math.PI * Math.min(1, p % (d.per || 2.4) / Math.min(1.5, (d.per || 2.4) * .7)));
 Object.assign(MOUVS, {
   fente: (p, d) => { const k = cloche(p, d); return { dx: .22 * k, a: .13 * k, ey: 1 - .1 * k }; },
@@ -323,7 +296,8 @@ Object.assign(MOUVS, {
 });
 let X;
 const defisJour = () => S.defis.filter(d => d.j === jour()).length;
-const hote = () => { const xp = calcul().xp; return S.ami in xp ? { id: S.ami, st: stade(xp[S.ami]), nom: creature(S.ami).noms[stade(xp[S.ami]) - 1] } : { nom: 'Pincette' }; };
+const hote = () => { const st = stade(calcul().xp[S.ami]); return st ? { id: S.ami, st, nom: creature(S.ami).noms[st - 1] } : { nom: 'Pincette' }; };
+const criAmi = (h = hote()) => h.id && cri(h.id, h.st);
 const dessinHote = (h, w) => h.id ? perso(h.id, h.st, w) : img('pincette', w);
 function defi(autre) {
   const h = hote(), type = h.id && creature(h.id).type, reste = DEFIS_JOUR - defisJour();
@@ -333,40 +307,39 @@ function defi(autre) {
   rayons('#2F6F84', '#3D8296', titre(`Le défi ${/^[AEIOUYÉ]/.test(h.nom) ? 'd’' : 'de '}${h.nom}`, reste > 0 ? `2 minutes pour bouger avec ${h.nom}, et ${DEFI} points d’énergie à gagner.` : 'Tes points du jour sont déjà gagnés. Celui-là, c’est pour le plaisir !'),
     `<div class="row pop" style="gap:34px"><div>${dessinHote(h, 280)}</div><div class="carte col" style="width:470px;padding:26px 30px;gap:12px;text-align:left;color:var(--k)"><h2 class="row" style="gap:10px;font-size:29px">${img('t_' + X.d.type, 44)}${X.d.nom}</h2><p style="font-size:19px">${X.d.mot}</p><p style="font-size:17px"><b>Avant de commencer :</b> pose l’iPad bien en vue et fais de la place autour de toi.</p></div></div>`,
     `<button class="btn sec" onclick="carte()">Pas maintenant</button><button class="btn sec" onclick="defi(1)">Un autre</button><button class="btn" onclick="defiVa()">C’est parti !</button>`);
-  if (h.id) cri(h.id, h.st);
+  criAmi(h);
 }
-const FONDS = { acier: 'fleuret', air: 'tourbillon', eau: 'plage', plante: 'foret', feu: 'volcan', foudre: 'orage', roche: 'roche', lune: 'nuit' };
 function defiVa() {
   const { d, h } = X;
-  Object.assign(X, { e: -1, t: 0, n: 0, fait: 0, pause: 0, total: d.et.reduce((s, e) => s + 3.4 + (e[3] ? e[2] * e[3] : e[2]), 0) });
-  montrer(`<img class="abs" src="${decor(FONDS[d.type])}" alt="" style="width:100%;height:100%;object-fit:cover"><div class="abs" style="inset:0;background:linear-gradient(#2B2140B0,#2B214000 45% 70%,#2B2140A0)"></div>
+  Object.assign(X, { e: -1, fait: 0, pause: 0, total: d.et.reduce((s, e) => s + 3.4 + (e[3] ? e[2] * e[3] : e[2]), 0) });
+  montrer(`<img class="abs" src="${decor(ileDe(d.type).fond)}" alt="" style="width:100%;height:100%;object-fit:cover"><div class="abs" style="inset:0;background:linear-gradient(#2B2140B0,#2B214000 45% 70%,#2B2140A0)"></div>
   <div class="scene"><span id="hero" class="perso" style="left:400px;top:330px;width:380px;height:380px">${dessinHote(h, 380)}</span></div>
   <div class="abs col" style="left:40px;right:40px;top:34px;align-items:center;gap:8px;text-align:center;z-index:5"><span id="consigne" class="f titre" role="status" style="font-size:46px"></span><span id="chiffre" class="f titre" style="font-size:112px;--o:6px"></span></div>
-  <div class="abs row" style="left:32px;right:32px;bottom:26px;gap:20px;z-index:5"><button class="btn sec" style="height:64px" onclick="X.stop=1;parle('');carte('Une pause ? Bonne idée. Le défi t’attendra bien au chaud.')">J’arrête</button><div class="jauge" style="flex:1;height:26px"><i id="dj" style="width:0;transition:none"></i></div><button class="btn sec" id="dp" style="height:64px;width:150px;padding:0" onclick="defiPause()">Pause</button></div>`);
+  <div class="abs row" style="left:32px;right:32px;bottom:26px;gap:20px;z-index:5"><button class="btn sec" style="height:64px" onclick="parle('');carte('Une pause ? Bonne idée. Le défi t’attendra bien au chaud.')">J’arrête</button><div class="jauge" style="flex:1;height:26px"><i id="dj" style="transform-origin:0;transform:scaleX(0);transition:none"></i></div><button class="btn sec" id="dp" style="height:64px;width:150px;padding:0" onclick="defiPause()">Pause</button></div>`);
   const t = scene(), moi = X;
   let av = performance.now();
   vivant($('#hero'), 'repos').then(v => { moi.p = v; });
   ambiance(d.type, 1);
-  try { navigator.wakeLock?.request('screen').then(w => { moi.ecran = w; }).catch(() => {}); } catch {}
+  // L'écran reste allumé pendant le défi
+  navigator.wakeLock?.request('screen').then(w => { if (moi.fini) w.release(); else moi.ecran = w; }).catch(() => {});
+  t.fin = () => { moi.fini = 1; moi.ecran?.release(); moi.p = null; };
   etape();
   t.boucle = (_, s, g, ox, oy) => {
     const m = performance.now(), dt = Math.min(.5, (m - av) / 1000);
     av = m;
-    if (X !== moi || moi.stop) return moi.ecran?.release?.();
-    if (moi.pause || document.hidden) return;
-    avance(dt, g, ox, oy);
+    sourdine(!!(moi.pause || moi.gel));
+    if (moi.p) moi.p.mouv = moi.pause ? 'repos' : moi.mouv;
+    if (!moi.pause) avance(dt, g, ox, oy);
   };
 }
-function defiPause(p = !X.pause) {
-  X.pause = p; $('#dp').textContent = p ? 'Reprendre' : 'Pause';
-  if (amb) amb.pause = p || X.gel;
-  if (X.p) { X.p.garde = p ? X.p.mouv : X.p.garde; X.p.mouv = p ? 'repos' : X.p.garde; }
-  parle(p ? 'Pause !' : 'On reprend !');
+function defiPause() {
+  X.pause = !X.pause; $('#dp').textContent = X.pause ? 'Reprendre' : 'Pause';
+  parle(X.pause ? 'Pause !' : 'On reprend !');
 }
-const bougeHote = (m, per) => { if (X.p) Object.assign(X.p, { mouv: calme ? 'repos' : m, per, ph: 0 }); };
+const bougeHote = (m, per) => { X.mouv = calme ? 'repos' : m; if (X.p) Object.assign(X.p, { per, ph: 0 }); };
 // Étape suivante : 3 secondes pour lire, puis on y va
 function etape() {
-  X.e++; X.t = -3.4; X.n = 0; X.gel = 0; X.va = 0;
+  X.e++; X.t = -3.4; X.n = X.gel = 0; X.prochain = 9;
   const e = X.d.et[X.e];
   if (!e) return defiFin();
   $('#consigne').textContent = e[1]; $('#chiffre').textContent = '';
@@ -374,24 +347,23 @@ function etape() {
 }
 function avance(dt, g, ox, oy) {
   const [k, txt, n, per, mouv] = X.d.et[X.e], c = $('#chiffre'), ecrit = v => { if (c.textContent !== String(v)) { c.textContent = v; if (!calme) c.animate([{ transform: 'scale(1.35)' }, { transform: 'none' }], 220); return 1; } };
+  const avant = X.t;
   X.t += dt; X.fait += dt;
-  $('#dj').style.width = Math.min(100, 100 * X.fait / X.total) + '%';
+  $('#dj').style.transform = `scaleX(${Math.min(1, X.fait / X.total)})`;
   if (X.t < 0) { if (X.t > -2.1 && ecrit(Math.min(3, Math.ceil(-X.t / .7)))) note(440, 0, .12, .12); return; }
-  if (!X.va) { X.va = 1; note(880, 0, .35, .16); bougeHote(mouv, per); if (k === 's') { X.prochain = 9; X.gel = 0; } if (k === 'c') X.n = 0; }
+  if (avant < 0) { note(880, 0, .35, .16); bougeHote(mouv, per); }
   if (k === 'd') { const r = Math.ceil(n - X.t); if (r <= 0) return etape(); if (ecrit(r) && r <= 3) note(660, 0, .1, .1); return; }
   if (k === 's') {
-    if (X.t >= n) { if (amb) amb.pause = 0; return etape(); }
+    if (X.t >= n) return etape();
     if (X.t > X.prochain) {
       X.gel = !X.gel; X.prochain = X.t + (X.gel ? 4 : 7 + Math.random() * 6);
-      if (amb) { amb.pause = X.gel; amb.g.gain.setTargetAtTime(X.gel ? 0 : 1, son.currentTime, .02); }
       bougeHote(X.gel ? 'statue' : hasard(['danse', 'tourne', 'saut', 'vague']));
       $('#consigne').textContent = X.gel ? 'Statue !' : hasard(['Danse !', 'Comme un robot !', 'Comme un spaghetti !', 'Au ralenti !', 'Comme une star !', 'Avec les bras !']);
       parle($('#consigne').textContent);
     }
     ecrit(X.gel ? Math.ceil(X.prochain - X.t) : Math.ceil(n - X.t)); return;
   }
-  // Compter, ou sauter les vagues : une vague arrive à chaque fin de période
-  const i = Math.floor(X.t / per) + 1;
+  // Une vague arrive à chaque fin de période
   if (k === 'v') {
     const u = X.t % per / per, y = 706;
     for (const q of [u, u + 1]) {
@@ -407,45 +379,37 @@ function avance(dt, g, ox, oy) {
     if (X.t > n * per + .8) etape();
     return;
   }
+  const i = Math.floor(X.t / per) + 1;
   if (i > n) return etape();
-  if (i !== X.n) { X.n = i; ecrit(i); note(i === n ? 1047 : 587, 0, .14, .14); if (X.p) X.p.ph = mouv === 'penche' ? X.p.ph : 0; if (per >= 1.5) parle(i === n ? `${i}, dernier !` : String(i)); }
+  if (i !== X.n) { X.n = i; ecrit(i); note(i === n ? 1047 : 587, 0, .14, .14); if (X.p && mouv !== 'penche') X.p.ph = 0; if (per >= 1.5) parle(i === n ? `${i}, dernier !` : String(i)); }
 }
 function defiFin() {
   const gagne = defisJour() < DEFIS_JOUR, av = calcul(), h = X.h;
-  X.stop = 1; X.ecran?.release?.();
   if (gagne) { S.defis.push({ j: jour(), id: h.id || '' }); sauver(); }
-  const ap = calcul(), ev = suites(av, ap), n = DEFIS_JOUR - defisJour();
+  EV = suites(av, calcul());
   ambiance('');
   parle('Bravo, défi réussi !');
   rayons('#54406F', '#6B5688', titre('Défi réussi !', gagne ? `+${DEFI} points d’énergie. ${h.nom} réclame un grand verre d’eau. Toi aussi, non ?` : `Pour le plaisir, et avec panache. ${h.nom} applaudit !`),
     `<div class="pop"><span class="saute3" style="display:block">${dessinHote(h, 360)}</span></div>`,
-    `${ev.length ? '' : '<button class="btn sec" onclick="defi(1)">Encore un !</button>'}<button class="btn" onclick="surprises(EV,${gagne ? DEFI : 'null'})">Continuer</button>`);
-  EV = ev;
+    `${EV.length ? '' : '<button class="btn sec" onclick="defi(1)">Encore un !</button>'}<button class="btn" onclick="surprises(EV,${gagne ? DEFI : 'null'})">Continuer</button>`);
   bip([523, 659, 784, 1047, 784, 1047, 1319]); lance(590, 420, 70); lance(590, 400, 12, 'etoile');
-  if (h.id) setTimeout(() => cri(h.id, h.st), 900);
+  setTimeout(() => criAmi(h), 900);
 }
 
 /* ---------- Le coffre des doublons ---------- */
-const PRIX = 5;
-function doublons() {
-  const vus = new Set();
-  let n = 0;
-  for (const b of S.boosters) { n += b.d ?? b.c.filter(k => vus.has(k)).length; b.c.forEach(k => vus.add(k)); }
-  return n - PRIX * S.troc.length;
-}
+const doublons = () => S.boosters.reduce((n, b) => n + b.d, 0) - PRIX * S.troc.length;
 // Huit cartes qui manquent, les mêmes jusqu'au prochain échange
 function etalage() {
   const eu = eues(), h = k => [...k + S.troc.length].reduce((s, c) => Math.imul(s ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261);
   const l = CARTES.filter(k => !eu.has(k.id) && !k.ultra && (!k.pref || PREF[k.id])).sort((a, b) => h(a.id) - h(b.id)), pref = l.filter(k => k.pref).slice(0, 4);
   return [...pref, ...l.filter(k => !k.pref).slice(0, 8 - pref.length)];
 }
-let choixTroc = '';
 function coffre(id = '') {
   const n = doublons(), l = etalage(), ok = n >= PRIX;
-  choixTroc = l.some(k => k.id === id) ? id : '';
+  const pris = l.some(k => k.id === id) ? id : '';
   rayons('#2F4468', '#3D587E', titre('Le coffre des doublons', !l.length ? 'Tu as toutes les cartes que Pincette pouvait te proposer !' : ok ? `Tu as ${n} doublons. Pour ${PRIX}, Pincette te laisse choisir une carte.` : `Tu as ${n} doublon${s_(n)}. Encore ${PRIX - n}, et tu pourras choisir une de ces cartes.`),
-    `<div class="col" style="gap:18px">${[l.slice(0, 4), l.slice(4)].map(r => `<div class="etal">${r.map(k => `<button class="${choixTroc === k.id ? 'pris' : ''}" aria-pressed="${choixTroc === k.id}" aria-label="${k.nom}" onclick="coffre('${k.id}');bip([659])">${carteDe(k.id, large(k.id) ? 112 : 152)}</button>`).join('')}</div>`).join('')}</div>`,
-    `<button class="btn sec" onclick="album()">Retour à l’album</button>${ok && l.length ? `<button class="btn" ${choixTroc ? '' : 'disabled'} onclick="troque(choixTroc)">${choixTroc ? 'Je prends celle-là !' : 'Touche une carte'}</button>` : choixTroc ? `<button class="btn sec" onclick="zoom(choixTroc)">Voir en grand</button>` : ''}`);
+    `<div class="col" style="gap:18px">${[l.slice(0, 4), l.slice(4)].map(r => `<div class="etal">${r.map(k => `<button aria-pressed="${pris === k.id}" aria-label="${k.nom}" onclick="coffre('${k.id}');bip([659])">${carteDe(k.id, large(k.id) ? 112 : 152)}</button>`).join('')}</div>`).join('')}</div>`,
+    `<button class="btn sec" onclick="album()">Retour à l’album</button>${ok && l.length ? `<button class="btn" ${pris ? '' : 'disabled'} onclick="troque('${pris}')">${pris ? 'Je prends celle-là !' : 'Touche une carte'}</button>` : pris ? `<button class="btn sec" onclick="zoom('${pris}')">Voir en grand</button>` : ''}`);
 }
 function troque(id) {
   if (doublons() < PRIX || eues().has(id)) return coffre();

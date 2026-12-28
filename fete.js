@@ -84,7 +84,7 @@ function scene() {
   const moi = T = { p: [], troupe: [], c: 0, boucle: null, sons: [] }, ox = (c.width - 1180) / 2, oy = (c.height - 820) / 2;
   let t0 = performance.now();
   requestAnimationFrame(function f(t) {
-    if (!c.isConnected) { moi.sons.forEach(o => { try { o.stop(); } catch {} }); return; }
+    if (!c.isConnected) { moi.sons.forEach(o => { try { o.stop(); } catch {} }); moi.fin?.(); if (T === moi) T = null; return; }
     const dt = Math.min(.04, Math.max(0, t - t0) / 1000);
     t0 = t;
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height);
@@ -106,14 +106,11 @@ function scene() {
 }
 
 /* Sons */
-function note(f, quand = 0, dur = .25, vol = .12, vers = 0, onde = 'triangle') {
+function note(f, quand = 0, dur = .25, vol = .12, vers = 0, onde) {
   try {
     audio();
-    const o = son.createOscillator(), g = son.createGain(), t = son.currentTime + quand;
-    o.type = onde; o.frequency.setValueAtTime(f, t);
-    if (vers) o.frequency.exponentialRampToValueAtTime(vers, t + dur);
-    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
-    o.connect(g).connect(sortie); o.start(t); o.stop(t + dur + .02);
+    if (S.muet) return;
+    const o = ton(f, son.currentTime + quand, dur, vol, onde, vers);
     T?.sons.push(o);
   } catch {}
 }

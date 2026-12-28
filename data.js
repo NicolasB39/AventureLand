@@ -87,21 +87,58 @@ const AMI = {
   ]
 };
 
+// Ce que le compagnon fait et raconte dans sa cabine
+const VIE = {
+  reveil: ['Hmm… ? Encore cinq minutes.', 'Je ne dormais pas. Je surveillais l’intérieur de mes paupières.', 'C’est déjà demain ?', 'Chut… je rêvais que je volais.'],
+  matin: ['Bonjour ! J’ai rêvé qu’on avait un trésor grand comme un canapé.', 'Déjà debout ? Attends, je mets mes pattes dans le bon ordre.', 'Le soleil et moi, on vient de se lever. Lui, il est moins décoiffé.'],
+  soir: ['Regarde par le hublot. Le ciel a mis ses plus belles couleurs.', 'Bientôt l’heure des étoiles. Je connais presque leurs noms.'],
+  etire: ['Iiiiiih… ça fait du bien.', 'Je m’étire. Je grandis de trois millimètres. Je rétrécis. Zut.', 'Étirement du matin, du midi et de quand j’ai envie.'],
+  mange: ['Miam. C’est l’heure du goûter. C’est toujours l’heure du goûter.', 'J’en ai gardé un bout pour toi. Ah non, il est tombé dans ma bouche.', 'Pincette voulait goûter. J’ai mangé plus vite.'],
+  balle: ['Pincette ! À toi ! Et on ne pince pas la balle !', 'Il a déjà crevé trois balles cette semaine.', 'Pincette triche. Il a dix pattes.'],
+  regarde: ['Tu as entendu ? Moi non plus.', 'J’ai vu passer une baleine. Ou un gros nuage.', 'Quand je regarde par là, c’est que je réfléchis.', 'La, la, la… Ah, tu écoutais ?'],
+  apres: { acier: 'J’ai encore envie de crier « Touché ! ».', air: 'Depuis, je tourne même en dormant.', eau: 'J’ai encore de l’eau dans les oreilles.', plante: 'J’ai ramené un caillou. Il s’appelle Bernard.', feu: 'Mes pattes courent encore toutes seules.', foudre: 'Boing. Pardon, ça m’a échappé.', roche: 'J’ai encore du vent dans la figure.', lune: 'Je suis souple comme une nouille.' }
+};
+
+// Défis : points gagnés, et combien par jour en donnent
+const DEFI = 5, DEFIS_JOUR = 3;
+// Étapes : c = compter (nombre, secondes chacune), d = durée, v = vagues, s = statues ; puis le mouvement du compagnon
+const DEFIS = [
+  { type: 'acier', nom: 'Vingt fentes d’or', mot: 'Avec une épée imaginaire. Une vraie, c’est trop facile.', et: [['d', 'En garde ! Avance et recule', 20, 0, 'marche'], ['c', 'Fente, jambe droite devant', 10, 2.6, 'fente'], ['c', 'Fente, jambe gauche devant', 10, 2.6, 'fente'], ['d', 'Salue ton public', 8, 0, 'esquive']] },
+  { type: 'acier', nom: 'Le duel invisible', mot: 'Ton adversaire est là. Il est juste très discret.', et: [['c', 'Parade à droite, parade à gauche', 12, 1.8, 'penche'], ['c', 'Baisse-toi, il attaque !', 8, 2.8, 'esquive'], ['c', 'Bras tendu, touche !', 10, 2.4, 'fente'], ['d', 'Danse de la victoire', 15, 0, 'danse']] },
+  { type: 'air', nom: 'La danse des statues', mot: 'Danse ! Et quand la musique s’arrête, plus un poil ne bouge.', et: [['s', 'Danse !', 95, 0, 'danse']] },
+  { type: 'air', nom: 'Le grand ballet', mot: 'Le public retient son souffle. Surtout Pincette, il dort.', et: [['c', 'Un tour sur toi-même, tout doux', 6, 4, 'tourne'], ['d', 'Sur la pointe des pieds, bras en couronne', 20, 0, 'grandit'], ['c', 'Grand saut de biche', 8, 2.8, 'bond'], ['d', 'Invente ton plus beau pas', 25, 0, 'danse']] },
+  { type: 'eau', nom: 'Saute les vagues', mot: 'La mer arrive. Saute quand la vague est à tes pieds !', et: [['v', 'Saute !', 12, 3, 'bond'], ['d', 'Nage avec les bras', 18, 0, 'nage'], ['v', 'Elles accélèrent !', 14, 2.3, 'bond']] },
+  { type: 'eau', nom: 'Le poulpe pressé', mot: 'Imagine huit bras. Voilà. Maintenant, range-les.', et: [['d', 'Remue les bras comme un poulpe', 20, 0, 'vague'], ['c', 'Plonge sous le bateau : accroupis-toi', 8, 3, 'esquive'], ['d', 'Marche en crabe, à droite et à gauche', 25, 0, 'marche'], ['v', 'Saute les vagues !', 10, 2.8, 'bond']] },
+  { type: 'plante', nom: 'La grande jungle', mot: 'Attention aux racines. Et aux lianes. Et à la table basse.', et: [['d', 'Marche, genoux très hauts', 25, 0, 'marche'], ['c', 'Enjambe une grosse racine', 10, 2.4, 'bond'], ['c', 'Attrape un fruit, tout là-haut', 12, 2, 'grandit'], ['d', 'Marche comme un ours, à quatre pattes', 20, 0, 'marche']] },
+  { type: 'plante', nom: 'L’arbre et le vent', mot: 'Un arbre, ça ne tombe pas. En principe.', et: [['d', 'En équilibre sur un pied', 20, 0, 'tangue'], ['d', 'Sur l’autre pied', 20, 0, 'tangue'], ['c', 'Le vent souffle : penche-toi', 12, 2.4, 'penche'], ['c', 'Une graine pousse : accroupie, puis grandis', 6, 4, 'grandit']] },
+  { type: 'feu', nom: 'Le sol est en lave', mot: 'Ne touche plus le sol ! Enfin… le moins possible.', et: [['d', 'Cours sur place, vite !', 15, 0, 'court'], ['c', 'Saute de pierre en pierre', 12, 2, 'bond'], ['d', 'Souffle sur les flammes, doucement', 12, 0, 'repos'], ['d', 'Cours encore !', 15, 0, 'court'], ['c', 'Tape dans tes mains, tout en haut', 12, 1.8, 'grandit']] },
+  { type: 'feu', nom: 'La cuisine du dragon', mot: 'Recette du jour : une soupe d’étoiles. Mets ton tablier.', et: [['d', 'Remue la marmite géante, à deux bras', 20, 0, 'vague'], ['c', 'Lance la crêpe, et saute !', 10, 2.6, 'bond'], ['c', 'Ramasse les patates par terre', 8, 3, 'esquive'], ['d', 'Danse pour que ça cuise', 20, 0, 'danse']] },
+  { type: 'foudre', nom: 'Tout en ressorts', mot: 'Boing. C’est tout ce qu’il faut savoir.', et: [['c', 'Petits bonds', 16, 1.2, 'bond'], ['c', 'Accroupis-toi, puis saute en étoile', 8, 3.4, 'bond'], ['d', 'Secoue tout : mains, jambes, tête', 15, 0, 'charge2'], ['c', 'Saute à cloche-pied', 12, 1.6, 'bond']] },
+  { type: 'foudre', nom: 'Les éclairs', mot: 'Plus rapide que la foudre ? On va voir ça.', et: [['d', 'Cours sur place', 15, 0, 'court'], ['c', 'Touche le sol, puis le ciel', 10, 2.8, 'grandit'], ['d', 'Cours, encore plus vite', 15, 0, 'court'], ['c', 'Saute par-dessus l’éclair', 12, 2, 'bond']] },
+  { type: 'roche', nom: 'La course de bolides', mot: 'Attache ta ceinture. Tu n’en as pas ? Fais semblant.', et: [['d', 'Cours en tenant le volant', 18, 0, 'court'], ['c', 'Virage ! Penche à droite, puis à gauche', 12, 2, 'penche'], ['c', 'Saute la bosse', 8, 2.4, 'bond'], ['d', 'Dernière ligne droite : à fond !', 15, 0, 'court']] },
+  { type: 'roche', nom: 'Le sommet', mot: 'La vue est magnifique, là-haut. Il paraît.', et: [['d', 'Grimpe : lève les bras et les genoux', 25, 0, 'marche'], ['c', 'Enjambe un rocher', 10, 2.6, 'bond'], ['d', 'Assise contre un mur, sans chaise', 15, 0, 'charge2'], ['c', 'Plante ton drapeau, tout en haut !', 8, 2.6, 'grandit']] },
+  { type: 'lune', nom: 'Le réveil du chat', mot: 'Tout doux. Les étoiles dorment encore.', et: [['c', 'À quatre pattes : dos rond, puis dos creux', 6, 5, 'esquive'], ['c', 'Attrape une étoile, bien haut', 8, 3.4, 'grandit'], ['d', 'Touche tes pieds, sans forcer', 18, 0, 'esquive2'], ['c', 'Respire très lentement', 4, 6, 'grandit']] },
+  { type: 'lune', nom: 'La marche des étoiles', mot: 'Sur la Lune, on marche au ralenti. C’est la règle.', et: [['d', 'Marche au ralenti, comme une astronaute', 25, 0, 'marche2'], ['c', 'Grand pas de géante', 8, 3.4, 'fente'], ['d', 'En équilibre, comme la Lune', 18, 0, 'tangue'], ['d', 'Sur l’autre pied', 18, 0, 'tangue'], ['c', 'Respire très lentement', 3, 6, 'grandit']] }
+];
+// Doublons contre une carte au choix
+const PRIX = 5;
+
 const EVOLUTIONS = [0, 120, 300];
 
 // Grades : [nombre de chapitres ouverts, nom]
 const GRADES = [[1, 'Moussaillonne'], [2, 'Exploratrice'], [3, 'Navigatrice'], [4, 'Capitaine'], [7, 'Gardienne'], [13, 'Grande Gardienne'], [19, 'Légende des îles']];
 
 // n : nuages quand l’île est verrouillée, b : place du bateau
+// sol : où marchent ses créatures (x, sol, distance) ; fond : décor des défis
 const ILES = [
-  { nom: 'Île Fleuret', b: [64, 566], type: 'acier', x: 174, y: 472, gardien: 'Sire Rouille', img: 'rouille' },
-  { nom: 'Île Tourbillon', b: [610, 300], type: 'air', x: 423, y: 313, gardien: 'Maestro Bourrasque', img: 'g_bourrasque' },
-  { nom: 'Île Lagon', b: [800, 466], type: 'eau', x: 629, y: 477, gardien: 'Comtesse Hippolyte', img: 'g_hippolyte' },
-  { nom: 'Île Racine', b: [196, 640], type: 'plante', x: 395, y: 645, gardien: 'Papi Racine', img: 'g_racine' },
-  { nom: 'Île Ressort', b: [520, 654], type: 'foudre', x: 708, y: 740, gardien: 'Professeure Kangowatt', img: 'g_kangowatt' },
-  { nom: 'Île Rocaille', b: [796, 492], type: 'roche', x: 999, y: 589, gardien: 'Baron Granit', img: 'g_granit' },
-  { nom: 'Île Braise', b: [672, 306], type: 'feu', x: 820, y: 353, gardien: 'Cheffe Flambine', img: 'g_flambine' },
-  { nom: 'Île Dodo', b: [1000, 330], type: 'lune', x: 1065, y: 252, gardien: 'Pincette', img: 'pincette' }
+  { nom: 'Île Fleuret', b: [64, 566], type: 'acier', sol: [175, 462, 52], fond: 'fleuret', x: 174, y: 472, gardien: 'Sire Rouille', img: 'rouille' },
+  { nom: 'Île Tourbillon', b: [610, 300], type: 'air', sol: [411, 303, 46], fond: 'tourbillon', x: 423, y: 313, gardien: 'Maestro Bourrasque', img: 'g_bourrasque' },
+  { nom: 'Île Lagon', b: [800, 466], type: 'eau', sol: [566, 468, 30], fond: 'plage', x: 629, y: 477, gardien: 'Comtesse Hippolyte', img: 'g_hippolyte' },
+  { nom: 'Île Racine', b: [196, 640], type: 'plante', sol: [390, 634, 60], fond: 'foret', x: 395, y: 645, gardien: 'Papi Racine', img: 'g_racine' },
+  { nom: 'Île Ressort', b: [520, 654], type: 'foudre', sol: [714, 640, 52], fond: 'orage', x: 708, y: 648, gardien: 'Professeure Kangowatt', img: 'g_kangowatt' },
+  { nom: 'Île Rocaille', b: [796, 492], type: 'roche', sol: [985, 580, 46], fond: 'roche', x: 999, y: 589, gardien: 'Baron Granit', img: 'g_granit' },
+  { nom: 'Île Braise', b: [672, 306], type: 'feu', sol: [818, 343, 46], fond: 'volcan', x: 820, y: 353, gardien: 'Cheffe Flambine', img: 'g_flambine' },
+  { nom: 'Île Dodo', b: [1000, 330], type: 'lune', sol: [1062, 246, 34], fond: 'nuit', x: 1065, y: 252, gardien: 'Pincette', img: 'pincette' }
 ];
 
 const PINCETTE = [
