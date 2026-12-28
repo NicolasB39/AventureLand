@@ -3,15 +3,17 @@ const TYPES = {
   feu: 'Feu', foudre: 'Foudre', roche: 'Roche', lune: 'Lune'
 };
 
+// Points gagnés par minute selon l'effort de l'activité (1, 2 ou 3 éclairs)
+const EFFORT = [0, .7, 1, 1.3];
 const ACTIVITES = [
-  { nom: 'Escrime', de: 'de l’escrime', type: 'acier', mot: 'Touché ! Non, pas moi. Range ça tout de suite.' },
-  { nom: 'Danse', de: 'de la danse', type: 'air', mot: 'Moi, j’ai le tournis rien qu’à marcher de côté.' },
-  { nom: 'Piscine', de: 'de la piscine', type: 'eau', mot: 'Enfin quelqu’un qui sent plus le chlore que moi la vase.' },
-  { nom: 'Marche', de: 'de la marche', type: 'plante', mot: 'Tout droit ? Quelle drôle d’idée. Essaie sur le côté.' },
-  { nom: 'Course, jeux', de: 'de la course', type: 'feu', mot: 'Tu courais après quoi ? Ça avait l’air urgent.' },
-  { nom: 'Trampoline', de: 'du trampoline', type: 'foudre', mot: 'Tu montes, tu descends, tu remontes. Décide-toi !' },
-  { nom: 'Vélo, roller', de: 'du vélo ou du roller', type: 'roche', mot: 'Des roues ? Tricheuse. J’ai dix pattes et zéro roue.' },
-  { nom: 'Étirements', de: 'des étirements', type: 'lune', mot: 'Toucher ses pieds, facile. Moi, il faut que j’en touche dix.' }
+  { nom: 'Escrime', effort: 3, de: 'de l’escrime', type: 'acier', mot: 'Touché ! Non, pas moi. Range ça tout de suite.' },
+  { nom: 'Danse', effort: 2, de: 'de la danse', type: 'air', mot: 'Moi, j’ai le tournis rien qu’à marcher de côté.' },
+  { nom: 'Piscine', effort: 2, de: 'de la piscine', type: 'eau', mot: 'Enfin quelqu’un qui sent plus le chlore que moi la vase.' },
+  { nom: 'Marche', effort: 1, de: 'de la marche', type: 'plante', mot: 'Tout droit ? Quelle drôle d’idée. Essaie sur le côté.' },
+  { nom: 'Course, jeux', effort: 3, de: 'de la course', type: 'feu', mot: 'Tu courais après quoi ? Ça avait l’air urgent.' },
+  { nom: 'Trampoline', effort: 2, de: 'du trampoline', type: 'foudre', mot: 'Tu montes, tu descends, tu remontes. Décide-toi !' },
+  { nom: 'Vélo, roller', effort: 2, de: 'du vélo ou du roller', type: 'roche', mot: 'Des roues ? Tricheuse. J’ai dix pattes et zéro roue.' },
+  { nom: 'Étirements', effort: 1, de: 'des étirements', type: 'lune', mot: 'Toucher ses pieds, facile. Moi, il faut que j’en touche dix.' }
 ];
 
 // besoin : énergie du type nécessaire pour attirer la créature

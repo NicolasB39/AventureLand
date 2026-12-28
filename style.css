@@ -107,6 +107,7 @@ button:disabled { cursor: default; }
 .onglets { display: flex; gap: 8px; }
 .onglets button { flex: 1; height: 72px; padding-top: 5px; border-radius: 16px; background: #FFFFFF26; color: #fff; font: 800 14px Nunito, sans-serif; }
 .onglets img { display: block; margin: auto; } .onglets [aria-pressed=true] { background: var(--j); color: var(--k); outline: 3px solid var(--k); }
+.ecl { display: flex; gap: 2px; }
 .btn.large { height: 56px; align-self: stretch; padding: 4px 0 0; font-size: 20px; background: var(--j); }
 .ct img[src*=v_clown], .mini img[src*=v_clown] { transform: translateY(-38%) scale(2.2); } .ct img[src*=v_monocle], .mini img[src*=v_monocle], .ct img[src*=v_moustache], .mini img[src*=v_moustache] { transform: translateY(-10%) scale(1.5); }
 .onglets img[src*=h_] { transform: scale(1.4) translateY(-14%); }

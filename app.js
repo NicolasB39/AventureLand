@@ -22,6 +22,8 @@ function sauver() {
   if (GH.cle) clearTimeout(sauver.t), sauver.t = setTimeout(ghEnvoyer, 3000);
 }
 
+const gagne = (a, m) => Math.round(m * EFFORT[ACTIVITES[a].effort]);
+
 /* ---------- Calculs : tout se déduit du journal ---------- */
 function calcul(log = S.log) {
   const parJour = {}, parType = {}, xp = {};
@@ -30,7 +32,7 @@ function calcul(log = S.log) {
   for (const e of log) {
     for (const [id, t] of nees) if (t < e.id) xp[id] ??= 0;
     const type = ACTIVITES[e.a].type;
-    const pts = Math.max(0, Math.min(e.m, (e.x || S.max) - (parJour[e.j] || 0)));
+    const pts = Math.max(0, Math.min(gagne(e.a, e.m), (e.x || S.max) - (parJour[e.j] || 0)));
     parJour[e.j] = (parJour[e.j] || 0) + pts;
     parType[type] = (parType[type] || 0) + pts;
     total += pts;
@@ -222,11 +224,12 @@ function carte(bulle) {
 
 /* ---------- Déclarer ---------- */
 let D;
+const eclairs = n => `<span class="ecl" role="img" aria-label="Effort ${n} sur 3">${[1, 2, 3].map(k => `<svg width="19" height="22" viewBox="0 0 18 22"><path d="M11.500 1L2 12.500h5L5 21 16 8.500h-5.500Z" fill="${k > n ? '#fff' : '#FFC93C'}" stroke="#1B2145" stroke-width="1.3" stroke-linejoin="round" opacity="${k > n ? .3 : 1}"/></svg>`).join('')}</span>`;
 const VISAGES = [['Super', '#FFC93C', 'M17 20v2M33 20v2', 'M14 29Q25 42 36 29'], ['Bien', '#9BE0A8', 'M17 20v2M33 20v2', 'M16 32Q25 37 34 32'], ['Fatiguée', '#C8B6F5', 'M14 22h7M29 22h7', 'M18 34Q25 31 32 34']];
 function choisir(k, v) { D[k] = v; declarer(); }
 function declarer() {
   const C = calcul(), j = jour(-D.hier);
-  const pts = Math.max(0, Math.min(D.m, S.max - (C.parJour[j] || 0)));
+  const max = D.a < 0 ? 0 : gagne(D.a, D.m), pts = Math.max(0, Math.min(max, S.max - (C.parJour[j] || 0)));
   const avant = C.total % S.pas, apres = avant + pts, ok = D.a >= 0 && D.m && D.r >= 0;
   const but = C.ouverts >= CHAPITRES.length ? 'Ton énergie nourrit tes créatures' : apres >= S.pas ? `Le chapitre ${C.ouverts + 1} va s’ouvrir !` : `Encore ${S.pas - apres} point${s_(S.pas - apres)} avant le chapitre ${C.ouverts + 1}`;
   const mot = D.r === 2 ? 'Fatiguée ? Repose-toi bien. Même les crabes font la sieste. Surtout les crabes.' : D.a < 0 ? 'Alors, raconte. Je fais semblant de m’intéresser.' : ACTIVITES[D.a].mot;
@@ -235,13 +238,13 @@ function declarer() {
   <div class="col" style="width:370px;padding:32px;background:var(--j);border-right:5px solid var(--k);gap:20px">
     ${retour()}
     <div><div class="f" style="font-size:112px;line-height:.9">+${pts}</div><div class="f" style="font-size:28px">points d’énergie</div></div>
-    <div class="col" style="gap:8px"><div class="jauge" style="height:30px;background:#fff"><i style="width:${Math.min(100, 100 * apres / S.pas)}%;background:#FF5A4E"></i></div><span>${but}</span>${D.m > pts ? '<span>Tu as fait le plein pour cette journée !</span>' : ''}</div>
+    <div class="col" style="gap:8px"><div class="jauge" style="height:30px;background:#fff"><i style="width:${Math.min(100, 100 * apres / S.pas)}%;background:#FF5A4E"></i></div><span>${but}</span>${max > pts ? '<span>Tu as fait le plein pour cette journée !</span>' : ''}</div>
     <div style="margin-top:auto"><div class="bulle" style="font-size:19px">${mot}</div>${img('pincette', 190)}</div>
   </div>
   <div class="col" style="flex:1;padding:34px 44px 44px;justify-content:space-between">
     <div class="row" style="justify-content:space-between"><h1 style="font-size:38px">Qu’est-ce que tu as fait ?</h1><div class="seg">${['Aujourd’hui', 'Hier'].map((x, i) => `<button aria-pressed="${D.hier === i}" onclick="choisir('hier',${i})">${x}</button>`).join('')}</div></div>
-    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px">${ACTIVITES.map((x, i) => t('a', i, `<span class="col" style="align-items:center;gap:8px">${img('t_' + x.type, 62)}${x.nom}</span>`, 'height:130px')).join('')}</div>
-    <div class="col" style="gap:12px"><h2>Pendant combien de temps ?</h2><div class="row" style="gap:10px">${[10, 20, 30, 45, 60, 90].map(m => t('m', m, m === 60 ? '1 h' : m === 90 ? '1 h 30' : m + ' min', 'flex:1;height:60px')).join('')}</div></div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px">${ACTIVITES.map((x, i) => t('a', i, `<span class="col" style="align-items:center;gap:8px">${img('t_' + x.type, 54)}${x.nom}${eclairs(x.effort)}</span>`, 'height:136px')).join('')}</div>
+    <div class="col" style="gap:12px"><div class="row" style="justify-content:space-between"><h2>Pendant combien de temps ?</h2><span class="row" style="gap:8px;font-size:17px">Plus d’éclairs, plus de points !</span></div><div class="row" style="gap:10px">${[10, 20, 30, 45, 60, 90].map(m => t('m', m, m === 60 ? '1 h' : m === 90 ? '1 h 30' : m + ' min', 'flex:1;height:60px')).join('')}</div></div>
     <div class="row" style="justify-content:space-between;align-items:flex-end"><div class="col" style="gap:12px"><h2>Et tu te sens…</h2><div class="row" style="gap:12px">${VISAGES.map((v, i) => t('r', i, `<span class="col" style="align-items:center;gap:5px;font-size:17px"><svg width="50" height="50" viewBox="0 0 50 50" stroke="#1B2145" stroke-width="3.5" stroke-linecap="round"><circle cx="25" cy="25" r="22" fill="${v[1]}"/><path d="${v[2]}" stroke-width="4.5"/><path d="${v[3]}" fill="none"/></svg>${v[0]}</span>`, 'width:112px;height:104px')).join('')}</div></div>
     <button class="btn" style="width:290px;height:82px;font-size:32px" ${ok ? '' : 'disabled'} onclick="valider()">C’est fait !</button></div>
   </div></div>`);
