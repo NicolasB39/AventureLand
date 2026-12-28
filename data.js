@@ -27,8 +27,47 @@ const CREATURES = [
   { id: 'casserolin', type: 'acier', besoin: 150, noms: ['Casserolin', 'Marmitor', 'Chaudronix'], txt: 'Bout de colère au moindre courant d’air. Puis refroidit.' },
   { id: 'plumeau', type: 'air', besoin: 150, noms: ['Plumeau', 'Plumage', 'Plumajesté'], txt: 'Se croit très élégant. Éternue à chaque pirouette.' },
   { id: 'poulpito', type: 'eau', besoin: 150, noms: ['Poulpito', 'Poulpeto', 'Poulpissimo'], txt: 'Fait des câlins à huit bras. Prévois du temps.' },
-  { id: 'cactounet', type: 'plante', besoin: 150, noms: ['Cactounet', 'Cactouffe', 'Cactempereur'], txt: 'Voudrait un câlin. Personne ne se propose.' }
+  { id: 'cactounet', type: 'plante', besoin: 150, noms: ['Cactounet', 'Cactouffe', 'Cactempereur'], txt: 'Voudrait un câlin. Personne ne se propose.' },
+  { id: 'pimentin', type: 'feu', oeuf: 1, noms: ['Pimentin', 'Pimentor', 'Pimentissime'], txt: 'Jure qu’il ne pique pas. Tout le monde pleure.' },
+  { id: 'ampoulot', type: 'foudre', oeuf: 1, noms: ['Ampoulot', 'Lampistor', 'Eurêkator'], txt: 'A une idée géniale par seconde. Souvent la même.' },
+  { id: 'foncargot', type: 'roche', oeuf: 1, noms: ['Fonçargot', 'Turbogot', 'Supersonigot'], txt: 'L’escargot le plus rapide du monde. D’après lui.' },
+  { id: 'chouettoile', type: 'lune', oeuf: 1, noms: ['Chouettoile', 'Chouettastre', 'Chouettissime'], txt: 'Connaît toutes les étoiles par leur prénom. Surtout Gérard.' }
 ];
+
+// Énergie pour faire éclore un œuf
+const OEUF = 100;
+
+// Garde-robe : h = tête, v = visage, d = dos (préfixe des images)
+const OBJETS = {
+  h_pirate: 'Chapeau de pirate', h_sorciere: 'Chapeau de sorcière', h_bonnet: 'Bonnet à pompon', h_fleurs: 'Couronne de fleurs', h_viking: 'Casque viking', h_chef: 'Toque de chef', h_fete: 'Chapeau de fête',
+  v_soleil: 'Lunettes de star', v_coeurs: 'Lunettes cœurs', v_heros: 'Masque de héros', v_monocle: 'Monocle chic', v_moustache: 'Moustache', v_clown: 'Nez de clown', v_plongee: 'Masque et tuba',
+  d_cape: 'Cape rouge', d_nuit: 'Cape de nuit', d_fee: 'Ailes de fée', d_dragon: 'Ailes de dragon', d_ballons: 'Ballons', d_fusee: 'Sac fusée'
+};
+
+// Où poser les objets : tête, yeux, dos (x, y, taille)
+const POSE = {
+  piquoti: [120, 92, 1, 120, 140, 1, 120, 140, 1], valsouris: [120, 80, .8, 120, 112, .9, 120, 140, .95], plouffon: [120, 78, .8, 120, 136, 1, 120, 140, 1], mousseron: [120, 50, .85, 120, 156, .82, 120, 150, .95],
+  braisette: [108, 74, .85, 108, 122, .96, 108, 140, 1], boingrelot: [120, 54, .9, 120, 72, 1.6, 120, 140, 1.1], rocaillou: [188, 130, .62, 188, 152, .64, 112, 130, 1.15], dodolune: [165, 102, .8, 165, 144, .79, 165, 150, .85],
+  casserolin: [120, 74, .85, 122, 138, .96, 120, 140, 1], plumeau: [120, 84, .85, 120, 126, .93, 120, 140, 1], poulpito: [120, 56, .9, 120, 116, 1, 120, 120, 1], cactounet: [120, 60, .8, 120, 116, .82, 120, 140, .9],
+  pimentin: [120, 72, .95, 122, 126, .96, 120, 130, 1], ampoulot: [120, 48, .9, 120, 110, 1.03, 120, 120, 1], foncargot: [188, 112, .62, 188, 140, .57, 110, 130, 1.15], chouettoile: [120, 74, .95, 120, 118, 1, 120, 140, 1.05]
+};
+
+const AMI = {
+  salut: ['Ah, te voilà !', 'Je t’attendais. J’ai même compté jusqu’à douze.', 'On part à l’aventure ? Ou on mange d’abord ?', 'Pincette a encore râlé. C’était très beau.', 'J’ai rangé la cabine. Enfin, j’ai regardé la cabine.'],
+  poke: ['Hé !', 'Bouh ! Raté, c’est toi qui m’as fait peur.', 'Oui ? C’est pour quoi ?', 'Encore !', 'Tu as les mains froides.', 'Tape m’en cinq !', 'Je suis en réunion. Non, je blague.'],
+  chatouille: ['Hihihi ! Arrête ! Non, continue !', 'Pas sous les bras ! D’ailleurs, j’ai des bras ?', 'Ha ha ha ! Je vais… hihi… me fâcher !', 'Au secours ! Hihihi !'],
+  danse: ['Regarde ce pas ! Je viens de l’inventer.', 'Et tourne, et tourne… oups, le mur.', 'Cette danse s’appelle « le pied qui gratte ».', 'Pincette dit que je danse mal. Il est jaloux.'],
+  boude: ['Hmpf. Là, je boude.', 'Je ne te parle plus. Pendant au moins trois secondes.', 'Trop de chatouilles. Je boude.'],
+  pardon: ['Bon. Je te pardonne. Parce que c’est toi.', 'J’ai fini de bouder. C’est fatigant.', 'Ça va mieux. On fait quoi ?'],
+  habit: ['Trop la classe.', 'Miroir, mon beau miroir… waouh.', 'Je ne l’enlèverai plus jamais.', 'Pincette va être vert. Lui qui est rouge.', 'C’est fait pour moi !'],
+  blague: [
+    ['Que fait une fraise sur un cheval ?', 'Tagada, tagada !'], ['Quel est le comble pour un électricien ?', 'Ne pas être au courant !'], ['Que dit un citron qui braque une banque ?', '« Pas un zeste ! »'],
+    ['Pourquoi les poissons détestent l’ordinateur ?', 'À cause du net !'], ['Comment appelle-t-on un chat tombé dans la peinture à Noël ?', 'Un chat-peint de Noël !'], ['Que dit une imprimante dans l’eau ?', '« J’ai papier ! »'],
+    ['Pourquoi les plongeurs plongent en arrière ?', 'Parce qu’en avant, ils tomberaient dans le bateau !'], ['Quel est le sport préféré des insectes ?', 'Le cricket !'], ['Qu’est-ce qui est jaune et qui attend ?', 'Jonathan !'],
+    ['Qu’est-ce qu’un canif ?', 'Un petit fien !'], ['Que dit un escargot sur le dos d’une tortue ?', '« Youhouuu ! »'], ['Que fait un squelette dans un placard ?', 'Il a gagné à cache-cache !'],
+    ['Que dit le zéro au huit ?', '« Jolie, ta ceinture ! »'], ['Quel fruit les poissons n’aiment pas ?', 'La pêche !'], ['Quel animal se branche sur un ordinateur ?', 'Le porc USB !']
+  ]
+};
 
 const EVOLUTIONS = [0, 120, 300];
 
@@ -53,6 +92,9 @@ const PINCETTE = [
   'Tu m’as manqué. Je plaisante. Un peu. Non. Si.',
   'Aujourd’hui, j’ai compté les vagues. Il en manque une.',
   'Je préparais une surprise pour toi. Je l’ai mangée.',
+  'Cet œuf me regarde bizarrement. Je n’aime pas qu’on me fixe.',
+  'Ton compagnon m’a chatouillé. MOI. Un crabe REDOUTABLE.',
+  'Une moustache irait très bien à ton compagnon. À moi aussi, d’ailleurs.',
   'Ne le dis à personne, mais j’aime bien voyager avec toi.',
   'J’ai voulu applaudir. Avec des pinces, c’est surtout bruyant.',
   'Un jour, j’ai marché tout droit. Quelle horreur.',

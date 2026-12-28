@@ -9,7 +9,7 @@ const s_ = n => n > 1 ? 's' : '';
 
 /* ---------- Sauvegarde ---------- */
 const CLE = 'gardiens8iles';
-const VIDE = { nom: '', av: 1, code: '', log: [], lus: [], duels: [], remis: [], ami: '', max: 90, pas: 150, cadeau: 'Un paquet de cartes Pokémon', maj: 0 };
+const VIDE = { nom: '', av: 1, code: '', log: [], lus: [], duels: [], remis: [], ami: '', oeufs: [], brille: [], objets: [], tenue: {}, max: 90, pas: 150, cadeau: 'Un paquet de cartes Pokémon', maj: 0 };
 const neuf = () => structuredClone(VIDE);
 let S = neuf(), GH = { depot: '', cle: '', etat: '' };
 try {
@@ -27,6 +27,7 @@ function calcul(log = S.log) {
   const parJour = {}, parType = {}, xp = {};
   let total = 0;
   for (const e of log) {
+    for (const o of S.oeufs) if (!o.b && o.t < e.id) xp[o.id] ??= 0;
     const type = ACTIVITES[e.a].type;
     const pts = Math.max(0, Math.min(e.m, (e.x || S.max) - (parJour[e.j] || 0)));
     parJour[e.j] = (parJour[e.j] || 0) + pts;
@@ -34,13 +35,28 @@ function calcul(log = S.log) {
     total += pts;
     for (const c of CREATURES) {
       if (c.id in xp) xp[c.id] += c.type === type ? pts : c.id === e.ami ? Math.floor(pts / 2) : 0;
-      else if (c.type === type && parType[type] >= c.besoin) xp[c.id] = 0;
+      else if (!c.oeuf && c.type === type && parType[type] >= c.besoin) xp[c.id] = 0;
     }
   }
+  for (const o of S.oeufs) if (!o.b) xp[o.id] ??= 0;
   return { parJour, total, xp, ouverts: 1 + Math.floor(total / S.pas) };
 }
 const stade = x => EVOLUTIONS.filter(e => x >= e).length;
 const creature = id => CREATURES.find(c => c.id === id);
+const im = (id, st) => id + st + (S.brille.includes(id) ? 'b' : '');
+const aBrillante = id => S.oeufs.some(o => o.b && o.id === id);
+function tirage() {
+  const xp = calcul().xp, brill = Object.keys(xp).filter(id => !aBrillante(id));
+  const neuves = CREATURES.filter(c => c.oeuf && !(c.id in xp)).map(c => c.id);
+  if (neuves.length && (!S.oeufs.length || !brill.length || Math.random() < .6)) return { id: hasard(neuves) };
+  if (brill.length) return { id: hasard(brill), b: 1 };
+  const reste = CREATURES.filter(c => !(c.id in xp));
+  return reste.length ? { id: hasard(reste).id } : null;
+}
+const coeurOeuf = C => Math.max(0, C.total - S.oeufs.length * OEUF);
+const oeufPret = C => coeurOeuf(C) >= OEUF && tirage() !== null;
+const resteObjets = () => Object.keys(OBJETS).filter(o => !S.objets.includes(o));
+const cadeauPret = C => resteObjets().length > 0 && Object.values(C.parJour).filter(p => p > 0).length > S.objets.length;
 const grade = t => GRADES.filter(g => t >= g[0]).pop()[1];
 const ileFinie = i => S.lus.length >= (i + 1) * 3 && (!ILES[i].gardien || S.duels.includes(i));
 const duelPret = () => { const i = S.lus.length / 3 - 1; return Number.isInteger(i) && i >= 0 && ILES[i].gardien && !S.duels.includes(i) ? i : -1; };
@@ -49,14 +65,45 @@ const suite = C => duelPret() < 0 && S.lus.length < Math.min(C.ouverts, CHAPITRE
 /* ---------- Affichage ---------- */
 function taille() {
   const w = innerWidth, h = innerHeight, k = Math.min(w / 1180, h / 820);
-  app.style.transform = `translate(${(w - 1180 * k) / 2}px, ${(h - 820 * k) / 2}px) scale(${k})`;
+  // La scène fait au moins 1180 x 820 et remplit tout l'écran
+  Object.assign(app.style, { width: w / k + 'px', height: h / k + 'px', transform: `scale(${k})` });
 }
 addEventListener('resize', taille);
 taille();
+const ecran = document.documentElement, plein = ecran.requestFullscreen || ecran.webkitRequestFullscreen;
+const installee = navigator.standalone || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
+const pleinPossible = () => plein && !installee && (document.fullscreenEnabled || document.webkitFullscreenEnabled) && !(document.fullscreenElement || document.webkitFullscreenElement);
 const montrer = h => { cancelAnimationFrame(duel.raf); app.innerHTML = h; };
 const retour = (f = 'carte()') => `<button class="rond" onclick="${f}" aria-label="Retour"><svg width="20" height="20" viewBox="0 0 18 18"><path d="M11 3L5 9l6 6" fill="none" stroke="#1B2145" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
 const CADENAS = `<svg width="16" height="18" viewBox="0 0 15 17" aria-label="verrouillé"><path d="M4 8V5a3.5 3.5 0 0 1 7 0v3" fill="none" stroke="#1B2145" stroke-width="2.2"/><rect x="1" y="7.5" width="13" height="9" rx="2.5" fill="#1B2145"/></svg>`;
 const COFFRE = `<svg width="58" height="54" viewBox="0 0 58 54"><g stroke="#1B2145" stroke-width="4" stroke-linejoin="round"><path d="M5 24C5 10 14 4 29 4s24 6 24 20v3H5Z" fill="#E88A3A"/><path d="M5 27h48v18a5 5 0 0 1-5 5H10a5 5 0 0 1-5-5Z" fill="#C4692A"/><path d="M16 6v43M42 6v43" fill="none"/><rect x="22" y="20" width="14" height="15" rx="3" fill="#FFC93C"/></g></svg>`;
+
+// Une créature, avec sa tenue si c'est le compagnon
+function perso(id, st, w, tenue = id === S.ami ? S.tenue : {}) {
+  const p = POSE[id], pose = (k, n, x, y, s, t, ox, oy) => tenue[k] ? `<img src="img/${tenue[k]}.svg" alt="" style="position:absolute;left:${(x - ox * s) / 2.4}%;top:${(y - oy * s) / 2.4}%;width:${t * s / 2.4}%">` : '';
+  return `<span class="perso" style="width:${w}px;height:${w}px">${pose('d', 2, p[6], p[7], p[8], 300, 150, 150)}<img src="img/${im(id, tenue.h && st === 3 ? 2 : st)}.svg" width="${w}" height="${w}" alt="" style="position:relative">${pose('v', 1, p[3], p[4], p[5], 220, 110, 110)}${pose('h', 0, p[0], p[1], p[2], 220, 110, 170)}</span>`;
+}
+const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const COULEURS = ['#FF5A4E', '#FFC93C', '#35BCC9', '#8468DE', '#5FD08A', '#fff'];
+const trait = 'stroke="#1B2145" stroke-width="2.5" stroke-linejoin="round"';
+const SYMB = {
+  coeur: `<svg width="34" height="32" viewBox="0 0 34 32"><path d="M17 29C-6 13 5-4 17 8 29-4 40 13 17 29Z" fill="#FF6FA5" ${trait}/></svg>`,
+  note: `<svg width="30" height="36" viewBox="0 0 30 36"><path d="M12 26V4q12 2 12 12" fill="none" stroke="#1B2145" stroke-width="5" stroke-linecap="round"/><ellipse cx="8" cy="27" rx="6.500" ry="5" fill="#FFC93C" ${trait}/></svg>`,
+  etoile: `<svg width="34" height="34" viewBox="0 0 34 34"><path d="M17 2l4.500 10 11 1-8.500 7 3 11-10-6-10 6 3-11-8.500-7 11-1Z" fill="#FFE27A" ${trait}/></svg>`
+};
+function lance(x, y, n, quoi) {
+  if (calme) return;
+  x += (app.offsetWidth - 1180) / 2; y += (app.offsetHeight - 820) / 2;
+  const b = document.createElement('div');
+  b.className = 'nuee';
+  b.innerHTML = Array.from({ length: n }, () => {
+    const a = Math.random() * 6.28, d = 120 + Math.random() * (quoi ? 130 : 420);
+    const st = `left:${x}px;top:${y}px;--x:${Math.cos(a) * d}px;--y:${Math.sin(a) * d - (quoi ? 90 : 160)}px;--r:${Math.random() * 900 - 450}deg;animation-delay:${Math.random() * (quoi ? .8 : .15)}s`;
+    return quoi ? `<i class="symb" style="${st}">${SYMB[quoi]}</i>` : `<i style="${st};background:${hasard(COULEURS)}"></i>`;
+  }).join('');
+  app.append(b);
+  setTimeout(() => b.remove(), 3200);
+}
 
 let son;
 function bip(notes) {
@@ -74,7 +121,7 @@ function bip(notes) {
 
 /* ---------- Premier lancement ---------- */
 function accueil() {
-  montrer(`<img class="abs" src="img/bg_fleuret.svg" alt="" style="width:1180px;height:820px;object-fit:cover">
+  montrer(`<img class="abs" src="img/bg_fleuret.svg" alt="" style="width:100%;height:100%;object-fit:cover"><div class="scene">
   <div class="abs bob" style="left:60px;top:506px">${img('piquoti1', 280)}</div><div class="abs" style="left:300px;top:560px">${img('pincette', 230)}</div>
   <h1 class="abs" style="left:56px;top:60px;width:470px;font-size:76px;line-height:.95">Les Gardiens des 8 îles</h1>
   <div class="abs bulle" style="left:196px;top:384px;width:320px;font-size:20px">Encore une nouvelle ? Bon. Moi, c’est Pincette. Et toi, tu as un nom ?</div>
@@ -85,7 +132,7 @@ function accueil() {
     <div class="col" style="gap:10px"><label for="nom" class="f" style="font-size:24px">Ton nom de gardienne</label>
     <input id="nom" class="champ f" style="height:64px;font:800 28px Grandstander,cursive;border-width:4px;border-radius:22px;background:var(--clair)" maxlength="12" autocomplete="off" value="${esc(S.nom)}"></div>
     <button class="btn">En route !</button>
-  </form>`);
+  </form></div>`);
 }
 const nomEnCours = () => S.nom = $('#nom').value.trim();
 function nommer() {
@@ -114,17 +161,22 @@ function carte(bulle) {
   const chap = 3 - lus % 3;
   const tresor = d >= 0 ? 'Gagne le duel !' : `Dans ${chap} chapitre${s_(chap)}`;
   const ami = S.ami && S.ami in C.xp ? S.ami : '';
-  montrer(`<img class="abs" src="img/carte.svg" alt="Carte des 8 îles" style="left:0;top:0">${iles}<img class="abs roulis" src="img/bateau.svg" alt="" width="92" style="left:${ILES[ici].b[0] - 46}px;top:${ILES[ici].b[1] - 60}px">
+  const oe = coeurOeuf(C), oPret = oeufPret(C), oFini = !oPret && oe >= OEUF;
+  montrer(`<div class="scene"><img class="abs" src="img/carte-iles.svg" alt="Carte des 8 îles" style="left:-320px;top:-100px;max-width:none">${iles}<img class="abs roulis" src="img/bateau.svg" alt="" width="92" style="left:${ILES[ici].b[0] - 46}px;top:${ILES[ici].b[1] - 60}px">
+  ${cadeauPret(C) ? `<button class="abs roulis" style="left:1084px;top:462px" onclick="surprises([{cad:1}])" aria-label="Ouvrir le cadeau">${img('cadeau', 86)}</button>` : ''}
+  </div>
   <div class="abs row" style="left:28px;top:28px;gap:14px;align-items:stretch">
     <div class="carte row" style="gap:14px;padding:10px 22px 10px 12px"><div style="border-radius:50%;background:#BFEDEE;border:3px solid var(--k);overflow:hidden">${img('av' + S.av, 66)}</div>
       <div class="col" style="gap:5px;width:350px"><div class="row" style="justify-content:space-between"><span class="f" style="font-size:24px">${esc(S.nom)}</span><span style="font-size:16px">${grade(C.total)}</span></div>
       <div class="jauge"><i style="width:${pct}%"></i></div><span style="font-size:16px">${txt}</span></div></div>
     <div class="carte row" style="gap:14px;padding:10px 22px 10px 16px;max-width:320px">${COFFRE}<div class="col" style="font-size:16px;line-height:1.25"><span class="f" style="font-size:19px">Prochain trésor</span><span>${esc(S.cadeau)}</span><span style="color:#0B5F7E">${tresor}</span></div></div>
   </div>
+  ${oFini ? '' : `<button class="abs carte col ${oPret ? 'appel' : ''}" style="left:854px;top:28px;width:104px;height:110px;align-items:center;justify-content:center;gap:4px;${oPret ? 'background:var(--j)' : ''}" onclick="${oPret ? 'surprises([{oeuf:1}])' : `carte('Encore ${OEUF - oe} point${s_(OEUF - oe)} et ça éclot. Ne le secoue pas. Enfin… un peu.')`}" aria-label="Œuf mystère"><span class="${oPret ? 'secoue' : ''}">${img('oeuf' + (oPret ? 2 : oe >= OEUF / 2 ? 1 : 0), 68)}</span>${oPret ? '<b style="font-size:15px">Touche !</b>' : `<span class="jauge" style="width:76px;height:14px;border-width:2px"><i style="width:${100 * oe / OEUF}%"></i></span>`}</button>`}
   <button class="abs rond" style="right:24px;top:24px" onclick="codeParent()" aria-label="Espace parent">${CADENAS}</button>
-  <button class="abs" style="left:18px;top:646px" onclick="carte()" aria-label="Pincette">${img('pincette', 160)}</button>
+  ${pleinPossible() ? '<button class="abs rond" style="left:972px;top:28px" onclick="plein.call(ecran).then?.(() => carte())" aria-label="Plein écran"><svg width="22" height="22" viewBox="0 0 22 22"><path d="M2 8V2h6M14 2h6v6M20 14v6h-6M8 20H2v-6" fill="none" stroke="#1B2145" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' : ''}
+  <button class="abs" style="left:18px;bottom:14px" onclick="carte()" aria-label="Pincette">${img('pincette', 160)}</button>
   <div class="abs bulle" style="left:182px;bottom:38px;width:290px" role="status">${bulle || hasard(PINCETTE)}</div>
-  ${ami ? `<div class="abs bob" style="left:478px;bottom:14px">${img(ami + stade(C.xp[ami]), 104)}</div>` : ''}
+  ${ami ? `<button class="abs bob" style="left:478px;bottom:14px" onclick="cabine()" aria-label="Voir ton compagnon">${perso(ami, stade(C.xp[ami]), 104)}</button>` : ''}
   <div class="abs col" style="right:28px;bottom:28px;width:312px;gap:12px">
     <div class="row" style="gap:12px"><button class="btn sec" style="flex:1;height:52px;padding:4px 0 0;font-size:18px" onclick="album()">Album ${Object.keys(C.xp).length}/${CREATURES.length}</button>
     <button class="btn sec ${pret ? 'appel' : ''}" style="flex:1;height:52px;padding:4px 0 0;font-size:18px;${pret ? 'background:var(--j)' : ''}" onclick="histoire()">Histoire</button></div>
@@ -167,25 +219,83 @@ function valider() {
     else if (stade(ap.xp[id]) > stade(av.xp[id])) ev.push({ id, st: stade(ap.xp[id]) });
   }
   sauver();
-  if (ap.ouverts > av.ouverts && ap.ouverts <= CHAPITRES.length) ev.push({ chap: ap.ouverts });
+  if (cadeauPret(ap)) ev.push({ cad: 1 });
+  if (oeufPret(ap)) ev.push({ oeuf: 1 });
   if (grade(ap.total) !== grade(av.total)) ev.push({ grade: grade(ap.total) });
-  surprises(ev, pts);
+  if (ap.ouverts > av.ouverts && ap.ouverts <= CHAPITRES.length) ev.push({ chap: ap.ouverts });
+  if (pts) energie(av, ap, pts, ev); else surprises(ev, 0);
 }
 
 /* ---------- Surprises ---------- */
 let EV, PTS;
-function surprises(ev, pts) { EV = ev; PTS = pts; surprise(); }
+function energie(av, ap, pts, ev) {
+  const fini = av.ouverts >= CHAPITRES.length, o0 = Math.min(1, coeurOeuf(av) / OEUF), o1 = Math.min(1, coeurOeuf(ap) / OEUF);
+  const c0 = av.total % S.pas / S.pas, c1 = Math.min(1, c0 + pts / S.pas), oeuf = tirage() !== null;
+  const p0 = fini ? o0 : c0, p1 = fini ? o1 : c1, x = p => 50 + 610 * p;
+  const ami = S.ami in ap.xp ? perso(S.ami, stade(ap.xp[S.ami]), 116) : img('pincette', 116), type = ACTIVITES[D.a].type;
+  const jauge = (t, a, id, c) => `<div class="col" style="flex:1;gap:8px"><b style="font-size:20px">${t}</b><div class="jauge" style="height:28px"><i id="${id}" style="width:${100 * a}%;background:${c};transition:width 1.6s ease-in-out"></i></div></div>`;
+  montrer(`<img class="abs" src="img/bg_large.svg" alt="" style="width:100%;height:100%;object-fit:cover"><div class="scene">
+  <div class="abs" style="right:30px;top:${fini ? 300 : 250}px">${fini ? img('oeuf' + (o1 >= .5 ? 1 : 0), 250) : '<img src="img/balise.svg" alt="" width="300">'}</div>
+  <div id="bat" class="abs" style="left:0;top:300px;transform:translateX(${x(p0)}px);transition:transform 1.7s ease-in-out"><div class="roulis" style="position:relative;width:300px;height:300px">${img('bateau', 300)}<span class="abs" style="left:22px;top:92px">${ami}</span></div></div>
+  <div class="abs f gros" style="left:0;right:0;top:44px;text-align:center"><span id="cpt">+0</span><div style="font-size:30px">points d’énergie</div></div>
+  ${calme ? '' : Array.from({ length: 12 }, (_, i) => `<span class="abs orbe" style="left:${200 + Math.random() * 780}px;top:${40 + Math.random() * 190}px;--x:${x(p0) + 110}px;animation-delay:${i * .09}s">${img('t_' + type, 54)}</span>`).join('')}
+  </div><div class="abs carte row" style="left:28px;right:28px;bottom:28px;padding:20px 26px 24px;gap:34px">${fini ? '' : jauge(p1 >= 1 ? `Chapitre ${ap.ouverts} : terre en vue !` : `Vers le chapitre ${ap.ouverts + 1}`, c0, 'jc', '#FF5A4E')}${oeuf ? jauge(o1 >= 1 ? 'Œuf mystère : ça craque !' : 'Œuf mystère', o0, 'jo', 'var(--j)') : ''}<button class="btn" style="flex:none" onclick="surprises(EV,${pts})">Continuer</button></div>`);
+  EV = ev;
+  const bat = $('#bat'), vu = () => bat.isConnected, t0 = performance.now(), dur = calme ? 1 : 1500;
+  bip([392, 440, 494, 523, 587, 659, 698, 784, 880, 988]);
+  const compte = t => { if (!vu()) return; const k = Math.min(1, Math.max(0, t - t0) / dur); $('#cpt').textContent = '+' + Math.round(pts * k); if (k < 1) requestAnimationFrame(compte); };
+  requestAnimationFrame(compte);
+  setTimeout(() => {
+    if (!vu()) return;
+    bat.style.transform = `translateX(${x(p1)}px)`;
+    if ($('#jc')) $('#jc').style.width = 100 * c1 + '%';
+    if ($('#jo')) $('#jo').style.width = 100 * o1 + '%';
+  }, calme ? 50 : 1100);
+  setTimeout(() => { if (vu()) { lance(x(p1) + 160, 380, 60); if (p1 >= 1) bip([523, 659, 784, 1047]); } }, calme ? 60 : 2800);
+}
+const rayons = (a, b, haut, milieu, bas) => montrer(`<div class="rayons col" style="--a:${a};--b:${b};height:100%;align-items:center;justify-content:space-between;padding:52px 60px 48px;color:#fff;text-align:center;--o:50% 52%"><div class="col" style="gap:10px">${haut}</div>${milieu}<div class="row" style="gap:18px;color:var(--k);height:86px">${bas}</div></div>`);
+const titre = (t, s) => `<h1 style="font-size:58px">${t}</h1><p style="font-size:24px">${s}</p>`;
+const encore = () => `<button class="btn" onclick="surprise()">${EV.length ? 'Et ce n’est pas tout !' : 'Continuer'}</button>`;
+let TIR;
+function eclore(n = 0) {
+  if (!n) { TIR = tirage(); if (!TIR) return surprise(); [1, 2, 3].forEach(k => new Image().src = `img/${TIR.id}${k}${TIR.b ? 'b' : ''}.svg`); }
+  if (n < 3) {
+    if (n) bip([200 + 80 * n, 150 + 60 * n]);
+    return rayons('#0E7F9E', '#1590B0', titre(['Ton œuf bouge !', 'Il craque !', 'Encore un peu !'][n], ['Touche-le pour l’aider.', 'Quelque chose gratte à l’intérieur…', 'Pincette se cache derrière toi.'][n]), `<button class="toc secoue" onclick="eclore(${n + 1})" aria-label="Toucher l’œuf">${img('oeuf' + n, 400)}</button>`, '');
+  }
+  const { id, b } = TIR, c = creature(id), st = b ? stade(calcul().xp[id]) : 1;
+  S.oeufs.push({ id, b: b ? 1 : 0, t: Date.now() });
+  if (b) S.brille.push(id); else S.ami ||= id;
+  sauver();
+  bip(b ? [659, 784, 988, 1319, 1568, 1976] : [523, 659, 784, 1047, 1319]);
+  if (b) rayons('#8E4A9E', '#B0609F', titre(`${c.noms[st - 1]} brille !`, 'Une version brillante, très rare. Tu peux changer de couleur dans l’album.'), `<div class="pop">${perso(id, st, 400, {})}</div>`, encore());
+  else rayons('#6E55C4', '#8468DE', titre(`C’est ${c.noms[0]} !`, c.txt), `<div class="pop">${perso(id, 1, 400, {})}</div>`, encore());
+  lance(590, 420, 90); if (b) lance(590, 420, 14, 'etoile');
+}
+function cadeau(o, mis) {
+  if (!o) return rayons('#FF5A4E', '#FF8073', titre('Un cadeau !', 'Il y en a un chaque jour où tu bouges.'), `<button class="toc secoue" onclick="cadeau(hasard(resteObjets()))" aria-label="Ouvrir le cadeau">${img('cadeau', 380)}</button>`, '');
+  if (!mis) { S.objets.push(o); sauver(); }
+  const xp = calcul().xp, ami = S.ami in xp && S.ami, nom = ami && creature(ami).noms[stade(xp[ami]) - 1];
+  rayons('#FF5A4E', '#FF8073', titre(OBJETS[o], mis ? hasard(AMI.habit) : 'Pour ta garde-robe.'), `<div class="pop">${mis ? perso(ami, stade(xp[ami]), 340) : img(o, 380)}</div>`,
+    ami && !mis ? `<button class="btn sec" onclick="surprise()">Garder</button><button class="btn" onclick="S.tenue['${o[0]}']='${o}';sauver();cadeau('${o}',1)">Mettre à ${nom}</button>` : encore());
+  bip(mis ? [784, 988, 1175] : [523, 784, 1047]);
+  if (!mis) lance(590, 420, 70); else lance(590, 420, 10, 'etoile');
+}
+function surprises(ev, pts = null) { EV = ev; PTS = pts; surprise(); }
 function surprise() {
   const e = EV.shift();
-  if (!e) return carte(PTS ? `+${PTS} points. Pas mal. Mais je ne l’ai pas dit.` : 'La jauge du jour est pleine ! Demain, on repart.');
+  if (!e) return carte(PTS === null ? '' : PTS ? `+${PTS} points. Pas mal. Mais je ne l’ai pas dit.` : 'La jauge du jour est pleine ! Demain, on repart.');
+  if (e.oeuf) return eclore();
+  if (e.cad) return cadeau();
   const c = e.id && creature(e.id), pas = EV.length ? 'Et ce n’est pas tout !' : 'Continuer';
   bip(e.id ? [523, 659, 784, 1047] : [392, 523, 659]);
-  const [t, s, im] = c ? e.neuf ? [`${c.noms[0]} te rejoint !`, c.txt, c.id + 1] : [`${c.noms[e.st - 2]} évolue !`, `Voici ${c.noms[e.st - 1]}.`, c.id + e.st]
+  const [t, s, ph] = c ? e.neuf ? [`${c.noms[0]} te rejoint !`, c.txt, im(c.id, 1)] : [`${c.noms[e.st - 2]} évolue !`, `Voici ${c.noms[e.st - 1]}.`, im(c.id, e.st)]
     : e.grade ? [`Te voilà ${e.grade} !`, 'Pincette fait semblant de ne pas être impressionné.', 'pincette'] : [`Chapitre ${e.chap} ouvert !`, `« ${CHAPITRES[e.chap - 1].titre} »`, 'av' + S.av];
   montrer(`<div class="rayons col" style="--a:#6E55C4;--b:#8468DE;height:100%;align-items:center;justify-content:space-between;padding:52px 60px 48px;color:#fff;text-align:center;--o:50% 52%">
   <div class="col" style="gap:10px"><h1 style="font-size:58px">${t}</h1><p style="font-size:24px">${s}</p></div>
-  <div class="pop">${img(im, 380)}</div>
+  <div class="pop">${img(ph, 380)}</div>
   <div class="row" style="gap:18px;color:var(--k)">${e.chap && suite(calcul()) >= 0 ? `<button class="btn sec" onclick="surprise()">Plus tard</button><button class="btn" onclick="chapitre(suite(calcul()))">Lire l’histoire</button>` : `<button class="btn" onclick="surprise()">${pas}</button>`}</div></div>`);
+  lance(590, 420, 60);
 }
 
 /* ---------- Histoire ---------- */
@@ -230,7 +340,7 @@ let Q, gel = 0;
 app.addEventListener('click', e => { if (e.timeStamp < gel && e.detail) e.stopPropagation(); }, true);
 function duel(ile) {
   const xp = calcul().xp;
-  const eq = Object.keys(xp).sort((a, b) => xp[b] - xp[a]).map(id => ({ im: id + stade(xp[id]), nom: creature(id).noms[stade(xp[id]) - 1], st: stade(xp[id]) }));
+  const eq = Object.keys(xp).sort((a, b) => xp[b] - xp[a]).map(id => ({ id, im: im(id, stade(xp[id])), nom: creature(id).noms[stade(xp[id]) - 1], st: stade(xp[id]) }));
   eq.push({ im: 'av' + S.av, nom: S.nom, st: 1 }, { im: 'pincette', nom: 'Pincette', st: 1 }, { im: 'piquoti1', nom: 'Piquoti', st: 1 });
   const vus = new Set();
   Q = { ile, eq: eq.filter(e => !vus.has(e.nom) && vus.add(e.nom)).slice(0, 3), pris: [], qui: -1, dit: DUEL.debut };
@@ -241,12 +351,12 @@ function arene() {
   let bas;
   if (fini) bas = `<div class="row" style="flex:1;justify-content:space-between;gap:30px"><div class="col" style="gap:8px"><h1>${g.nom} libérée !</h1><p style="font-size:21px">Tu gagnes un vrai trésor : <b>${esc(S.cadeau)}</b>. Montre cet écran à un parent !</p></div><button class="btn" style="flex:none" onclick="carte('Libérée ! Et moi, on me félicite quand ?')">Voir la carte</button></div>`;
   else if (Q.qui >= 0) bas = `<h2>Touche quand la lame blanche passe dans le vert !</h2><div class="piste"><div class="zone"></div><div class="cur"></div></div><button class="btn" onpointerdown="touche(event)" onclick="event.detail||touche()">Touche !</button>`;
-  else bas = `<h2>Qui envoies-tu ?</h2><div class="row" style="gap:16px">${Q.eq.map((e, i) => `<button class="row" ${Q.pris.includes(i) ? 'disabled' : ''} style="flex:1;height:140px;padding:8px 14px;gap:12px;border-radius:28px;text-align:left;color:var(--k);background:${Q.pris.includes(i) ? '#9AA5C4' : '#fff'}" onclick="Q.qui=${i};arene()">${img(e.im, 118)}<span><span style="font-size:23px;display:block">${esc(e.nom)}</span><span style="font:700 17px Nunito">${Q.pris.includes(i) ? 'Se repose' : ['En forme', 'En pleine forme', 'Imbattable'][e.st - 1]}</span></span></button>`).join('')}</div>`;
-  montrer(`<img class="abs" src="img/bg_fort.svg" alt="" style="width:1180px;height:682px;object-fit:cover">
+  else bas = `<h2>Qui envoies-tu ?</h2><div class="row" style="gap:16px">${Q.eq.map((e, i) => `<button class="row" ${Q.pris.includes(i) ? 'disabled' : ''} style="flex:1;height:140px;padding:8px 14px;gap:12px;border-radius:28px;text-align:left;color:var(--k);background:${Q.pris.includes(i) ? '#9AA5C4' : '#fff'}" onclick="Q.qui=${i};arene()">${e.id ? perso(e.id, e.st, 118) : img(e.im, 118)}<span><span style="font-size:23px;display:block">${esc(e.nom)}</span><span style="font:700 17px Nunito">${Q.pris.includes(i) ? 'Se repose' : ['En forme', 'En pleine forme', 'Imbattable'][e.st - 1]}</span></span></button>`).join('')}</div>`;
+  montrer(`<img class="abs" src="img/bg_fort.svg" alt="" style="width:100%;height:calc(100% - 138px);object-fit:cover">
   <div class="abs row" style="left:28px;top:26px;gap:20px;color:#fff">${retour()}<h1 style="font-size:40px;padding:8px 24px 4px;background:var(--k);border-radius:22px">${g.gardien}</h1><div class="carte row" style="gap:8px;padding:6px 16px;color:var(--k)">Armure ${[0, 1, 2].map(i => `<svg width="35" height="40" viewBox="0 0 42 48"><path d="M21 3L39 9v14c0 12-8 19-18 22C11 42 3 35 3 23V9Z" fill="${i < 3 - n ? '#FF5A4E' : '#E8EEFA'}" stroke="#1B2145" stroke-width="4" stroke-linejoin="round"/></svg>`).join('')}</div></div>
-  <div class="abs ${fini ? '' : 'bob'}" style="left:640px;top:86px">${img(g.img, 470)}</div>
-  <div class="abs bulle" role="status" style="right:530px;top:150px;width:320px;font-size:21px;border-radius:26px 26px 4px 26px">${Q.dit}</div>
-  <div class="abs" style="left:60px;top:286px">${img(Q.qui >= 0 && !fini ? Q.eq[Q.qui].im : 'av' + S.av, 270)}</div>
+  <div class="abs ${fini ? '' : 'bob'}" style="right:70px;bottom:264px">${img(g.img, 470)}</div>
+  <div class="abs bulle" role="status" style="right:530px;top:calc(100% - 670px);width:320px;font-size:21px;border-radius:26px 26px 4px 26px">${Q.dit}</div>
+  <div class="abs" style="left:60px;bottom:264px">${Q.qui < 0 || fini ? img('av' + S.av, 270) : Q.eq[Q.qui].id ? perso(Q.eq[Q.qui].id, Q.eq[Q.qui].st, 270) : img(Q.eq[Q.qui].im, 270)}</div>
   <div class="abs col" style="left:0;right:0;bottom:0;height:262px;padding:22px 32px 26px;background:var(--k);color:#fff;gap:16px">${bas}</div>`);
   if (Q.qui >= 0 && !fini) viser();
 }
@@ -286,25 +396,75 @@ function album(id) {
   const cel = [tp.slice(0, 4), tp.slice(4)].map(q => q.map(t => `<div class="row" style="justify-content:center;gap:8px;color:#fff">${img('t_' + t, 38)}${TYPES[t]}</div>`).join('') + [0, 1].flatMap(l => q.map(t => {
     const c = CREATURES.filter(c => c.type === t)[l];
     if (!c) return `<div class="c" style="display:grid;place-items:center;font:700 16px Nunito;border-style:dotted">Bientôt</div>`;
-    return c.id in C.xp ? `<button class="c oui" aria-pressed="${c.id === VU}" aria-label="${c.noms[0]}" onclick="album('${c.id}')">${img(c.id + stade(C.xp[c.id]), 122)}</button>` : `<button class="c" aria-label="Créature ${TYPES[t]} mystère" onclick="album('?${c.id}')">?</button>`;
+    return c.id in C.xp ? `<button class="c oui" aria-pressed="${c.id === VU}" aria-label="${c.noms[0]}" onclick="album('${c.id}')">${img(im(c.id, stade(C.xp[c.id])), 122)}</button>` : `<button class="c" aria-label="Créature ${TYPES[t]} mystère" onclick="album('?${c.id}')">?</button>`;
   })).join('')).join('');
   let f = `<p style="margin:auto;text-align:center;font-size:22px">Ton album est vide. Bouge un peu, une créature viendra sûrement voir !</p>`;
   if (VU?.[0] === '?') {
     const c = creature(VU.slice(1)), act = ACTIVITES.filter(a => a.type === c.type)[0].nom;
-    f = `<div style="border-radius:24px;background:#D5EEF2;display:grid;place-items:center;height:280px;flex:none"><img src="img/${c.id}1.svg" alt="" width="240" style="filter:brightness(0);opacity:.3"></div><h2 style="font-size:36px">???</h2><p style="font-size:20px">Une créature ${TYPES[c.type]} se cache par ici. ${c.besoin ? 'Très timide : il lui faut beaucoup d’énergie.' : ''} Elle adore : ${act.toLowerCase()}.</p><span></span>`;
+    f = `<div style="border-radius:24px;background:#D5EEF2;display:grid;place-items:center;height:280px;flex:none"><img src="img/${c.id}1.svg" alt="" width="240" style="filter:brightness(0);opacity:.3"></div><h2 style="font-size:36px">???</h2><p style="font-size:20px">${c.oeuf ? `Une créature ${TYPES[c.type]} dort dans un œuf mystère. Bouge pour le faire éclore !` : `Une créature ${TYPES[c.type]} se cache par ici. ${c.besoin ? 'Très timide : il lui faut beaucoup d’énergie.' : ''} Elle adore : ${act.toLowerCase()}.`}</p><span></span>`;
   } else if (VU) {
     const c = creature(VU), x = C.xp[VU], st = stade(x), but = EVOLUTIONS[st], act = ACTIVITES.filter(a => a.type === c.type)[0].nom.toLowerCase();
-    f = `<div style="border-radius:24px;background:#D5EEF2;display:grid;place-items:center;height:240px;flex:none">${img(c.id + st, 224)}</div>
+    f = `<div style="border-radius:24px;background:#D5EEF2;display:grid;place-items:center;height:240px;flex:none;position:relative">${perso(c.id, st, 200)}${aBrillante(c.id) ? `<button class="abs f" style="right:10px;top:10px;height:44px;padding:4px 14px 0;border:3px solid var(--k);border-radius:99px;font-size:17px;background:${S.brille.includes(c.id) ? 'var(--j)' : '#fff'}" aria-pressed="${S.brille.includes(c.id)}" onclick="S.brille=S.brille.includes(VU)?S.brille.filter(b=>b!==VU):[...S.brille,VU];sauver();album(VU)">Brillante</button>` : ''}</div>
     <div class="col" style="gap:6px"><div class="row" style="gap:10px"><h2 style="font-size:${c.noms[st - 1].length > 11 ? 29 : 36}px">${c.noms[st - 1]}</h2>${img('t_' + c.type, 36, TYPES[c.type])}</div><p>${c.txt}</p></div>
-    <div class="col" style="gap:8px"><div class="row" style="justify-content:space-between">${[1, 2, 3].map(k => `<img src="img/${c.id + k}.svg" alt="Stade ${k}" width="${72 + k * 9}" style="${k > st ? 'filter:brightness(0);opacity:.3' : ''}">`).join('')}</div>
+    <div class="col" style="gap:8px"><div class="row" style="justify-content:space-between">${[1, 2, 3].map(k => `<img src="img/${im(c.id, k)}.svg" alt="Stade ${k}" width="${72 + k * 9}" style="${k > st ? 'filter:brightness(0);opacity:.3' : ''}">`).join('')}</div>
     <div class="jauge"><i style="width:${but ? 100 * (x - EVOLUTIONS[st - 1]) / (but - EVOLUTIONS[st - 1]) : 100}%"></i></div><span style="font-size:17px">${but ? `Encore ${but - x} points pour évoluer. Aime : ${act}.` : 'Évolution maximale !'}</span></div>
-    <button class="btn sec" style="height:62px;background:${S.ami === VU ? '#9BE0A8' : 'var(--j)'}" onclick="S.ami=VU;sauver();album(VU)">${S.ami === VU ? 'C’est ton compagnon' : 'Choisir comme compagnon'}</button>`;
+    <button class="btn sec" style="height:62px;background:${S.ami === VU ? '#9BE0A8' : 'var(--j)'}" onclick="${S.ami === VU ? 'cabine()' : 'S.ami=VU;sauver();album(VU)'}">${S.ami === VU ? 'Voir mon compagnon' : 'Choisir comme compagnon'}</button>`;
   }
   montrer(`<div class="row" style="height:100%;background:var(--fond);align-items:stretch"><div class="col" style="width:780px;padding:28px 28px 28px 32px;gap:20px">
   <div class="row" style="gap:18px;color:#fff">${retour()}<h1 style="font-size:44px">Mon album</h1><span class="f" style="margin-left:auto;font-size:30px">${ids.length} / ${CREATURES.length}</span></div>
   <div class="alb">${cel}</div>
   <p style="color:#fff">Ton compagnon te suit partout et gagne la moitié de l’énergie de toutes tes activités.</p></div>
   <div class="carte col" style="flex:1;margin:24px 24px 24px 0;padding:24px 26px;border-width:5px;border-radius:38px;justify-content:space-between">${f}</div></div>`);
+}
+
+/* ---------- Cabine du compagnon ---------- */
+let H = { n: 0, boude: 0, tour: 0 };
+function cabine() {
+  const xp = calcul().xp, id = S.ami, nom = creature(id).noms[stade(xp[id]) - 1];
+  H = { n: 0, boude: 0, tour: H.tour + 1 };
+  const agir = (k, t) => `<button class="btn sec" style="flex:1;height:64px;padding:4px 0 0;font-size:21px" onclick="agir('${k}')">${t}</button>`;
+  montrer(`<div class="row" style="height:100%;align-items:stretch;background:#7A4E34"><div style="position:relative;flex:1;border-right:5px solid var(--k);background:url(img/bg_cabine.svg) center/auto 100% no-repeat">
+  <div class="abs row" style="left:28px;top:28px;gap:16px">${retour()}<h1 style="font-size:36px;padding:8px 22px 4px;background:var(--k);color:#fff;border-radius:22px">${nom}</h1></div>
+  <div class="abs bulle" id="dit" role="status" style="bottom:calc(16.3% + 398px);text-align:center;font-size:22px;border-radius:26px;width:fit-content;max-width:600px;left:50%;transform:translateX(-50%)">${hasard(AMI.salut)}</div>
+  <button class="abs" id="ami" style="left:calc(50% - 160px);bottom:16.3%;width:320px;height:320px" onclick="agir('poke')" aria-label="Toucher ${nom}"><span id="corps" class="respire" style="display:block">${perso(id, stade(xp[id]), 320)}</span></button>
+  <div class="abs row" style="left:28px;right:28px;bottom:28px;gap:12px">${agir('danse', 'Danse !')}${agir('blague', 'Une blague !')}${agir('chatouille', 'Chatouilles')}</div></div>
+  <div class="col" style="width:460px;flex:none;padding:26px 24px 24px;background:#FFF6E4;gap:14px"><div class="row" style="justify-content:space-between"><h2 style="font-size:30px">Garde-robe</h2><b style="font-size:20px">${S.objets.length} / ${Object.keys(OBJETS).length}</b></div>
+  <div id="habits" style="display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(5,1fr);gap:10px;flex:1;min-height:0">${habits()}</div>
+  <p style="font-size:17px">Un cadeau t’attend chaque jour où tu bouges.</p>
+  <button class="btn sec" style="height:58px;font-size:20px" onclick="album()">Changer de compagnon</button></div></div>`);
+}
+const habits = () => Object.keys(OBJETS).map(o => S.objets.includes(o) ? `<button class="tuile" style="display:grid;place-items:center;background:#fff;${S.tenue[o[0]] === o ? 'background:#FFE69C' : ''}" aria-pressed="${S.tenue[o[0]] === o}" aria-label="${OBJETS[o]}" onclick="habiller('${o}')"><span class="vue ${o}">${img(o, 88)}</span></button>` : '<div style="display:grid;place-items:center;border:3px dashed #D9BE94;border-radius:26px;color:#A5854F;font:800 28px Grandstander">?</div>').join('');
+function habiller(o) {
+  const met = S.tenue[o[0]] !== o;
+  if (met) S.tenue[o[0]] = o; else delete S.tenue[o[0]];
+  sauver();
+  $('#habits').innerHTML = habits();
+  $('#corps').innerHTML = perso(S.ami, stade(calcul().xp[S.ami]), 320);
+  if (met && !H.boude) { dire(hasard(AMI.habit)); bouge('saute', 700); lance(360, 500, 7, 'etoile'); bip([784, 988, 1175]); } else bip([523]);
+}
+const dire = t => { $('#dit').textContent = t; };
+function bouge(cl, ms) {
+  const c = $('#corps'), moi = c.jeton = {};
+  c.className = ''; void c.offsetWidth; c.className = cl;
+  setTimeout(() => { if (c.jeton === moi) c.className = 'respire'; }, ms);
+}
+function agir(k) {
+  if (H.boude) return bip([180]);
+  const tour = ++H.tour, plus = (f, ms) => setTimeout(() => { if (H.tour === tour && $('#dit')) f(); }, ms);
+  if (k === 'chatouille' && ++H.n > 4) {
+    H.n = 0; H.boude = 1;
+    dire(hasard(AMI.boude)); bouge('boude', 3800); bip([260, 220, 180]);
+    return plus(() => { H.boude = 0; dire(hasard(AMI.pardon)); bouge('saute', 700); lance(360, 480, 8, 'coeur'); bip([523, 659]); }, 3800);
+  }
+  if (k === 'blague') {
+    const [q, r] = hasard(AMI.blague.filter(b => b !== H.bl)); H.bl = AMI.blague.find(b => b[0] === q);
+    dire(q); bouge('saute', 700); bip([523, 587]);
+    return plus(() => { dire(r); bouge('rigole', 1200); bip([659, 784, 659, 784, 1047]); lance(360, 480, 8, 'etoile'); }, 2800);
+  }
+  dire(hasard(AMI[k]));
+  if (k === 'danse') { bouge('danse', 3600); lance(360, 470, 12, 'note'); bip([523, 523, 784, 659, 523, 523, 784, 659, 587, 659, 698, 784, 1047]); }
+  else if (k === 'chatouille') { bouge('rigole', 1200); lance(360, 480, 5, 'coeur'); bip([880, 988, 880, 988]); }
+  else { bouge(hasard(['saute', 'tourne', 'rigole']), 800); bip([hasard([523, 587, 659]), 784]); if (Math.random() < .4) lance(360, 480, 5, 'coeur'); }
 }
 
 /* ---------- Espace parent ---------- */
@@ -377,7 +537,9 @@ function charger(t) {
   if (typeof o.nom !== 'string' || ![o.log, o.lus, o.duels, o.remis].every(Array.isArray)) throw 0;
   const log = o.log.map(e => ({ id: +e.id, j: String(e.j), a: +e.a, m: +e.m, r: +e.r, x: +e.x || 90, ami: creature(e.ami) ? e.ami : '' }));
   if (!log.every(e => e.id && /^\d{4}-\d\d-\d\d$/.test(e.j) && ACTIVITES[e.a] && e.m > 0 && VISAGES[e.r])) throw 0;
-  S = { ...neuf(), nom: o.nom.slice(0, 12), av: [1, 2, 3, 4].includes(o.av) ? o.av : 1, code: S.code, log, lus: o.lus.map(Number), duels: o.duels.map(Number), remis: o.remis.map(Number), ami: creature(o.ami) ? o.ami : '', max: +o.max || 90, pas: +o.pas || 150, cadeau: String(o.cadeau || VIDE.cadeau) };
+  const l = t => Array.isArray(t) ? t : [], oeufs = l(o.oeufs).filter(e => creature(e.id)).map(e => ({ id: e.id, b: e.b ? 1 : 0, t: +e.t || 1 }));
+  const objets = l(o.objets).filter(x => Object.hasOwn(OBJETS, x)), tenue = Object.fromEntries(['h', 'v', 'd'].map(k => [k, o.tenue?.[k]]).filter(([k, x]) => objets.includes(x) && x[0] === k));
+  S = { ...neuf(), oeufs, objets, tenue, brille: l(o.brille).filter(id => oeufs.some(e => e.b && e.id === id)), nom: o.nom.slice(0, 12), av: [1, 2, 3, 4].includes(o.av) ? o.av : 1, code: S.code, log, lus: o.lus.map(Number), duels: o.duels.map(Number), remis: o.remis.map(Number), ami: creature(o.ami) ? o.ami : '', max: +o.max || 90, pas: +o.pas || 150, cadeau: String(o.cadeau || VIDE.cadeau) };
   sauver();
 }
 async function importer(f) {
@@ -421,5 +583,5 @@ async function ghLire() {
 
 /* ---------- Démarrage ---------- */
 S.nom ? carte() : accueil();
-const PRE = CREATURES.flatMap(c => [1, 2, 3].map(k => c.id + k)).concat('rouille', 'pincette', 'nuage', 'bateau').map(n => Object.assign(new Image(), { src: `img/${n}.svg` }));
+const PRE = CREATURES.flatMap(c => [1, 2, 3].map(k => c.id + k)).concat('rouille', 'pincette', 'nuage', 'bateau', 'balise', 'bg_large', 'bg_cabine', 'oeuf0', 'oeuf1', 'oeuf2', 'cadeau', Object.keys(OBJETS)).map(n => Object.assign(new Image(), { src: `img/${n}.svg` }));
 navigator.serviceWorker?.register('sw.js').catch(() => {});
