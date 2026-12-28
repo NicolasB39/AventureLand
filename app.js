@@ -307,12 +307,12 @@ const rayons = (a, b, haut, milieu, bas) => montrer(`<div class="rayons col" sty
 const titre = (t, s) => `<h1 style="font-size:52px">${t}</h1><p style="font-size:22px">${s}</p>`;
 const encore = () => `<button class="btn" onclick="surprise()">${EV.length ? 'Et ce n’est pas tout !' : 'Continuer'}</button>`;
 /* ---------- Boosters ---------- */
-const paquet = l => `<span class="pack" style="--l:${l}px"><span class="pack-h"></span><span class="pack-c">${ILLUS.includes('booster') ? '<img class="illu" src="cartes/booster.webp" alt="">' : `<img class="pack-b" src="${src('braisette3')}" alt="">`}<b>Les 8 îles</b><i>6 cartes</i></span></span>`;
+const paquet = l => `<span class="pack" style="--l:${l}px"><span class="pack-h"></span><span class="pack-c"><b>Les 8 îles</b><i>6 cartes</i></span></span>`;
 let B;
 function booster() {
   B = null;
   rayons('#2F4468', '#3D587E', S.boosters.length ? titre('Un booster !', 'Déchire le haut du paquet avec ton doigt.') : titre('Cadeau de bienvenue !', 'Ton premier booster, offert par Pincette. Déchire le haut avec ton doigt.'),
-    `<button id="paquet" class="secoue" aria-label="Ouvrir le booster" onclick="dechirer()">${paquet(290)}</button>`, '');
+    `<button id="paquet" class="secoue" aria-label="Ouvrir le booster" onclick="dechirer()">${paquet(325)}</button>`, '');
   const p = $('#paquet');
   let x0 = null;
   p.onpointerdown = e => { x0 = e.clientX; p.className = ''; p.setPointerCapture(e.pointerId); };

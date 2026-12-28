@@ -113,8 +113,8 @@ button:disabled { cursor: default; }
 .mini > img:not(.illu) { position: absolute; left: 0; right: 0; bottom: 20px; margin: auto; height: 84%; }
 .mini b { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 0 3px; background: linear-gradient(#2B214000, #2B2140E0 45%); color: #FFF6DE; font: 400 14px 'Chelsea Market'; white-space: nowrap; }
 .a-objets .mini b { font-size: 12px; }
-.alb .mini.dos.u { background-image: linear-gradient(#5A2AA099, #5A2AA099), url(bd/c_dos.svg); border-color: #D9A02E; } .a-ultra { grid-template-rows: repeat(3, 1fr); } .mini.u .illu { object-position: 50% 25%; }
-.mini.dos { background-image: linear-gradient(#24304A66, #24304A66), url(bd/c_dos.svg); border-color: #8C7A8E; }
+.alb .mini.dos.u { background-image: linear-gradient(#5A2AA099, #5A2AA099), url(img/c_dos.webp); border-color: #D9A02E; } .a-ultra { grid-template-rows: repeat(3, 1fr); } .mini.u .illu { object-position: 50% 25%; }
+.mini.dos { background-image: linear-gradient(#24304A66, #24304A66), url(img/c_dos.webp); border-color: #8C7A8E; }
 .mini.ile { grid-area: 1/4/3/5; } .page { grid-area: 3/4/5/5; display: grid; place-items: center; text-align: center; border: 4px dashed #FFFFFF80; border-radius: 16px; color: #FFF6DE; font-size: 28px; }
 .mini[aria-pressed=true] { border-color: #FFF3B8; box-shadow: 0 0 0 7px var(--j); }
 .onglets { display: flex; gap: 8px; }
@@ -126,15 +126,15 @@ button:disabled { cursor: default; }
 .onglets img[src*=h_] { transform: scale(1.4) translateY(-14%); }
 .illu { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } .teinte { filter: hue-rotate(150deg) saturate(1.15); }
 .pack { display: block; position: relative; width: var(--l); height: calc(var(--l) * 1.5); font-size: calc(var(--l) / 10); color: #fff; text-align: center; }
-.pack-h, .pack-c { position: absolute; left: 0; right: 0; border: .16em solid var(--k); }
-.pack-h { top: 0; height: 1.7em; z-index: 1; background: repeating-linear-gradient(90deg, #E8EEFA 0 .22em, #A9B4CC .22em .44em); transform-origin: 100% 100%; transform: rotate(calc(var(--d, 0) * 14deg)); }
+.pack-h, .pack-c { position: absolute; left: 0; right: 0; border: .13em solid var(--k); box-shadow: 0 .5em 1.4em #120D2580; }
+.pack-h { top: 0; height: 1.7em; z-index: 1; background: linear-gradient(#FFF6D880, #8A5A2A50), repeating-linear-gradient(90deg, #F2D488 0 .22em, #C08F42 .22em .44em); transform-origin: 100% 100%; transform: rotate(calc(var(--d, 0) * 14deg)); }
 #paquet { touch-action: none; }
-.pack-c { top: 1.5em; bottom: 0; overflow: hidden; border-radius: 0 0 .5em .5em; background: linear-gradient(115deg, #FFFFFF00 40%, #FFFFFF55 48%, #FFFFFF00 56%), url(bd/c_dos.svg) center/cover; }
-.pack-b { position: absolute; left: 6%; bottom: 8%; width: 88%; height: auto; }
-.pack b { position: absolute; left: 0; right: 0; top: .35em; font: 400 1.6em/1.1 'Chelsea Market'; color: var(--j); -webkit-text-stroke: .22em var(--k); paint-order: stroke fill; }
-.pack i { position: absolute; left: 0; right: 0; bottom: 0; padding: .35em 0 .2em; background: var(--k); font: 700 .95em/1.2 Mali; }
+.pack-c { top: 1.5em; bottom: 0; overflow: hidden; border-radius: 0 0 .5em .5em; background: url(img/booster.webp) center/cover; }
+.pack-c::after { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, #FFFFFF00 40%, #FFFFFF40 48%, #FFFFFF00 56%); }
+.pack b { position: absolute; left: 0; right: 0; top: .5em; font: 400 1.75em/1.1 'Chelsea Market'; color: var(--j); -webkit-text-stroke: .22em var(--k); paint-order: stroke fill; }
+.pack i { position: absolute; left: 0; right: 0; bottom: 0; padding: 1.6em 0 .35em; background: linear-gradient(#2B214000, #2B2140E0 60%); font: 700 .95em/1.2 Mali; }
 .ouvert .pack-h { transition: transform .5s ease-in; transform: translate(60%, -140%) rotate(40deg); } .ouvert .pack-c { transition: transform .45s .3s ease-in; transform: translateY(160%); }
-.dos-ct { display: block; width: var(--l); height: calc(var(--l) * 1.4); border: 7px solid #D9A650; outline: 3px solid var(--k); border-radius: 24px; box-shadow: 0 14px 34px #120D2599; background: url(bd/c_dos.svg) center/cover; }
+.dos-ct { display: block; width: var(--l); height: calc(var(--l) * 1.4); border: 7px solid #D9A650; outline: 3px solid var(--k); border-radius: 24px; box-shadow: 0 14px 34px #120D2599; background: url(img/c_dos.webp) center/100% 100%; }
 .etiq { padding: 5px 12px; border-radius: 99px; font-size: 16px; background: #FFFFFF30; } .etiq.neuve { background: var(--j); color: var(--k); }
 /* Carte : illustration plein cadre, bord doré */
 .ct { position: relative; width: var(--l); height: 27.8em; font: 600 calc(var(--l) / 20)/1.3 Mali; border-radius: 1.2em; text-align: left; color: #FFF3DA; background: linear-gradient(140deg, #F7D98C, #C98A3A 40%, #F9E2A0 60%, #A8682E); box-shadow: 0 .7em 2em #120D2599, inset 0 0 0 .13em var(--t), inset 0 0 0 .3em #FFF0BE66; transition: transform .12s; }
