@@ -82,12 +82,14 @@ async function prefLire() {
     prefEtat = `${n} carte${s_(n)} préférée${s_(n)} dans les boosters` + (rates ? `, ${rates} image${s_(rates)} illisible${s_(rates)}` : '');
   } catch (e) { prefEtat = `Cartes préférées : ${typeof e === 'number' ? 'erreur ' + e : 'pas de réseau'}`; }
 }
-// Cartes préférées d'un booster : jusqu'à 6, puis de moins en moins quand il en reste peu à découvrir
+// Un booster : 4 préférées, puis une préférée rare à la fin. Doublons permis, mais les nouvelles ont 3 fois plus de chances
 function prefTirage(eu) {
-  const la = prefLa().filter(k => PREF[k.id]), mel = l => l.map(k => [Math.random(), k]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
-  if (!la.length) return { c: [], fin: '' };
-  const neuves = mel(la.filter(k => !eu.has(k.id))), n = neuves.length;
-  if (!n) return { c: [hasard(la).id], fin: '' };
-  const fin = neuves.find(k => k.rare), max = Math.min(n, 6, Math.max(2, Math.ceil(n / 4))), reste = neuves.filter(k => k !== fin);
-  return { c: [...reste.filter(k => !k.rare), ...reste.filter(k => k.rare)].slice(0, Math.min(5, max - !!fin)).map(k => k.id), fin: fin?.id || '' };
+  const pris = [], tire = f => {
+    const l = prefLa().filter(k => PREF[k.id] && !pris.includes(k.id) && f(k)).flatMap(k => Array(eu.has(k.id) ? 1 : 3).fill(k.id));
+    if (l.length) pris.push(hasard(l));
+    return l.length ? pris.at(-1) : '';
+  };
+  const fin = tire(k => k.rare);
+  for (let i = 0; i < 4; i++) tire(k => !k.rare) || tire(() => true);
+  return { c: pris.filter(k => k !== fin), fin };
 }

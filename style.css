@@ -206,7 +206,11 @@ button:disabled { cursor: default; }
 
 /* Cartes préférées */
 .a-pref { display: grid; grid-template: none / repeat(6, 1fr); grid-auto-rows: 172px; overflow-y: auto; padding: 8px; margin: -8px; align-content: start; }
-.illu.fixe { object-fit: fill; } .illu.large { object-fit: contain; }
+.illu.fixe { object-fit: fill; }
 .pref .ct-a, .a-pref .mini { background: #F0DDB4 url(img/papier-fond.webp) center/cover; } .a-pref .mini.dos { background: linear-gradient(#24304A66, #24304A66), url(img/c_dos.webp) center/cover; }
+.a-pref .mini { width: 100%; align-self: center; }
 .a-pref .mini b { display: none; }
 .pref .ct-a { inset: .45em; } .pref .ct-a::after { display: none; }
+.fois { position: absolute; right: 4px; bottom: 4px; z-index: 4; padding: 1px 8px; border: 2px solid var(--k); border-radius: 99px; background: var(--j); color: var(--k); font-size: 15px; }
+.a-objets .fois, .mini:has(b) .fois { bottom: auto; top: 4px; }
+.a-pref .mini .fois { top: auto; bottom: 4px; }
