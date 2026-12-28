@@ -1,4 +1,4 @@
-const CACHE = 'iles-19';
+const CACHE = 'iles-23';
 const FILES = [
   "./",
   "index.html",
@@ -110,12 +110,6 @@ const FILES = [
   "bd/plouffon2b.svg",
   "bd/plouffon3.svg",
   "bd/plouffon3b.svg",
-  "bd/plumeau1.svg",
-  "bd/plumeau1b.svg",
-  "bd/plumeau2.svg",
-  "bd/plumeau2b.svg",
-  "bd/plumeau3.svg",
-  "bd/plumeau3b.svg",
   "bd/poulpito1.svg",
   "bd/poulpito1b.svg",
   "bd/poulpito2.svg",
@@ -147,12 +141,6 @@ const FILES = [
   "bd/v_moustache.svg",
   "bd/v_plongee.svg",
   "bd/v_soleil.svg",
-  "bd/valsouris1.svg",
-  "bd/valsouris1b.svg",
-  "bd/valsouris2.svg",
-  "bd/valsouris2b.svg",
-  "bd/valsouris3.svg",
-  "bd/valsouris3b.svg",
   "fonts/chelsea.woff2",
   "fonts/mali500.woff2",
   "fonts/mali600.woff2",
@@ -189,6 +177,12 @@ const FILES = [
   "img/piquoti2b.webp",
   "img/piquoti3.webp",
   "img/piquoti3b.webp",
+  "img/plumeau1.webp",
+  "img/plumeau1b.webp",
+  "img/plumeau2.webp",
+  "img/plumeau2b.webp",
+  "img/plumeau3.webp",
+  "img/plumeau3b.webp",
   "img/rouille.webp",
   "img/t_acier.webp",
   "img/t_air.webp",
@@ -203,7 +197,13 @@ const FILES = [
   "img/ui-or.webp",
   "img/ui-papier.webp",
   "img/ui-rouge.webp",
-  "img/ui-vert.webp"
+  "img/ui-vert.webp",
+  "img/valsouris1.webp",
+  "img/valsouris1b.webp",
+  "img/valsouris2.webp",
+  "img/valsouris2b.webp",
+  "img/valsouris3.webp",
+  "img/valsouris3b.webp"
 ];
 
 self.addEventListener('install', e => {

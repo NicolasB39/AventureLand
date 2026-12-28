@@ -24,6 +24,11 @@ def decoupe(a, fond):
     p = nd.gaussian_filter(sur.astype(float), 8) + 1e-6
     F = np.stack([nd.gaussian_filter(a[..., i] * sur, 8) for i in range(3)], -1) / p[..., None]
     trop = np.clip(teinte(x) - np.maximum(teinte(F), 0), 0, None) * ~sur
+    if vert:  # Vert pur du fond vu à travers la dentelle ; l'émeraude et le turquoise restent
+        ex = np.maximum(teinte(x), 0)
+        t = (x[..., 2] - x[..., 0]) / (x.max(-1) - x.min(-1) + 1)
+        w = np.clip(np.minimum((t + .8) / .22, (.58 - t) / .16), 0, 1) * np.clip(ex / 12, 0, 1)
+        trop = np.maximum(trop, w * np.maximum(x[..., 1] - .5 * (x[..., 0] + x[..., 2]), 0))
     x = np.clip(x - trop[..., None] * ([0, 1, 0] if vert else [1, 0, 1]), 0, 255)
     return np.concatenate([x, al[..., None] * 255], 2).round().astype('uint8')
 
