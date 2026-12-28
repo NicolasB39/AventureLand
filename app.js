@@ -716,7 +716,7 @@ function parent(msg = '') {
     <div class="col" style="gap:10px"><h2>Sauvegarde</h2><span>Tout reste sur cet iPad. Exporte un fichier de temps en temps.</span>
     <div class="row" style="gap:10px"><button class="b n" style="flex:1" onclick="exporter()">Exporter</button><button class="b" style="flex:1" onclick="$('#fic').click()">Restaurer</button><input id="fic" type="file" accept=".json,application/json" hidden onchange="importer(this.files[0])"></div>
     <button class="b ${GH.ko ? 'n' : ''}" onclick="github()">${GH.cle ? 'Changer la clé ou le dépôt' : 'Relier un dépôt GitHub'}</button>${GH.cle ? `<span ${GH.ko ? 'style="color:#A83224;font-weight:700"' : ''}>${esc(GH.etat)}</span><h2>Cartes préférées</h2><span>${prefEtat || `${PL.length} sur cet iPad`}</span><button class="b" onclick="this.textContent='Recherche…';prefSync().then(()=>$('.par.col')&&!$('.boite')&&parent())">Chercher de nouvelles cartes</button>` : '<span>Pour la copie de la partie et les cartes préférées.</span>'}</div>
-    <button class="lien" style="align-self:flex-start;margin-top:auto;flex:none" onclick="if(this.sur){S={...neuf(),code:S.code};sauver();accueil()}else{this.sur=1;this.textContent='Tout effacer ? Appuie encore pour confirmer'}">Recommencer le jeu à zéro</button>
+    <button class="b" style="align-self:flex-start;margin-top:auto;flex:none" onclick="aZero()">Recommencer le jeu à zéro</button>
     <small id="ver" style="flex:none;font-size:12px;opacity:.7">Écran ${screen.width}×${screen.height}, page ${innerWidth}×${innerHeight}, jeu ${Math.round(app.getBoundingClientRect().height)}, haut ${parseFloat(getComputedStyle(repere).paddingTop)}, vh ${repere.offsetHeight}${installee ? ', appli' : ''}</small>
   </div></div></div>`);
   $('#journal').scrollTop = defil;
@@ -754,6 +754,11 @@ async function importer(f) {
 /* ---------- Copie GitHub ---------- */
 const ghApi = (o = {}, f = 'gardiens.json', brut) => fetch(`https://api.github.com/repos/${GH.depot}/contents/${f}`, { ...o, cache: 'no-store', headers: { Authorization: 'Bearer ' + GH.cle, Accept: `application/vnd.github${brut ? '.raw' : ''}+json` } });
 const ghGarder = () => { try { localStorage[CLE + '-gh'] = JSON.stringify(GH); } catch {} };
+function aZero() {
+  boite(`<h2>Recommencer à zéro ?</h2><span><b>Effacés :</b> le nom, les activités, l’album et l’histoire.</span>
+  <span><b>Gardés :</b> ton code, tes réglages${GH.cle ? ', la clé GitHub' : ''}${PL.length ? ` et les ${PL.length} cartes préférées, prêtes à être gagnées` : ''}.</span>
+  <div class="row" style="gap:10px"><button class="b n" style="flex:1" onclick="S={...neuf(),code:S.code,cadeau:S.cadeau,max:S.max,pas:S.pas};sauver();location.reload()">Effacer la partie</button><button class="b" style="flex:1" onclick="parent()">Annuler</button></div>`);
+}
 const ghErreur = e => ({
   401: 'Clé refusée : elle est mal copiée, supprimée ou expirée.',
   403: 'Cette clé n’a pas le bon droit : mets « Contents » sur « Read and write ».',
@@ -762,7 +767,8 @@ const ghErreur = e => ({
 function github() {
   boite(`<h2>Mon dépôt GitHub</h2><span>Un seul dépôt privé garde la partie et les cartes préférées. La clé reste sur cet iPad.</span>
   <label>Dépôt<input id="ghd" placeholder="moncompte/mon-depot" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" value="${esc(GH.depot)}"></label>
-  <label>${GH.cle ? 'Nouvelle clé (vide : garder l’actuelle)' : 'Clé d’accès'}<div class="row" style="gap:8px"><input id="ghk" type="password" style="flex:1;min-width:0" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="${GH.cle ? 'Actuelle : …' + esc(GH.cle.slice(-4)) : 'github_pat_…'}"><button class="b" onclick="const k=$('#ghk'),v=k.type==='password';k.type=v?'text':'password';this.textContent=v?'Cacher':'Voir'">Voir</button></div></label>
+  ${GH.cle ? `<b style="color:#3F6B2E">Clé enregistrée sur cet iPad (elle finit par ${esc(GH.cle.slice(-4))})</b>` : ''}
+  <label>${GH.cle ? 'Changer de clé (laisse vide pour garder la même)' : 'Clé d’accès'}<div class="row" style="gap:8px"><input id="ghk" type="password" style="flex:1;min-width:0" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="github_pat_…"><button class="b" onclick="const k=$('#ghk'),v=k.type==='password';k.type=v?'text':'password';this.textContent=v?'Cacher':'Voir'">Voir</button></div></label>
   <b id="ghm" role="alert" style="color:#A83224"></b>
   <div class="row" style="gap:10px"><button class="b n" style="flex:1" onclick="ghActiver(ghRelier)">${GH.cle ? 'Enregistrer' : 'Relier cet iPad'}</button><button class="b" style="flex:1" onclick="ghActiver(() => ghLire())">Récupérer une partie</button></div>
   <div class="row" style="gap:10px">${GH.cle ? `<button class="b" style="flex:1" onclick="GH={depot:'',cle:'',etat:''};ghGarder();parent('Dépôt GitHub oublié')">Oublier la clé</button>` : ''}<button class="b" style="flex:1" onclick="parent()">Fermer</button></div>`);
@@ -801,7 +807,8 @@ async function ghRelier(avant) {
 // Copie automatique : après chaque action, et dès que possible si elle n'a pas pu partir
 let ghCours = null;
 function ghAuto() {
-  if (!GH.cle || !GH.du || ghCours) return;
+  // Une partie toute neuve ne remplace pas la sauvegarde
+  if (!GH.cle || !GH.du || ghCours || !S.log.length && !S.boosters.length) return;
   ghCours = ghEnvoyer().then(ko => { ghCours = null; if (GH.du && !ko) sauver.t = setTimeout(ghAuto, 3000); });
 }
 addEventListener('online', ghAuto);
@@ -841,6 +848,7 @@ S.boosters.forEach(b => b.c.forEach(prefConnue));
 reprendre();
 S.nom ? carte() : accueil();
 const PRE = CREATURES.flatMap(c => [1, 2, 3].map(k => c.id + k)).concat('rouille', 'pincette', 'c_dos', 'couronne', ['plage', 'mer', 'brume', 'fleuret', 'fort', 'tourbillon', 'grotte'].map(n => 'bg_' + n), 'gard' + S.av, 'garde' + S.av, Object.keys(TYPES).map(t => 'c_' + t), 'nuage', 'bateau', 'balise', 'bg_large', 'bg_cabine', 'cadeau', Object.keys(OBJETS)).map(n => Object.assign(new Image(), { src: src(n) }));
+navigator.storage?.persist?.().catch(() => {});
 navigator.serviceWorker?.register('sw.js').catch(() => {});
 prefOuvrir().then(() => { if ($('.a-pref')) album(VU); return prefSync(); });
 ghAuto();
