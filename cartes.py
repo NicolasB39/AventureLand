@@ -62,10 +62,11 @@ for f in glob.glob(sys.argv[1] + '/*') if len(sys.argv) > 1 else []:
     garder(Image.open(f).convert('RGB'), nom, taille)
 
 noms = sorted(os.path.basename(f)[:-5] for f in glob.glob('cartes/*.webp'))
-open('cartes/liste.js', 'w').write(f'const ILLUS = {json.dumps(noms)};\n')
+peints = sorted(os.path.basename(f)[:-5] for f in glob.glob('img/*.webp'))
+open('cartes/liste.js', 'w').write(f'const ILLUS = {json.dumps(noms)};\nconst PEINTS = {json.dumps(peints)};\n')
 
 fixes = ['./', 'index.html', 'style.css', 'data.js', 'app.js', 'manifest.webmanifest', 'cartes/liste.js']
-fichiers = fixes + sorted(glob.glob('fonts/*.woff2') + glob.glob('bd/*') + glob.glob('cartes/*.webp'))
+fichiers = fixes + sorted(glob.glob('fonts/*.woff2') + [f for f in glob.glob('bd/*') if os.path.basename(f)[:-4] not in peints] + glob.glob('img/*') + glob.glob('cartes/*.webp'))
 sw = open('sw.js').read()
 sw = re.sub(r"iles-(\d+)", lambda m: f'iles-{int(m[1]) + 1}', sw, count=1)
 sw = re.sub(r'FILES = \[.*?\];', lambda m: 'FILES = ' + json.dumps(fichiers, indent=2) + ';', sw, flags=re.S)

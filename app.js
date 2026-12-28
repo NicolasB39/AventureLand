@@ -1,7 +1,9 @@
 const $ = s => document.querySelector(s);
 const app = $('#app');
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-const img = (n, w, alt = '') => `<img src="bd/${n}.svg" width="${w}" height="${w}" alt="${alt}">`;
+// Image peinte (dossier img/) si elle existe, sinon l'ancien dessin (dossier bd/)
+const src = n => (n = n.replace(/^gard(?=\d)/, 'garde'), PEINTS.includes(n) ? `img/${n}.webp` : `bd/${n}.svg`);
+const img = (n, w, alt = '') => `<img src="${src(n)}" width="${w}" height="${w}" alt="${alt}">`;
 const hasard = t => t[Math.floor(Math.random() * t.length)];
 const jour = (dec = 0) => { const d = new Date(); d.setDate(d.getDate() + dec); return iso(d); };
 const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -91,25 +93,25 @@ const ecran = document.documentElement, plein = ecran.requestFullscreen || ecran
 const installee = navigator.standalone || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
 const pleinPossible = () => plein && !installee && (document.fullscreenEnabled || document.webkitFullscreenEnabled) && !(document.fullscreenElement || document.webkitFullscreenElement);
 const montrer = h => { cancelAnimationFrame(duel.raf); app.innerHTML = h; };
-const retour = (f = 'carte()') => `<button class="rond" onclick="${f}" aria-label="Retour"><svg width="20" height="20" viewBox="0 0 18 18"><path d="M11 3L5 9l6 6" fill="none" stroke="#1B2145" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
-const CADENAS = `<svg width="16" height="18" viewBox="0 0 15 17" aria-label="verrouillé"><path d="M4 8V5a3.5 3.5 0 0 1 7 0v3" fill="none" stroke="#1B2145" stroke-width="2.2"/><rect x="1" y="7.5" width="13" height="9" rx="2.5" fill="#1B2145"/></svg>`;
-const COFFRE = `<svg width="58" height="54" viewBox="0 0 58 54"><g stroke="#1B2145" stroke-width="4" stroke-linejoin="round"><path d="M5 24C5 10 14 4 29 4s24 6 24 20v3H5Z" fill="#E88A3A"/><path d="M5 27h48v18a5 5 0 0 1-5 5H10a5 5 0 0 1-5-5Z" fill="#C4692A"/><path d="M16 6v43M42 6v43" fill="none"/><rect x="22" y="20" width="14" height="15" rx="3" fill="#FFC93C"/></g></svg>`;
+const retour = (f = 'carte()') => `<button class="rond" onclick="${f}" aria-label="Retour"><svg width="20" height="20" viewBox="0 0 18 18"><path d="M11 3L5 9l6 6" fill="none" stroke="#3B2436" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
+const CADENAS = `<svg width="16" height="18" viewBox="0 0 15 17" aria-label="verrouillé"><path d="M4 8V5a3.5 3.5 0 0 1 7 0v3" fill="none" stroke="#3B2436" stroke-width="2.2"/><rect x="1" y="7.5" width="13" height="9" rx="2.5" fill="#3B2436"/></svg>`;
+const COFFRE = `<svg width="58" height="54" viewBox="0 0 58 54"><g stroke="#3B2436" stroke-width="4" stroke-linejoin="round"><path d="M5 24C5 10 14 4 29 4s24 6 24 20v3H5Z" fill="#A9653F"/><path d="M5 27h48v18a5 5 0 0 1-5 5H10a5 5 0 0 1-5-5Z" fill="#8A5A42"/><path d="M16 6v43M42 6v43" fill="none"/><rect x="22" y="20" width="14" height="15" rx="3" fill="#FFC93C"/></g></svg>`;
 
 // Une créature, avec sa tenue si c'est le compagnon
 function perso(id, st, w, tenue = id === S.ami ? S.tenue : {}) {
-  const p = POSE[id][st - 1], pose = (k, n, x, y, s, t, ox, oy) => tenue[k] ? `<img src="bd/${tenue[k]}.svg" alt="" style="position:absolute;left:${(x - ox * s) / 2.4}%;top:${(y - oy * s) / 2.4}%;width:${t * s / 2.4}%">` : '';
-  return `<span class="perso" style="width:${w}px;height:${w}px">${pose('d', 2, p[6], p[7], p[8], 300, 150, 150)}<img src="bd/${im(id, st)}.svg" width="${w}" height="${w}" alt="" style="position:relative">${pose('v', 1, p[3], p[4], p[5], 220, 110, 110)}${pose('h', 0, p[0], p[1], p[2], 220, 110, 170)}</span>`;
+  const p = POSE[id][st - 1], pose = (k, n, x, y, s, t, ox, oy) => tenue[k] ? `<img src="${src(tenue[k])}" alt="" style="position:absolute;left:${(x - ox * s) / 2.4}%;top:${(y - oy * s) / 2.4}%;width:${t * s / 2.4}%">` : '';
+  return `<span class="perso" style="width:${w}px;height:${w}px">${pose('d', 2, p[6], p[7], p[8], 300, 150, 150)}<img src="${src(im(id, st))}" width="${w}" height="${w}" alt="" style="position:relative">${pose('v', 1, p[3], p[4], p[5], 220, 110, 110)}${pose('h', 0, p[0], p[1], p[2], 220, 110, 170)}</span>`;
 }
 // L'image d'une carte : illustration du dossier cartes/ si elle existe, sinon le dessin du jeu
 function dessin(k, w, mys) {
   const normale = k.b ? k.id.slice(0, -1) : k.id, il = ILLUS.includes(k.id) ? k.id : ILLUS.includes(normale) ? normale : '';
-  return il && !mys ? `<img class="illu ${k.b && il === normale ? 'teinte' : ''}" src="cartes/${il}.webp" alt="">` : k.ultra && !mys ? `<img class="illu" src="bd/${k.id}.svg" alt="">` : `<img class="${mys && !k.ultra ? 'mys' : ''}" src="bd/${k.ultra ? 'couronne' : k.id}.svg" alt="" style="width:${w}">`;
+  return il && !mys ? `<img class="illu ${k.b && il === normale ? 'teinte' : ''}" src="cartes/${il}.webp" alt="">` : k.ultra && !mys ? `<img class="illu" src="${src(k.id)}" alt="">` : `<img class="${mys && !k.ultra ? 'mys' : ''}" src="${src(k.ultra ? 'couronne' : k.id)}" alt="" style="width:${w}">`;
 }
 // Une carte de collection (l = largeur) ; mys = pas encore découverte
 function carteDe(id, l, mys = '') {
   const k = CARTE[id], nom = mys ? '???' : k.nom, et = k.st || (k.rare ? 3 : 1);
-  return `<div class="ct t-${k.type || k.page} ${!mys && (k.b || k.ultra) ? 'holo' : ''} ${!mys && k.ultra ? 'ultra' : ''}" style="--l:${l}px"><div class="ct-h"><b class="f" style="${nom.length > 16 ? 'font-size:1.25em' : nom.length > 11 ? 'font-size:1.6em' : ''}">${nom}</b>${img(ONGLETS[k.page][1], Math.round(l * .11))}</div>
-  <div class="ct-a" style="background-image:url(bd/c_${k.fond}.svg)">${dessin(k, '82%', mys)}</div>
+  return `<div class="ct t-${k.type || k.page} ${!mys && (k.b || k.ultra) ? 'holo' : ''} ${!mys && k.ultra ? 'ultra' : ''}" style="--l:${l}px"><div class="ct-h"><b class="f" style="${nom.length > 16 ? 'font-size:1.2em' : nom.length > 11 ? 'font-size:1.45em' : ''}">${nom}</b>${img(ONGLETS[k.page][1], Math.round(l * .115))}</div>
+  <div class="ct-a" style="background-image:url(${src('c_' + k.fond)})">${dessin(k, '92%', mys)}</div>
   <div class="ct-e"><span>${[1, 2, 3].map(n => `<i class="${n > et || mys ? 'non' : ''}">★</i>`).join('')}${k.b ? ' Brillante' : k.ultra ? ' Ultra rare' : ''}</span>n° ${CARTES.indexOf(k) + 1} / ${CARTES.length}</div>
   <div class="ct-t"><b>${mys ? 'Carte mystère' : k.coup}</b>${mys || k.txt}</div></div>`;
 }
@@ -126,11 +128,11 @@ function zoom(id) {
   app.append(v); v.firstChild.focus(); bip([659, 988]);
 }
 const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const COULEURS = ['#FF5A4E', '#FFC93C', '#35BCC9', '#8468DE', '#5FD08A', '#fff'];
-const trait = 'stroke="#1B2145" stroke-width="2.5" stroke-linejoin="round"';
+const COULEURS = ['#C9503F', '#FFD778', '#58A4A0', '#9A83BE', '#9CC46A', '#FFF6DE'];
+const trait = 'stroke="#3B2436" stroke-width="2.5" stroke-linejoin="round"';
 const SYMB = {
   coeur: `<svg width="34" height="32" viewBox="0 0 34 32"><path d="M17 29C-6 13 5-4 17 8 29-4 40 13 17 29Z" fill="#FF6FA5" ${trait}/></svg>`,
-  note: `<svg width="30" height="36" viewBox="0 0 30 36"><path d="M12 26V4q12 2 12 12" fill="none" stroke="#1B2145" stroke-width="5" stroke-linecap="round"/><ellipse cx="8" cy="27" rx="6.500" ry="5" fill="#FFC93C" ${trait}/></svg>`,
+  note: `<svg width="30" height="36" viewBox="0 0 30 36"><path d="M12 26V4q12 2 12 12" fill="none" stroke="#3B2436" stroke-width="5" stroke-linecap="round"/><ellipse cx="8" cy="27" rx="6.500" ry="5" fill="#FFC93C" ${trait}/></svg>`,
   etoile: `<svg width="34" height="34" viewBox="0 0 34 34"><path d="M17 2l4.500 10 11 1-8.500 7 3 11-10-6-10 6 3-11-8.500-7 11-1Z" fill="#FFE27A" ${trait}/></svg>`
 };
 function lance(x, y, n, quoi) {
@@ -163,16 +165,16 @@ function bip(notes) {
 
 /* ---------- Premier lancement ---------- */
 function accueil() {
-  montrer(`<img class="abs" src="bd/bg_fleuret.svg" alt="" style="width:100%;height:100%;object-fit:cover"><div class="scene">
-  <div class="abs bob" style="left:60px;top:506px">${img('piquoti1', 280)}</div><div class="abs" style="left:300px;top:560px">${img('pincette', 230)}</div>
-  <h1 class="abs" style="left:56px;top:60px;width:470px;font-size:76px;line-height:.95">Les Gardiens des 8 îles</h1>
-  <div class="abs bulle" style="left:196px;top:384px;width:320px;font-size:20px">Encore une nouvelle ? Bon. Moi, c’est Pincette. Et toi, tu as un nom ?</div>
-  <form class="abs carte col" style="right:40px;top:40px;width:560px;height:740px;padding:36px 44px 42px;border-radius:40px;justify-content:space-between" onsubmit="event.preventDefault();nommer()">
-    <div class="col" style="gap:16px"><h2 style="font-size:32px">Choisis ta gardienne</h2>
-    <div class="row" style="gap:12px">${[1, 2, 3, 4].map(i => `<button type="button" class="tuile" style="flex:1;height:112px;display:grid;place-items:end center" aria-label="Gardienne ${i}" aria-pressed="${S.av === i}" onclick="S.av=${i};nomEnCours();accueil()">${img('av' + i, 100)}</button>`).join('')}</div></div>
-    <div style="align-self:center;width:210px;height:210px;border-radius:50%;border:5px solid var(--k);background:var(--j);overflow:hidden">${img('av' + S.av, 200)}</div>
-    <div class="col" style="gap:10px"><label for="nom" class="f" style="font-size:24px">Ton nom de gardienne</label>
-    <input id="nom" class="champ f" style="height:64px;font:800 28px Grandstander,cursive;border-width:4px;border-radius:22px;background:var(--clair)" maxlength="12" autocomplete="off" value="${esc(S.nom)}"></div>
+  montrer(`<img class="abs" src="${src('bg_plage')}" alt="" style="width:100%;height:100%;object-fit:cover"><div class="scene">
+  <img class="abs" src="${src('garde' + S.av)}" alt="" style="left:-30px;top:262px;width:560px">
+  <div class="abs" style="left:372px;top:590px">${img('pincette', 230)}</div>
+  <h1 class="abs titre" style="left:48px;top:34px;width:560px">Les Gardiens des 8 îles</h1>
+  <div class="abs bulle" style="left:376px;top:452px;width:250px">Encore une nouvelle ? Bon. Moi, c’est Pincette. Et toi, tu as un nom ?</div>
+  <form class="abs carte col" style="right:36px;top:130px;width:500px;height:560px;padding:38px 40px 40px;justify-content:space-between" onsubmit="event.preventDefault();nommer()">
+    <div class="col" style="gap:18px"><h2 style="font-size:28px">Choisis ta gardienne</h2>
+    <div class="row" style="gap:12px">${[1, 2, 3, 4].map(i => `<button type="button" class="tuile" style="flex:1;height:104px;overflow:hidden;display:grid;place-items:end center" aria-label="Gardienne ${i}" aria-pressed="${S.av === i}" onclick="S.av=${i};nomEnCours();accueil()">${img('av' + i, 88)}</button>`).join('')}</div></div>
+    <div class="col" style="gap:12px"><label for="nom" class="f" style="font-size:24px">Ton nom de gardienne</label>
+    <input id="nom" class="champ" style="height:64px;font:400 26px 'Chelsea Market',cursive;border-width:3px" maxlength="12" autocomplete="off" value="${esc(S.nom)}"></div>
     <button class="btn">En route !</button>
   </form></div>`);
 }
@@ -196,39 +198,39 @@ function carte(bulle) {
   const pct = pret ? 100 : 100 * (C.total % S.pas) / S.pas;
   const iles = ILES.map((o, i) => {
     const pos = `style="left:${o.x}px;top:${o.y}px"`;
-    if (i === ici) return `<button class="abs nom ici" ${pos} onclick="histoire()">${img('av' + S.av, 56)}<span><span class="f" style="font-size:21px;display:block">${o.nom}</span>${d === i ? 'Duel !' : `${lus - i * 3} chapitre${s_(lus - i * 3)} lu${s_(lus - i * 3)} sur 3`}</span></button>`;
-    if (i < ici) return `<div class="abs nom ok" ${pos}>${img('t_' + o.type, 28)}${o.nom}<span style="color:#1C7440">libérée</span></div>`;
-    return o.n.map(([x, y]) => `<img class="abs vogue" src="bd/nuage.svg" alt="" style="left:${x - 62}px;top:${y - 34}px;width:124px;animation-delay:-${(x + y) % 7}s">`).join('') + `<div class="abs nom" ${pos}>${img('t_' + o.type, 28)}${o.nom}${CADENAS}</div>`;
+    if (i === ici) return `<button class="abs nom ici" ${pos} onclick="histoire()">${img('t_' + o.type, 42)}<span><span class="f" style="font-size:20px;display:block">${o.nom}</span>${d === i ? 'Duel !' : `${lus - i * 3} chapitre${s_(lus - i * 3)} lu${s_(lus - i * 3)} sur 3`}</span></button>`;
+    if (i < ici) return `<div class="abs nom ok" ${pos}>${img('t_' + o.type, 28)}${o.nom}<span style="font-weight:600">libérée</span></div>`;
+    return [[-60, -26], [70, -64], [10, 0]].map(([x, y]) => `<div class="abs brume vogue" style="left:${o.x + x - 165}px;top:${o.y + y - 45}px;animation-delay:-${(o.x + y) % 7}s"></div>`).join('') + `<div class="abs nom" ${pos}>${img('t_' + o.type, 28)}${o.nom}${CADENAS}</div>`;
   }).join('');
   const chap = 3 - lus % 3;
   const tresor = d >= 0 ? 'Gagne le duel !' : `Dans ${chap} chapitre${s_(chap)}`;
   const ami = S.ami && S.ami in C.xp ? S.ami : '';
   const nb = boostersPrets(C), rb = BOOSTER - C.total % BOOSTER;
-  montrer(`<div class="scene"><img class="abs" src="bd/carte-iles.svg" alt="Carte des 8 îles" style="left:-320px;top:-100px;max-width:none">${iles}<img class="abs roulis" src="bd/bateau.svg" alt="" width="92" style="left:${ILES[ici].b[0] - 46}px;top:${ILES[ici].b[1] - 60}px">
-  ${cadeauPret(C) ? `<button class="abs roulis" style="left:1084px;top:462px" onclick="surprises([{cad:1}])" aria-label="Ouvrir le cadeau">${img('cadeau', 86)}</button>` : ''}
+  montrer(`<div class="scene"><img class="abs" src="img/carte.webp" alt="Carte des 8 îles" style="left:-267px;top:-64px;width:1713px">${iles}${PEINTS.includes('bateau') ? `<img class="abs roulis" src="${src('bateau')}" alt="" width="92" style="left:${ILES[ici].b[0] - 46}px;top:${ILES[ici].b[1] - 60}px">` : ''}
+  ${cadeauPret(C) ? `<button class="abs roulis" style="left:1072px;top:304px" onclick="surprises([{cad:1}])" aria-label="Ouvrir le cadeau">${img('cadeau', 86)}</button>` : ''}
   </div>
   <div class="abs row" style="left:28px;top:28px;gap:14px;align-items:stretch">
-    <div class="carte row" style="gap:14px;padding:10px 22px 10px 12px"><div style="border-radius:50%;background:#BFEDEE;border:3px solid var(--k);overflow:hidden">${img('av' + S.av, 66)}</div>
+    <div class="carte row" style="gap:14px;padding:10px 22px 10px 12px"><div style="border-radius:50%;background:#F0B77E;border:3px solid var(--t);overflow:hidden">${img('av' + S.av, 72)}</div>
       <div class="col" style="gap:5px;width:350px"><div class="row" style="justify-content:space-between"><span class="f" style="font-size:24px">${esc(S.nom)}</span><span style="font-size:16px">${grade(C.total)}</span></div>
       <div class="jauge"><i style="width:${pct}%"></i></div><span style="font-size:16px">${txt}</span></div></div>
-    <div class="carte row" style="gap:14px;padding:10px 22px 10px 16px;max-width:320px">${COFFRE}<div class="col" style="font-size:16px;line-height:1.25"><span class="f" style="font-size:19px">Prochain trésor</span><span>${esc(S.cadeau)}</span><span style="color:#0B5F7E">${tresor}</span></div></div>
+    <div class="carte row" style="gap:14px;padding:10px 22px 10px 16px;max-width:320px">${COFFRE}<div class="col" style="font-size:16px;line-height:1.25"><span class="f" style="font-size:19px">Prochain trésor</span><span>${esc(S.cadeau)}</span><span style="color:#A8432F">${tresor}</span></div></div>
   </div>
-  <button class="abs carte col ${nb ? 'appel' : ''}" style="left:854px;top:28px;width:104px;height:110px;align-items:center;justify-content:center;gap:4px;${nb ? 'background:var(--j)' : ''}" onclick="${nb ? 'surprises([{boo:1}])' : `carte('Encore ${rb} point${s_(rb)} et je te donne un booster. Je n’ai pas regardé dedans. Presque pas.')`}" aria-label="Booster">${paquet(44)}${nb ? `<b style="font-size:15px">${nb > 1 ? nb + ' à ouvrir' : 'Ouvre !'}</b>` : `<span class="jauge" style="width:76px;height:14px;border-width:2px"><i style="width:${100 - 100 * rb / BOOSTER}%"></i></span>`}</button>
+  <button class="abs carte col ${nb ? 'appel or' : ''}" style="left:854px;top:28px;width:104px;height:110px;align-items:center;justify-content:center;gap:4px" onclick="${nb ? 'surprises([{boo:1}])' : `carte('Encore ${rb} point${s_(rb)} et je te donne un booster. Je n’ai pas regardé dedans. Presque pas.')`}" aria-label="Booster">${paquet(44)}${nb ? `<b style="font-size:15px">${nb > 1 ? nb + ' à ouvrir' : 'Ouvre !'}</b>` : `<span class="jauge" style="width:76px;height:14px;border-width:2px"><i style="width:${100 - 100 * rb / BOOSTER}%"></i></span>`}</button>
   <button class="abs rond" style="right:24px;top:24px" onclick="codeParent()" aria-label="Espace parent">${CADENAS}</button>
-  ${pleinPossible() ? '<button class="abs rond" style="left:972px;top:28px" onclick="plein.call(ecran).then?.(() => carte())" aria-label="Plein écran"><svg width="22" height="22" viewBox="0 0 22 22"><path d="M2 8V2h6M14 2h6v6M20 14v6h-6M8 20H2v-6" fill="none" stroke="#1B2145" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' : ''}
+  ${pleinPossible() ? '<button class="abs rond" style="left:972px;top:28px" onclick="plein.call(ecran).then?.(() => carte())" aria-label="Plein écran"><svg width="22" height="22" viewBox="0 0 22 22"><path d="M2 8V2h6M14 2h6v6M20 14v6h-6M8 20H2v-6" fill="none" stroke="#3B2436" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' : ''}
   <button class="abs" style="left:18px;bottom:14px" onclick="carte()" aria-label="Pincette">${img('pincette', 160)}</button>
   <div class="abs bulle" style="left:182px;bottom:38px;width:290px" role="status">${bulle || hasard(PINCETTE)}</div>
   ${ami ? `<button class="abs bob" style="left:478px;bottom:14px" onclick="cabine()" aria-label="Voir ton compagnon">${perso(ami, stade(C.xp[ami]), 104)}</button>` : ''}
   <div class="abs col" style="right:28px;bottom:28px;width:312px;gap:12px">
-    <div class="row" style="gap:12px"><button class="btn sec" style="flex:1;height:52px;padding:4px 0 0;font-size:18px" onclick="album()">Album ${eues(C.xp).size}/${CARTES.length}</button>
-    <button class="btn sec ${pret ? 'appel' : ''}" style="flex:1;height:52px;padding:4px 0 0;font-size:18px;${pret ? 'background:var(--j)' : ''}" onclick="histoire()">Histoire</button></div>
+    <div class="row" style="gap:12px"><button class="btn sec" style="flex:1;height:54px;padding:0;font-size:18px" onclick="album()">Album ${eues(C.xp).size}/${CARTES.length}</button>
+    <button class="btn sec ${pret ? 'appel or' : ''}" style="flex:1;height:54px;padding:0;font-size:18px" onclick="histoire()">Histoire</button></div>
     <button class="btn" style="font-size:32px" onclick="D={a:-1,m:0,r:-1,hier:0};declarer()">J’ai bougé !</button>
   </div>`);
 }
 
 /* ---------- Déclarer ---------- */
 let D;
-const eclairs = n => `<span class="ecl" role="img" aria-label="Effort ${n} sur 3">${[1, 2, 3].map(k => `<svg width="19" height="22" viewBox="0 0 18 22"><path d="M11.500 1L2 12.500h5L5 21 16 8.500h-5.500Z" fill="${k > n ? '#fff' : '#FFC93C'}" stroke="#1B2145" stroke-width="1.3" stroke-linejoin="round" opacity="${k > n ? .3 : 1}"/></svg>`).join('')}</span>`;
+const eclairs = n => `<span class="ecl" role="img" aria-label="Effort ${n} sur 3">${[1, 2, 3].map(k => `<svg width="19" height="22" viewBox="0 0 18 22"><path d="M11.500 1L2 12.500h5L5 21 16 8.500h-5.500Z" fill="${k > n ? '#fff' : '#FFC93C'}" stroke="#3B2436" stroke-width="1.3" stroke-linejoin="round" opacity="${k > n ? .3 : 1}"/></svg>`).join('')}</span>`;
 const VISAGES = [['Super', '#FFC93C', 'M17 20v2M33 20v2', 'M14 29Q25 42 36 29'], ['Bien', '#9BE0A8', 'M17 20v2M33 20v2', 'M16 32Q25 37 34 32'], ['Fatiguée', '#C8B6F5', 'M14 22h7M29 22h7', 'M18 34Q25 31 32 34']];
 function choisir(k, v) { D[k] = v; declarer(); }
 function declarer() {
@@ -239,17 +241,17 @@ function declarer() {
   const mot = D.r === 2 ? 'Fatiguée ? Repose-toi bien. Même les crabes font la sieste. Surtout les crabes.' : D.a < 0 ? 'Alors, raconte. Je fais semblant de m’intéresser.' : ACTIVITES[D.a].mot;
   const t = (k, v, h, st) => `<button class="tuile" style="${st}" aria-pressed="${D[k] === v}" onclick="choisir('${k}',${v})">${h}</button>`;
   montrer(`<div class="row" style="height:100%;align-items:stretch">
-  <div class="col" style="width:370px;padding:32px;background:var(--j);border-right:5px solid var(--k);gap:20px">
+  <div class="col" style="position:relative;overflow:hidden;width:370px;flex:none;padding:28px;background:linear-gradient(#2B2140C0 30%, #2B214000 46%),url(${src('bg_plage')}) 42% 0/auto 100%;border-right:4px solid var(--k);gap:14px;color:#FFF6DE"><img class="abs" src="${src('garde' + S.av)}" alt="" style="left:-10px;top:300px;width:390px">
     ${retour()}
-    <div><div class="f" style="font-size:112px;line-height:.9">+${pts}</div><div class="f" style="font-size:28px">points d’énergie</div></div>
-    <div class="col" style="gap:8px"><div class="jauge" style="height:30px;background:#fff"><i style="width:${Math.min(100, 100 * apres / S.pas)}%;background:#FF5A4E"></i></div><span>${but}</span>${max > pts ? '<span>Tu as fait le plein pour cette journée !</span>' : ''}</div>
-    <div style="margin-top:auto"><div class="bulle" style="font-size:19px">${mot}</div>${img('pincette', 190)}</div>
+    <div><div class="f titre" style="font-size:84px;line-height:1">+${pts}</div><div class="f titre" style="font-size:24px;-webkit-text-stroke-width:5px">points d’énergie</div></div>
+    <div class="col" style="gap:8px"><div class="jauge" style="height:26px"><i class="rouge" style="width:${Math.min(100, 100 * apres / S.pas)}%"></i></div><b>${but}</b>${max > pts ? '<b>Tu as fait le plein pour cette journée !</b>' : ''}</div>
+    <div style="position:relative;margin:auto -14px -46px;color:var(--k)"><div class="bulle" style="font-size:16px;width:fit-content;max-width:300px">${mot}</div>${img('pincette', 180)}</div>
   </div>
   <div class="col" style="flex:1;padding:34px 44px 44px;justify-content:space-between">
-    <div class="row" style="justify-content:space-between"><h1 style="font-size:38px">Qu’est-ce que tu as fait ?</h1><div class="seg">${['Aujourd’hui', 'Hier'].map((x, i) => `<button aria-pressed="${D.hier === i}" onclick="choisir('hier',${i})">${x}</button>`).join('')}</div></div>
-    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px">${ACTIVITES.map((x, i) => t('a', i, `<span class="col" style="align-items:center;gap:8px">${img('t_' + x.type, 54)}${x.nom}${eclairs(x.effort)}</span>`, 'height:136px')).join('')}</div>
+    <div class="row" style="justify-content:space-between"><h1 style="font-size:33px">Qu’est-ce que tu as fait ?</h1><div class="seg">${['Aujourd’hui', 'Hier'].map((x, i) => `<button aria-pressed="${D.hier === i}" onclick="choisir('hier',${i})">${x}</button>`).join('')}</div></div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px">${ACTIVITES.map((x, i) => t('a', i, `<span class="col" style="align-items:center;gap:8px">${img('t_' + x.type, 50)}${x.nom}${eclairs(x.effort)}</span>`, 'height:132px')).join('')}</div>
     <div class="col" style="gap:12px"><div class="row" style="justify-content:space-between"><h2>Pendant combien de temps ?</h2><span class="row" style="gap:8px;font-size:17px">Plus d’éclairs, plus de points !</span></div><div class="row" style="gap:10px">${[10, 20, 30, 45, 60, 90].map(m => t('m', m, m === 60 ? '1 h' : m === 90 ? '1 h 30' : m + ' min', 'flex:1;height:60px')).join('')}</div></div>
-    <div class="row" style="justify-content:space-between;align-items:flex-end"><div class="col" style="gap:12px"><h2>Et tu te sens…</h2><div class="row" style="gap:12px">${VISAGES.map((v, i) => t('r', i, `<span class="col" style="align-items:center;gap:5px;font-size:17px"><svg width="50" height="50" viewBox="0 0 50 50" stroke="#1B2145" stroke-width="3.5" stroke-linecap="round"><circle cx="25" cy="25" r="22" fill="${v[1]}"/><path d="${v[2]}" stroke-width="4.5"/><path d="${v[3]}" fill="none"/></svg>${v[0]}</span>`, 'width:112px;height:104px')).join('')}</div></div>
+    <div class="row" style="justify-content:space-between;align-items:flex-end"><div class="col" style="gap:12px"><h2>Et tu te sens…</h2><div class="row" style="gap:12px">${VISAGES.map((v, i) => t('r', i, `<span class="col" style="align-items:center;gap:5px;font-size:17px"><svg width="50" height="50" viewBox="0 0 50 50" stroke="#3B2436" stroke-width="3.5" stroke-linecap="round"><circle cx="25" cy="25" r="22" fill="${v[1]}"/><path d="${v[2]}" stroke-width="4.5"/><path d="${v[3]}" fill="none"/></svg>${v[0]}</span>`, 'width:112px;height:104px')).join('')}</div></div>
     <button class="btn" style="width:290px;height:82px;font-size:32px" ${ok ? '' : 'disabled'} onclick="valider()">C’est fait !</button></div>
   </div></div>`);
 }
@@ -281,13 +283,13 @@ function energie(av, ap, pts, ev) {
   const c0 = av.total % S.pas / S.pas, c1 = Math.min(1, c0 + pts / S.pas);
   const p0 = fini ? o0 : c0, p1 = fini ? o1 : c1, x = p => 50 + 610 * p;
   const ami = S.ami in ap.xp ? perso(S.ami, stade(ap.xp[S.ami]), 116) : img('pincette', 116), type = ACTIVITES[D.a].type;
-  const jauge = (t, a, id, c) => `<div class="col" style="flex:1;gap:8px"><b style="font-size:20px">${t}</b><div class="jauge" style="height:28px"><i id="${id}" style="width:${100 * a}%;background:${c};transition:width 1.6s ease-in-out"></i></div></div>`;
-  montrer(`<img class="abs" src="bd/bg_large.svg" alt="" style="width:100%;height:100%;object-fit:cover"><div class="scene">
-  <div class="abs" style="right:30px;top:${fini ? 300 : 250}px">${fini ? paquet(180) : '<img src="bd/balise.svg" alt="" width="300">'}</div>
+  const jauge = (t, a, id, c) => `<div class="col" style="flex:1;gap:8px"><b style="font-size:20px">${t}</b><div class="jauge" style="height:28px"><i id="${id}" class="${c}" style="width:${100 * a}%;transition:width 1.6s ease-in-out"></i></div></div>`;
+  montrer(`<img class="abs" src="${src('bg_large')}" alt="" style="width:100%;height:100%;object-fit:cover"><div class="scene">
+  <div class="abs" style="right:30px;top:${fini ? 300 : 250}px">${fini ? paquet(180) : img('balise', 300)}</div>
   <div id="bat" class="abs" style="left:0;top:300px;transform:translateX(${x(p0)}px);transition:transform 1.7s ease-in-out"><div class="roulis" style="position:relative;width:300px;height:300px">${img('bateau', 300)}<span class="abs" style="left:22px;top:92px">${ami}</span></div></div>
   <div class="abs f gros" style="left:0;right:0;top:44px;text-align:center"><span id="cpt">+0</span><div style="font-size:30px">points d’énergie</div></div>
   ${calme ? '' : Array.from({ length: 12 }, (_, i) => `<span class="abs orbe" style="left:${200 + Math.random() * 780}px;top:${40 + Math.random() * 190}px;--x:${x(p0) + 110}px;animation-delay:${i * .09}s">${img('t_' + type, 54)}</span>`).join('')}
-  </div><div class="abs carte row" style="left:28px;right:28px;bottom:28px;padding:20px 26px 24px;gap:34px">${fini ? '' : jauge(p1 >= 1 ? `Chapitre ${ap.ouverts} : terre en vue !` : `Vers le chapitre ${ap.ouverts + 1}`, c0, 'jc', '#FF5A4E')}${jauge(o1 >= 1 ? 'Un booster à ouvrir !' : 'Vers le prochain booster', o0, 'jo', 'var(--j)')}<button class="btn" style="flex:none" onclick="surprises(EV,${pts})">Continuer</button></div>`);
+  </div><div class="abs carte row" style="left:28px;right:28px;bottom:28px;padding:20px 26px 24px;gap:34px">${fini ? '' : jauge(p1 >= 1 ? `Chapitre ${ap.ouverts} : terre en vue !` : `Vers le chapitre ${ap.ouverts + 1}`, c0, 'jc', 'rouge')}${jauge(o1 >= 1 ? 'Un booster à ouvrir !' : 'Vers le prochain booster', o0, 'jo', '')}<button class="btn" style="flex:none" onclick="surprises(EV,${pts})">Continuer</button></div>`);
   EV = ev;
   const bat = $('#bat'), vu = () => bat.isConnected, t0 = performance.now(), dur = calme ? 1 : 1500;
   bip([392, 440, 494, 523, 587, 659, 698, 784, 880, 988]);
@@ -301,15 +303,15 @@ function energie(av, ap, pts, ev) {
   }, calme ? 50 : 1100);
   setTimeout(() => { if (vu()) { lance(x(p1) + 160, 380, 60); if (p1 >= 1) bip([523, 659, 784, 1047]); } }, calme ? 60 : 2800);
 }
-const rayons = (a, b, haut, milieu, bas) => montrer(`<div class="rayons col" style="--a:${a};--b:${b};height:100%;align-items:center;justify-content:space-between;padding:52px 60px 48px;color:#fff;text-align:center;--o:50% 52%"><div class="col" style="gap:10px">${haut}</div>${milieu}<div class="row" style="gap:18px;color:var(--k);height:86px">${bas}</div></div>`);
-const titre = (t, s) => `<h1 style="font-size:58px">${t}</h1><p style="font-size:24px">${s}</p>`;
+const rayons = (a, b, haut, milieu, bas) => montrer(`<div class="rayons col" style="--a:${a};--b:${b};height:100%;align-items:center;justify-content:space-between;padding:52px 60px 48px;color:#FFF6DE;text-align:center;--o:50% 52%"><div class="col" style="gap:10px">${haut}</div>${milieu}<div class="row" style="gap:18px;color:var(--k);height:86px">${bas}</div></div>`);
+const titre = (t, s) => `<h1 style="font-size:52px">${t}</h1><p style="font-size:22px">${s}</p>`;
 const encore = () => `<button class="btn" onclick="surprise()">${EV.length ? 'Et ce n’est pas tout !' : 'Continuer'}</button>`;
 /* ---------- Boosters ---------- */
-const paquet = l => `<span class="pack" style="--l:${l}px"><span class="pack-h"></span><span class="pack-c">${ILLUS.includes('booster') ? '<img class="illu" src="cartes/booster.webp" alt="">' : '<img class="pack-b" src="bd/braisette3.svg" alt="">'}<b>Les 8 îles</b><i>6 cartes</i></span></span>`;
+const paquet = l => `<span class="pack" style="--l:${l}px"><span class="pack-h"></span><span class="pack-c">${ILLUS.includes('booster') ? '<img class="illu" src="cartes/booster.webp" alt="">' : `<img class="pack-b" src="${src('braisette3')}" alt="">`}<b>Les 8 îles</b><i>6 cartes</i></span></span>`;
 let B;
 function booster() {
   B = null;
-  rayons('#17356F', '#1F4488', S.boosters.length ? titre('Un booster !', 'Déchire le haut du paquet avec ton doigt.') : titre('Cadeau de bienvenue !', 'Ton premier booster, offert par Pincette. Déchire le haut avec ton doigt.'),
+  rayons('#2F4468', '#3D587E', S.boosters.length ? titre('Un booster !', 'Déchire le haut du paquet avec ton doigt.') : titre('Cadeau de bienvenue !', 'Ton premier booster, offert par Pincette. Déchire le haut avec ton doigt.'),
     `<button id="paquet" class="secoue" aria-label="Ouvrir le booster" onclick="dechirer()">${paquet(290)}</button>`, '');
   const p = $('#paquet');
   let x0 = null;
@@ -333,7 +335,7 @@ function dechirer() {
   S.boosters.push({ t: Date.now(), c, x });
   EV.unshift(...arrivees(av, calcul()));
   sauver();
-  c.forEach(id => { new Image().src = `bd/${id}.svg`; });
+  c.forEach(id => { new Image().src = src(id); });
   $('#paquet').className = 'ouvert';
   bip([180, 240, 320, 523, 784]); lance(590, 300, 40);
   setTimeout(retourne, calme ? 0 : 800);
@@ -342,7 +344,7 @@ function retourne() {
   const n = B.n, u = CARTE[B.c[n]].ultra;
   B.vue = 0;
   if (u) bip([110, 104, 110, 104, 110, 104]);
-  rayons(...(u ? ['#2B0F52', '#5A2AA0'] : n === 5 ? ['#A8741A', '#C08A28'] : ['#17356F', '#1F4488']), u ? titre('Attends… elle tremble ?!', 'Même Pincette a reculé de dix pattes.') : titre(`Carte ${n + 1} sur 6`, n === 5 ? 'La dernière est toujours rare…' : 'Touche-la pour la retourner.'),
+  rayons(...(u ? ['#35204F', '#5B3A80'] : n === 5 ? ['#9A6430', '#B27C3E'] : ['#2F4468', '#3D587E']), u ? titre('Attends… elle tremble ?!', 'Même Pincette a reculé de dix pattes.') : titre(`Carte ${n + 1} sur 6`, n === 5 ? 'La dernière est toujours rare…' : 'Touche-la pour la retourner.'),
     `<button id="tiree" class="${u ? 'tremble' : n === 5 ? 'secoue' : 'pop'}" aria-label="Retourner la carte" onclick="montre()"><span class="dos-ct ${u ? 'or' : ''}" style="--l:330px"></span></button>`, '');
 }
 async function montre() {
@@ -364,14 +366,14 @@ async function montre() {
 }
 function bilan() {
   const n = B.qui.filter(q => q === null).length;
-  rayons('#6E55C4', '#8468DE', titre('Ton booster', `${n} nouvelle${s_(n)} carte${s_(n)} dans ton album : ${eues().size} sur ${CARTES.length}.`),
+  rayons('#54406F', '#6B5688', titre('Ton booster', `${n} nouvelle${s_(n)} carte${s_(n)} dans ton album : ${eues().size} sur ${CARTES.length}.`),
     `<div class="row pop" style="gap:14px">${B.c.map((id, i) => `<div class="col" style="gap:12px;align-items:center">${carteDe(id, 160)}<span class="f etiq ${B.qui[i] === null ? 'neuve' : ''}">${B.qui[i] === null ? 'Nouvelle !' : B.qui[i] ? '+10 énergie' : 'Doublon'}</span></div>`).join('')}</div>`, encore());
 }
 function cadeau(o, mis) {
-  if (!o) return rayons('#FF5A4E', '#FF8073', titre('Un cadeau !', 'Il y en a un chaque jour où tu bouges.'), `<button class="toc secoue" onclick="cadeau(hasard(resteObjets()))" aria-label="Ouvrir le cadeau">${img('cadeau', 380)}</button>`, '');
+  if (!o) return rayons('#9A3F3C', '#B5574B', titre('Un cadeau !', 'Il y en a un chaque jour où tu bouges.'), `<button class="toc secoue" onclick="cadeau(hasard(resteObjets()))" aria-label="Ouvrir le cadeau">${img('cadeau', 380)}</button>`, '');
   if (!mis) { S.objets.push(o); sauver(); }
   const xp = calcul().xp, ami = S.ami in xp && S.ami, nom = ami && creature(ami).noms[stade(xp[ami]) - 1];
-  rayons('#FF5A4E', '#FF8073', titre(OBJETS[o], mis ? hasard(AMI.habit) : 'Pour ta garde-robe.'), `<div class="pop">${mis ? perso(ami, stade(xp[ami]), 340) : img(o, 380)}</div>`,
+  rayons('#9A3F3C', '#B5574B', titre(OBJETS[o], mis ? hasard(AMI.habit) : 'Pour ta garde-robe.'), `<div class="pop">${mis ? perso(ami, stade(xp[ami]), 340) : img(o, 380)}</div>`,
     ami && !mis ? `<button class="btn sec" onclick="surprise()">Garder</button><button class="btn" onclick="S.tenue['${o[0]}']='${o}';sauver();cadeau('${o}',1)">Mettre à ${nom}</button>` : encore());
   bip(mis ? [784, 988, 1175] : [523, 784, 1047]);
   if (!mis) lance(590, 420, 70); else lance(590, 420, 10, 'etoile');
@@ -386,8 +388,8 @@ function surprise() {
   bip(e.id ? [523, 659, 784, 1047] : [392, 523, 659]);
   const [t, s, ph] = c ? e.neuf ? [`${c.noms[0]} te rejoint !`, 'Une carte de plus dans ton album.'] : [`${c.noms[e.st - 2]} évolue !`, `Voici ${c.noms[e.st - 1]}.`]
     : e.grade ? [`Te voilà ${e.grade} !`, 'Pincette fait semblant de ne pas être impressionné.', 'pincette'] : [`Chapitre ${e.chap} ouvert !`, `« ${CHAPITRES[e.chap - 1].titre} »`, 'gard' + S.av];
-  montrer(`<div class="rayons col" style="--a:#6E55C4;--b:#8468DE;height:100%;align-items:center;justify-content:space-between;padding:52px 60px 48px;color:#fff;text-align:center;--o:50% 52%">
-  <div class="col" style="gap:10px"><h1 style="font-size:58px">${t}</h1><p style="font-size:24px">${s}</p></div>
+  montrer(`<div class="rayons col" style="--a:#54406F;--b:#6B5688;height:100%;align-items:center;justify-content:space-between;padding:52px 60px 48px;color:#FFF6DE;text-align:center;--o:50% 52%">
+  <div class="col" style="gap:10px"><h1 style="font-size:52px">${t}</h1><p style="font-size:22px">${s}</p></div>
   <div class="pop">${c ? carteDe(c.id + e.st, 330) : img(ph, 380)}</div>
   <div class="row" style="gap:18px;color:var(--k)">${e.chap && suite(calcul()) >= 0 ? `<button class="btn sec" onclick="surprise()">Plus tard</button><button class="btn" onclick="chapitre(suite(calcul()))">Lire l’histoire</button>` : `<button class="btn" onclick="surprise()">${pas}</button>`}</div></div>`);
   lance(590, 420, 60);
@@ -399,18 +401,18 @@ function histoire() {
   const li = CHAPITRES.map((c, i) => {
     const lu = i < S.lus.length, pret = i === n, reste = S.pas * i - C.total;
     const etat = lu ? 'Relire' : pret ? 'À lire !' : i < C.ouverts ? 'Lis d’abord la suite' : `Encore ${reste} points`;
-    return `<button class="carte row" ${lu || pret ? '' : 'disabled'} style="gap:22px;padding:0 28px 0 18px;height:92px;text-align:left;${pret ? 'background:var(--j)' : lu ? '' : 'background:#D5EEF2'}" onclick="chapitre(${i})">${img('t_' + ILES[Math.floor(i / 3)].type, 54)}<span class="f" style="font-size:25px;flex:1">${i + 1}. ${lu || pret ? c.titre : '???'}</span><span style="font:800 18px Nunito">${etat}</span></button>`;
+    return `<button class="carte row ${pret ? 'or' : ''}" ${lu || pret ? '' : 'disabled'} style="gap:22px;padding:0 28px 0 18px;height:88px;text-align:left" onclick="chapitre(${i})">${img('t_' + ILES[Math.floor(i / 3)].type, 54)}<span class="f" style="font-size:23px;flex:1">${i + 1}. ${lu || pret ? c.titre : '???'}</span><span style="font:700 18px Mali">${etat}</span></button>`;
   });
-  if (d >= 0 || S.duels.includes(0)) li.splice(3, 0, `<button class="carte row" style="gap:22px;padding:0 28px 0 18px;height:92px;text-align:left;${d >= 0 ? 'background:var(--j)' : ''}" onclick="duel(0)">${img('rouille', 62)}<span class="f" style="font-size:25px;flex:1">Duel contre Sire Rouille</span><span style="font:800 18px Nunito">${d >= 0 ? 'En garde !' : 'Rejouer'}</span></button>`);
-  montrer(`<div class="col" style="height:100%;background:var(--fond);padding:28px 120px 24px 32px;gap:18px"><div class="row" style="gap:18px;color:#fff">${retour()}<h1>Mon histoire</h1></div>
+  if (d >= 0 || S.duels.includes(0)) li.splice(3, 0, `<button class="carte row ${d >= 0 ? 'or' : ''}" style="gap:22px;padding:0 28px 0 18px;height:88px;text-align:left" onclick="duel(0)">${img('rouille', 62)}<span class="f" style="font-size:23px;flex:1">Duel contre Sire Rouille</span><span style="font:700 18px Mali">${d >= 0 ? 'En garde !' : 'Rejouer'}</span></button>`);
+  montrer(`<div class="col" style="height:100%;background:var(--fond);padding:28px 120px 24px 32px;gap:18px"><div class="row" style="gap:18px;color:#FFF6DE">${retour()}<h1>Mon histoire</h1></div>
   <div class="col" style="gap:12px;padding-left:70px">${li.join('')}<p style="color:#fff;font-size:20px;padding:4px 0 0 8px">La suite arrive bientôt…</p></div></div>`);
 }
-const UNIS = { jaune: ['#FFC93C', '#FFD970'], rouge: ['#FF5A4E', '#FF8073'], violet: ['#6E55C4', '#8468DE'] };
+const UNIS = { jaune: ['#E9A84E', '#F2BD6A'], rouge: ['#C9503F', '#D9705A'], violet: ['#6B5688', '#80699E'] };
 const nomme = t => t.replace('{n}', esc(S.nom));
 function caseBD(p, gd) {
-  const qui = k => p[k] ? `<img class="p ${k}" src="bd/${p[k] === 'moi' ? 'gard' + S.av : p[k]}.svg" alt="">` : '';
+  const qui = k => p[k] ? `<img class="p ${k}" src="${src(p[k] === 'moi' ? 'gard' + S.av : p[k])}" alt="">` : '';
   const u = UNIS[p.bg];
-  return `<div class="case ${gd ? 'gd' : 'pt'} ${p.cap ? 'cc' : ''} ${u ? 'rayons' : ''}" style="${u ? `--a:${u[0]};--b:${u[1]}` : `background-image:url(bd/bg_${p.bg}.svg)`}">${qui('g')}${qui('d')}
+  return `<div class="case ${gd ? 'gd' : 'pt'} ${p.cap ? 'cc' : ''} ${u ? 'rayons' : ''}" style="${u ? `--a:${u[0]};--b:${u[1]}` : `background-image:url(${src('bg_' + p.bg)})`}">${qui('g')}${qui('d')}
   <div class="bs">${p.b.map(([k, t]) => `<div class="bulle b${k === 'g' ? 'g1' : 'd1'}">${nomme(t)}</div>`).join('')}</div>${p.cap ? `<div class="cap">${p.cap}</div>` : ''}</div>`;
 }
 function chapitre(i, page = 0, choix = -1) {
@@ -419,8 +421,8 @@ function chapitre(i, page = 0, choix = -1) {
   let bas;
   if (fin) bas = `<div class="row" style="justify-content:flex-end"><button class="btn" onclick="finir(${i},${choix})">${c.duel && suivant ? 'En garde !' : 'Fin du chapitre'}</button></div>`;
   else if (page < c.pages.length - 1) bas = `<div class="row" style="justify-content:flex-end"><button class="btn" onclick="chapitre(${i},${page + 1})">Tourner la page</button></div>`;
-  else bas = `<h2 style="margin-bottom:10px">${nomme(c.question)}</h2><div class="row" style="gap:14px">${c.choix.map((o, k) => `<button class="btn sec" style="flex:1;height:66px;background:#EFEAFF" onclick="chapitre(${i},${page + 1},${k})">${o.t}</button>`).join('')}</div>`;
-  montrer(`<div class="col" style="height:100%;padding:18px 32px 22px;gap:14px"><div class="row" style="gap:18px;flex:none">${retour(page && !fin ? `chapitre(${i},${page - 1})` : 'carte()')}<h1 style="font-size:34px">${c.titre}</h1><span class="row" style="margin-left:auto;gap:10px">${img('t_' + ILES[Math.floor(i / 3)].type, 36)}Chapitre ${i + 1}</span></div>
+  else bas = `<h2 style="margin-bottom:8px">${nomme(c.question)}</h2><div class="row" style="gap:14px">${c.choix.map((o, k) => `<button class="btn sec" style="flex:1;height:64px;padding:0 10px" onclick="chapitre(${i},${page + 1},${k})">${o.t}</button>`).join('')}</div>`;
+  montrer(`<div class="col" style="height:100%;padding:18px 32px 22px;gap:14px"><div class="row" style="gap:18px;flex:none">${retour(page && !fin ? `chapitre(${i},${page - 1})` : 'carte()')}<h1 style="font-size:31px">${c.titre}</h1><span class="carte row" style="margin-left:auto;gap:8px;height:48px;padding:0 16px 0 8px;font-weight:700">${img('t_' + ILES[Math.floor(i / 3)].type, 32)}Chapitre ${i + 1}</span></div>
   ${fin ? `<div class="bd" style="grid-template:1fr/1fr">${caseBD(c.choix[choix].fin, 1)}</div>` : `<div class="bd">${c.pages[page].map((p, k) => caseBD(p, !k)).join('')}</div>`}<div style="flex:1;display:flex;flex-direction:column;justify-content:center">${bas}</div></div>`);
 }
 function finir(i, choix) {
@@ -447,13 +449,13 @@ function arene() {
   let bas;
   if (fini) bas = `<div class="row" style="flex:1;justify-content:space-between;gap:30px"><div class="col" style="gap:8px"><h1>${g.nom} libérée !</h1><p style="font-size:21px">Tu gagnes un vrai trésor : <b>${esc(S.cadeau)}</b>. Montre cet écran à un parent !</p></div><button class="btn" style="flex:none" onclick="carte('Libérée ! Et moi, on me félicite quand ?')">Voir la carte</button></div>`;
   else if (Q.qui >= 0) bas = `<h2>Touche quand la lame blanche passe dans le vert !</h2><div class="piste"><div class="zone"></div><div class="cur"></div></div><button class="btn" onpointerdown="touche(event)" onclick="event.detail||touche()">Touche !</button>`;
-  else bas = `<h2>Qui envoies-tu ?</h2><div class="row" style="gap:16px">${Q.eq.map((e, i) => `<button class="row" ${Q.pris.includes(i) ? 'disabled' : ''} style="flex:1;height:140px;padding:8px 14px;gap:12px;border-radius:28px;text-align:left;color:var(--k);background:${Q.pris.includes(i) ? '#9AA5C4' : '#fff'}" onclick="Q.qui=${i};arene()">${e.id ? perso(e.id, e.st, 118) : img(e.im, 118)}<span><span style="font-size:23px;display:block">${esc(e.nom)}</span><span style="font:700 17px Nunito">${Q.pris.includes(i) ? 'Se repose' : ['En forme', 'En pleine forme', 'Imbattable'][e.st - 1]}</span></span></button>`).join('')}</div>`;
-  montrer(`<img class="abs" src="bd/bg_fort.svg" alt="" style="width:100%;height:calc(100% - 138px);object-fit:cover">
-  <div class="abs row" style="left:28px;top:26px;gap:20px;color:#fff">${retour()}<h1 style="font-size:40px;padding:8px 24px 4px;background:var(--k);border-radius:22px">${g.gardien}</h1><div class="carte row" style="gap:8px;padding:6px 16px;color:var(--k)">Armure ${[0, 1, 2].map(i => `<svg width="35" height="40" viewBox="0 0 42 48"><path d="M21 3L39 9v14c0 12-8 19-18 22C11 42 3 35 3 23V9Z" fill="${i < 3 - n ? '#FF5A4E' : '#E8EEFA'}" stroke="#1B2145" stroke-width="4" stroke-linejoin="round"/></svg>`).join('')}</div></div>
+  else bas = `<h2>Qui envoies-tu ?</h2><div class="row" style="gap:16px">${Q.eq.map((e, i) => `<button class="tuile row" ${Q.pris.includes(i) ? 'disabled' : ''} style="flex:1;height:140px;padding:8px 14px;gap:12px;text-align:left" onclick="Q.qui=${i};arene()">${e.id ? perso(e.id, e.st, 118) : img(e.im, 118)}<span><span class="f" style="font-size:20px;display:block">${esc(e.nom)}</span><span style="font:600 16px Mali">${Q.pris.includes(i) ? 'Se repose' : ['En forme', 'En pleine forme', 'Imbattable'][e.st - 1]}</span></span></button>`).join('')}</div>`;
+  montrer(`<img class="abs" src="${src('bg_fort')}" alt="" style="width:100%;height:calc(100% - 138px);object-fit:cover">
+  <div class="abs row" style="left:28px;top:26px;gap:20px;color:#fff">${retour()}<h1 class="pan" style="font-size:32px">${g.gardien}</h1><div class="carte row" style="gap:8px;padding:6px 16px;color:var(--k)">Armure ${[0, 1, 2].map(i => `<svg width="35" height="40" viewBox="0 0 42 48"><path d="M21 3L39 9v14c0 12-8 19-18 22C11 42 3 35 3 23V9Z" fill="${i < 3 - n ? '#C9503F' : '#E3C99A'}" stroke="#3B2436" stroke-width="4" stroke-linejoin="round"/></svg>`).join('')}</div></div>
   <div class="abs ${fini ? '' : 'bob'}" style="right:70px;bottom:264px">${img(g.img, 470)}</div>
-  <div class="abs bulle" role="status" style="right:530px;top:calc(100% - 670px);width:320px;font-size:21px;border-radius:26px 26px 4px 26px">${Q.dit}</div>
+  <div class="abs bulle dr" role="status" style="right:500px;top:calc(100% - 690px);width:310px;font-size:18px">${Q.dit}</div>
   <div class="abs" style="left:60px;bottom:264px">${Q.qui < 0 || fini ? img('garde' + S.av, 300) : Q.eq[Q.qui].id ? perso(Q.eq[Q.qui].id, Q.eq[Q.qui].st, 300) : img(Q.eq[Q.qui].im.replace('av', 'garde'), 300)}</div>
-  <div class="abs col" style="left:0;right:0;bottom:0;height:262px;padding:22px 32px 26px;background:var(--k);color:#fff;gap:16px">${bas}</div>`);
+  <div class="abs col" style="left:0;right:0;bottom:0;height:262px;padding:22px 32px 26px;background:var(--papier);border-top:4px solid var(--k);gap:16px">${bas}</div>`);
   if (Q.qui >= 0 && !fini) viser();
 }
 function viser() {
@@ -492,13 +494,13 @@ function album(id) {
   const k = CARTE[VU], pg = k.page, liste = CARTES.filter(c => c.page === pg), eue = eu.has(VU);
   const nb = p => { const l = CARTES.filter(c => c.page === p); return [l.filter(c => eu.has(c.id)).length, l.length]; };
   const [n, tot] = nb(pg), ile = pg in TYPES;
-  const cel = liste.map(c => `<button class="mini ${eu.has(c.id) ? c.b || c.ultra ? 'holo' : '' : 'dos'} ${ile && !c.crea ? 'ile' : ''} ${c.ultra ? 'u' : ''}" aria-pressed="${c.id === VU}" aria-label="${eu.has(c.id) ? c.nom + (c.b ? ' brillante' : '') : 'Carte mystère'}" ${eu.has(c.id) ? `style="background-image:url(bd/c_${c.fond}.svg)"` : ''} onclick="album('${c.id}')">${eu.has(c.id) ? `${dessin(c, '')}<b>${c.nom}</b>` : ''}</button>`).join('');
+  const cel = liste.map(c => `<button class="mini ${eu.has(c.id) ? c.b || c.ultra ? 'holo' : '' : 'dos'} ${ile && !c.crea ? 'ile' : ''} ${c.ultra ? 'u' : ''}" aria-pressed="${c.id === VU}" aria-label="${eu.has(c.id) ? c.nom + (c.b ? ' brillante' : '') : 'Carte mystère'}" ${eu.has(c.id) ? `style="background-image:url(${src('c_' + c.fond)})"` : ''} onclick="album('${c.id}')">${eu.has(c.id) ? `${dessin(c, '')}<b>${c.nom}</b>` : ''}</button>`).join('');
   montrer(`<div class="row" style="height:100%;background:var(--fond);align-items:stretch"><div class="col" style="flex:1;padding:24px 28px 20px 32px;gap:14px">
-  <div class="row" style="gap:18px;color:#fff">${retour()}<h1 style="font-size:40px">Mon album</h1><span class="f" style="margin-left:auto;font-size:28px">${eu.size} / ${CARTES.length}</span></div>
+  <div class="row" style="gap:18px;color:#FFF6DE">${retour()}<h1 style="font-size:36px">Mon album</h1><span class="f" style="margin-left:auto;font-size:28px">${eu.size} / ${CARTES.length}</span></div>
   <div class="onglets">${Object.entries(ONGLETS).map(([p, [t, i]]) => { const [a, b] = nb(p); return `<button aria-pressed="${p === pg}" aria-label="${t} : ${a} sur ${b}" onclick="album('${(CARTES.find(c => c.page === p && eu.has(c.id)) || CARTES.find(c => c.page === p)).id}')">${img(i, 40)}<span>${a}/${b}</span></button>`; }).join('')}</div>
   <div class="alb a-${ile ? 'ile' : pg}">${cel}${ile ? `<div class="page f">${n === tot ? 'Page complète !' : `<span>${n}/${tot}</span>`}</div>` : ''}</div>
   <p style="color:#fff">${ile ? `${ONGLETS[pg][0]}. Plus tu fais ${ACTIVITES.find(a => a.type === pg).de}, plus tes boosters contiennent de cartes ${TYPES[pg]}.` : pg === 'ultra' ? n === tot ? 'Toutes les ultra rares ! Même Pincette applaudit.' : `Cachées dans les boosters. Tu en trouveras une dans ${avantUltra() > 1 ? `les ${avantUltra()} prochains, au plus tard` : 'le prochain, c’est sûr'} !` : pg === 'objets' ? 'La garde-robe : dans les boosters et dans les cadeaux du jour.' : 'Les héros sont rares. On les trouve seulement dans les boosters.'}</p></div>
-  <div class="carte col" style="width:376px;flex:none;margin:24px 24px 24px 0;padding:20px 18px 22px;border-width:5px;border-radius:38px;justify-content:space-between;align-items:center">${eue ? `<button aria-label="Voir la carte en grand" onclick="zoom('${VU}')">${carteDe(VU, 322)}</button>` : carteDe(VU, 322, indice(k))}${fiche(k, C, eue)}</div></div>`);
+  <div class="carte col" style="width:376px;flex:none;margin:24px 24px 24px 0;padding:22px 18px 22px;justify-content:space-between;align-items:center">${eue ? `<button aria-label="Voir la carte en grand" onclick="zoom('${VU}')">${carteDe(VU, 322)}</button>` : carteDe(VU, 322, indice(k))}${fiche(k, C, eue)}</div></div>`);
 }
 const indice = k => k.ultra ? 'Ultra rare ! Bouge pour gagner des boosters, elle finira par sortir.' : k.crea && !k.b && k.st > 1 ? 'Fais évoluer sa créature en bougeant, ou trouve-la dans un booster.' : k.crea && !k.b && !creature(k.crea).booster ? `Elle adore : ${actDe(k.type)}. Ou cherche dans les boosters !` : k.page === 'objets' ? 'Dans un booster ou un cadeau du jour.' : 'Cachée dans un booster. Bouge pour en gagner !';
 // Sous la carte : énergie de la créature et choix du compagnon
@@ -508,7 +510,7 @@ function fiche(k, C, eue) {
   if (!(c.id in C.xp)) return `<p style="font-size:18px;text-align:center">${c.booster ? 'Cette créature se cache dans les boosters.' : c.besoin ? `Très timide : elle viendra après ${c.besoin} points d’énergie ${TYPES[c.type]}.` : `Elle te rejoindra dès que tu feras ${ACTIVITES.find(a => a.type === c.type).de}.`}</p>`;
   const x = C.xp[c.id], st = stade(x), but = EVOLUTIONS[st], ici = S.ami === c.id && S.brille.includes(c.id) === k.b;
   return `<div class="col" style="gap:7px;align-self:stretch"><b style="font-size:18px">${c.noms[st - 1]}, dans ton équipage</b><div class="jauge"><i style="width:${but ? 100 * (x - EVOLUTIONS[st - 1]) / (but - EVOLUTIONS[st - 1]) : 100}%"></i></div><span style="font-size:16px">${but ? `Encore ${but - x} points pour évoluer.` : 'Évolution maximale !'}</span></div>
-  ${ici ? '<button class="btn sec large" style="background:#9BE0A8" onclick="cabine()">Voir mon compagnon</button>' : eue ? `<button class="btn sec large" onclick="compagnon('${c.id}',${k.b})">${k.b ? 'Compagnon brillant' : 'Choisir comme compagnon'}</button>` : ''}`;
+  ${ici ? '<button class="btn sec large vert" onclick="cabine()">Voir mon compagnon</button>' : eue ? `<button class="btn sec large" onclick="compagnon('${c.id}',${k.b})">${k.b ? 'Compagnon brillant' : 'Choisir comme compagnon'}</button>` : ''}`;
 }
 function compagnon(id, b) {
   S.ami = id;
@@ -521,18 +523,18 @@ let H = { n: 0, boude: 0, tour: 0 };
 function cabine() {
   const xp = calcul().xp, id = S.ami, nom = creature(id).noms[stade(xp[id]) - 1];
   H = { n: 0, boude: 0, tour: H.tour + 1 };
-  const agir = (k, t) => `<button class="btn sec" style="flex:1;height:64px;padding:4px 0 0;font-size:21px" onclick="agir('${k}')">${t}</button>`;
-  montrer(`<div class="row" style="height:100%;align-items:stretch;background:#7A4E34"><div style="position:relative;flex:1;border-right:5px solid var(--k);background:url(bd/bg_cabine.svg) center/auto 100% no-repeat">
-  <div class="abs row" style="left:28px;top:28px;gap:16px">${retour()}<h1 style="font-size:36px;padding:8px 22px 4px;background:var(--k);color:#fff;border-radius:22px">${nom}</h1></div>
-  <div class="abs bulle" id="dit" role="status" style="bottom:calc(16.3% + 398px);text-align:center;font-size:22px;border-radius:26px;width:fit-content;max-width:600px;left:50%;transform:translateX(-50%)">${hasard(AMI.salut)}</div>
+  const agir = (k, t) => `<button class="btn sec" style="flex:1;height:64px;padding:0;font-size:20px" onclick="agir('${k}')">${t}</button>`;
+  montrer(`<div class="row" style="height:100%;align-items:stretch;background:#7A4E34"><div style="position:relative;flex:1;border-right:4px solid var(--k);background:url(${src('bg_cabine')}) center/auto 100% no-repeat">
+  <div class="abs row" style="left:28px;top:28px;gap:16px">${retour()}<h1 class="pan" style="font-size:32px">${nom}</h1></div>
+  <div class="abs bulle" id="dit" role="status" style="bottom:calc(16.3% + 398px);text-align:center;font-size:19px;width:fit-content;max-width:600px;left:50%;transform:translateX(-50%)">${hasard(AMI.salut)}</div>
   <button class="abs" id="ami" style="left:calc(50% - 160px);bottom:16.3%;width:320px;height:320px" onclick="agir('poke')" aria-label="Toucher ${nom}"><span id="corps" class="respire" style="display:block">${perso(id, stade(xp[id]), 320)}</span></button>
   <div class="abs row" style="left:28px;right:28px;bottom:28px;gap:12px">${agir('danse', 'Danse !')}${agir('blague', 'Une blague !')}${agir('chatouille', 'Chatouilles')}</div></div>
-  <div class="col" style="width:460px;flex:none;padding:26px 24px 24px;background:#FFF6E4;gap:14px"><div class="row" style="justify-content:space-between"><h2 style="font-size:30px">Garde-robe</h2><b style="font-size:20px">${Object.keys(OBJETS).length - resteObjets().length} / ${Object.keys(OBJETS).length}</b></div>
+  <div class="col" style="width:460px;flex:none;padding:26px 24px 24px;background:var(--papier);gap:14px"><div class="row" style="justify-content:space-between"><h2 style="font-size:30px">Garde-robe</h2><b style="font-size:20px">${Object.keys(OBJETS).length - resteObjets().length} / ${Object.keys(OBJETS).length}</b></div>
   <div id="habits" style="display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(5,1fr);gap:10px;flex:1;min-height:0">${habits()}</div>
   <p style="font-size:17px">Des tenues se cachent aussi dans les boosters.</p>
   <button class="btn sec" style="height:58px;font-size:20px" onclick="album()">Changer de compagnon</button></div></div>`);
 }
-const habits = (eu = eues()) => Object.keys(OBJETS).map(o => eu.has(o) ? `<button class="tuile" style="display:grid;place-items:center;background:#fff;${S.tenue[o[0]] === o ? 'background:#FFE69C' : ''}" aria-pressed="${S.tenue[o[0]] === o}" aria-label="${OBJETS[o]}" onclick="habiller('${o}')"><span class="vue ${o}">${img(o, 88)}</span></button>` : '<div style="display:grid;place-items:center;border:3px dashed #D9BE94;border-radius:26px;color:#A5854F;font:800 28px Grandstander">?</div>').join('');
+const habits = (eu = eues()) => Object.keys(OBJETS).map(o => eu.has(o) ? `<button class="tuile" style="display:grid;place-items:center" aria-pressed="${S.tenue[o[0]] === o}" aria-label="${OBJETS[o]}" onclick="habiller('${o}')"><span class="vue ${o}">${img(o, 88)}</span></button>` : '<div style="display:grid;place-items:center;border:3px dashed #D9BE94;border-radius:26px;color:#A5854F;font:400 28px Chelsea Market">?</div>').join('');
 function habiller(o) {
   const met = S.tenue[o[0]] !== o;
   if (met) S.tenue[o[0]] = o; else delete S.tenue[o[0]];
@@ -596,11 +598,11 @@ function parent(msg = '') {
   const acts = ACTIVITES.map((a, i) => [a, som(sem.filter(e => e.a === i))]).filter(x => x[1]).sort((a, b) => b[1] - a[1]);
   const dus = S.duels.filter(i => !S.remis.includes(i));
   const defil = $('#journal')?.scrollTop || 0;
-  montrer(`<div class="par col"><div class="row" style="height:76px;flex:none;padding:0 32px;background:var(--k);color:#fff;gap:18px"><h1 style="font-size:30px">Espace parent</h1><span role="status">${msg}</span><button class="b" style="margin-left:auto;color:var(--k)" onclick="carte()">Verrouiller et revenir au jeu</button></div>
+  montrer(`<div class="par col"><div class="row" style="height:76px;flex:none;padding:0 32px;background:var(--t);color:#FFF6DE;gap:18px"><h1 style="font-size:26px">Espace parent</h1><span role="status">${msg}</span><button class="b" style="margin-left:auto;color:var(--k)" onclick="carte()">Verrouiller et revenir au jeu</button></div>
   <div style="flex:1;min-height:0;display:grid;grid-template-columns:1.6fr 1fr">
   <div class="col" style="padding:22px 32px;gap:18px;min-height:0">
     <div class="row" style="justify-content:space-between"><h2>${som(sem)} minutes ${SEM ? `la semaine du ${lundi.getDate()}/${lundi.getMonth() + 1}` : 'cette semaine'}</h2><div class="row" style="gap:8px"><button class="b" onclick="SEM--;parent()">Semaine précédente</button><button class="b" ${SEM ? '' : 'disabled style="opacity:.4"'} onclick="SEM++;parent()">Suivante</button></div></div>
-    <div class="row" style="gap:32px;height:218px;flex:none;align-items:stretch"><div class="row" style="flex:1.1;gap:10px;align-items:flex-end">${mins.map((m, i) => `<div class="col" style="flex:1;align-items:center;gap:4px"><b>${m || '–'}</b><div style="width:100%;height:${3 + 155 * m / haut}px;border-radius:8px 8px 0 0;background:${js[i] === jour() ? 'var(--j)' : 'var(--mer)'}"></div>${JOURS[(i + 1) % 7]}</div>`).join('')}</div>
+    <div class="row" style="gap:32px;height:218px;flex:none;align-items:stretch"><div class="row" style="flex:1.1;gap:10px;align-items:flex-end">${mins.map((m, i) => `<div class="col" style="flex:1;align-items:center;gap:4px"><b>${m || '–'}</b><div style="width:100%;height:${3 + 155 * m / haut}px;border-radius:8px 8px 0 0;background:${js[i] === jour() ? '#E08A2E' : 'var(--mer)'}"></div>${JOURS[(i + 1) % 7]}</div>`).join('')}</div>
     <div class="col" style="flex:1;gap:5px;justify-content:${acts.length > 5 ? 'space-between' : 'flex-start'}">${acts.map(([a, m]) => `<div class="row" style="gap:8px;font-size:15px;line-height:1.2">${img('t_' + a.type, acts.length > 5 ? 22 : 30)}<span style="width:92px">${a.nom}</span><div style="flex:1"><div style="width:${100 * m / acts[0][1]}%;height:12px;border-radius:6px;background:var(--mer)"></div></div><span>${m} min</span></div>`).join('') || 'Aucune activité déclarée cette semaine.'}</div></div>
     <h2>Journal</h2>
     <div id="journal" style="overflow-y:auto;flex:1;min-height:0">${S.log.length ? `<table><thead><tr><th>Activité</th><th>Jour</th><th>Durée</th><th>Ressenti</th><th></th></tr></thead><tbody>${[...S.log].sort((a, b) => b.j.localeCompare(a.j) || b.id - a.id).slice(0, 200).map(e => { const d = date(e.j); return `<tr><th>${ACTIVITES[e.a].nom}</th><td>${JOURS[d.getDay()]} ${d.getDate()}/${d.getMonth() + 1}</td><td>${e.m} min</td><td>${VISAGES[e.r][0]}</td><td><button class="lien" onclick="corriger(${e.id})">Corriger</button></td></tr>`; }).join('')}</tbody></table>` : 'Les activités déclarées apparaîtront ici.'}</div>
@@ -683,5 +685,5 @@ async function ghLire() {
 
 /* ---------- Démarrage ---------- */
 S.nom ? carte() : accueil();
-const PRE = CREATURES.flatMap(c => [1, 2, 3].map(k => c.id + k)).concat('rouille', 'pincette', 'c_dos', 'couronne', ['plage', 'mer', 'brume', 'fleuret', 'fort', 'tourbillon', 'grotte'].map(n => 'bg_' + n), 'gard' + S.av, 'garde' + S.av, Object.keys(TYPES).map(t => 'c_' + t), 'nuage', 'bateau', 'balise', 'bg_large', 'bg_cabine', 'cadeau', Object.keys(OBJETS)).map(n => Object.assign(new Image(), { src: `bd/${n}.svg` }));
+const PRE = CREATURES.flatMap(c => [1, 2, 3].map(k => c.id + k)).concat('rouille', 'pincette', 'c_dos', 'couronne', ['plage', 'mer', 'brume', 'fleuret', 'fort', 'tourbillon', 'grotte'].map(n => 'bg_' + n), 'gard' + S.av, 'garde' + S.av, Object.keys(TYPES).map(t => 'c_' + t), 'nuage', 'bateau', 'balise', 'bg_large', 'bg_cabine', 'cadeau', Object.keys(OBJETS)).map(n => Object.assign(new Image(), { src: src(n) }));
 navigator.serviceWorker?.register('sw.js').catch(() => {});
