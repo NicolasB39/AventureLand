@@ -218,3 +218,25 @@ button:disabled { cursor: default; }
 .fois { position: absolute; right: 4px; bottom: 4px; z-index: 4; padding: 1px 8px; border: 2px solid var(--k); border-radius: 99px; background: var(--j); color: var(--k); font-size: 15px; }
 .a-objets .fois, .mini:has(b) .fois { bottom: auto; top: 4px; }
 .a-pref .mini .fois { top: auto; bottom: 4px; }
+
+/* La vie du jeu */
+#vie { pointer-events: none; }
+.hab { display: block; } .hab img { max-width: none; }
+.marche { animation: marche 14s ease-in-out infinite; } .marche .perso { animation: trotte .5s ease-in-out infinite alternate; transform-origin: 50% 95%; }
+@keyframes marche { 0%, 6% { transform: none; } 24%, 32% { transform: translateX(var(--d)); } 33%, 50% { transform: translateX(var(--d)); } 74%, 82% { transform: translateX(calc(var(--d) * -1)); } 100% { transform: none; } }
+@keyframes trotte { from { transform: rotate(-4deg); } to { transform: rotate(4deg) translateY(-3px); } }
+.ressort { animation: ressort 1.3s cubic-bezier(.3, .1, .5, 1) infinite alternate; } @keyframes ressort { from { transform: none; } to { transform: translateY(-52px); } }
+.dodo > .perso { transform-origin: 50% 95%; animation: dodo 3.6s ease-in-out infinite; }
+@keyframes dodo { 0%, 100% { transform: scale(1.05, .86); } 50% { transform: scale(1.02, .93); } }
+.zzz { position: absolute; right: -6%; top: -4%; pointer-events: none; font: 400 20px 'Chelsea Market'; color: #FFF6DE; text-shadow: 2px 0 #3B2436, -2px 0 #3B2436, 0 2px #3B2436, 0 -2px #3B2436; }
+.zzz i { position: absolute; left: 0; top: 0; font-style: normal; opacity: 0; animation: zzz 3.6s linear infinite; } .zzz i:nth-child(2) { animation-delay: 1.2s; font-size: 1.25em; } .zzz i:nth-child(3) { animation-delay: 2.4s; font-size: 1.5em; }
+@keyframes zzz { 20% { opacity: 1; } 100% { opacity: 0; transform: translate(26px, -46px) rotate(14deg); } }
+#corps .zzz { font-size: 44px; right: 4%; top: 2%; } #corps { position: relative; }
+.etire { animation: etire 1.6s ease-in-out; } @keyframes etire { 30% { transform: scale(1.12, .8); } 60%, 75% { transform: scale(.9, 1.16); } }
+.regarde { animation: regarde 2.4s ease-in-out; } @keyframes regarde { 20%, 40% { transform: translateX(-46px) rotate(-5deg); } 60%, 82% { transform: translateX(46px) rotate(5deg); } }
+.croque { animation: croque .52s ease-in-out 4; } @keyframes croque { 50% { transform: scale(1.06, .92) rotate(-3deg); } }
+.saute3 { animation: saute .7s ease-out 4; transform-origin: 50% 92%; }
+#consigne { max-width: 1000px; }
+.etal { display: flex; justify-content: center; align-items: center; gap: 20px; } .etal button { border-radius: 12px; } .etal .pris { outline: 7px solid var(--j); outline-offset: 2px; transform: scale(1.06); }
+@media (prefers-reduced-motion: reduce) { .marche, .marche .perso, .ressort, .dodo > *, .saute3 { animation: none; } .zzz i { animation: none; opacity: 1; } .zzz i:nth-child(2) { transform: translate(12px, -16px); } .zzz i:nth-child(3) { transform: translate(26px, -34px); } }
+.hublot { left: 50%; top: 34.4%; height: 40.500%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle at 70% 26%, #FFF3C4 0 6%, #FFF3C450 7%, #FFF3C400 17%), radial-gradient(circle at 24% 22%, #fff 0 .9%, #fff0 1.3%), radial-gradient(circle at 42% 12%, #fff 0 .7%, #fff0 1.1%), radial-gradient(circle at 15% 42%, #fff 0 .7%, #fff0 1.1%), radial-gradient(circle at 48% 34%, #fff 0 .9%, #fff0 1.3%), radial-gradient(circle at 86% 46%, #fff 0 .7%, #fff0 1.1%), radial-gradient(circle at 32% 48%, #fff 0 .6%, #fff0 1%), linear-gradient(#0E1240, #3A448C 58%, #1B3C80 58.5%, #0C1F50); }

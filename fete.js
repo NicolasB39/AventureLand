@@ -106,15 +106,14 @@ function scene() {
 }
 
 /* Sons */
-function note(f, quand = 0, dur = .25, vol = .12, vers = 0) {
+function note(f, quand = 0, dur = .25, vol = .12, vers = 0, onde = 'triangle') {
   try {
-    son ||= new (window.AudioContext || window.webkitAudioContext)();
-    son.resume();
+    audio();
     const o = son.createOscillator(), g = son.createGain(), t = son.currentTime + quand;
-    o.type = 'triangle'; o.frequency.setValueAtTime(f, t);
+    o.type = onde; o.frequency.setValueAtTime(f, t);
     if (vers) o.frequency.exponentialRampToValueAtTime(vers, t + dur);
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
-    o.connect(g).connect(son.destination); o.start(t); o.stop(t + dur + .02);
+    o.connect(g).connect(sortie); o.start(t); o.stop(t + dur + .02);
     T?.sons.push(o);
   } catch {}
 }
