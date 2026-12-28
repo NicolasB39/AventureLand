@@ -1,4 +1,4 @@
-const CACHE = 'iles-29';
+const CACHE = 'iles-30';
 const FILES = [
   "./",
   "index.html",
@@ -25,10 +25,6 @@ const FILES = [
   "bd/braisette2b.svg",
   "bd/braisette3.svg",
   "bd/braisette3b.svg",
-  "bd/c_feu.svg",
-  "bd/c_foudre.svg",
-  "bd/c_lune.svg",
-  "bd/c_roche.svg",
   "bd/cactounet1.svg",
   "bd/cactounet1b.svg",
   "bd/cactounet2.svg",
@@ -165,7 +161,11 @@ const FILES = [
   "img/c_air.webp",
   "img/c_dos.webp",
   "img/c_eau.webp",
+  "img/c_feu.webp",
+  "img/c_foudre.webp",
+  "img/c_lune.webp",
   "img/c_plante.webp",
+  "img/c_roche.webp",
   "img/cadeau.webp",
   "img/carte.webp",
   "img/casserolin1.webp",
