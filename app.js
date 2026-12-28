@@ -686,7 +686,7 @@ function parent(msg = '') {
     <label style="flex:1">Durée d’un chapitre<select onchange="rythme(+this.value);sauver();parent('Enregistré')">${[1, 2, 3, 4].map(n => `<option value="${n * SEMAINE}" ${n * SEMAINE === S.pas ? 'selected' : ''}>${n} semaine${s_(n)}</option>`).join('')}</select></label></div><span>1 semaine = 7 h d’escrime. 1 h d’escrime = 1 booster.</span></div>
     <div class="col" style="gap:10px"><h2>Sauvegarde</h2><span>Tout reste sur cet iPad. Exporte un fichier de temps en temps.</span>
     <div class="row" style="gap:10px"><button class="b n" style="flex:1" onclick="exporter()">Exporter</button><button class="b" style="flex:1" onclick="$('#fic').click()">Restaurer</button><input id="fic" type="file" accept=".json,application/json" hidden onchange="importer(this.files[0])"></div>
-    <button class="b" onclick="github()">${GH.cle ? 'Mon dépôt GitHub' : 'Relier un dépôt GitHub'}</button>${GH.cle ? `<span>${esc(GH.etat)}</span><h2>Cartes préférées</h2><span>${prefEtat || `${PL.length} sur cet iPad`}</span><button class="b" onclick="this.textContent='Recherche…';prefSync().then(()=>$('.par.col')&&!$('.boite')&&parent())">Chercher de nouvelles cartes</button>` : '<span>Pour la copie de la partie et les cartes préférées.</span>'}</div>
+    <button class="b ${GH.ko ? 'n' : ''}" onclick="github()">${GH.cle ? 'Changer la clé ou le dépôt' : 'Relier un dépôt GitHub'}</button>${GH.cle ? `<span ${GH.ko ? 'style="color:#A83224;font-weight:700"' : ''}>${esc(GH.etat)}</span><h2>Cartes préférées</h2><span>${prefEtat || `${PL.length} sur cet iPad`}</span><button class="b" onclick="this.textContent='Recherche…';prefSync().then(()=>$('.par.col')&&!$('.boite')&&parent())">Chercher de nouvelles cartes</button>` : '<span>Pour la copie de la partie et les cartes préférées.</span>'}</div>
     <button class="lien" style="align-self:flex-start;margin-top:auto;flex:none" onclick="if(this.sur){S={...neuf(),code:S.code};sauver();accueil()}else{this.sur=1;this.textContent='Tout effacer ? Appuie encore pour confirmer'}">Recommencer le jeu à zéro</button>
   </div></div></div>`);
   $('#journal').scrollTop = defil;
@@ -724,20 +724,41 @@ async function importer(f) {
 /* ---------- Copie GitHub ---------- */
 const ghApi = (o = {}, f = 'gardiens.json', brut) => fetch(`https://api.github.com/repos/${GH.depot}/contents/${f}`, { ...o, cache: 'no-store', headers: { Authorization: 'Bearer ' + GH.cle, Accept: `application/vnd.github${brut ? '.raw' : ''}+json` } });
 const ghGarder = () => { try { localStorage[CLE + '-gh'] = JSON.stringify(GH); } catch {} };
+const ghErreur = e => ({
+  401: 'Clé refusée : elle est mal copiée, supprimée ou expirée.',
+  403: 'Cette clé n’a pas le bon droit : mets « Contents » sur « Read and write ».',
+  404: 'Dépôt introuvable : vérifie son nom, et que la clé est bien faite pour ce dépôt.'
+})[e] || (typeof e === 'number' ? `GitHub ne répond pas bien (erreur ${e}). Réessaie.` : 'Pas de réseau. Réessaie.');
 function github() {
-  boite(`<h2>Mon dépôt GitHub</h2><span>Il garde une copie de la partie et les cartes préférées (dossier « preferes »). Utilise un dépôt privé et une clé limitée à ce dépôt (droit « Contents : read and write »). La clé reste sur cet iPad.</span>
-  <label>Dépôt<input id="ghd" placeholder="moncompte/mon-depot" autocapitalize="off" autocomplete="off" value="${esc(GH.depot)}"></label><label>Clé d’accès<input id="ghk" type="password" autocomplete="off" placeholder="${GH.cle ? 'Déjà enregistrée' : 'github_pat_…'}"></label>
-  <div class="row" style="gap:10px"><button class="b n" style="flex:1" onclick="ghActiver(ghEnvoyer)">Relier cet iPad</button><button class="b" style="flex:1" onclick="ghActiver(ghLire)">Récupérer une partie</button></div>
-  <div class="row" style="gap:10px"><button class="b" style="flex:1" onclick="GH={depot:'',cle:'',etat:''};ghGarder();parent('Copie GitHub désactivée')">Désactiver</button><button class="b" style="flex:1" onclick="parent()">Fermer</button></div>`);
+  boite(`<h2>Mon dépôt GitHub</h2><span>Un seul dépôt privé garde la partie et les cartes préférées. La clé reste sur cet iPad.</span>
+  <label>Dépôt<input id="ghd" placeholder="moncompte/mon-depot" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" value="${esc(GH.depot)}"></label>
+  <label>${GH.cle ? 'Nouvelle clé (vide : garder l’actuelle)' : 'Clé d’accès'}<div class="row" style="gap:8px"><input id="ghk" type="password" style="flex:1;min-width:0" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="${GH.cle ? 'Actuelle : …' + esc(GH.cle.slice(-4)) : 'github_pat_…'}"><button class="b" onclick="const k=$('#ghk'),v=k.type==='password';k.type=v?'text':'password';this.textContent=v?'Cacher':'Voir'">Voir</button></div></label>
+  <b id="ghm" role="alert" style="color:#A83224"></b>
+  <div class="row" style="gap:10px"><button class="b n" style="flex:1" onclick="ghActiver(ghEnvoyer)">${GH.cle ? 'Enregistrer' : 'Relier cet iPad'}</button><button class="b" style="flex:1" onclick="ghActiver(ghLire)">Récupérer une partie</button></div>
+  <div class="row" style="gap:10px">${GH.cle ? `<button class="b" style="flex:1" onclick="GH={depot:'',cle:'',etat:''};ghGarder();parent('Dépôt GitHub oublié')">Oublier la clé</button>` : ''}<button class="b" style="flex:1" onclick="parent()">Fermer</button></div>`);
 }
+// La nouvelle clé n'est gardée que si elle marche
 async function ghActiver(f) {
-  GH.depot = $('#ghd').value.trim(); GH.cle = $('#ghk').value.trim() || GH.cle;
-  if (!/^[\w.-]+\/[\w.-]+$/.test(GH.depot) || !GH.cle) return parent('Dépôt ou clé à compléter');
-  parent('Connexion à GitHub…');
-  await f(); await prefSync();
-  if ($('.par.col')) parent();
+  const dit = t => { if ($('#ghm')) $('#ghm').textContent = t; }, avant = GH;
+  const depot = $('#ghd').value.trim().replace(/^https?:\/\/github\.com\//, '').replace(/(\.git)?\/*$/, ''), cle = $('#ghk').value.replace(/\s/g, '') || GH.cle;
+  if (!/^[\w.-]+\/[\w.-]+$/.test(depot)) return dit('Écris le dépôt comme ceci : moncompte/mon-depot');
+  if (!/^[\w-]{3,}$/.test(cle)) return dit(cle ? 'Cette clé contient un caractère en trop. Copie-la de nouveau.' : 'Colle ta clé.');
+  clearTimeout(sauver.t);
+  dit('Vérification…');
+  document.querySelectorAll('.boite button').forEach(b => b.disabled = true);
+  GH = { depot, cle, etat: '' };
+  const ko = await f();
+  if (ko) {
+    GH = avant; ghGarder(); dit(ko);
+    document.querySelectorAll('.boite button').forEach(b => b.disabled = false);
+    return;
+  }
+  dit('C’est bon ! Je cherche les cartes…');
+  await prefSync();
+  if ($('.par.col')) parent('Dépôt relié');
 }
 async function ghEnvoyer() {
+  let ko = '';
   try {
     const v = await ghApi();
     if (!v.ok && v.status !== 404) throw v.status;
@@ -745,17 +766,22 @@ async function ghEnvoyer() {
     const r = await ghApi({ method: 'PUT', body: JSON.stringify({ message: 'Sauvegarde', sha, content: btoa(unescape(encodeURIComponent(JSON.stringify({ ...S, code: '' }, null, 1)))) }) });
     if (!r.ok) throw r.status;
     GH.etat = `Dernière copie GitHub : ${new Date().toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })}`;
-  } catch (e) { GH.etat = `Échec de la copie GitHub (${typeof e === 'number' ? 'erreur ' + e : 'pas de réseau'})`; }
+  } catch (e) { GH.etat = ko = ghErreur(e); }
+  GH.ko = !!ko;
   ghGarder();
+  return ko;
 }
 async function ghLire() {
+  let ko = '';
   try {
     const r = await ghApi();
     if (!r.ok) throw r.status;
     charger(decodeURIComponent(escape(atob((await r.json()).content.replace(/\s/g, '')))));
     GH.etat = 'Partie récupérée depuis GitHub';
-  } catch (e) { GH.etat = `Récupération impossible (${typeof e === 'number' ? 'erreur ' + e : 'réseau ou fichier illisible'})`; }
-  ghGarder();
+  } catch (e) { ko = e === 404 ? 'Aucune partie trouvée : vérifie le dépôt et la clé.' : e === 0 || e instanceof SyntaxError ? 'La sauvegarde est illisible.' : ghErreur(e); }
+  GH.ko = false;
+  if (!ko) ghGarder();
+  return ko;
 }
 
 /* ---------- Démarrage ---------- */

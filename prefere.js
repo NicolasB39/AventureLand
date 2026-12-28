@@ -80,7 +80,7 @@ async function prefLire() {
     prefGarder();
     const n = PL.length;
     prefEtat = `${n} carte${s_(n)} préférée${s_(n)} dans les boosters` + (rates ? `, ${rates} image${s_(rates)} illisible${s_(rates)}` : '');
-  } catch (e) { prefEtat = `Cartes préférées : ${typeof e === 'number' ? 'erreur ' + e : 'pas de réseau'}`; }
+  } catch (e) { prefEtat = `${PL.length} sur cet iPad. ${ghErreur(e)}`; }
 }
 // Un booster : 4 préférées, puis une préférée rare à la fin. Doublons permis, mais les nouvelles ont 3 fois plus de chances
 function prefTirage(eu) {
