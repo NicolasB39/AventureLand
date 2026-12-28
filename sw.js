@@ -1,4 +1,4 @@
-const CACHE = 'iles-63';
+const CACHE = 'iles-64';
 const FILES = [
   "./",
   "index.html",

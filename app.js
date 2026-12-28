@@ -190,7 +190,7 @@ function zoom(id) {
     c.style.transform = `perspective(1200px) rotateY(${x * 36}deg) rotateX(${-y * 28}deg)`;
     c.style.setProperty('--h', 50 + x * 90 + '%');
   };
-  app.append(v); v.firstChild.focus(); bip([659, 988]);
+  app.append(v); v.firstChild.focus({ preventScroll: true }); bip([659, 988]);
 }
 const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const COULEURS = ['#C9503F', '#FFD778', '#58A4A0', '#9A83BE', '#9CC46A', '#FFF6DE'];
@@ -575,12 +575,20 @@ function album(id) {
   const fois = {};
   for (const x of S.boosters.flatMap(b => b.c)) fois[x] = (fois[x] || 0) + 1;
   const cel = liste.map(c => `<button class="mini ${eu.has(c.id) ? c.b || c.ultra || c.pref && c.rare ? 'holo' : '' : 'dos'} ${ile && !c.crea ? 'ile' : ''} ${large(c.id) ? 'large' : ''} ${c.ultra ? 'u' : ''}" aria-pressed="${c.id === VU}" aria-label="${eu.has(c.id) ? c.nom + (c.b ? ' brillante' : '') + (fois[c.id] > 1 ? `, ${fois[c.id]} fois` : '') : 'Carte mystère'}" ${c.pref ? `style="aspect-ratio:${prefForme(c.id)}"` : !eu.has(c.id) ? '' : `style="background-image:url(${src('c_' + c.fond)})"`} onclick="album('${c.id}')">${eu.has(c.id) ? `${dessin(c, '')}<b>${c.nom}</b>${fois[c.id] > 1 ? `<span class="fois f">×${fois[c.id]}</span>` : ''}` : ''}</button>`).join('');
+  const vue = `${eue && k.pref ? `<h2 style="text-align:center">${k.nom}</h2>` : ''}${eue ? `<button aria-label="Voir la carte en grand" onclick="zoom('${VU}')">${carteDe(VU, k.pref ? 300 : 322)}</button>` : carteDe(VU, 322, indice(k))}${fiche(k, C, eue, fois[VU])}`;
+  // Même page : on change la carte de droite sans toucher à la liste
+  const etat = [pg, eu.size, S.boosters.length, liste.length].join(), A = $('.alb');
+  if (A?.dataset.etat === etat) {
+    $('#vue').innerHTML = vue;
+    A.querySelectorAll('.mini').forEach((m, i) => m.setAttribute('aria-pressed', liste[i].id === VU));
+    return;
+  }
   montrer(`<div class="row" style="height:100%;background:var(--fond);align-items:stretch"><div class="col" style="flex:1;padding:24px 28px 20px 32px;gap:14px">
   <div class="row" style="gap:18px;color:#FFF6DE">${retour()}<h1 style="font-size:36px">Mon album</h1><span class="f" style="margin-left:auto;font-size:28px">${eu.size} / ${CARTES.length}</span></div>
   <div class="onglets">${Object.entries(ONGLETS).filter(([p]) => p !== 'pref' || prefLa().length).map(([p, [t, i]]) => { const [a, b] = nb(p); return `<button aria-pressed="${p === pg}" aria-label="${t} : ${a} sur ${b}" onclick="album('${(CARTES.find(c => c.page === p && eu.has(c.id)) || CARTES.find(c => c.page === p)).id}')">${img(i, 40)}<span>${a}/${b}</span></button>`; }).join('')}</div>
-  <div class="alb a-${ile ? 'ile' : pg}">${cel}${ile ? `<div class="page f">${n === tot ? 'Page complète !' : `<span>${n}/${tot}</span>`}</div>` : ''}</div>
+  <div class="alb a-${ile ? 'ile' : pg}" data-etat="${etat}">${cel}${ile ? `<div class="page f">${n === tot ? 'Page complète !' : `<span>${n}/${tot}</span>`}</div>` : ''}</div>
   <p style="color:#fff">${ile ? `${ONGLETS[pg][0]}. Plus tu fais ${ACTIVITES.find(a => a.type === pg).de}, plus tes boosters contiennent de cartes ${TYPES[pg]}.` : pg === 'ultra' ? n === tot ? 'Toutes les ultra rares ! Même Pincette applaudit.' : `Cachées dans les boosters. Tu en trouveras une dans ${avantUltra() > 1 ? `les ${avantUltra()} prochains, au plus tard` : 'le prochain, c’est sûr'} !` : pg === 'pref' ? n === tot ? 'Toutes tes cartes préférées sont là !' : 'Tes préférées ! Il y en a dans tous les boosters.' : pg === 'objets' ? 'La garde-robe : dans les boosters et dans les cadeaux du jour.' : 'Les héros sont rares. On les trouve seulement dans les boosters.'}</p></div>
-  <div class="carte col" style="width:376px;flex:none;margin:24px 24px 24px 0;padding:22px 18px 22px;justify-content:space-between;align-items:center">${eue && k.pref ? `<h2 style="text-align:center">${k.nom}</h2>` : ''}${eue ? `<button aria-label="Voir la carte en grand" onclick="zoom('${VU}')">${carteDe(VU, k.pref ? 300 : 322)}</button>` : carteDe(VU, 322, indice(k))}${fiche(k, C, eue, fois[VU])}</div></div>`);
+  <div class="carte col" id="vue" style="width:376px;flex:none;margin:24px 24px 24px 0;padding:22px 18px 22px;justify-content:space-between;align-items:center">${vue}</div></div>`);
   $('.a-pref [aria-pressed=true]')?.scrollIntoView({ block: 'nearest' });
 }
 const indice = k => k.ultra ? 'Ultra rare ! Bouge pour gagner des boosters, elle finira par sortir.' : k.crea && !k.b && k.st > 1 ? 'Fais évoluer sa créature en bougeant, ou trouve-la dans un booster.' : k.crea && !k.b && !creature(k.crea).booster ? `Elle adore : ${actDe(k.type)}. Ou cherche dans les boosters !` : k.page === 'objets' ? 'Dans un booster ou un cadeau du jour.' : 'Cachée dans un booster. Bouge pour en gagner !';
