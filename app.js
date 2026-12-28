@@ -10,7 +10,7 @@ const s_ = n => n > 1 ? 's' : '';
 
 /* ---------- Sauvegarde ---------- */
 const CLE = 'gardiens8iles';
-const VIDE = { nom: '', av: 1, code: '', log: [], lus: [], duels: [], remis: [], ami: '', boosters: [], brille: [], objets: [], tenue: {}, defis: [], troc: [], muet: false, max: 300, v: 4, pas: 2 * SEMAINE, avance: 0, cadeau: 'Un paquet de cartes Pokémon', maj: 0 };
+const VIDE = { nom: '', av: 1, code: '', log: [], lus: [], duels: [], remis: [], ami: '', boosters: [], brille: [], objets: [], tenue: {}, defis: [], troc: [], vues: null, oups: null, muet: false, max: 300, v: 4, pas: 2 * SEMAINE, avance: 0, cadeau: 'Un paquet de cartes Pokémon', maj: 0 };
 const neuf = () => structuredClone(VIDE);
 let S = neuf(), GH = { depot: '', cle: '', etat: '' };
 try {
@@ -60,6 +60,7 @@ const PLAFONDS = [80, 160, 240, 300];
 function reprendre() {
   const vus = new Set();
   for (const b of S.boosters) { b.d ??= b.c.filter(k => vus.has(k)).length; b.c.forEach(k => vus.add(k)); }
+  S.vues ??= [...eues()];
   if (S.v >= 4) return;
   if (S.v < 2) S.max = 300;
   S.max = PLAFONDS.find(m => m >= S.max) || 300;
@@ -138,7 +139,7 @@ document.addEventListener('visibilitychange', mesurer);
 window.visualViewport?.addEventListener('resize', mesurer);
 const plein = ecran.requestFullscreen || ecran.webkitRequestFullscreen;
 const pleinPossible = () => plein && !installee && (document.fullscreenEnabled || document.webkitFullscreenEnabled) && !(document.fullscreenElement || document.webkitFullscreenElement);
-const montrer = h => { cancelAnimationFrame(duel.raf); app.innerHTML = h; queues(); };
+const montrer = h => { cancelAnimationFrame(duel.raf); tais(); app.innerHTML = h; queues(); };
 
 // Queue des bulles : de la bulle vers la bouche de celui qui parle (data-de)
 const lieuBouche = nom => {
@@ -187,6 +188,10 @@ function dessin(k, w, mys) {
   const normale = k.b ? k.id.slice(0, -1) : k.id, il = ILLUS.includes(k.id) ? k.id : ILLUS.includes(normale) ? normale : '';
   return il && !mys ? `<img class="illu ${k.b && il === normale ? 'teinte' : ''}" src="cartes/${il}.webp" alt="">` : k.ultra && !mys ? `<img class="illu" src="${src(k.id)}" alt="">` : `<img class="${mys && !k.ultra ? 'mys' : ''}" src="${src(k.ultra ? 'couronne' : k.id)}" alt="" style="width:${w}">`;
 }
+// Une carte de l'album en petit
+const vignette = (k, eue, sel, clic, fois = 0) => `<button class="mini ${eue ? k.b || k.ultra || k.pref && k.rare ? 'holo' : '' : 'dos'} ${k.page in TYPES && !k.crea ? 'ile' : ''} ${large(k.id) ? 'large' : ''} ${k.ultra ? 'u' : ''}" aria-pressed="${sel}" aria-label="${eue ? k.nom + (k.b ? ' brillante' : '') + (fois > 1 ? `, ${fois} fois` : '') : 'Carte mystère'}" ${k.pref ? `style="aspect-ratio:${prefForme(k.id)}"` : !eue ? '' : `style="background-image:url(${src('c_' + k.fond)})"`} onclick="${clic}">${eue ? `${dessin(k, '')}<b>${k.nom}</b>${fois > 1 ? `<span class="fois f">×${fois}</span>` : ''}` : ''}</button>`;
+// Cartes gagnées mais pas encore regardées dans l'album
+const nouvelles = (eu = eues()) => [...eu].filter(k => CARTE[k] && !S.vues?.includes(k));
 // Une carte de collection (l = largeur) ; mys = pas encore découverte
 function carteDe(id, l, mys = '') {
   const k = CARTE[id], nom = mys ? '???' : k.nom, et = k.st || (k.rare ? 3 : 1);
@@ -277,12 +282,13 @@ function carte(bulle) {
   const C = calcul(), lus = S.lus.length, d = duelPret(), n = suite(C), fini = C.ouverts >= CHAPITRES.length;
   const ici = d >= 0 ? d : Math.floor(lus / 3), quai = ILES[Math.min(7, ici)].b;
   const pret = d >= 0 ? `${ILES[d].gardien} t’attend en duel !` : n >= 0 ? `Le chapitre ${n + 1} est prêt à lire !` : '';
+  const aller = d >= 0 ? `duel(${d})` : n >= 0 ? `chapitre(${n})` : 'histoire()', nv = nouvelles(eues(C.xp)).length;
   const reste = S.pas - C.voyage % S.pas, chap = 2 - finis() % 2;
   const txt = pret || (fini ? 'Les 8 îles sont libres !' : `Encore ${reste} point${s_(reste)} avant le chapitre ${C.ouverts + 1}`);
   const tresor = dus().length ? 'gagné ! À réclamer' : d >= 0 && lus % 2 === 0 ? 'gagne le duel !' : finis() === CHAPITRES.length ? 'tous gagnés, bravo !' : `dans ${chap} chapitre${s_(chap)}`;
   const iles = ILES.map((o, i) => {
     const pos = `left:${o.x}px;top:${o.y}px`, lu = lus - i * 3;
-    if (i === ici) return `<button class="abs nom ici" style="${pos}" onclick="histoire()" aria-label="${o.nom}, ${lu} chapitre${s_(lu)} lu${s_(lu)} sur 3">${img('t_' + o.type, 44)}<span><span class="f" style="font-size:21px;display:block">${o.nom}</span>${d === i ? 'Duel !' : `<span class="pas">${[0, 1, 2].map(k => `<i class="${k < lu ? 'lu' : ''}"></i>`).join('')}</span>`}</span></button>`;
+    if (i === ici) return `<button class="abs nom ici" style="${pos}" onclick="${aller}" aria-label="${o.nom}, ${lu} chapitre${s_(lu)} lu${s_(lu)} sur 3">${img('t_' + o.type, 44)}<span><span class="f" style="font-size:21px;display:block">${o.nom}</span>${d === i ? 'Duel !' : `<span class="pas">${[0, 1, 2].map(k => `<i class="${k < lu ? 'lu' : ''}"></i>`).join('')}</span>`}</span></button>`;
     if (i < ici) return `<div class="abs nom ok" style="${pos}">${img('t_' + o.type, 30)}${o.nom}</div>`;
     return `<button class="abs jeton" style="${pos}" onclick="murmure('${o.nom} ? Elle s’ouvre au chapitre ${i * 3 + 1}. Je n’ai rien dit.')" aria-label="${o.nom}, pas encore ouverte">${img('t_' + o.type, 38)}<span>${CADENAS}</span></button>`;
   }).join('');
@@ -292,14 +298,14 @@ function carte(bulle) {
   montrer(`<div id="monde" class="abs"><img class="abs" src="${src(CIEL[moment()])}" alt="Carte des 8 îles" style="left:-267px;top:-64px;width:1713px"><canvas id="vie" class="abs" aria-hidden="true"></canvas>${iles}${habitants(C.xp)}<div class="abs flotte" style="pointer-events:none;left:${quai[0] - 52}px;top:${quai[1] - 60}px"><div class="roulis">${img('bateau', 110)}</div></div>
   ${cadeauPret(C) ? `<button class="abs roulis" style="left:1072px;top:304px" onclick="surprises([{cad:1}])" aria-label="Ouvrir le cadeau">${img('cadeau', 90)}</button>` : ''}</div>
   <div class="abs row" style="left:22px;top:18px;gap:12px"><span class="anneau" style="--p:${g1 ? 100 * (C.ouverts - g0 + C.voyage % S.pas / S.pas) / (g1 - g0) : 100}%">${img('av' + S.av, 74)}</span><span class="ombre"><span class="f" style="font-size:28px;display:block">${esc(S.nom)}</span><b>${grade(C.ouverts)}</b></span></div>
-  <button class="abs carte row ${pret ? 'or appel' : ''}" id="but" onclick="${pret ? 'histoire()' : `murmure('Bouge un peu, et la suite s’ouvrira. Moi, je garde le trésor.')`}"><span class="col"><b style="font-size:18px">${txt}</b><span class="jauge"><i style="width:${pret || fini ? 100 : 100 - 100 * reste / S.pas}%"></i></span><span class="petit">${esc(S.cadeau)} : <b>${tresor}</b></span></span>${img('coffre', 76)}</button>
+  <button class="abs carte row ${pret ? 'or appel' : ''}" id="but" onclick="${pret ? aller : `murmure('Bouge un peu, et la suite s’ouvrira. Moi, je garde le trésor.')`}"><span class="col"><b style="font-size:18px">${txt}</b><span class="jauge"><i style="width:${pret || fini ? 100 : 100 - 100 * reste / S.pas}%"></i></span><span class="petit">${esc(S.cadeau)} : <b>${tresor}</b></span></span>${img('coffre', 76)}</button>
   <button class="abs ${nb ? 'secoue' : ''}" style="right:96px;top:18px" onclick="${nb ? 'surprises([{boo:1}])' : `murmure('Encore ${rb} point${s_(rb)} et je te donne un booster. Je n’ai pas regardé dedans. Presque pas.')`}" aria-label="Booster${nb ? `, ${nb} à ouvrir` : ''}">${paquet(58)}${nb ? `<span class="pastille f">${nb}</span>` : `<span class="jauge" style="display:block;width:66px;height:14px;border-width:2px;margin:5px 0 0 -4px"><i style="width:${100 * partBooster(C.total)}%"></i></span>`}</button>
   <button class="abs rond" style="right:22px;top:18px" onclick="$('#menu').hidden=!$('#menu').hidden" aria-label="Menu"><svg width="24" height="24" viewBox="0 0 26 26" fill="none" stroke="#3B2436" stroke-width="3.4" stroke-linecap="round"><path d="M4 6h18M4 13h18M4 20h18"/></svg></button>
   <div class="abs carte col" id="menu" hidden>${boutonSon()}${pleinPossible() ? `<button class="ligne" onclick="plein.call(ecran).then?.(() => carte())" aria-label="Plein écran"><svg width="24" height="22" viewBox="0 0 22 22"><path d="M2 8V2h6M14 2h6v6M20 14v6h-6M8 20H2v-6" fill="none" stroke="#3B2436" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Plein écran</button>` : ''}<button class="ligne" onclick="codeParent()" aria-label="Espace parent"><span style="width:24px;display:grid;place-items:center">${CADENAS}</span>Espace parent</button></div>
   <button class="abs" style="left:14px;bottom:122px" onclick="murmure(hasard(PINCETTE))" aria-label="Pincette">${img('pincette', 126)}</button>
   <div class="abs bulle" data-de="img[src*=pincette]" style="left:142px;bottom:150px;width:212px;padding:9px 15px;font-size:16px" role="status">${bulle || hasard(PINCETTE)}</div>
   <div class="abs carte" id="barre">
-    ${outil(EVENTAIL, `Album <small>${eues(C.xp).size}/${CARTES.length}</small>`, 'album()', 'Album')}
+    ${outil(EVENTAIL, `Album <small>${eues(C.xp).size}/${CARTES.length}</small>`, 'album()', 'Album', nv ? `<span class="pastille f">${nv}</span>` : '')}
     ${outil(LIVRE, 'Histoire', 'histoire()', 'Histoire', pret ? '<span class="pastille f">!</span>' : '')}
     <button class="btn" onclick="D={a:-1,m:0,r:-1,hier:0};declarer()">J’ai bougé !</button>
     ${outil(img('t_foudre', 72), 'Défi', 'defi()', 'Le défi du compagnon')}
@@ -328,36 +334,59 @@ const eclairs = n => `<span class="ecl" role="img" aria-label="Effort ${n} sur 3
 const VISAGES = [['Super', '#FFC93C', 'M17 20v2M33 20v2', 'M14 29Q25 42 36 29'], ['Bien', '#9BE0A8', 'M17 20v2M33 20v2', 'M16 32Q25 37 34 32'], ['Fatiguée', '#C8B6F5', 'M14 22h7M29 22h7', 'M18 34Q25 31 32 34']];
 function choisir(k, v) { D[k] = v; declarer(); }
 // Les 7 derniers jours, avec ce qui est déjà déclaré (pâle) et ce qu'elle vient de poser
-function semaine() {
+function semaine(cible) {
   const pret = D.a >= 0 && D.m;
   const tampon = (e, vieux) => `<span class="col" style="align-items:center;font-size:13px;line-height:1.1;${vieux ? 'opacity:.45' : ''}">${img('t_' + ACTIVITES[e.a].type, 30, ACTIVITES[e.a].nom)}${duree(e.m)}</span>`;
-  return `<div class="col" style="gap:8px"><h2>${pret ? 'Touche tes jours' : 'Choisis une activité et une durée, puis touche tes jours'}</h2><div class="row" style="gap:8px">${[6, 5, 4, 3, 2, 1, 0].map(h => {
+  return `<div class="col ${cible}" style="gap:8px"><h2>${pret ? 'Touche tes jours' : 'Choisis une activité et une durée, puis touche tes jours'}</h2><div class="row" style="gap:8px">${[6, 5, 4, 3, 2, 1, 0].map(h => {
     const d = new Date(), la = D.sem.filter(e => e.h === h), deja = S.log.filter(e => e.j === jour(-h));
     d.setDate(d.getDate() - h);
     return `<button class="tuile jr" ${pret ? '' : 'disabled'} aria-pressed="${la.length > 0}" onclick="pose(${h})"><b>${JOURS[d.getDay()]} ${d.getDate()}</b><span class="row">${[...deja.map(e => tampon(e, 1)), ...la.map(e => tampon(e))].slice(-3).join('')}</span></button>`;
   }).join('')}</div></div>`;
 }
-function declarer() {
+// Ce qu'elle déclare le plus souvent, surtout ce jour de la semaine
+function habitudes() {
+  const quand = jour(-D.hier), j = date(quand).getDay(), fait = S.log.filter(e => e.j === quand).map(e => e.a), n = {};
+  for (const e of S.log.slice(-60).reverse()) if (!fait.includes(e.a)) n[e.a + '-' + e.m] = (n[e.a + '-' + e.m] || 0) + (date(e.j).getDay() === j ? 4 : 1);
+  return Object.entries(n).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k]) => k.split('-').map(Number));
+}
+function rapide(a, m) { Object.assign(D, { a, m, r: -1 }); valider(); }
+// Annuler la dernière déclaration, tant que rien n'a été ouvert depuis
+const marque = () => [S.boosters, S.objets, S.lus, S.duels, S.troc].map(l => l.length).join();
+const derniere = () => S.oups?.j === jour() && S.oups.m === marque() ? S.log.filter(e => S.oups.l.includes(e.id)) : [];
+function oups() {
+  const l = derniere();
+  if (!l.length) return carte();
+  const e = l.at(-1), sem = l.map(e => ({ h: [0, 1, 2, 3, 4, 5, 6].findIndex(h => jour(-h) === e.j), a: e.a, m: e.m })), h = sem[0].h, seul = l.length === 1 && h < 2;
+  S.log = S.log.filter(e => !l.includes(e)); S.ami = S.oups.ami; S.oups = null;
+  sauver();
+  D = { a: e.a, m: e.m, r: e.r, hier: seul ? h : 2, sem: seul ? [] : sem };
+  declarer('Effacé ! Corrige, et on n’en parle plus. Je me trompe aussi. Jamais, en fait.');
+}
+const MANQUE = ['Choisis une activité', 'Choisis une durée', 'Touche tes jours', 'Et tu te sens ?'];
+function declarer(dit) {
   D.sem ||= [];
   const C = calcul(), sem = D.hier === 2, l = enCours(), max = l.reduce((s, e) => s + gagne(e.a, e.m), 0), pts = calcul([...S.log, ...l]).total - C.total;
-  const nb = boostersPrets(C.total + pts), rb = resteBooster(C.total + pts), ok = l.length && D.r >= 0;
+  const nb = boostersPrets(C.total + pts), rb = resteBooster(C.total + pts), fait = derniere(), hab = sem ? [] : habitudes();
+  // Ce qu'il reste à remplir
+  const manque = sem && D.sem.length ? D.r < 0 ? 3 : -1 : D.a < 0 ? 0 : !D.m ? 1 : sem ? 2 : D.r < 0 ? 3 : -1, cible = i => i === manque ? 'cible' : '';
   const but = nb ? `${nb} booster${s_(nb)} à ouvrir !` : `Encore ${rb} point${s_(rb)} avant le prochain booster`;
-  const mot = D.r === 2 ? 'Fatiguée ? Repose-toi bien. Même les crabes font la sieste. Surtout les crabes.' : sem && !D.sem.length ? 'Toute la semaine d’un coup ? Attends, je prends mes lunettes.' : D.a < 0 ? 'Alors, raconte. Je fais semblant de m’intéresser.' : ACTIVITES[D.a].mot;
+  const mot = dit || (D.r === 2 ? 'Fatiguée ? Repose-toi bien. Même les crabes font la sieste. Surtout les crabes.' : sem && !D.sem.length ? 'Toute la semaine d’un coup ? Attends, je prends mes lunettes.' : D.a < 0 ? 'Alors, raconte. Je fais semblant de m’intéresser.' : ACTIVITES[D.a].mot);
   const t = (k, v, h, st) => `<button class="tuile" style="${st}" aria-pressed="${D[k] === v}" onclick="choisir('${k}',${v})">${h}</button>`;
   montrer(`<div class="row" style="height:100%;align-items:stretch">
   <div class="col" style="position:relative;overflow:hidden;width:370px;flex:none;padding:28px;background:linear-gradient(#2B2140C0 30%, #2B214000 46%),url(${src('bg_plage')}) 42% 0/auto 100%;border-right:4px solid var(--k);gap:14px;color:#FFF6DE"><img class="abs" src="${src('garde' + S.av)}" alt="" style="left:-10px;top:300px;width:390px">
-    ${retour()}
+    <div class="row" style="gap:12px;color:var(--k)">${retour()}${fait.length ? `<button class="btn sec" style="height:54px;padding:0 16px;font-size:17px" onclick="oups()">Corriger ${fait.length > 1 ? 'ma semaine' : `: ${ACTIVITES[fait[0].a].nom}`}</button>` : ''}</div>
     <div><div class="f titre" style="font-size:84px;line-height:1">+${pts}</div><div class="f titre" style="font-size:24px;--o:2.5px">points d’énergie</div></div>
     <div class="col" style="gap:8px"><div class="jauge" style="height:26px"><i class="rouge" style="width:${100 * partBooster(C.total + pts)}%"></i></div><b>${but}</b>${max > pts ? `<b>Tu as fait le plein pour ${sem ? 'une' : 'cette'} journée !</b>` : ''}</div>
     <div style="position:relative;margin:auto -14px -46px;color:var(--k)"><div class="bulle" data-de="img[src*=pincette]" style="font-size:16px;width:fit-content;max-width:300px">${mot}</div>${img('pincette', 180)}</div>
   </div>
   <div class="col" style="flex:1;padding:${sem ? '26px 44px 32px' : '34px 44px 44px'};justify-content:space-between">
     <div class="row" style="justify-content:space-between"><h1 style="font-size:26px;white-space:nowrap">Qu’est-ce que tu as fait ?</h1><div class="seg">${QUAND.map((x, i) => `<button aria-pressed="${D.hier === i}" onclick="choisir('hier',${i})">${x}</button>`).join('')}</div></div>
-    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px">${ACTIVITES.map((x, i) => t('a', i, `<span class="col" style="align-items:center;gap:${sem ? 3 : 8}px">${img('t_' + x.type, sem ? 40 : 50)}${x.nom}${eclairs(x.effort)}</span>`, `height:${sem ? 110 : 132}px`)).join('')}</div>
-    <div class="col" style="gap:12px"><div class="row" style="justify-content:space-between"><h2>Pendant combien de temps ?</h2><span class="row" style="gap:8px;font-size:17px">Plus d’éclairs, plus de points !</span></div><div class="row" style="gap:10px">${[10, 20, 30, 45, 60, 90, 120].map(m => t('m', m, duree(m), `flex:1;height:${sem ? 52 : 60}px`)).join('')}</div></div>
-    ${sem ? semaine() : ''}
-    <div class="row" style="justify-content:space-between;align-items:flex-end"><div class="col" style="gap:12px"><h2>Et tu te sens…</h2><div class="row" style="gap:12px">${VISAGES.map((v, i) => t('r', i, `<span class="col" style="align-items:center;gap:5px;font-size:17px"><svg width="${sem ? 40 : 50}" height="${sem ? 40 : 50}" viewBox="0 0 50 50" stroke="#3B2436" stroke-width="3.5" stroke-linecap="round"><circle cx="25" cy="25" r="22" fill="${v[1]}"/><path d="${v[2]}" stroke-width="4.5"/><path d="${v[3]}" fill="none"/></svg>${v[0]}</span>`, `width:112px;height:${sem ? 92 : 104}px`)).join('')}</div></div>
-    <button class="btn" style="width:290px;height:82px;font-size:32px" ${ok ? '' : 'disabled'} onclick="valider()">C’est fait !</button></div>
+    ${hab.length ? `<div class="row" style="gap:10px"><h2 style="font-size:21px;white-space:nowrap">Comme d’habitude ?</h2>${hab.map(([a, m]) => `<button class="tuile row hab-r" onclick="rapide(${a},${m})">${img('t_' + ACTIVITES[a].type, 32)}${ACTIVITES[a].nom}, ${duree(m)}</button>`).join('')}</div>` : ''}
+    <div class="${cible(0)}" style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px">${ACTIVITES.map((x, i) => t('a', i, `<span class="col" style="align-items:center;gap:${sem ? 3 : 8}px">${img('t_' + x.type, sem ? 40 : 50)}${x.nom}${eclairs(x.effort)}</span>`, `height:${sem ? 110 : 132}px`)).join('')}</div>
+    <div class="col ${cible(1)}" style="gap:12px"><div class="row" style="justify-content:space-between"><h2>Pendant combien de temps ?</h2><span class="row" style="gap:8px;font-size:17px">Plus d’éclairs, plus de points !</span></div><div class="row" style="gap:10px">${[10, 20, 30, 45, 60, 90, 120].map(m => t('m', m, duree(m), `flex:1;height:${sem ? 52 : 60}px`)).join('')}</div></div>
+    ${sem ? semaine(cible(2)) : ''}
+    <div class="row" style="justify-content:space-between;align-items:flex-end"><div class="col ${cible(3)}" style="gap:12px"><h2>Et tu te sens…</h2><div class="row" style="gap:12px">${VISAGES.map((v, i) => t('r', i, `<span class="col" style="align-items:center;gap:5px;font-size:17px"><svg width="${sem ? 40 : 50}" height="${sem ? 40 : 50}" viewBox="0 0 50 50" stroke="#3B2436" stroke-width="3.5" stroke-linecap="round"><circle cx="25" cy="25" r="22" fill="${v[1]}"/><path d="${v[2]}" stroke-width="4.5"/><path d="${v[3]}" fill="none"/></svg>${v[0]}</span>`, `width:112px;height:${sem ? 92 : 104}px`)).join('')}</div></div>
+    <button class="btn" style="width:290px;height:82px;padding:0;font-size:${manque < 0 ? 32 : 24}px" ${manque < 0 ? '' : 'disabled'} onclick="valider()">${MANQUE[manque] || 'C’est fait !'}</button></div>
   </div></div>`);
 }
 // Créatures arrivées ou qui évoluent entre deux calculs
@@ -380,6 +409,7 @@ function suites(av, ap) {
 }
 function valider() {
   const av = calcul(), neuves = enCours(), bravo = exploits(S.log, neuves);
+  S.oups = { l: neuves.map(e => e.id), j: jour(), m: marque(), ami: S.ami };
   S.log.push(...neuves);
   const ap = calcul(), pts = ap.total - av.total, ev = suites(av, ap);
   sauver();
@@ -434,7 +464,14 @@ function retourne() {
   B.vue = 0;
   if (u) bip([110, 104, 110, 104, 110, 104]);
   rayons(...(u ? ['#35204F', '#5B3A80'] : n === 5 ? ['#9A6430', '#B27C3E'] : ['#2F4468', '#3D587E']), u ? titre('Attends… elle tremble ?!', 'Même Pincette a reculé de dix pattes.') : titre(`Carte ${n + 1} sur 6`, n === 5 ? 'La dernière est toujours rare…' : 'Touche-la pour la retourner.'),
-    `<button id="tiree" class="${u ? 'tremble' : n === 5 ? 'secoue' : 'pop'}" aria-label="Retourner la carte" onclick="montre()"><span class="dos-ct ${u ? 'or' : ''}" style="--l:330px"></span></button>`, '');
+    `<button id="tiree" class="${u ? 'tremble' : n === 5 ? 'secoue' : 'pop'}" aria-label="Retourner la carte" onclick="montre()"><span class="dos-ct ${u ? 'or' : ''}" style="--l:330px"></span></button>`, u || n > 4 || S.boosters.length < 2 ? '' : '<button class="btn sec" onclick="toutes()">Tout retourner</button>');
+}
+// Tout retourner d'un coup, sauf une ultra rare : celle-là se savoure
+function toutes() {
+  const u = B.c.findIndex((id, i) => i > B.n && CARTE[id].ultra);
+  if (u > 0) { B.n = u; return retourne(); }
+  bilan();
+  bip([523, 659, 784, 1047]); lance(590, 420, 60);
 }
 async function montre() {
   if (B.vue === 1) return;
@@ -455,8 +492,8 @@ async function montre() {
 }
 function bilan() {
   const n = B.qui.filter(q => q === null).length, l = Math.min(160, 980 / B.c.reduce((s, id) => s + (large(id) ? 2.1 : 1), 0));
-  rayons('#54406F', '#6B5688', titre('Ton booster', `${n} nouvelle${s_(n)} carte${s_(n)} dans ton album : ${eues().size} sur ${CARTES.length}.`),
-    `<div class="row pop" style="gap:14px">${B.c.map((id, i) => `<div class="col" style="gap:12px;align-items:center">${carteDe(id, l)}<span class="f etiq ${B.qui[i] === null ? 'neuve' : ''}">${B.qui[i] === null ? 'Nouvelle !' : B.qui[i] ? '+10 énergie' : 'Doublon'}</span></div>`).join('')}</div>`, encore());
+  rayons('#54406F', '#6B5688', titre('Ton booster', `${n} nouvelle${s_(n)} carte${s_(n)} dans ton album : ${eues().size} sur ${CARTES.length}. Touche une carte pour la voir en grand.`),
+    `<div class="row pop" style="gap:14px">${B.c.map((id, i) => `<div class="col" style="gap:12px;align-items:center"><button aria-label="${CARTE[id].nom}" onclick="zoom('${id}')">${carteDe(id, l)}</button><span class="f etiq ${B.qui[i] === null ? 'neuve' : ''}">${B.qui[i] === null ? 'Nouvelle !' : B.qui[i] ? '+10 énergie' : 'Doublon'}</span></div>`).join('')}</div>`, encore());
 }
 function cadeau(o, mis) {
   if (!o) return rayons('#9A3F3C', '#B5574B', titre('Un cadeau !', 'Il y en a un chaque jour où tu bouges.'), `<button class="toc secoue" onclick="cadeau(hasard(resteObjets()))" aria-label="Ouvrir le cadeau">${img('cadeau', 380)}</button>`, '');
@@ -513,18 +550,19 @@ function caseBD(p, gd) {
   };
   const u = UNIS[p.bg];
   return `<div class="case ${gd ? 'gd' : 'pt'} ${p.cap ? 'cc' : ''} ${u ? 'rayons' : ''}" style="${u ? `--a:${u[0]};--b:${u[1]}` : `background-image:url(${decor(p.bg)})`}">${qui('g')}${qui('d')}
-  <div class="bs">${p.b.map(([k, t]) => `<div class="bulle b${k === 'g' ? 'g1' : 'd1'}" data-de=".p.${k}">${nomme(t)}</div>`).join('')}</div>${p.cap ? `<div class="cap">${p.cap}</div>` : ''}</div>`;
+  <div class="bs">${p.b.map(([k, t]) => `<div class="bulle b${k === 'g' ? 'g1' : 'd1'}" data-de=".p.${k}" data-v="${p[k] || ''}">${nomme(t)}</div>`).join('')}</div>${p.cap ? `<div class="cap">${p.cap}</div>` : ''}</div>`;
 }
 function chapitre(i, page = 0, choix = -1) {
-  const c = CHAPITRES[i], fin = page === c.pages.length;
+  const c = CHAPITRES[i], fin = page === c.pages.length, ecoute = LIT;
   ambiance(ILES[Math.floor(i / 3)].type);
   const suivant = i >= S.lus.length;
   let bas;
   if (fin) bas = `<div class="row" style="justify-content:flex-end"><button class="btn" onclick="finir(${i},${choix})">${c.duel && suivant ? 'En garde !' : 'Fin du chapitre'}</button></div>`;
   else if (page < c.pages.length - 1) bas = `<div class="row" style="justify-content:flex-end"><button class="btn" onclick="chapitre(${i},${page + 1})">Tourner la page</button></div>`;
   else bas = `<h2 style="margin-bottom:8px">${nomme(c.question)}</h2><div class="row" style="gap:14px">${c.choix.map((o, k) => `<button class="btn sec" style="flex:1;height:64px;padding:0 10px" onclick="chapitre(${i},${page + 1},${k})">${o.t}</button>`).join('')}</div>`;
-  montrer(`<div class="col" style="height:100%;padding:18px 32px 22px;gap:14px"><div class="row" style="gap:18px;flex:none">${retour(page && !fin ? `chapitre(${i},${page - 1})` : 'carte()')}<h1 style="font-size:31px">${c.titre}</h1><span class="carte row" style="margin-left:auto;gap:8px;height:48px;padding:0 16px 0 8px;font-weight:700">${img('t_' + ILES[Math.floor(i / 3)].type, 32)}Chapitre ${i + 1}</span></div>
-  ${fin ? `<div class="bd" style="grid-template:1fr/1fr">${caseBD(c.choix[choix].fin, 1)}</div>` : `<div class="bd">${c.pages[page].map((p, k) => caseBD(p, !k)).join('')}</div>`}<div style="flex:1;display:flex;flex-direction:column;justify-content:center">${bas}</div></div>`);
+  montrer(`<div class="col" style="height:100%;padding:18px 32px 22px;gap:14px"><div class="row" style="gap:18px;flex:none">${retour(page && !fin ? `chapitre(${i},${page - 1})` : 'carte()')}<h1 style="font-size:31px">${c.titre}</h1>${'speechSynthesis' in window ? `<button class="btn sec" id="lire" aria-pressed="false" onclick="LIT?tais():lire()">${HP}<span>Écouter</span></button>` : ''}<span class="carte row" style="flex:none;gap:8px;height:48px;padding:0 16px 0 8px;font-weight:700">${img('t_' + ILES[Math.floor(i / 3)].type, 32)}Chapitre ${i + 1}</span></div>
+  ${fin ? `<div class="bd" style="grid-template:1fr/1fr">${caseBD(c.choix[choix].fin, 1)}</div>` : `<div class="bd">${c.pages[page].map((p, k) => caseBD(p, !k)).join('')}</div>`}<div id="dessous" style="flex:1;display:flex;flex-direction:column;justify-content:center">${bas}</div></div>`);
+  if (ecoute) lire();
 }
 function finir(i, choix) {
   const neuf = i >= S.lus.length;
@@ -595,26 +633,33 @@ const actDe = type => ACTIVITES.find(a => a.type === type).nom.toLowerCase();
 function album(id) {
   const C = calcul(), eu = eues(C.xp), ami = S.ami in C.xp && im(S.ami, stade(C.xp[S.ami]));
   VU = id || (prefLa().find(c => eu.has(c.id))?.id) || (eu.has(ami) ? ami : [...eu][0] || CARTES[0].id);
+  if (eu.has(VU) && !S.vues?.includes(VU)) { (S.vues ||= []).push(VU); sauver(); }
+  const nv = new Set(nouvelles(eu));
   const k = CARTE[VU], pg = k.page, liste = CARTES.filter(c => c.page === pg), eue = eu.has(VU);
   const nb = p => { const l = CARTES.filter(c => c.page === p); return [l.filter(c => eu.has(c.id)).length, l.length]; };
-  const [n, tot] = nb(pg), ile = pg in TYPES;
+  const [n, tot] = nb(pg), ile = pg in TYPES, ouvre = p => { const l = CARTES.filter(c => c.page === p); return (l.find(c => nv.has(c.id)) || l.find(c => eu.has(c.id)) || l[0]).id; };
+  const pastilles = () => {
+    document.querySelectorAll('.mini').forEach((m, i) => m.classList.toggle('nv', nv.has(liste[i].id)));
+    document.querySelectorAll('.onglets button').forEach(b => b.classList.toggle('nv', CARTES.some(c => c.page === b.dataset.p && nv.has(c.id))));
+  };
   const fois = {};
   for (const { c } of recues()) fois[c] = (fois[c] || 0) + 1;
-  const cel = liste.map(c => `<button class="mini ${eu.has(c.id) ? c.b || c.ultra || c.pref && c.rare ? 'holo' : '' : 'dos'} ${ile && !c.crea ? 'ile' : ''} ${large(c.id) ? 'large' : ''} ${c.ultra ? 'u' : ''}" aria-pressed="${c.id === VU}" aria-label="${eu.has(c.id) ? c.nom + (c.b ? ' brillante' : '') + (fois[c.id] > 1 ? `, ${fois[c.id]} fois` : '') : 'Carte mystère'}" ${c.pref ? `style="aspect-ratio:${prefForme(c.id)}"` : !eu.has(c.id) ? '' : `style="background-image:url(${src('c_' + c.fond)})"`} onclick="album('${c.id}')">${eu.has(c.id) ? `${dessin(c, '')}<b>${c.nom}</b>${fois[c.id] > 1 ? `<span class="fois f">×${fois[c.id]}</span>` : ''}` : ''}</button>`).join('');
+  const cel = liste.map(c => vignette(c, eu.has(c.id), c.id === VU, `album('${c.id}')`, fois[c.id])).join('');
   const vue = `${eue && k.pref ? `<h2 style="text-align:center">${k.nom}</h2>` : ''}${eue ? `<button aria-label="Voir la carte en grand" onclick="zoom('${VU}')">${carteDe(VU, k.pref ? 300 : 322)}</button>` : carteDe(VU, 322, indice(k))}${fiche(k, C, eue, fois[VU])}`;
   // Même page : on change la carte de droite sans toucher à la liste
   const etat = [pg, eu.size, S.boosters.length, liste.length].join(), db = doublons(), A = $('.alb');
   if (A?.dataset.etat === etat) {
     $('#vue').innerHTML = vue;
     A.querySelectorAll('.mini').forEach((m, i) => m.setAttribute('aria-pressed', liste[i].id === VU));
-    return;
+    return pastilles();
   }
   montrer(`<div class="row" style="height:100%;background:var(--fond);align-items:stretch"><div class="col" style="flex:1;padding:24px 28px 20px 32px;gap:14px">
   <div class="row" style="gap:18px;color:#FFF6DE">${retour()}<h1 style="font-size:36px">Mon album</h1>${db > 0 ? `<button class="btn sec ${db >= PRIX ? 'or appel' : ''}" style="height:52px;padding:0 20px;font-size:18px;color:var(--k)" onclick="coffre()">Coffre des doublons : ${db}</button>` : ''}<span class="f" style="margin-left:auto;font-size:28px">${eu.size} / ${CARTES.length}</span></div>
-  <div class="onglets">${Object.entries(ONGLETS).filter(([p]) => p !== 'pref' || prefLa().length).map(([p, [t, i]]) => { const [a, b] = nb(p); return `<button aria-pressed="${p === pg}" aria-label="${t} : ${a} sur ${b}" onclick="album('${(CARTES.find(c => c.page === p && eu.has(c.id)) || CARTES.find(c => c.page === p)).id}')">${img(i, 40)}<span>${a}/${b}</span></button>`; }).join('')}</div>
+  <div class="onglets">${Object.entries(ONGLETS).filter(([p]) => p !== 'pref' || prefLa().length).map(([p, [t, i]]) => { const [a, b] = nb(p); return `<button aria-pressed="${p === pg}" aria-label="${t} : ${a} sur ${b}" data-p="${p}" onclick="album('${ouvre(p)}')">${img(i, 40)}<span>${a}/${b}</span></button>`; }).join('')}</div>
   <div class="alb a-${ile ? 'ile' : pg}" data-etat="${etat}">${cel}${ile ? `<div class="page f">${n === tot ? 'Page complète !' : `<span>${n}/${tot}</span>`}</div>` : ''}</div>
   <p style="color:#fff">${ile ? `${ONGLETS[pg][0]}. Plus tu fais ${ACTIVITES.find(a => a.type === pg).de}, plus tes boosters contiennent de cartes ${TYPES[pg]}.` : pg === 'ultra' ? n === tot ? 'Toutes les ultra rares ! Même Pincette applaudit.' : `Cachées dans les boosters. Tu en trouveras une dans ${avantUltra() > 1 ? `les ${avantUltra()} prochains, au plus tard` : 'le prochain, c’est sûr'} !` : pg === 'pref' ? n === tot ? 'Toutes tes cartes préférées sont là !' : 'Tes préférées ! Il y en a dans tous les boosters.' : pg === 'objets' ? 'La garde-robe : dans les boosters et dans les cadeaux du jour.' : 'Les héros sont rares. On les trouve seulement dans les boosters.'}</p></div>
   <div class="carte col" id="vue" style="width:376px;flex:none;margin:24px 24px 24px 0;padding:22px 18px 22px;justify-content:space-between;align-items:center">${vue}</div></div>`);
+  pastilles();
   $('.a-pref [aria-pressed=true]')?.scrollIntoView({ block: 'nearest' });
 }
 const indice = k => k.ultra ? 'Ultra rare ! Bouge pour gagner des boosters, elle finira par sortir.' : k.crea && !k.b && k.st > 1 ? 'Fais évoluer sa créature en bougeant, ou trouve-la dans un booster.' : k.crea && !k.b && !creature(k.crea).booster ? `Elle adore : ${actDe(k.type)}. Ou cherche dans les boosters !` : k.page === 'objets' ? 'Dans un booster ou un cadeau du jour.' : 'Cachée dans un booster. Bouge pour en gagner !';
@@ -635,7 +680,7 @@ function compagnon(id, b) {
 
 /* ---------- Cabine du compagnon ---------- */
 let H = { n: 0, boude: 0, tour: 0 };
-function cabine() {
+function cabine(eq) {
   const { nom } = hote(), dort = auLit();
   H = { n: 0, boude: 0, tour: H.tour + 1, dort };
   const agir = (k, t) => `<button class="btn sec" style="flex:1;height:64px;padding:0;font-size:20px" onclick="agir('${k}')">${t}</button>`;
@@ -644,15 +689,25 @@ function cabine() {
   <div class="abs bulle" id="dit" data-de="#corps img" role="status" style="bottom:calc(16.3% + 398px);text-align:center;font-size:19px;width:fit-content;max-width:600px;left:50%;transform:translateX(-50%)">${dort ? RONFLE : bonjour()}</div>
   <button class="abs" id="ami" style="left:calc(50% - 160px);bottom:16.3%;width:320px;height:320px" onclick="agir('poke')" aria-label="Toucher ${nom}"><span id="corps" class="${dort ? 'dodo' : 'respire'}" style="display:block">${corps()}</span></button>
   <div class="abs row" style="left:28px;right:28px;bottom:28px;gap:12px"><button class="btn sec or" style="flex:1;height:64px;padding:0;font-size:20px" onclick="defi()">Un défi !</button>${agir('danse', 'Danse !')}${agir('blague', 'Blague !')}${agir('chatouille', 'Chatouilles')}</div></div>
-  <div class="col" style="width:460px;flex:none;padding:26px 24px 24px;background:var(--papier);gap:14px"><div class="row" style="justify-content:space-between"><h2 style="font-size:30px">Garde-robe</h2><b style="font-size:20px">${Object.keys(OBJETS).length - resteObjets().length} / ${Object.keys(OBJETS).length}</b></div>
-  <div id="habits" style="display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(5,1fr);gap:10px;flex:1;min-height:0">${habits()}</div>
-  <p style="font-size:17px">Des tenues se cachent aussi dans les boosters.</p>
-  <button class="btn sec" style="height:58px;font-size:20px" onclick="album()">Changer de compagnon</button></div></div>`);
+  <div class="col" style="width:460px;flex:none;padding:26px 24px 24px;background:var(--papier);gap:14px" id="cote"></div></div>`);
+  cote(eq);
   if (!dort) criAmi();
   ambiance('lune');
   vivre();
 }
-const habits = (eu = eues()) => Object.keys(OBJETS).map(o => eu.has(o) ? `<button class="tuile" style="display:grid;place-items:center" aria-pressed="${S.tenue[o[0]] === o}" aria-label="${OBJETS[o]}" onclick="habiller('${o}')"><span class="vue ${o}">${img(o, 88)}</span></button>` : '<div style="display:grid;place-items:center;border:3px dashed #D9BE94;border-radius:26px;color:#A5854F;font:400 28px Chelsea Market">?</div>').join('');
+// À droite : la garde-robe, ou l'équipage pour changer de compagnon
+function cote(eq) {
+  const xp = calcul().xp, n = Object.keys(xp).length, tot = Object.keys(OBJETS).length;
+  $('#cote').innerHTML = `<div class="row" style="justify-content:space-between"><h2 style="font-size:30px">${eq ? 'Mon équipage' : 'Garde-robe'}</h2><b style="font-size:20px">${eq ? `${n} / ${CREATURES.length}` : `${tot - resteObjets().length} / ${tot}`}</b></div>
+  <div id="habits" class="${eq ? 'eq' : ''}">${eq ? CREATURES.map(c => c.id in xp ? `<button class="tuile" aria-pressed="${S.ami === c.id}" aria-label="${c.noms[stade(xp[c.id]) - 1]}" onclick="inviter('${c.id}')">${img(im(c.id, stade(xp[c.id])), 92)}</button>` : '<div class="trou">?</div>').join('') : habits()}</div>
+  <p style="font-size:17px">${eq ? 'Touche une créature pour l’inviter dans la cabine.' : 'Des tenues se cachent aussi dans les boosters.'}</p>
+  <button class="btn sec" style="height:58px;font-size:20px" onclick="cote(${eq ? 0 : 1})">${eq ? 'Voir la garde-robe' : 'Changer de compagnon'}</button>`;
+}
+function inviter(id) {
+  if (S.ami === id) return H.dort ? reveille() : agir('poke');
+  S.ami = id; sauver(); cabine(1);
+}
+const habits = (eu = eues()) => Object.keys(OBJETS).map(o => eu.has(o) ? `<button class="tuile" style="display:grid;place-items:center" aria-pressed="${S.tenue[o[0]] === o}" aria-label="${OBJETS[o]}" onclick="habiller('${o}')"><span class="vue ${o}">${img(o, 88)}</span></button>` : '<div class="trou">?</div>').join('');
 function habiller(o) {
   const met = S.tenue[o[0]] !== o;
   if (H.dort) reveille();
@@ -725,7 +780,7 @@ function parent(msg = '') {
     <div class="row" style="gap:32px;height:218px;flex:none;align-items:stretch"><div class="row" style="flex:1.1;gap:10px;align-items:flex-end">${mins.map((m, i) => `<div class="col" style="flex:1;align-items:center;gap:4px"><b>${m || '–'}</b><div style="width:100%;height:${3 + 155 * m / haut}px;border-radius:8px 8px 0 0;background:${js[i] === jour() ? '#E08A2E' : 'var(--mer)'}"></div>${JOURS[(i + 1) % 7]}</div>`).join('')}</div>
     <div class="col" style="flex:1;gap:5px;justify-content:${acts.length > 5 ? 'space-between' : 'flex-start'}">${acts.map(([a, m]) => `<div class="row" style="gap:8px;font-size:15px;line-height:1.2">${img('t_' + a.type, acts.length > 5 ? 22 : 30)}<span style="width:92px">${a.nom}</span><div style="flex:1"><div style="width:${100 * m / acts[0][1]}%;height:12px;border-radius:6px;background:var(--mer)"></div></div><span>${m} min</span></div>`).join('') || 'Aucune activité déclarée cette semaine.'}</div></div>
     <h2>Journal</h2>
-    <div id="journal" style="overflow-y:auto;flex:1;min-height:0">${S.log.length ? `<table><thead><tr><th>Activité</th><th>Jour</th><th>Durée</th><th>Ressenti</th><th></th></tr></thead><tbody>${[...S.log].sort((a, b) => b.j.localeCompare(a.j) || b.id - a.id).slice(0, 200).map(e => { const d = date(e.j); return `<tr><th>${ACTIVITES[e.a].nom}</th><td>${JOURS[d.getDay()]} ${d.getDate()}/${d.getMonth() + 1}</td><td>${e.m} min</td><td>${VISAGES[e.r][0]}</td><td><button class="lien" onclick="corriger(${e.id})">Corriger</button></td></tr>`; }).join('')}</tbody></table>` : 'Les activités déclarées apparaîtront ici.'}</div>
+    <div id="journal" style="overflow-y:auto;flex:1;min-height:0">${S.log.length ? `<table><thead><tr><th>Activité</th><th>Jour</th><th>Durée</th><th>Ressenti</th><th></th></tr></thead><tbody>${[...S.log].sort((a, b) => b.j.localeCompare(a.j) || b.id - a.id).slice(0, 200).map(e => { const d = date(e.j); return `<tr><th>${ACTIVITES[e.a].nom}</th><td>${JOURS[d.getDay()]} ${d.getDate()}/${d.getMonth() + 1}</td><td>${e.m} min</td><td>${VISAGES[e.r]?.[0] || 'Non dit'}</td><td><button class="lien" onclick="corriger(${e.id})">Corriger</button></td></tr>`; }).join('')}</tbody></table>` : 'Les activités déclarées apparaîtront ici.'}</div>
   </div>
   <div class="col" style="padding:22px 32px;background:var(--clair);gap:18px;overflow-y:auto">
     ${dus().map(i => `<div class="col" style="gap:12px;padding:18px 20px;background:var(--j);border-radius:22px"><h2>Une récompense à remettre</h2><b>${esc(S.cadeau)}, pour les chapitres ${2 * i + 1} et ${2 * i + 2}.</b><button class="b n" onclick="S.remis.push(${i});sauver();parent('Récompense remise')">Marquer comme remise</button></div>`).join('')}
@@ -758,12 +813,12 @@ function charger(t) {
   const o = JSON.parse(t);
   if (typeof o.nom !== 'string' || ![o.log, o.lus, o.duels, o.remis].every(Array.isArray)) throw 0;
   const log = o.log.map(e => ({ id: +e.id, j: String(e.j), a: +e.a, m: +e.m, r: +e.r, x: +e.x || 90, ami: creature(e.ami) ? e.ami : '' }));
-  if (!log.every(e => e.id && /^\d{4}-\d\d-\d\d$/.test(e.j) && ACTIVITES[e.a] && e.m > 0 && VISAGES[e.r])) throw 0;
+  if (!log.every(e => e.id && /^\d{4}-\d\d-\d\d$/.test(e.j) && ACTIVITES[e.a] && e.m > 0 && (VISAGES[e.r] || e.r === -1))) throw 0;
   const l = t => Array.isArray(t) ? t : [], connue = k => Object.hasOwn(CARTE, k) || prefConnue(k), objets = l(o.objets).filter(x => Object.hasOwn(OBJETS, x));
   const boosters = l(o.boosters).map(b => ({ t: +b.t || 1, c: l(b.c).filter(connue), x: Object.fromEntries(Object.entries(b.x || {}).filter(([id, x]) => creature(id) && x > 0).map(([id, x]) => [id, +x])), ...(b.d >= 0 && { d: +b.d }) }));
   const defis = l(o.defis).filter(d => /^\d{4}-\d\d-\d\d$/.test(d?.j)).map(d => ({ j: d.j, id: creature(d.id) ? d.id : '' })), troc = l(o.troc).filter(e => connue(e?.c)).map(e => ({ t: +e.t || 1, c: e.c }));
   const eu = new Set([...objets, ...recues({ boosters, troc }).map(e => e.c)]), tenue = Object.fromEntries(['h', 'v', 'd'].map(k => [k, o.tenue?.[k]]).filter(([k, x]) => eu.has(x) && x[0] === k));
-  S = { ...neuf(), boosters, objets, tenue, defis, troc, muet: S.muet, brille: l(o.brille).filter(creature), nom: o.nom.slice(0, 12), av: [1, 2, 3, 4].includes(o.av) ? o.av : 1, code: S.code, log, lus: o.lus.map(Number), duels: o.duels.map(Number), remis: o.remis.map(Number), ami: creature(o.ami) ? o.ami : '', max: +o.max || 300, pas: +o.pas || 150, avance: +o.avance || 0, v: +o.v || 1, cadeau: String(o.cadeau || VIDE.cadeau) };
+  S = { ...neuf(), boosters, objets, tenue, defis, troc, vues: Array.isArray(o.vues) ? o.vues.filter(k => typeof k === 'string') : null, muet: S.muet, brille: l(o.brille).filter(creature), nom: o.nom.slice(0, 12), av: [1, 2, 3, 4].includes(o.av) ? o.av : 1, code: S.code, log, lus: o.lus.map(Number), duels: o.duels.map(Number), remis: o.remis.map(Number), ami: creature(o.ami) ? o.ami : '', max: +o.max || 300, pas: +o.pas || 150, avance: +o.avance || 0, v: +o.v || 1, cadeau: String(o.cadeau || VIDE.cadeau) };
   reprendre();
   sauver();
 }

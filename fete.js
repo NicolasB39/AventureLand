@@ -1,5 +1,5 @@
 /* ---------- La fête après une activité ---------- */
-const duree = m => m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + m % 60 : '');
+const duree = m => m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + String(m % 60).padStart(2, 0) : '');
 const semaineDe = j => { const d = new Date(j + 'T12:00'); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return iso(d); };
 
 // Les grands moments : 2 h d'un coup, plus grosse journée, 3 jours dans la semaine
@@ -226,7 +226,7 @@ function energie({ av, ap, pts, ev, bravo }) {
   <div class="abs f gros" style="left:0;right:0;top:34px;text-align:center"><span class="vh">+${pts}</span><span id="cpt" class="row" aria-hidden="true">+${roule}</span><div style="font-size:30px">points d’énergie</div></div>
   <div id="tombe"></div>
   ${calme && bravo.length ? `<div class="abs row" style="left:0;right:0;top:190px;gap:12px;justify-content:center">${bravo.map(b => `<span class="pan f" style="font-size:20px">${b[0]}</span>`).join('')}</div>` : ''}
-  </div><div id="tirelire" class="abs carte row" style="left:28px;right:28px;bottom:28px;padding:20px 26px 24px;gap:34px">${fini ? '' : jauge(p1 >= 1 ? `Chapitre ${ap.ouverts} : terre en vue !` : `Vers le chapitre ${ap.ouverts + 1}`, c0, 'jc', 'rouge')}${jauge(nb > 1 ? `${nb} boosters gagnés !` : nb ? 'Booster gagné !' : 'Vers le prochain booster', o0, 'jo', '')}<button class="btn" style="flex:none" onclick="surprises(EV,${pts})">Continuer</button></div>`);
+  </div><div id="tirelire" class="abs carte row" style="left:28px;right:28px;bottom:28px;padding:20px 26px 24px;gap:34px">${fini ? '' : jauge(p1 >= 1 ? `Chapitre ${ap.ouverts} : terre en vue !` : `Vers le chapitre ${ap.ouverts + 1}`, c0, 'jc', 'rouge')}${jauge(nb > 1 ? `${nb} boosters gagnés !` : nb ? 'Booster gagné !' : 'Vers le prochain booster', o0, 'jo', '')}<button class="btn" style="flex:none" onclick="surprises(EV,${pts})">Continuer</button></div>${derniere().length ? '<button class="btn sec abs" style="left:28px;top:28px;height:58px;font-size:18px" onclick="oups()">Oups, je me suis trompée</button>' : ''}`);
   EV = ev;
   const bat = $('#bat'), vu = () => bat.isConnected;
   const arrive = () => {

@@ -104,8 +104,32 @@ function parle(t) {
     speechSynthesis.speak(u);
   } catch {}
 }
+// Lire la page à voix haute, bulle après bulle, avec une voix par personnage
+let LIT = 0;
+const HP = '<svg width="24" height="22" viewBox="0 0 24 22" fill="none" stroke="#3B2436" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8h4l6-5v16l-6-5H2Z" fill="#3B2436"/><path d="M16 7q3 4 0 8M19 4q5.500 7 0 14"/></svg>';
+const voix = v => ({ moi: 1.25, pincette: .7 })[v] || (ILES.some(o => o.img === v) ? .4 : v ? 1.7 : 1);
+function tais() {
+  if (!LIT) return;
+  LIT = 0; parle('');
+  $('.dite')?.classList.remove('dite'); $('#lire')?.setAttribute('aria-pressed', false);
+}
+function lire() {
+  const moi = LIT = { l: [...document.querySelectorAll('.case')].flatMap(c => [...c.querySelectorAll('.cap'), ...c.querySelectorAll('.bulle')]).concat(...document.querySelectorAll('#dessous h2, #dessous .sec')) };
+  $('#lire').setAttribute('aria-pressed', true);
+  const suite = () => {
+    if (LIT !== moi) return;
+    $('.dite')?.classList.remove('dite');
+    const b = moi.l.shift();
+    if (!b) return;
+    b.classList.add('dite');
+    const u = moi.u = new SpeechSynthesisUtterance(b.textContent);
+    u.lang = 'fr-FR'; u.rate = .95; u.pitch = voix(b.dataset.v); u.onend = u.onerror = suite;
+    speechSynthesis.speak(u);
+  };
+  parle(''); suite();
+}
 addEventListener('click', () => { try { audio(); lanceAmb(); } catch {} }, true);
-document.addEventListener('visibilitychange', () => { if (document.hidden) { son?.suspend(); parle(''); } else if (son) audio(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { son?.suspend(); tais(); parle(''); } else if (son) audio(); });
 const boutonSon = (cl = 'ligne') => `<button class="${cl}" id="son" onclick="S.muet=!S.muet;sauver();audio();parle('');this.outerHTML=boutonSon('${cl}')" aria-label="${S.muet ? 'Remettre le son' : 'Couper le son'}"><svg width="24" height="22" viewBox="0 0 24 22" fill="none" stroke="#3B2436" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8h4l6-5v16l-6-5H2Z" fill="#3B2436"/>${S.muet ? '<path d="M16 8l6 6M22 8l-6 6"/>' : '<path d="M16 7q3 4 0 8M19 4q5.500 7 0 14"/>'}</svg>${cl === 'ligne' ? S.muet ? 'Son coupé' : 'Son' : ''}</button>`;
 
 /* ---------- L'heure qu'il est ---------- */
@@ -415,8 +439,8 @@ function coffre(id = '') {
   const n = doublons(), l = etalage(), ok = n >= PRIX;
   const pris = l.some(k => k.id === id) ? id : '';
   rayons('#2F4468', '#3D587E', titre('Le coffre des doublons', !l.length ? 'Tu as toutes les cartes que Pincette pouvait te proposer !' : ok ? `Tu as ${n} doublons. Pour ${PRIX}, Pincette te laisse choisir une carte.` : `Tu as ${n} doublon${s_(n)}. Encore ${PRIX - n}, et tu pourras choisir une de ces cartes.`),
-    `<div class="col" style="gap:18px">${[l.slice(0, 4), l.slice(4)].map(r => `<div class="etal">${r.map(k => `<button aria-pressed="${pris === k.id}" aria-label="${k.nom}" onclick="coffre('${k.id}');bip([659])">${carteDe(k.id, large(k.id) ? 112 : 152)}</button>`).join('')}</div>`).join('')}</div>`,
-    `<button class="btn sec" onclick="album()">Retour à l’album</button>${ok && l.length ? `<button class="btn" ${pris ? '' : 'disabled'} onclick="troque('${pris}')">${pris ? 'Je prends celle-là !' : 'Touche une carte'}</button>` : pris ? `<button class="btn sec" onclick="zoom('${pris}')">Voir en grand</button>` : ''}`);
+    `<div class="row" style="gap:44px"><div class="etal">${l.map(k => vignette(k, 1, pris === k.id, `coffre('${k.id}');bip([659])`)).join('')}</div><div id="pris">${pris ? `<button aria-label="Voir la carte en grand" onclick="zoom('${pris}')">${carteDe(pris, large(pris) ? 170 : 330)}</button>` : l.length ? `${img('pincette', 230)}<p class="f">Touche une carte pour la voir en grand.</p>` : img('pincette', 300)}</div></div>`,
+    `<button class="btn sec" onclick="album()">Retour à l’album</button>${ok && l.length ? `<button class="btn" ${pris ? '' : 'disabled'} onclick="troque('${pris}')">${pris ? 'Je prends celle-là !' : 'Touche une carte'}</button>` : ''}`);
 }
 function troque(id) {
   if (doublons() < PRIX || eues().has(id)) return coffre();
