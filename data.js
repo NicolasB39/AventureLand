@@ -89,14 +89,14 @@ const GRADES = [[0, 'Moussaillonne'], [150, 'Exploratrice'], [300, 'Navigatrice'
 
 // n : nuages quand l’île est verrouillée, b : place du bateau
 const ILES = [
-  { nom: 'Île Fleuret', b: [324, 492], type: 'acier', x: 174, y: 472, gardien: 'Sire Rouille', img: 'rouille' },
-  { nom: 'Île Tourbillon', b: [573, 333], type: 'air', x: 423, y: 313 },
-  { nom: 'Île Lagon', b: [779, 497], type: 'eau', x: 629, y: 477 },
-  { nom: 'Île Racine', b: [545, 665], type: 'plante', x: 395, y: 645 },
-  { nom: 'Île Ressort', b: [858, 760], type: 'foudre', x: 708, y: 740 },
-  { nom: 'Île Rocaille', b: [1120, 609], type: 'roche', x: 999, y: 589 },
-  { nom: 'Île Braise', b: [970, 373], type: 'feu', x: 820, y: 353 },
-  { nom: 'Île Dodo', b: [1120, 272], type: 'lune', x: 1065, y: 252 }
+  { nom: 'Île Fleuret', b: [64, 566], type: 'acier', x: 174, y: 472, gardien: 'Sire Rouille', img: 'rouille' },
+  { nom: 'Île Tourbillon', b: [610, 300], type: 'air', x: 423, y: 313 },
+  { nom: 'Île Lagon', b: [800, 466], type: 'eau', x: 629, y: 477 },
+  { nom: 'Île Racine', b: [196, 640], type: 'plante', x: 395, y: 645 },
+  { nom: 'Île Ressort', b: [520, 654], type: 'foudre', x: 708, y: 740 },
+  { nom: 'Île Rocaille', b: [796, 492], type: 'roche', x: 999, y: 589 },
+  { nom: 'Île Braise', b: [672, 306], type: 'feu', x: 820, y: 353 },
+  { nom: 'Île Dodo', b: [1000, 330], type: 'lune', x: 1065, y: 252 }
 ];
 
 const PINCETTE = [

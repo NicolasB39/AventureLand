@@ -95,7 +95,7 @@ const pleinPossible = () => plein && !installee && (document.fullscreenEnabled |
 const montrer = h => { cancelAnimationFrame(duel.raf); app.innerHTML = h; };
 const retour = (f = 'carte()') => `<button class="rond" onclick="${f}" aria-label="Retour"><svg width="20" height="20" viewBox="0 0 18 18"><path d="M11 3L5 9l6 6" fill="none" stroke="#3B2436" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
 const CADENAS = `<svg width="16" height="18" viewBox="0 0 15 17" aria-label="verrouillé"><path d="M4 8V5a3.5 3.5 0 0 1 7 0v3" fill="none" stroke="#3B2436" stroke-width="2.2"/><rect x="1" y="7.5" width="13" height="9" rx="2.5" fill="#3B2436"/></svg>`;
-const COFFRE = `<svg width="58" height="54" viewBox="0 0 58 54"><g stroke="#3B2436" stroke-width="4" stroke-linejoin="round"><path d="M5 24C5 10 14 4 29 4s24 6 24 20v3H5Z" fill="#A9653F"/><path d="M5 27h48v18a5 5 0 0 1-5 5H10a5 5 0 0 1-5-5Z" fill="#8A5A42"/><path d="M16 6v43M42 6v43" fill="none"/><rect x="22" y="20" width="14" height="15" rx="3" fill="#FFC93C"/></g></svg>`;
+const COFFRE = img('coffre', 74);
 
 // Une créature, avec sa tenue si c'est le compagnon
 function perso(id, st, w, tenue = id === S.ami ? S.tenue : {}) {
@@ -206,7 +206,7 @@ function carte(bulle) {
   const tresor = d >= 0 ? 'Gagne le duel !' : `Dans ${chap} chapitre${s_(chap)}`;
   const ami = S.ami && S.ami in C.xp ? S.ami : '';
   const nb = boostersPrets(C), rb = BOOSTER - C.total % BOOSTER;
-  montrer(`<div class="scene"><img class="abs" src="img/carte.webp" alt="Carte des 8 îles" style="left:-267px;top:-64px;width:1713px">${iles}${PEINTS.includes('bateau') ? `<img class="abs roulis" src="${src('bateau')}" alt="" width="92" style="left:${ILES[ici].b[0] - 46}px;top:${ILES[ici].b[1] - 60}px">` : ''}
+  montrer(`<div class="scene"><img class="abs" src="img/carte.webp" alt="Carte des 8 îles" style="left:-267px;top:-64px;width:1713px">${iles}<div class="abs flotte" style="left:${ILES[ici].b[0] - 52}px;top:${ILES[ici].b[1] - 60}px"><div class="roulis">${img('bateau', 104)}</div></div>
   ${cadeauPret(C) ? `<button class="abs roulis" style="left:1072px;top:304px" onclick="surprises([{cad:1}])" aria-label="Ouvrir le cadeau">${img('cadeau', 86)}</button>` : ''}
   </div>
   <div class="abs row" style="left:28px;top:28px;gap:14px;align-items:stretch">
@@ -285,8 +285,8 @@ function energie(av, ap, pts, ev) {
   const ami = S.ami in ap.xp ? perso(S.ami, stade(ap.xp[S.ami]), 116) : img('pincette', 116), type = ACTIVITES[D.a].type;
   const jauge = (t, a, id, c) => `<div class="col" style="flex:1;gap:8px"><b style="font-size:20px">${t}</b><div class="jauge" style="height:28px"><i id="${id}" class="${c}" style="width:${100 * a}%;transition:width 1.6s ease-in-out"></i></div></div>`;
   montrer(`<img class="abs" src="${src('bg_large')}" alt="" style="width:100%;height:100%;object-fit:cover"><div class="scene">
-  <div class="abs" style="right:30px;top:${fini ? 300 : 250}px">${fini ? paquet(180) : img('balise', 300)}</div>
-  <div id="bat" class="abs" style="left:0;top:300px;transform:translateX(${x(p0)}px);transition:transform 1.7s ease-in-out"><div class="roulis" style="position:relative;width:300px;height:300px">${img('bateau', 300)}<span class="abs" style="left:22px;top:92px">${ami}</span></div></div>
+  <div class="abs" style="right:30px;top:${fini ? 300 : 250}px">${fini ? paquet(180) : `<div class="flotte">${img('balise', 300)}</div>`}</div>
+  <div id="bat" class="abs" style="left:0;top:300px;transform:translateX(${x(p0)}px);transition:transform 1.7s ease-in-out"><div class="flotte"><div class="roulis" style="position:relative;width:300px;height:300px">${img('bateau', 300)}<span class="abs" style="left:22px;top:92px">${ami}</span></div></div></div>
   <div class="abs f gros" style="left:0;right:0;top:44px;text-align:center"><span id="cpt">+0</span><div style="font-size:30px">points d’énergie</div></div>
   ${calme ? '' : Array.from({ length: 12 }, (_, i) => `<span class="abs orbe" style="left:${200 + Math.random() * 780}px;top:${40 + Math.random() * 190}px;--x:${x(p0) + 110}px;animation-delay:${i * .09}s">${img('t_' + type, 54)}</span>`).join('')}
   </div><div class="abs carte row" style="left:28px;right:28px;bottom:28px;padding:20px 26px 24px;gap:34px">${fini ? '' : jauge(p1 >= 1 ? `Chapitre ${ap.ouverts} : terre en vue !` : `Vers le chapitre ${ap.ouverts + 1}`, c0, 'jc', 'rouge')}${jauge(o1 >= 1 ? 'Un booster à ouvrir !' : 'Vers le prochain booster', o0, 'jo', '')}<button class="btn" style="flex:none" onclick="surprises(EV,${pts})">Continuer</button></div>`);

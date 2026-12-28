@@ -41,6 +41,10 @@ button:disabled { cursor: default; }
 @keyframes pop { from { transform: scale(.4); } 70% { transform: scale(1.08); } }
 @keyframes vogue { from { transform: translateX(-9px); } to { transform: translateX(9px); } }
 .vogue { animation: vogue 7s ease-in-out infinite alternate; }
+.flotte { position: relative; }
+.flotte.abs { position: absolute; }
+.flotte > * { -webkit-mask-image: linear-gradient(#000 88%, #0000 97%); mask-image: linear-gradient(#000 88%, #0000 97%); }
+.flotte::after { content: ''; position: absolute; left: 4%; right: 4%; bottom: 1%; height: 11%; border-radius: 50%; background: radial-gradient(closest-side, #F4FBEFCC, #BFE6E080 60%, #BFE6E000); }
 @keyframes roulis { from { transform: rotate(-5deg); } to { transform: rotate(5deg) translateY(-3px); } }
 .roulis { animation: roulis 2.2s ease-in-out infinite alternate; transform-origin: 50% 75%; }
 .pop { animation: pop .5s ease-out; }

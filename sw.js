@@ -1,4 +1,4 @@
-const CACHE = 'iles-23';
+const CACHE = 'iles-25';
 const FILES = [
   "./",
   "index.html",
@@ -13,8 +13,6 @@ const FILES = [
   "bd/ampoulot2b.svg",
   "bd/ampoulot3.svg",
   "bd/ampoulot3b.svg",
-  "bd/balise.svg",
-  "bd/bateau.svg",
   "bd/boingrelot1.svg",
   "bd/boingrelot1b.svg",
   "bd/boingrelot2.svg",
@@ -42,7 +40,6 @@ const FILES = [
   "bd/cactounet2b.svg",
   "bd/cactounet3.svg",
   "bd/cactounet3b.svg",
-  "bd/cadeau.svg",
   "bd/carte-iles.svg",
   "bd/chouettoile1.svg",
   "bd/chouettoile1b.svg",
@@ -149,6 +146,8 @@ const FILES = [
   "img/av2.webp",
   "img/av3.webp",
   "img/av4.webp",
+  "img/balise.webp",
+  "img/bateau.webp",
   "img/bg_brume.webp",
   "img/bg_cabine.webp",
   "img/bg_fleuret.webp",
@@ -158,6 +157,7 @@ const FILES = [
   "img/bg_mer.webp",
   "img/bg_plage.webp",
   "img/bg_tourbillon.webp",
+  "img/cadeau.webp",
   "img/carte.webp",
   "img/casserolin1.webp",
   "img/casserolin1b.webp",
@@ -165,6 +165,7 @@ const FILES = [
   "img/casserolin2b.webp",
   "img/casserolin3.webp",
   "img/casserolin3b.webp",
+  "img/coffre.webp",
   "img/garde1.webp",
   "img/garde2.webp",
   "img/garde3.webp",
