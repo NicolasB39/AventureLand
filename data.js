@@ -4,14 +4,14 @@ const TYPES = {
 };
 
 const ACTIVITES = [
-  { nom: 'Escrime', type: 'acier', mot: 'Touché ! Non, pas moi. Range ça tout de suite.' },
-  { nom: 'Danse', type: 'air', mot: 'Moi, j’ai le tournis rien qu’à marcher de côté.' },
-  { nom: 'Piscine', type: 'eau', mot: 'Enfin quelqu’un qui sent plus le chlore que moi la vase.' },
-  { nom: 'Marche', type: 'plante', mot: 'Tout droit ? Quelle drôle d’idée. Essaie sur le côté.' },
-  { nom: 'Course, jeux', type: 'feu', mot: 'Tu courais après quoi ? Ça avait l’air urgent.' },
-  { nom: 'Trampoline', type: 'foudre', mot: 'Tu montes, tu descends, tu remontes. Décide-toi !' },
-  { nom: 'Vélo, roller', type: 'roche', mot: 'Des roues ? Tricheuse. J’ai dix pattes et zéro roue.' },
-  { nom: 'Étirements', type: 'lune', mot: 'Toucher ses pieds, facile. Moi, il faut que j’en touche dix.' }
+  { nom: 'Escrime', de: 'de l’escrime', type: 'acier', mot: 'Touché ! Non, pas moi. Range ça tout de suite.' },
+  { nom: 'Danse', de: 'de la danse', type: 'air', mot: 'Moi, j’ai le tournis rien qu’à marcher de côté.' },
+  { nom: 'Piscine', de: 'de la piscine', type: 'eau', mot: 'Enfin quelqu’un qui sent plus le chlore que moi la vase.' },
+  { nom: 'Marche', de: 'de la marche', type: 'plante', mot: 'Tout droit ? Quelle drôle d’idée. Essaie sur le côté.' },
+  { nom: 'Course, jeux', de: 'de la course', type: 'feu', mot: 'Tu courais après quoi ? Ça avait l’air urgent.' },
+  { nom: 'Trampoline', de: 'du trampoline', type: 'foudre', mot: 'Tu montes, tu descends, tu remontes. Décide-toi !' },
+  { nom: 'Vélo, roller', de: 'du vélo ou du roller', type: 'roche', mot: 'Des roues ? Tricheuse. J’ai dix pattes et zéro roue.' },
+  { nom: 'Étirements', de: 'des étirements', type: 'lune', mot: 'Toucher ses pieds, facile. Moi, il faut que j’en touche dix.' }
 ];
 
 // besoin : énergie du type nécessaire pour attirer la créature
@@ -28,14 +28,14 @@ const CREATURES = [
   { id: 'plumeau', type: 'air', besoin: 150, noms: ['Plumeau', 'Plumage', 'Plumajesté'], coup: 'Atchoum de gala', txt: 'Se croit très élégant. Éternue à chaque pirouette.' },
   { id: 'poulpito', type: 'eau', besoin: 150, noms: ['Poulpito', 'Poulpeto', 'Poulpissimo'], coup: 'Étreinte des abysses', txt: 'Fait des câlins à huit bras. Prévois du temps.' },
   { id: 'cactounet', type: 'plante', besoin: 150, noms: ['Cactounet', 'Cactouffe', 'Cactempereur'], coup: 'Crochet piquant', txt: 'Voudrait un câlin. Personne ne se propose.' },
-  { id: 'pimentin', type: 'feu', oeuf: 1, noms: ['Pimentin', 'Pimentor', 'Pimentissime'], coup: 'Haleine volcanique', txt: 'Jure qu’il ne pique pas. Tout le monde pleure.' },
-  { id: 'ampoulot', type: 'foudre', oeuf: 1, noms: ['Ampoulot', 'Lampistor', 'Eurêkator'], coup: 'Idée lumineuse', txt: 'A une idée géniale par seconde. Souvent la même.' },
-  { id: 'foncargot', type: 'roche', oeuf: 1, noms: ['Fonçargot', 'Turbogot', 'Supersonigot'], coup: 'Turbo-bave', txt: 'L’escargot le plus rapide du monde. D’après lui.' },
-  { id: 'chouettoile', type: 'lune', oeuf: 1, noms: ['Chouettoile', 'Chouettastre', 'Chouettissime'], coup: 'Pluie d’étoiles', txt: 'Connaît toutes les étoiles par leur prénom. Surtout Gérard.' }
+  { id: 'pimentin', type: 'feu', booster: 1, noms: ['Pimentin', 'Pimentor', 'Pimentissime'], coup: 'Haleine volcanique', txt: 'Jure qu’il ne pique pas. Tout le monde pleure.' },
+  { id: 'ampoulot', type: 'foudre', booster: 1, noms: ['Ampoulot', 'Lampistor', 'Eurêkator'], coup: 'Idée lumineuse', txt: 'A une idée géniale par seconde. Souvent la même.' },
+  { id: 'foncargot', type: 'roche', booster: 1, noms: ['Fonçargot', 'Turbogot', 'Supersonigot'], coup: 'Turbo-bave', txt: 'L’escargot le plus rapide du monde. D’après lui.' },
+  { id: 'chouettoile', type: 'lune', booster: 1, noms: ['Chouettoile', 'Chouettastre', 'Chouettissime'], coup: 'Pluie d’étoiles', txt: 'Connaît toutes les étoiles par leur prénom. Surtout Gérard.' }
 ];
 
-// Énergie pour faire éclore un œuf
-const OEUF = 100;
+// Points d'énergie pour gagner un booster
+const BOOSTER = 120;
 
 // Garde-robe : h = tête, v = visage, d = dos (préfixe des images)
 const OBJETS = {
@@ -65,19 +65,19 @@ const POSE = {
 };
 
 const AMI = {
-  salut: ['Ah, te voilà !', 'Je t’attendais. J’ai même compté jusqu’à douze.', 'On part à l’aventure ? Ou on mange d’abord ?', 'Pincette a encore râlé. C’était très beau.', 'J’ai rangé la cabine. Enfin, j’ai regardé la cabine.'],
-  poke: ['Hé !', 'Bouh ! Raté, c’est toi qui m’as fait peur.', 'Oui ? C’est pour quoi ?', 'Encore !', 'Tu as les mains froides.', 'Tape m’en cinq !', 'Je suis en réunion. Non, je blague.'],
-  chatouille: ['Hihihi ! Arrête ! Non, continue !', 'Pas sous les bras ! D’ailleurs, j’ai des bras ?', 'Ha ha ha ! Je vais… hihi… me fâcher !', 'Au secours ! Hihihi !'],
-  danse: ['Regarde ce pas ! Je viens de l’inventer.', 'Et tourne, et tourne… oups, le mur.', 'Cette danse s’appelle « le pied qui gratte ».', 'Pincette dit que je danse mal. Il est jaloux.'],
+  salut: ['Ah, te voilà !', 'Je t’attendais. J’ai même compté jusqu’à douze.', 'On part à l’aventure ? Ou on mange d’abord ?', 'Pincette a encore râlé. C’était très beau.', 'J’ai rangé la cabine. Enfin, j’ai regardé la cabine.'],
+  poke: ['Hé !', 'Bouh ! Raté, c’est toi qui m’as fait peur.', 'Oui ? C’est pour quoi ?', 'Encore !', 'Tu as les mains froides.', 'Tape m’en cinq !', 'Je suis en réunion. Non, je blague.'],
+  chatouille: ['Hihihi ! Arrête ! Non, continue !', 'Pas sous les bras ! D’ailleurs, j’ai des bras ?', 'Ha ha ha ! Je vais… hihi… me fâcher !', 'Au secours ! Hihihi !'],
+  danse: ['Regarde ce pas ! Je viens de l’inventer.', 'Et tourne, et tourne… oups, le mur.', 'Cette danse s’appelle « le pied qui gratte ».', 'Pincette dit que je danse mal. Il est jaloux.'],
   boude: ['Hmpf. Là, je boude.', 'Je ne te parle plus. Pendant au moins trois secondes.', 'Trop de chatouilles. Je boude.'],
-  pardon: ['Bon. Je te pardonne. Parce que c’est toi.', 'J’ai fini de bouder. C’est fatigant.', 'Ça va mieux. On fait quoi ?'],
-  habit: ['Trop la classe.', 'Miroir, mon beau miroir… waouh.', 'Je ne l’enlèverai plus jamais.', 'Pincette va être vert. Lui qui est rouge.', 'C’est fait pour moi !'],
+  pardon: ['Bon. Je te pardonne. Parce que c’est toi.', 'J’ai fini de bouder. C’est fatigant.', 'Ça va mieux. On fait quoi ?'],
+  habit: ['Trop la classe.', 'Miroir, mon beau miroir… waouh.', 'Je ne l’enlèverai plus jamais.', 'Pincette va être vert. Lui qui est rouge.', 'C’est fait pour moi !'],
   blague: [
-    ['Que fait une fraise sur un cheval ?', 'Tagada, tagada !'], ['Quel est le comble pour un électricien ?', 'Ne pas être au courant !'], ['Que dit un citron qui braque une banque ?', '« Pas un zeste ! »'],
-    ['Pourquoi les poissons détestent l’ordinateur ?', 'À cause du net !'], ['Comment appelle-t-on un chat tombé dans la peinture à Noël ?', 'Un chat-peint de Noël !'], ['Que dit une imprimante dans l’eau ?', '« J’ai papier ! »'],
-    ['Pourquoi les plongeurs plongent en arrière ?', 'Parce qu’en avant, ils tomberaient dans le bateau !'], ['Quel est le sport préféré des insectes ?', 'Le cricket !'], ['Qu’est-ce qui est jaune et qui attend ?', 'Jonathan !'],
-    ['Qu’est-ce qu’un canif ?', 'Un petit fien !'], ['Que dit un escargot sur le dos d’une tortue ?', '« Youhouuu ! »'], ['Que fait un squelette dans un placard ?', 'Il a gagné à cache-cache !'],
-    ['Que dit le zéro au huit ?', '« Jolie, ta ceinture ! »'], ['Quel fruit les poissons n’aiment pas ?', 'La pêche !'], ['Quel animal se branche sur un ordinateur ?', 'Le porc USB !']
+    ['Que fait une fraise sur un cheval ?', 'Tagada, tagada !'], ['Quel est le comble pour un électricien ?', 'Ne pas être au courant !'], ['Que dit un citron qui braque une banque ?', '« Pas un zeste ! »'],
+    ['Pourquoi les poissons détestent l’ordinateur ?', 'À cause du net !'], ['Comment appelle-t-on un chat tombé dans la peinture à Noël ?', 'Un chat-peint de Noël !'], ['Que dit une imprimante dans l’eau ?', '« J’ai papier ! »'],
+    ['Pourquoi les plongeurs plongent en arrière ?', 'Parce qu’en avant, ils tomberaient dans le bateau !'], ['Quel est le sport préféré des insectes ?', 'Le cricket !'], ['Qu’est-ce qui est jaune et qui attend ?', 'Jonathan !'],
+    ['Qu’est-ce qu’un canif ?', 'Un petit fien !'], ['Que dit un escargot sur le dos d’une tortue ?', '« Youhouuu ! »'], ['Que fait un squelette dans un placard ?', 'Il a gagné à cache-cache !'],
+    ['Que dit le zéro au huit ?', '« Jolie, ta ceinture ! »'], ['Quel fruit les poissons n’aiment pas ?', 'La pêche !'], ['Quel animal se branche sur un ordinateur ?', 'Le porc USB !']
   ]
 };
 
@@ -104,7 +104,7 @@ const PINCETTE = [
   'Tu m’as manqué. Je plaisante. Un peu. Non. Si.',
   'Aujourd’hui, j’ai compté les vagues. Il en manque une.',
   'Je préparais une surprise pour toi. Je l’ai mangée.',
-  'Cet œuf me regarde bizarrement. Je n’aime pas qu’on me fixe.',
+  'Qui a mordu dans le booster ? Pas moi. J’ai juste goûté le coin.',
   'Ton compagnon m’a chatouillé. MOI. Un crabe REDOUTABLE.',
   'Une moustache irait très bien à ton compagnon. À moi aussi, d’ailleurs.',
   'Ne le dis à personne, mais j’aime bien voyager avec toi.',
@@ -209,3 +209,36 @@ const DUEL = {
   rate: ['Ha ! Raté. J’ai même eu le temps de bâiller.', 'À côté ! Vise le gardien, pas le rideau.', 'Presque ! J’ai senti un petit courant d’air.'],
   fin: 'Je me souviens de TOUT ! Je suis le gardien ! Et j’ai laissé le four allumé !'
 };
+
+// Cartes à collectionner qui ne sont pas des créatures : [nom ou type, coup, texte]
+const TXT_ILES = {
+  acier: ['Marée d’épées', 'Même le sable a du caractère. Prévois des chaussures.'], air: ['Courant d’air géant', 'Les tornades y ont un numéro. Et un sale caractère.'],
+  eau: ['Vague de calme', 'L’eau est bonne. Les crabes, eux, sont délicieux. Pardon, Pincette.'], plante: ['Croche-racine', 'Les arbres chuchotent. Surtout des potins.'],
+  feu: ['Éruption surprise', 'On y grille des tartines sans grille-pain.'], foudre: ['Saut périlleux', 'Personne n’y a jamais marché. On rebondit.'],
+  roche: ['Descente infernale', 'Ça monte, ça descend, ça recommence.'], lune: ['Grand bâillement', 'Chut. Ici, même les vagues dorment.']
+};
+const PERSOS = {
+  gard1: ['L’Intrépide', 'eau', 'Plongeon héroïque', 'Fonce d’abord. Réfléchit pendant la descente.'], gard2: ['La Maligne', 'plante', 'Plan génial', 'A toujours un plan. Et un plan pour quand il rate.'],
+  gard3: ['La Rêveuse', 'air', 'Tête dans les nuages', 'Regarde les nuages. Les nuages la regardent aussi.'], gard4: ['La Casse-cou', 'foudre', 'Cascade improvisée', 'A déjà fait la roue sur un mât. Par erreur.'],
+  pincette: ['Pincette', 'eau', 'Marche de côté', 'Râle en douze langues. Dont le crabe.'], rouille: ['Sire Rouille', 'acier', 'Grincement fatal', 'A oublié où il a mis sa mémoire.']
+};
+const TXT_OBJETS = {
+  h_pirate: ['À l’abordage !', 'Donne envie de parler fort et de chercher des trésors.'], h_sorciere: ['Abracadabra', 'Fait léviter les miettes. C’est un début.'], h_bonnet: ['Chaleur maximale', 'Le pompon a ses propres opinions.'], h_fleurs: ['Printemps éclair', 'Attention : les abeilles l’adorent.'],
+  h_viking: ['Cri du drakkar', 'Difficile de passer les portes. Très beau quand même.'], h_chef: ['Sauce secrète', 'La recette ? Trois algues et un mystère.'], h_fete: ['Confettis surprise', 'C’est toujours l’anniversaire de quelqu’un.'],
+  v_soleil: ['Pluie de photos', 'Pas d’autographe, merci. Bon, un seul.'], v_coeurs: ['Regard fondant', 'On voit la vie en rose. Et les murs aussi.'], v_heros: ['Identité secrète', 'Personne ne l’a reconnu. Sauf tout le monde.'], v_monocle: ['Très cher ami', 'Rend toutes les phrases plus chic.'],
+  v_moustache: ['Frisottis royal', 'Elle bouge toute seule quand tu ris.'], v_clown: ['Pouët infini', 'Appuie dessus. Tu ne le regretteras pas.'], v_plongee: ['Bulles à volonté', 'Pratique pour lire dans le bain.'],
+  d_cape: ['Entrée fracassante', 'Flotte au vent. Même sans vent.'], d_nuit: ['Pas de velours', 'Cousue avec un vrai bout de ciel.'], d_fee: ['Battement scintillant', 'Dépose des paillettes partout. Partout.'], d_dragon: ['Rafale géante', 'Le dragon les a prêtées. Il voudrait les récupérer.'],
+  d_ballons: ['Décollage en douceur', 'Éviter les cactus. Désolé, Cactounet.'], d_fusee: ['Trois, deux, un…', 'Le frein est en option.']
+};
+
+// Pages de l'album : [titre, icône]
+const ONGLETS = { ...Object.fromEntries(Object.keys(TYPES).map(t => [t, [ILES.find(i => i.type === t).nom, 't_' + t]])), heros: ['Les héros', 'av1'], objets: ['La garde-robe', 'h_pirate'] };
+const CARTES = [
+  ...Object.keys(TYPES).flatMap(type => [
+    ...CREATURES.filter(c => c.type === type).flatMap(c => ['', 'b'].flatMap(b => [1, 2, 3].map(st => ({ id: c.id + st + b, page: type, type, fond: type, crea: c.id, st, b: !!b, rare: !!b || st === 3, nom: c.noms[st - 1], coup: c.coup, txt: c.txt })))),
+    { id: 'ile_' + type, page: type, type, fond: 'eau', rare: false, nom: ONGLETS[type][0], coup: TXT_ILES[type][0], txt: TXT_ILES[type][1] }
+  ]),
+  ...Object.entries(PERSOS).map(([id, [nom, fond, coup, txt]]) => ({ id, page: 'heros', fond, rare: true, nom, coup, txt })),
+  ...Object.entries(TXT_OBJETS).map(([id, [coup, txt]]) => ({ id, page: 'objets', fond: { h: 'air', v: 'foudre', d: 'lune' }[id[0]], rare: false, nom: OBJETS[id], coup, txt }))
+];
+const CARTE = Object.fromEntries(CARTES.map(c => [c.id, c]));

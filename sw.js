@@ -1,4 +1,4 @@
-const CACHE = 'iles-4';
+const CACHE = 'iles-6';
 const FILES = [
   "./",
   "index.html",
@@ -6,8 +6,7 @@ const FILES = [
   "data.js",
   "app.js",
   "manifest.webmanifest",
-  "fonts/grandstander.woff2",
-  "fonts/nunito.woff2",
+  "cartes/liste.js",
   "bd/ampoulot1.svg",
   "bd/ampoulot1b.svg",
   "bd/ampoulot2.svg",
@@ -106,6 +105,14 @@ const FILES = [
   "bd/icon-180.png",
   "bd/icon-192.png",
   "bd/icon-512.png",
+  "bd/ile_acier.svg",
+  "bd/ile_air.svg",
+  "bd/ile_eau.svg",
+  "bd/ile_feu.svg",
+  "bd/ile_foudre.svg",
+  "bd/ile_lune.svg",
+  "bd/ile_plante.svg",
+  "bd/ile_roche.svg",
   "bd/mousseron1.svg",
   "bd/mousseron1b.svg",
   "bd/mousseron2.svg",
@@ -113,9 +120,6 @@ const FILES = [
   "bd/mousseron3.svg",
   "bd/mousseron3b.svg",
   "bd/nuage.svg",
-  "bd/oeuf0.svg",
-  "bd/oeuf1.svg",
-  "bd/oeuf2.svg",
   "bd/pimentin1.svg",
   "bd/pimentin1b.svg",
   "bd/pimentin2.svg",
@@ -174,7 +178,9 @@ const FILES = [
   "bd/valsouris2.svg",
   "bd/valsouris2b.svg",
   "bd/valsouris3.svg",
-  "bd/valsouris3b.svg"
+  "bd/valsouris3b.svg",
+  "fonts/grandstander.woff2",
+  "fonts/nunito.woff2"
 ];
 
 self.addEventListener('install', e => {
@@ -190,7 +196,7 @@ self.addEventListener('activate', e => {
 
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || !e.request.url.startsWith(self.registration.scope)) return;
-  const fixe = /\/(bd|fonts)\//.test(e.request.url) ? caches.match(e.request) : Promise.resolve();
+  const fixe = !/liste\.js$/.test(e.request.url) && /\/(bd|fonts|cartes)\//.test(e.request.url) ? caches.match(e.request) : Promise.resolve();
   e.respondWith(fixe.then(f => f || fetch(e.request).then(r => {
     if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
     return r;
