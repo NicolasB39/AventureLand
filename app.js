@@ -21,7 +21,7 @@ try {
 function sauver() {
   S.maj = Date.now();
   try { localStorage[CLE] = JSON.stringify(S); } catch {}
-  if (GH.cle) clearTimeout(sauver.t), sauver.t = setTimeout(ghEnvoyer, 3000);
+  if (GH.cle) GH.du = true, ghGarder(), clearTimeout(sauver.t), sauver.t = setTimeout(ghAuto, 3000);
 }
 
 const gagne = (a, m) => Math.round(m * EFFORT[ACTIVITES[a].effort]);
@@ -158,11 +158,13 @@ function perso(id, st, w, tenue = id === S.ami ? S.tenue : {}) {
   const p = POSE[id][st - 1], pose = (k, n, x, y, s, t, ox, oy) => tenue[k] ? `<img src="${src(tenue[k])}" alt="" style="position:absolute;left:${(x - ox * s) / 2.4}%;top:${(y - oy * s) / 2.4}%;width:${t * s / 2.4}%">` : '';
   return `<span class="perso" style="width:${w}px;height:${w}px">${pose('d', 2, p[6], p[7], p[8], 300, 150, 150)}<img src="${src(im(id, st))}" width="${w}" height="${w}" alt="" style="position:relative">${pose('v', 1, p[3], p[4], p[5], 220, 110, 110)}${pose('h', 0, p[0], p[1], p[2], 220, 110, 170)}</span>`;
 }
-// Le cadre d'une carte préférée prend la forme de son image
-const prefForme = id => { const r = PL.find(p => p.id === id)?.r || .714; return r > .63 && r < .8 ? .714 : r; };
+// Deux formats de cartes préférées : en hauteur (5:7) ou en largeur (3:2)
+const prefR = id => PL.find(p => p.id === id)?.r || 5 / 7;
+const large = id => CARTE[id].pref && prefR(id) > 1.1;
+const prefForme = id => large(id) ? 1.5 : 5 / 7;
 // L'image d'une carte : illustration du dossier cartes/ si elle existe, sinon le dessin du jeu
 function dessin(k, w, mys) {
-  if (k.pref) return mys ? `<img src="${src('coeur')}" alt="" style="width:50%">` : `<img class="illu fixe" src="${src(k.id)}" alt="">`;
+  if (k.pref) return mys ? `<img src="${src('coeur')}" alt="" style="width:50%">` : `<img class="illu ${Math.abs(prefR(k.id) / prefForme(k.id) - 1) < .08 ? 'fixe' : 'entiere'}" src="${src(k.id)}" alt="">`;
   const normale = k.b ? k.id.slice(0, -1) : k.id, il = ILLUS.includes(k.id) ? k.id : ILLUS.includes(normale) ? normale : '';
   return il && !mys ? `<img class="illu ${k.b && il === normale ? 'teinte' : ''}" src="cartes/${il}.webp" alt="">` : k.ultra && !mys ? `<img class="illu" src="${src(k.id)}" alt="">` : `<img class="${mys && !k.ultra ? 'mys' : ''}" src="${src(k.ultra ? 'couronne' : k.id)}" alt="" style="width:${w}">`;
 }
@@ -170,7 +172,7 @@ function dessin(k, w, mys) {
 function carteDe(id, l, mys = '') {
   const k = CARTE[id], nom = mys ? '???' : k.nom, et = k.st || (k.rare ? 3 : 1);
   if (k.pref && !mys) {
-    const r = prefForme(id), L = l > 200 ? Math.min(l * Math.max(1, r / .714), l > 320 ? 700 : 336) : l;
+    const r = prefForme(id), L = !large(id) ? l : l > 320 ? Math.min(l * 2.1, 760) : l > 200 ? 336 : l * 2.1;
     return `<div class="ct pref t-heros ${k.rare ? 'holo' : ''}" style="--l:${L}px;height:${19.1 / r + .9}em"><div class="ct-a">${dessin(k)}</div></div>`;
   }
   return `<div class="ct t-${k.type || k.page} ${!mys && (k.b || k.ultra) ? 'holo' : ''} ${!mys && k.ultra ? 'ultra' : ''}" style="--l:${l}px"><div class="ct-h"><b class="f" style="${nom.length > 16 ? 'font-size:1.2em' : nom.length > 11 ? 'font-size:1.45em' : ''}">${nom}</b>${img(ONGLETS[k.page][1], Math.round(l * .115))}</div>
@@ -428,9 +430,9 @@ async function montre() {
   B.vue = 2;
 }
 function bilan() {
-  const n = B.qui.filter(q => q === null).length;
+  const n = B.qui.filter(q => q === null).length, l = Math.min(160, 980 / B.c.reduce((s, id) => s + (large(id) ? 2.1 : 1), 0));
   rayons('#54406F', '#6B5688', titre('Ton booster', `${n} nouvelle${s_(n)} carte${s_(n)} dans ton album : ${eues().size} sur ${CARTES.length}.`),
-    `<div class="row pop" style="gap:14px">${B.c.map((id, i) => `<div class="col" style="gap:12px;align-items:center">${carteDe(id, 160)}<span class="f etiq ${B.qui[i] === null ? 'neuve' : ''}">${B.qui[i] === null ? 'Nouvelle !' : B.qui[i] ? '+10 énergie' : 'Doublon'}</span></div>`).join('')}</div>`, encore());
+    `<div class="row pop" style="gap:14px">${B.c.map((id, i) => `<div class="col" style="gap:12px;align-items:center">${carteDe(id, l)}<span class="f etiq ${B.qui[i] === null ? 'neuve' : ''}">${B.qui[i] === null ? 'Nouvelle !' : B.qui[i] ? '+10 énergie' : 'Doublon'}</span></div>`).join('')}</div>`, encore());
 }
 function cadeau(o, mis) {
   if (!o) return rayons('#9A3F3C', '#B5574B', titre('Un cadeau !', 'Il y en a un chaque jour où tu bouges.'), `<button class="toc secoue" onclick="cadeau(hasard(resteObjets()))" aria-label="Ouvrir le cadeau">${img('cadeau', 380)}</button>`, '');
@@ -572,7 +574,7 @@ function album(id) {
   const [n, tot] = nb(pg), ile = pg in TYPES;
   const fois = {};
   for (const x of S.boosters.flatMap(b => b.c)) fois[x] = (fois[x] || 0) + 1;
-  const cel = liste.map(c => `<button class="mini ${eu.has(c.id) ? c.b || c.ultra || c.pref && c.rare ? 'holo' : '' : 'dos'} ${ile && !c.crea ? 'ile' : ''} ${c.ultra ? 'u' : ''}" aria-pressed="${c.id === VU}" aria-label="${eu.has(c.id) ? c.nom + (c.b ? ' brillante' : '') + (fois[c.id] > 1 ? `, ${fois[c.id]} fois` : '') : 'Carte mystère'}" ${c.pref ? `style="aspect-ratio:${prefForme(c.id)}"` : !eu.has(c.id) ? '' : `style="background-image:url(${src('c_' + c.fond)})"`} onclick="album('${c.id}')">${eu.has(c.id) ? `${dessin(c, '')}<b>${c.nom}</b>${fois[c.id] > 1 ? `<span class="fois f">×${fois[c.id]}</span>` : ''}` : ''}</button>`).join('');
+  const cel = liste.map(c => `<button class="mini ${eu.has(c.id) ? c.b || c.ultra || c.pref && c.rare ? 'holo' : '' : 'dos'} ${ile && !c.crea ? 'ile' : ''} ${large(c.id) ? 'large' : ''} ${c.ultra ? 'u' : ''}" aria-pressed="${c.id === VU}" aria-label="${eu.has(c.id) ? c.nom + (c.b ? ' brillante' : '') + (fois[c.id] > 1 ? `, ${fois[c.id]} fois` : '') : 'Carte mystère'}" ${c.pref ? `style="aspect-ratio:${prefForme(c.id)}"` : !eu.has(c.id) ? '' : `style="background-image:url(${src('c_' + c.fond)})"`} onclick="album('${c.id}')">${eu.has(c.id) ? `${dessin(c, '')}<b>${c.nom}</b>${fois[c.id] > 1 ? `<span class="fois f">×${fois[c.id]}</span>` : ''}` : ''}</button>`).join('');
   montrer(`<div class="row" style="height:100%;background:var(--fond);align-items:stretch"><div class="col" style="flex:1;padding:24px 28px 20px 32px;gap:14px">
   <div class="row" style="gap:18px;color:#FFF6DE">${retour()}<h1 style="font-size:36px">Mon album</h1><span class="f" style="margin-left:auto;font-size:28px">${eu.size} / ${CARTES.length}</span></div>
   <div class="onglets">${Object.entries(ONGLETS).filter(([p]) => p !== 'pref' || prefLa().length).map(([p, [t, i]]) => { const [a, b] = nb(p); return `<button aria-pressed="${p === pg}" aria-label="${t} : ${a} sur ${b}" onclick="album('${(CARTES.find(c => c.page === p && eu.has(c.id)) || CARTES.find(c => c.page === p)).id}')">${img(i, 40)}<span>${a}/${b}</span></button>`; }).join('')}</div>
@@ -741,7 +743,7 @@ function github() {
   <label>Dépôt<input id="ghd" placeholder="moncompte/mon-depot" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" value="${esc(GH.depot)}"></label>
   <label>${GH.cle ? 'Nouvelle clé (vide : garder l’actuelle)' : 'Clé d’accès'}<div class="row" style="gap:8px"><input id="ghk" type="password" style="flex:1;min-width:0" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="${GH.cle ? 'Actuelle : …' + esc(GH.cle.slice(-4)) : 'github_pat_…'}"><button class="b" onclick="const k=$('#ghk'),v=k.type==='password';k.type=v?'text':'password';this.textContent=v?'Cacher':'Voir'">Voir</button></div></label>
   <b id="ghm" role="alert" style="color:#A83224"></b>
-  <div class="row" style="gap:10px"><button class="b n" style="flex:1" onclick="ghActiver(ghEnvoyer)">${GH.cle ? 'Enregistrer' : 'Relier cet iPad'}</button><button class="b" style="flex:1" onclick="ghActiver(ghLire)">Récupérer une partie</button></div>
+  <div class="row" style="gap:10px"><button class="b n" style="flex:1" onclick="ghActiver(() => ghEnvoyer())">${GH.cle ? 'Enregistrer' : 'Relier cet iPad'}</button><button class="b" style="flex:1" onclick="ghActiver(ghLire)">Récupérer une partie</button></div>
   <div class="row" style="gap:10px">${GH.cle ? `<button class="b" style="flex:1" onclick="GH={depot:'',cle:'',etat:''};ghGarder();parent('Dépôt GitHub oublié')">Oublier la clé</button>` : ''}<button class="b" style="flex:1" onclick="parent()">Fermer</button></div>`);
 }
 // La nouvelle clé n'est gardée que si elle marche
@@ -764,14 +766,25 @@ async function ghActiver(f) {
   await prefSync();
   if ($('.par.col')) parent('Dépôt relié');
 }
-async function ghEnvoyer() {
+// Copie automatique : après chaque action, et dès que possible si elle n'a pas pu partir
+let ghCours = null;
+function ghAuto() {
+  if (!GH.cle || !GH.du || ghCours) return;
+  ghCours = ghEnvoyer().then(ko => { ghCours = null; if (GH.du && !ko) sauver.t = setTimeout(ghAuto, 3000); });
+}
+addEventListener('online', ghAuto);
+document.addEventListener('visibilitychange', ghAuto);
+async function ghEnvoyer(essai) {
   let ko = '';
+  const partie = JSON.stringify({ ...S, code: '' }, null, 1);
   try {
     const v = await ghApi();
     if (!v.ok && v.status !== 404) throw v.status;
     const sha = v.ok ? (await v.json()).sha : undefined;
-    const r = await ghApi({ method: 'PUT', body: JSON.stringify({ message: 'Sauvegarde', sha, content: btoa(unescape(encodeURIComponent(JSON.stringify({ ...S, code: '' }, null, 1)))) }) });
+    const r = await ghApi({ method: 'PUT', body: JSON.stringify({ message: 'Sauvegarde', sha, content: btoa(unescape(encodeURIComponent(partie))) }) });
+    if (r.status === 409 && !essai) { await new Promise(o => setTimeout(o, 1500)); return ghEnvoyer(1); }
     if (!r.ok) throw r.status;
+    GH.du = partie !== JSON.stringify({ ...S, code: '' }, null, 1);
     GH.etat = `Dernière copie GitHub : ${new Date().toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })}`;
   } catch (e) { GH.etat = ko = ghErreur(e); }
   GH.ko = !!ko;
@@ -798,3 +811,4 @@ S.nom ? carte() : accueil();
 const PRE = CREATURES.flatMap(c => [1, 2, 3].map(k => c.id + k)).concat('rouille', 'pincette', 'c_dos', 'couronne', ['plage', 'mer', 'brume', 'fleuret', 'fort', 'tourbillon', 'grotte'].map(n => 'bg_' + n), 'gard' + S.av, 'garde' + S.av, Object.keys(TYPES).map(t => 'c_' + t), 'nuage', 'bateau', 'balise', 'bg_large', 'bg_cabine', 'cadeau', Object.keys(OBJETS)).map(n => Object.assign(new Image(), { src: src(n) }));
 navigator.serviceWorker?.register('sw.js').catch(() => {});
 prefOuvrir().then(() => { if ($('.a-pref')) album(VU); return prefSync(); });
+ghAuto();
