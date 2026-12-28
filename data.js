@@ -4,7 +4,7 @@ const TYPES = {
 };
 
 // Points gagnés par minute selon l'effort de l'activité (1, 2 ou 3 éclairs)
-const EFFORT = [0, .75, 1, 4 / 3];
+const EFFORT = [0, 1, 1.5, 2];
 const ACTIVITES = [
   { nom: 'Escrime', effort: 3, de: 'de l’escrime', type: 'acier', mot: 'Touché ! Non, pas moi. Range ça tout de suite.' },
   { nom: 'Danse', effort: 2, de: 'de la danse', type: 'air', mot: 'Moi, j’ai le tournis rien qu’à marcher de côté.' },
@@ -26,10 +26,10 @@ const CREATURES = [
   { id: 'boingrelot', type: 'foudre', besoin: 0, noms: ['Boingrelot', 'Rebondor', 'Trampolor'], coup: 'Rebond survolté', txt: 'Rebondit même en dormant. Surtout en dormant.' },
   { id: 'rocaillou', type: 'roche', besoin: 0, noms: ['Rocaillou', 'Rocaillard', 'Rocamont'], coup: 'Dérapage sismique', txt: 'Adore la vitesse. Personne n’ose lui dire la vérité.' },
   { id: 'dodolune', type: 'lune', besoin: 0, noms: ['Dodolune', 'Ronflune', 'Pleinelune'], coup: 'Sieste foudroyante', txt: 'S’étire, bâille, recommence. Un vrai programme.' },
-  { id: 'casserolin', type: 'acier', besoin: 150, noms: ['Casserolin', 'Marmitor', 'Chaudronix'], coup: 'Coup de poêle', txt: 'Bout de colère au moindre courant d’air. Puis refroidit.' },
-  { id: 'plumeau', type: 'air', besoin: 150, noms: ['Plumeau', 'Plumage', 'Plumajesté'], coup: 'Atchoum de gala', txt: 'Se croit très élégant. Éternue à chaque pirouette.' },
-  { id: 'poulpito', type: 'eau', besoin: 150, noms: ['Poulpito', 'Poulpeto', 'Poulpissimo'], coup: 'Étreinte des abysses', txt: 'Fait des câlins à huit bras. Prévois du temps.' },
-  { id: 'cactounet', type: 'plante', besoin: 150, noms: ['Cactounet', 'Cactouffe', 'Cactempereur'], coup: 'Crochet piquant', txt: 'Voudrait un câlin. Personne ne se propose.' },
+  { id: 'casserolin', type: 'acier', besoin: 225, noms: ['Casserolin', 'Marmitor', 'Chaudronix'], coup: 'Coup de poêle', txt: 'Bout de colère au moindre courant d’air. Puis refroidit.' },
+  { id: 'plumeau', type: 'air', besoin: 225, noms: ['Plumeau', 'Plumage', 'Plumajesté'], coup: 'Atchoum de gala', txt: 'Se croit très élégant. Éternue à chaque pirouette.' },
+  { id: 'poulpito', type: 'eau', besoin: 225, noms: ['Poulpito', 'Poulpeto', 'Poulpissimo'], coup: 'Étreinte des abysses', txt: 'Fait des câlins à huit bras. Prévois du temps.' },
+  { id: 'cactounet', type: 'plante', besoin: 225, noms: ['Cactounet', 'Cactouffe', 'Cactempereur'], coup: 'Crochet piquant', txt: 'Voudrait un câlin. Personne ne se propose.' },
   { id: 'pimentin', type: 'feu', booster: 1, noms: ['Pimentin', 'Pimentor', 'Pimentissime'], coup: 'Haleine volcanique', txt: 'Jure qu’il ne pique pas. Tout le monde pleure.' },
   { id: 'ampoulot', type: 'foudre', booster: 1, noms: ['Ampoulot', 'Lampistor', 'Eurêkator'], coup: 'Idée lumineuse', txt: 'A une idée géniale par seconde. Souvent la même.' },
   { id: 'foncargot', type: 'roche', booster: 1, noms: ['Fonçargot', 'Turbogot', 'Supersonigot'], coup: 'Turbo-bave', txt: 'L’escargot le plus rapide du monde. D’après lui.' },
@@ -37,9 +37,9 @@ const CREATURES = [
 ];
 
 // Points d'énergie pour gagner un booster : 1 h d'escrime
-const BOOSTER = 80;
+const BOOSTER = 120;
 // Points d'énergie pour une semaine d'histoire : 7 h d'escrime
-const SEMAINE = 560;
+const SEMAINE = 840;
 
 // Garde-robe : h = tête, v = visage, d = dos (préfixe des images)
 const OBJETS = {
@@ -100,7 +100,7 @@ const VIE = {
 };
 
 // Défis : points gagnés, et combien par jour en donnent
-const DEFI = 5, DEFIS_JOUR = 3;
+const DEFI = 10, DEFIS_JOUR = 3;
 // Blasons : heures à passer dans une activité ; les deux derniers sont secrets
 const NIVEAUX = [
   { nom: 'bois', h: 1, c: ['#C08A52', '#8A5A32', '#E0B27C'] },
@@ -147,7 +147,7 @@ const DEFIS = [
 // Doublons contre une carte au choix
 const PRIX = 5;
 
-const EVOLUTIONS = [0, 120, 300];
+const EVOLUTIONS = [0, 180, 450];
 
 // Grades : [nombre de chapitres ouverts, nom]
 const GRADES = [[1, 'Moussaillonne'], [2, 'Exploratrice'], [3, 'Navigatrice'], [4, 'Capitaine'], [7, 'Gardienne'], [13, 'Grande Gardienne'], [19, 'Légende des îles']];

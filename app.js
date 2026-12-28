@@ -10,7 +10,7 @@ const s_ = n => n > 1 ? 's' : '';
 
 /* ---------- Sauvegarde ---------- */
 const CLE = 'gardiens8iles';
-const VIDE = { nom: '', av: 1, code: '', log: [], lus: [], duels: [], remis: [], ami: '', boosters: [], brille: [], objets: [], tenue: {}, defis: [], tests: [], troc: [], vues: null, oups: null, muet: false, max: 300, v: 4, pas: 2 * SEMAINE, avance: 0, cadeau: 'Un paquet de cartes Pokémon', maj: 0 };
+const VIDE = { nom: '', av: 1, code: '', log: [], lus: [], duels: [], remis: [], ami: '', boosters: [], brille: [], objets: [], tenue: {}, defis: [], tests: [], troc: [], vues: null, oups: null, muet: false, max: 450, v: 5, pas: 2 * SEMAINE, avance: 0, cadeau: 'Un vrai booster', maj: 0 };
 const neuf = () => structuredClone(VIDE);
 let S = neuf(), GH = { depot: '', cle: '', etat: '' };
 try {
@@ -34,12 +34,12 @@ function calcul(log = S.log) {
   for (const e of log) {
     for (const [id, t] of nees) if (t < e.id) xp[id] ??= 0;
     const type = ACTIVITES[e.a].type;
-    const pts = Math.max(0, Math.min(gagne(e.a, e.m), (e.x || S.max) - (parJour[e.j] || 0)));
+    const pts = e.p ?? Math.max(0, Math.min(gagne(e.a, e.m), (e.x || S.max) - (parJour[e.j] || 0)));
     parJour[e.j] = (parJour[e.j] || 0) + pts;
     parType[type] = (parType[type] || 0) + pts;
     total += pts;
     for (const c of CREATURES) {
-      if (c.id in xp) xp[c.id] += c.type === type ? pts : c.id === e.ami ? Math.floor(pts / 2) : 0;
+      if (c.id in xp) xp[c.id] += c.type === type ? pts : c.id === e.ami ? Math.ceil(pts / 2) : 0;
       else if (!c.booster && c.type === type && parType[type] >= c.besoin) xp[c.id] = 0;
     }
   }
@@ -56,16 +56,29 @@ function rythme(pas) {
   S.avance = faits * pas + Math.floor(C.voyage % S.pas / S.pas * pas) - C.total;
   S.pas = pas;
 }
-const PLAFONDS = [80, 160, 240, 300];
+const PLAFONDS = [120, 240, 360, 450];
+// Ancien barème (.75, 1 et 4/3 par minute) : tout passe à ×1,5, et les points déjà gagnés sont figés dans p
+function convertir() {
+  const vieux = [0, .75, 1, 4 / 3], jours = {};
+  for (const e of S.log) {
+    const p = Math.max(0, Math.min(Math.round(e.m * vieux[ACTIVITES[e.a].effort]), (e.x || S.max) - (jours[e.j] || 0)));
+    jours[e.j] = (jours[e.j] || 0) + p;
+    e.p = Math.ceil(p * 1.5); e.x = (e.x || S.max) * 1.5;
+  }
+  for (const b of S.boosters) for (const id in b.x) b.x[id] *= 1.5;
+  S.max *= 1.5; S.pas *= 1.5; S.avance = Math.ceil(S.avance * 1.5);
+}
 function reprendre() {
   const vus = new Set();
   for (const b of S.boosters) { b.d ??= b.c.filter(k => vus.has(k)).length; b.c.forEach(k => vus.add(k)); }
   S.vues ??= [...eues()];
-  if (S.v >= 4) return;
-  if (S.v < 2) S.max = 300;
-  S.max = PLAFONDS.find(m => m >= S.max) || 300;
-  rythme(S.v < 3 ? VIDE.pas : S.pas);
-  S.v = 4;
+  if (S.v >= 5) return;
+  convertir();
+  if (S.cadeau === 'Un paquet de cartes Pokémon') S.cadeau = VIDE.cadeau;
+  if (S.v < 2) S.max = 450;
+  S.max = PLAFONDS.find(m => m >= S.max) || 450;
+  if (S.v < 4) rythme(S.v < 3 ? VIDE.pas : S.pas);
+  S.v = 5;
 }
 const stade = x => EVOLUTIONS.filter(e => x >= e).length;
 const creature = id => CREATURES.find(c => c.id === id);
@@ -842,7 +855,7 @@ const boite = h => app.insertAdjacentHTML('beforeend', `<div class="voile par"><
 function corriger(id) {
   const e = S.log.find(e => e.id === id);
   boite(`<h2>${ACTIVITES[e.a].nom}</h2><label>Durée<select id="dur">${[...new Set([5, 10, 15, 20, 30, 45, 60, 75, 90, 120, e.m])].sort((a, b) => a - b).map(m => `<option value="${m}" ${m === e.m ? 'selected' : ''}>${m} min</option>`).join('')}</select></label>
-  <div class="row" style="gap:10px"><button class="b n" style="flex:1" onclick="S.log.find(e=>e.id===${id}).m=+$('#dur').value;sauver();parent('Corrigé')">Enregistrer</button><button class="b" onclick="S.log=S.log.filter(e=>e.id!==${id});sauver();parent('Supprimé')">Supprimer</button><button class="b" onclick="parent()">Annuler</button></div>`);
+  <div class="row" style="gap:10px"><button class="b n" style="flex:1" onclick="const e=S.log.find(e=>e.id===${id}),m=+$('#dur').value;if(m!==e.m){e.m=m;delete e.p}sauver();parent('Corrigé')">Enregistrer</button><button class="b" onclick="S.log=S.log.filter(e=>e.id!==${id});sauver();parent('Supprimé')">Supprimer</button><button class="b" onclick="parent()">Annuler</button></div>`);
 }
 async function exporter() {
   const nom = `gardiens-${jour()}.json`, f = new File([JSON.stringify(S, null, 1)], nom, { type: 'application/json' });
@@ -855,7 +868,7 @@ async function exporter() {
 function charger(t) {
   const o = JSON.parse(t);
   if (typeof o.nom !== 'string' || ![o.log, o.lus, o.duels, o.remis].every(Array.isArray)) throw 0;
-  const log = o.log.map(e => ({ id: +e.id, j: String(e.j), a: +e.a, m: +e.m, r: +e.r, x: +e.x || 90, ami: creature(e.ami) ? e.ami : '' }));
+  const log = o.log.map(e => ({ id: +e.id, j: String(e.j), a: +e.a, m: +e.m, r: +e.r, x: +e.x || 90, ami: creature(e.ami) ? e.ami : '', ...(e.p >= 0 && { p: +e.p }) }));
   if (!log.every(e => e.id && /^\d{4}-\d\d-\d\d$/.test(e.j) && ACTIVITES[e.a] && e.m > 0 && (VISAGES[e.r] || e.r === -1))) throw 0;
   const l = t => Array.isArray(t) ? t : [], connue = k => Object.hasOwn(CARTE, k) || prefConnue(k), objets = l(o.objets).filter(x => Object.hasOwn(OBJETS, x));
   const boosters = l(o.boosters).map(b => ({ t: +b.t || 1, c: l(b.c).filter(connue), x: Object.fromEntries(Object.entries(b.x || {}).filter(([id, x]) => creature(id) && x > 0).map(([id, x]) => [id, +x])), ...(b.d >= 0 && { d: +b.d }) }));
