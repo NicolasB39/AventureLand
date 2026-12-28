@@ -52,19 +52,22 @@ const im = (id, st) => id + st + (S.brille.includes(id) ? 'b' : '');
 // Toutes les cartes gagnées : boosters, cadeaux, créatures arrivées et leurs évolutions
 const eues = (xp = calcul().xp) => new Set([...S.boosters.flatMap(b => b.c), ...S.objets, ...Object.entries(xp).flatMap(([id, x]) => [1, 2, 3].slice(0, stade(x)).map(k => id + k))]);
 const boostersPrets = C => Math.max(0, 1 + Math.floor(C.total / BOOSTER) - S.boosters.length);
+// Nombre de boosters, au plus, avant une ultra rare
+const avantUltra = () => BOOSTERS_ULTRA - S.boosters.slice(1 + S.boosters.findLastIndex(b => b.c.some(k => CARTE[k].ultra))).length;
 function tirage(eu = eues()) {
   const t0 = S.boosters.at(-1)?.t || 0, recent = S.log.filter(e => e.id > t0);
   const types = (recent.length ? recent : S.log.slice(-5)).flatMap(e => Array(Math.ceil(e.m / 10)).fill(ACTIVITES[e.a].type)), c = [];
   const pioche = f => {
-    const libres = CARTES.filter(k => !c.includes(k.id)), bonnes = libres.filter(f);
+    const libres = CARTES.filter(k => !k.ultra && !c.includes(k.id)), bonnes = libres.filter(f);
     c.push(hasard((bonnes.length ? bonnes : libres).flatMap(k => Array(eu.has(k.id) ? 1 : 3).fill(k.id))));
   };
   for (let i = 0; i < 2; i++) { const t = hasard(types); pioche(k => !k.rare && (!t || k.type === t)); }
   for (let i = 0; i < 3; i++) { const r = Math.random() < .35; pioche(k => k.rare === r); }
-  pioche(k => k.rare);
+  const ultras = CARTES.filter(k => k.ultra && !eu.has(k.id));
+  if (ultras.length && (avantUltra() <= 1 || Math.random() < CHANCE_ULTRA)) c.push(hasard(ultras).id); else pioche(k => k.rare);
   // Au moins 2 nouvelles cartes
   for (let i = 2; i < 5 && c.filter(k => !eu.has(k)).length < 2; i++) {
-    const reste = CARTES.filter(k => !eu.has(k.id) && !c.includes(k.id));
+    const reste = CARTES.filter(k => !k.ultra && !eu.has(k.id) && !c.includes(k.id));
     if (eu.has(c[i]) && reste.length) c[i] = hasard(reste).id;
   }
   return c;
@@ -100,14 +103,14 @@ function perso(id, st, w, tenue = id === S.ami ? S.tenue : {}) {
 // L'image d'une carte : illustration du dossier cartes/ si elle existe, sinon le dessin du jeu
 function dessin(k, w, mys) {
   const normale = k.b ? k.id.slice(0, -1) : k.id, il = ILLUS.includes(k.id) ? k.id : ILLUS.includes(normale) ? normale : '';
-  return il && !mys ? `<img class="illu ${k.b && il === normale ? 'teinte' : ''}" src="cartes/${il}.webp" alt="">` : `<img class="${mys ? 'mys' : ''}" src="bd/${k.id}.svg" alt="" style="width:${w}">`;
+  return il && !mys ? `<img class="illu ${k.b && il === normale ? 'teinte' : ''}" src="cartes/${il}.webp" alt="">` : k.ultra && !mys ? `<img class="illu" src="bd/${k.id}.svg" alt="">` : `<img class="${mys && !k.ultra ? 'mys' : ''}" src="bd/${k.ultra ? 'couronne' : k.id}.svg" alt="" style="width:${w}">`;
 }
 // Une carte de collection (l = largeur) ; mys = pas encore découverte
 function carteDe(id, l, mys = '') {
   const k = CARTE[id], nom = mys ? '???' : k.nom, et = k.st || (k.rare ? 3 : 1);
-  return `<div class="ct t-${k.type || k.page} ${!mys && k.b ? 'holo' : ''}" style="--l:${l}px"><div class="ct-h"><b class="f" style="${nom.length > 16 ? 'font-size:1.25em' : nom.length > 11 ? 'font-size:1.6em' : ''}">${nom}</b>${img(ONGLETS[k.page][1], Math.round(l * .11))}</div>
+  return `<div class="ct t-${k.type || k.page} ${!mys && (k.b || k.ultra) ? 'holo' : ''} ${!mys && k.ultra ? 'ultra' : ''}" style="--l:${l}px"><div class="ct-h"><b class="f" style="${nom.length > 16 ? 'font-size:1.25em' : nom.length > 11 ? 'font-size:1.6em' : ''}">${nom}</b>${img(ONGLETS[k.page][1], Math.round(l * .11))}</div>
   <div class="ct-a" style="background-image:url(bd/c_${k.fond}.svg)">${dessin(k, '82%', mys)}</div>
-  <div class="ct-e"><span>${[1, 2, 3].map(n => `<i class="${n > et || mys ? 'non' : ''}">★</i>`).join('')}${k.b ? ' Brillante' : ''}</span>n° ${CARTES.indexOf(k) + 1} / ${CARTES.length}</div>
+  <div class="ct-e"><span>${[1, 2, 3].map(n => `<i class="${n > et || mys ? 'non' : ''}">★</i>`).join('')}${k.b ? ' Brillante' : k.ultra ? ' Ultra rare' : ''}</span>n° ${CARTES.indexOf(k) + 1} / ${CARTES.length}</div>
   <div class="ct-t"><b>${mys ? 'Carte mystère' : k.coup}</b>${mys || k.txt}</div></div>`;
 }
 function zoom(id) {
@@ -336,10 +339,11 @@ function dechirer() {
   setTimeout(retourne, calme ? 0 : 800);
 }
 function retourne() {
-  const n = B.n;
+  const n = B.n, u = CARTE[B.c[n]].ultra;
   B.vue = 0;
-  rayons(...(n === 5 ? ['#A8741A', '#C08A28'] : ['#17356F', '#1F4488']), titre(`Carte ${n + 1} sur 6`, n === 5 ? 'La dernière est toujours rare…' : 'Touche-la pour la retourner.'),
-    `<button id="tiree" class="${n === 5 ? 'secoue' : 'pop'}" aria-label="Retourner la carte" onclick="montre()"><span class="dos-ct" style="--l:330px"></span></button>`, '');
+  if (u) bip([110, 104, 110, 104, 110, 104]);
+  rayons(...(u ? ['#2B0F52', '#5A2AA0'] : n === 5 ? ['#A8741A', '#C08A28'] : ['#17356F', '#1F4488']), u ? titre('Attends… elle tremble ?!', 'Même Pincette a reculé de dix pattes.') : titre(`Carte ${n + 1} sur 6`, n === 5 ? 'La dernière est toujours rare…' : 'Touche-la pour la retourner.'),
+    `<button id="tiree" class="${u ? 'tremble' : n === 5 ? 'secoue' : 'pop'}" aria-label="Retourner la carte" onclick="montre()"><span class="dos-ct ${u ? 'or' : ''}" style="--l:330px"></span></button>`, '');
 }
 async function montre() {
   if (B.vue === 1) return;
@@ -352,10 +356,10 @@ async function montre() {
   t.innerHTML = carteDe(id, 330);
   t.setAttribute('aria-label', k.nom);
   if (!calme) t.animate([{ transform: 'scaleX(0)' }, { transform: 'scale(1.08)' }, { transform: 'none' }], 320);
-  t.parentNode.firstChild.innerHTML = titre(q === null ? k.b ? 'Une brillante !' : 'Nouvelle carte !' : 'Encore elle !', q === null ? `${k.nom} rejoint ton album.` : q ? `Doublon : +10 points d’énergie pour ${q}.` : 'Tu l’as déjà.');
+  t.parentNode.firstChild.innerHTML = titre(k.ultra ? 'ULTRA RARE !' : q === null ? k.b ? 'Une brillante !' : 'Nouvelle carte !' : 'Encore elle !', q === null ? `${k.nom} rejoint ton album.` : q ? `Doublon : +10 points d’énergie pour ${q}.` : 'Tu l’as déjà.');
   t.parentNode.lastChild.innerHTML = `<button class="btn" onclick="montre()">${B.n < 5 ? 'Carte suivante' : 'Voir mes 6 cartes'}</button>`;
-  bip(k.b ? [659, 784, 988, 1319, 1568, 1976] : k.rare ? [523, 659, 784, 1047] : [659, 880]);
-  if (k.rare) lance(590, 420, 60); if (k.b) lance(590, 420, 14, 'etoile');
+  bip(k.ultra ? [523, 659, 784, 1047, 784, 1047, 1319, 1568, 2093] : k.b ? [659, 784, 988, 1319, 1568, 1976] : k.rare ? [523, 659, 784, 1047] : [659, 880]);
+  if (k.rare) lance(590, 420, 60); if (k.b || k.ultra) lance(590, 420, k.ultra ? 34 : 14, 'etoile'); if (k.ultra) lance(590, 420, 120);
   B.vue = 2;
 }
 function bilan() {
@@ -488,15 +492,15 @@ function album(id) {
   const k = CARTE[VU], pg = k.page, liste = CARTES.filter(c => c.page === pg), eue = eu.has(VU);
   const nb = p => { const l = CARTES.filter(c => c.page === p); return [l.filter(c => eu.has(c.id)).length, l.length]; };
   const [n, tot] = nb(pg), ile = pg in TYPES;
-  const cel = liste.map(c => `<button class="mini ${eu.has(c.id) ? c.b ? 'holo' : '' : 'dos'} ${ile && !c.crea ? 'ile' : ''}" aria-pressed="${c.id === VU}" aria-label="${eu.has(c.id) ? c.nom + (c.b ? ' brillante' : '') : 'Carte mystère'}" ${eu.has(c.id) ? `style="background-image:url(bd/c_${c.fond}.svg)"` : ''} onclick="album('${c.id}')">${eu.has(c.id) ? `${dessin(c, '')}<b>${c.nom}</b>` : ''}</button>`).join('');
+  const cel = liste.map(c => `<button class="mini ${eu.has(c.id) ? c.b || c.ultra ? 'holo' : '' : 'dos'} ${ile && !c.crea ? 'ile' : ''} ${c.ultra ? 'u' : ''}" aria-pressed="${c.id === VU}" aria-label="${eu.has(c.id) ? c.nom + (c.b ? ' brillante' : '') : 'Carte mystère'}" ${eu.has(c.id) ? `style="background-image:url(bd/c_${c.fond}.svg)"` : ''} onclick="album('${c.id}')">${eu.has(c.id) ? `${dessin(c, '')}<b>${c.nom}</b>` : ''}</button>`).join('');
   montrer(`<div class="row" style="height:100%;background:var(--fond);align-items:stretch"><div class="col" style="flex:1;padding:24px 28px 20px 32px;gap:14px">
   <div class="row" style="gap:18px;color:#fff">${retour()}<h1 style="font-size:40px">Mon album</h1><span class="f" style="margin-left:auto;font-size:28px">${eu.size} / ${CARTES.length}</span></div>
   <div class="onglets">${Object.entries(ONGLETS).map(([p, [t, i]]) => { const [a, b] = nb(p); return `<button aria-pressed="${p === pg}" aria-label="${t} : ${a} sur ${b}" onclick="album('${(CARTES.find(c => c.page === p && eu.has(c.id)) || CARTES.find(c => c.page === p)).id}')">${img(i, 40)}<span>${a}/${b}</span></button>`; }).join('')}</div>
   <div class="alb a-${ile ? 'ile' : pg}">${cel}${ile ? `<div class="page f">${n === tot ? 'Page complète !' : `<span>${n}/${tot}</span>`}</div>` : ''}</div>
-  <p style="color:#fff">${ile ? `${ONGLETS[pg][0]}. Plus tu fais ${ACTIVITES.find(a => a.type === pg).de}, plus tes boosters contiennent de cartes ${TYPES[pg]}.` : pg === 'objets' ? 'La garde-robe : dans les boosters et dans les cadeaux du jour.' : 'Les héros sont rares. On les trouve seulement dans les boosters.'}</p></div>
+  <p style="color:#fff">${ile ? `${ONGLETS[pg][0]}. Plus tu fais ${ACTIVITES.find(a => a.type === pg).de}, plus tes boosters contiennent de cartes ${TYPES[pg]}.` : pg === 'ultra' ? n === tot ? 'Toutes les ultra rares ! Même Pincette applaudit.' : `Cachées dans les boosters. Tu en trouveras une dans ${avantUltra() > 1 ? `les ${avantUltra()} prochains, au plus tard` : 'le prochain, c’est sûr'} !` : pg === 'objets' ? 'La garde-robe : dans les boosters et dans les cadeaux du jour.' : 'Les héros sont rares. On les trouve seulement dans les boosters.'}</p></div>
   <div class="carte col" style="width:376px;flex:none;margin:24px 24px 24px 0;padding:20px 18px 22px;border-width:5px;border-radius:38px;justify-content:space-between;align-items:center">${eue ? `<button aria-label="Voir la carte en grand" onclick="zoom('${VU}')">${carteDe(VU, 322)}</button>` : carteDe(VU, 322, indice(k))}${fiche(k, C, eue)}</div></div>`);
 }
-const indice = k => k.crea && !k.b && k.st > 1 ? 'Fais évoluer sa créature en bougeant, ou trouve-la dans un booster.' : k.crea && !k.b && !creature(k.crea).booster ? `Elle adore : ${actDe(k.type)}. Ou cherche dans les boosters !` : k.page === 'objets' ? 'Dans un booster ou un cadeau du jour.' : 'Cachée dans un booster. Bouge pour en gagner !';
+const indice = k => k.ultra ? 'Ultra rare ! Bouge pour gagner des boosters, elle finira par sortir.' : k.crea && !k.b && k.st > 1 ? 'Fais évoluer sa créature en bougeant, ou trouve-la dans un booster.' : k.crea && !k.b && !creature(k.crea).booster ? `Elle adore : ${actDe(k.type)}. Ou cherche dans les boosters !` : k.page === 'objets' ? 'Dans un booster ou un cadeau du jour.' : 'Cachée dans un booster. Bouge pour en gagner !';
 // Sous la carte : énergie de la créature et choix du compagnon
 function fiche(k, C, eue) {
   if (!k.crea) return eue && k.page === 'objets' && S.ami in C.xp ? '<button class="btn sec large" onclick="cabine()">Aller à la garde-robe</button>' : `<p style="font-size:18px;text-align:center">${eue ? 'Touche la carte pour la voir en grand.' : 'Pincette sait ce que c’est. Il ne dira rien.'}</p>`;
@@ -679,5 +683,5 @@ async function ghLire() {
 
 /* ---------- Démarrage ---------- */
 S.nom ? carte() : accueil();
-const PRE = CREATURES.flatMap(c => [1, 2, 3].map(k => c.id + k)).concat('rouille', 'pincette', 'c_dos', ['plage', 'mer', 'brume', 'fleuret', 'fort', 'tourbillon', 'grotte'].map(n => 'bg_' + n), 'gard' + S.av, 'garde' + S.av, Object.keys(TYPES).map(t => 'c_' + t), 'nuage', 'bateau', 'balise', 'bg_large', 'bg_cabine', 'cadeau', Object.keys(OBJETS)).map(n => Object.assign(new Image(), { src: `bd/${n}.svg` }));
+const PRE = CREATURES.flatMap(c => [1, 2, 3].map(k => c.id + k)).concat('rouille', 'pincette', 'c_dos', 'couronne', ['plage', 'mer', 'brume', 'fleuret', 'fort', 'tourbillon', 'grotte'].map(n => 'bg_' + n), 'gard' + S.av, 'garde' + S.av, Object.keys(TYPES).map(t => 'c_' + t), 'nuage', 'bateau', 'balise', 'bg_large', 'bg_cabine', 'cadeau', Object.keys(OBJETS)).map(n => Object.assign(new Image(), { src: `bd/${n}.svg` }));
 navigator.serviceWorker?.register('sw.js').catch(() => {});

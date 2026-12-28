@@ -1,4 +1,4 @@
-const CACHE = 'iles-9';
+const CACHE = 'iles-11';
 const FILES = [
   "./",
   "index.html",
@@ -69,6 +69,7 @@ const FILES = [
   "bd/chouettoile2b.svg",
   "bd/chouettoile3.svg",
   "bd/chouettoile3b.svg",
+  "bd/couronne.svg",
   "bd/d_ballons.svg",
   "bd/d_cape.svg",
   "bd/d_dragon.svg",
@@ -166,6 +167,18 @@ const FILES = [
   "bd/t_lune.svg",
   "bd/t_plante.svg",
   "bd/t_roche.svg",
+  "bd/u_acier.svg",
+  "bd/u_air.svg",
+  "bd/u_eau.svg",
+  "bd/u_feu.svg",
+  "bd/u_foudre.svg",
+  "bd/u_gardiennes.svg",
+  "bd/u_iles.svg",
+  "bd/u_lune.svg",
+  "bd/u_pincette.svg",
+  "bd/u_plante.svg",
+  "bd/u_roche.svg",
+  "bd/u_rouille.svg",
   "bd/v_clown.svg",
   "bd/v_coeurs.svg",
   "bd/v_heros.svg",

@@ -233,14 +233,27 @@ const TXT_OBJETS = {
   d_ballons: ['Décollage en douceur', 'Éviter les cactus. Désolé, Cactounet.'], d_fusee: ['Trois, deux, un…', 'Le frein est en option.']
 };
 
+// Cartes ultra rares : [nom, coup, texte]
+const ULTRAS = {
+  u_acier: ['Fer et Fleuret', 'Estoc à la marmite', 'L’un pique, l’autre assomme. Ils s’excusent ensemble.'], u_air: ['Le Grand Ballet', 'Tempête de plumes', 'L’une danse, l’autre éternue. Le public est debout.'],
+  u_eau: ['Fureur des Mers', 'Câlin tsunami', 'Huit bras et une vague. Personne ne repart sec.'], u_plante: ['Épines et Sagesse', 'Crochet du vieux chêne', 'Un sage et un boxeur. Devine qui a le dernier mot.'],
+  u_feu: ['Double Brasier', 'Barbecue cosmique', 'Ils ont grillé le dîner. Et la cuisine.'], u_foudre: ['Haute Tension', 'Court-circuit sauteur', 'Une idée de génie, un saut de grenouille. Boum.'],
+  u_roche: ['La Course du Siècle', 'Photo-finish', 'Tortue contre escargot. Elle dure depuis un siècle.'], u_lune: ['Nuit Blanche', 'Berceuse ultime', 'L’une compte les étoiles. L’autre dort déjà.'],
+  u_pincette: ['Pincette en or', 'Grognement royal', 'Fait semblant de s’en moquer. A commandé douze cadres.'], u_rouille: ['Sire Tout-Neuf', 'Éclat aveuglant', 'Il brille tellement qu’il ne se reconnaît plus.'],
+  u_gardiennes: ['Les Gardiennes', 'Serment des quatre', 'Quatre héroïnes, un bateau, zéro frein.'], u_iles: ['Les 8 îles réunies', 'Grand rassemblement', 'Elles se reparlent enfin. Huit siècles de potins à rattraper.']
+};
+// Chance d'en trouver une dans un booster, et nombre de boosters au bout duquel elle est garantie
+const CHANCE_ULTRA = .15, BOOSTERS_ULTRA = 8;
+
 // Pages de l'album : [titre, icône]
-const ONGLETS = { ...Object.fromEntries(Object.keys(TYPES).map(t => [t, [ILES.find(i => i.type === t).nom, 't_' + t]])), heros: ['Les héros', 'av1'], objets: ['La garde-robe', 'h_pirate'] };
+const ONGLETS = { ...Object.fromEntries(Object.keys(TYPES).map(t => [t, [ILES.find(i => i.type === t).nom, 't_' + t]])), ultra: ['Les ultra rares', 'couronne'], heros: ['Les héros', 'av1'], objets: ['La garde-robe', 'h_pirate'] };
 const CARTES = [
   ...Object.keys(TYPES).flatMap(type => [
     ...CREATURES.filter(c => c.type === type).flatMap(c => ['', 'b'].flatMap(b => [1, 2, 3].map(st => ({ id: c.id + st + b, page: type, type, fond: type, crea: c.id, st, b: !!b, rare: !!b || st === 3, nom: c.noms[st - 1], coup: c.coup, txt: c.txt })))),
     { id: 'ile_' + type, page: type, type, fond: 'eau', rare: false, nom: ONGLETS[type][0], coup: TXT_ILES[type][0], txt: TXT_ILES[type][1] }
   ]),
   ...Object.entries(PERSOS).map(([id, [nom, fond, coup, txt]]) => ({ id, page: 'heros', fond, rare: true, nom, coup, txt })),
-  ...Object.entries(TXT_OBJETS).map(([id, [coup, txt]]) => ({ id, page: 'objets', fond: { h: 'air', v: 'foudre', d: 'lune' }[id[0]], rare: false, nom: OBJETS[id], coup, txt }))
+  ...Object.entries(TXT_OBJETS).map(([id, [coup, txt]]) => ({ id, page: 'objets', fond: { h: 'air', v: 'foudre', d: 'lune' }[id[0]], rare: false, nom: OBJETS[id], coup, txt })),
+  ...Object.entries(ULTRAS).map(([id, [nom, coup, txt]]) => ({ id, page: 'ultra', fond: 'lune', rare: true, ultra: true, nom, coup, txt }))
 ];
 const CARTE = Object.fromEntries(CARTES.map(c => [c.id, c]));

@@ -19,6 +19,9 @@ PLANCHES = {
     'tenues2': 'd_cape d_nuit d_fee d_dragon d_ballons d_fusee',
     'tenues3': 'h_fete v_soleil v_coeurs v_heros',
     'tenues4': 'v_monocle v_moustache v_clown v_plongee',
+    'ultra1': 'u_acier u_air u_eau u_plante',
+    'ultra2': 'u_feu u_foudre u_roche u_lune',
+    'ultra3': 'u_pincette u_rouille u_gardiennes u_iles',
 }
 
 
@@ -50,12 +53,12 @@ for f in glob.glob(sys.argv[1] + '/*') if len(sys.argv) > 1 else []:
         w, h = im.width / cols, im.height / 2
         for i, k in enumerate(ids):
             x, y = i % cols * w, i // cols * h
-            garder(rogner(im.crop((round(x), round(y), round(x + w), round(y + h)))), k, (640, 640))
+            garder(rogner(im.crop((round(x), round(y), round(x + w), round(y + h)))), k, (640, 860) if k[:2] == 'u_' else (640, 640))
         continue
     if not (nom == 'booster' or os.path.exists(f'bd/{nom}.svg')):
         print('nom inconnu :', nom)
         continue
-    taille = (560, 780) if nom == 'booster' else (640, 640)
+    taille = (560, 780) if nom == 'booster' else (640, 860) if nom[:2] == 'u_' else (640, 640)
     garder(Image.open(f).convert('RGB'), nom, taille)
 
 noms = sorted(os.path.basename(f)[:-5] for f in glob.glob('cartes/*.webp'))
