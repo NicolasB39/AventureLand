@@ -101,6 +101,22 @@ const VIE = {
 
 // Défis : points gagnés, et combien par jour en donnent
 const DEFI = 5, DEFIS_JOUR = 3;
+// Blasons : heures à passer dans une activité ; les deux derniers sont secrets
+const NIVEAUX = [
+  { nom: 'bois', h: 1, c: ['#C08A52', '#8A5A32', '#E0B27C'] },
+  { nom: 'bronze', h: 5, c: ['#D08A4E', '#8E4F22', '#F3C08E'] },
+  { nom: 'argent', h: 10, c: ['#C9D3DC', '#7E8C99', '#F7FBFF'] },
+  { nom: 'or', h: 20, c: ['#F2BF3F', '#B57A12', '#FFF0AE'] },
+  { nom: 'rubis', h: 40, c: ['#D8486A', '#8E1F3F', '#FFB3C4'] },
+  { nom: 'diamant', h: 80, c: ['#8FDDF0', '#4A8FC4', '#F2FCFF'] }
+];
+const ESCALES = [[1, 'La toute première heure !'], [5, 'Une matinée entière d’aventures !'], [10, 'Aussi long qu’une journée de crabe au soleil !'], [24, 'Une journée entière d’aventures, nuit comprise !'], [48, 'Deux jours et deux nuits. Sans dormir !'], [72, 'Trois jours pleins. Le tour de l’archipel !'], [100, 'Cent heures. Pincette n’a pas assez de pattes pour compter !'], [168, 'Une semaine entière, jours et nuits !'], [250, 'Bien plus loin que la carte !'], [400, 'Le tour du monde, ou presque !']];
+const ANCRES = ['Semaine à l’ancre. Même le bateau a fait la sieste.', 'Semaine à l’ancre. Les mouettes ont gardé le bateau.', 'Semaine à l’ancre. La mer était toute plate.'];
+const TESTS = [
+  { type: 'acier', nom: 'Fentes', titre: 'Mes fentes en 30 secondes', unite: 'fentes', s: 30, mouv: 'fente', consigne: 'Fentes ! Compte-les bien', but: 'Combien de belles fentes en 30 secondes ?', aide: 'Fente, retour en garde, et on recommence. Compte dans ta tête. À la fin, tu mets ton nombre.', place: 'pose l’iPad bien en vue et fais de la place devant toi.' },
+  { type: 'lune', nom: 'Équilibre', titre: 'Mon équilibre sur un pied', unite: 'secondes', chrono: 1, s: 180, mouv: 'tangue', consigne: 'Sur un pied !', but: 'Combien de temps tiens-tu sur un pied ?', aide: 'Lève un pied quand ça commence. Dès qu’il touche le sol, appuie sur le gros bouton. Prends toujours le même pied !', place: 'garde l’iPad à portée de main, et pas de meuble pointu à côté.' },
+  { type: 'foudre', nom: 'Petits bonds', titre: 'Mes petits bonds en 30 secondes', unite: 'bonds', s: 30, mouv: 'bond', consigne: 'Bondis ! Compte bien', but: 'Combien de petits bonds en 30 secondes ?', aide: 'Des petits bonds, pieds joints, légers comme une grenouille. Compte dans ta tête. À la fin, tu mets ton nombre.', place: 'pose l’iPad bien en vue, et pense aux voisins du dessous !' }
+];
 const ORDRES = [['Avance !', 'marche'], ['Recule !', 'marche'], ['Fente !', 'fente'], ['Parade !', 'penche'], ['Baisse-toi !', 'esquive'], ['Saute !', 'bond'], ['Ne bouge plus !', 'statue']];
 // Étapes : c = compter (nombre, secondes chacune), d = durée, v = vagues, s = statues, o = ordres au hasard ; puis le mouvement du compagnon
 const DEFIS = [

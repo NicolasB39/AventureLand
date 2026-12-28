@@ -264,3 +264,15 @@ button:disabled { cursor: default; }
 .dite { outline: 5px solid #F0A030; }
 #habits { display: grid; grid-template: repeat(5, 1fr) / repeat(4, 1fr); gap: 10px; flex: 1; min-height: 0; } #habits.eq { grid-template-rows: repeat(4, 1fr); } .eq .tuile { display: grid; place-items: center; overflow: hidden; } .eq .tuile img { width: 122px; height: 122px; max-width: none; margin: -20px; }
 .trou { display: grid; place-items: center; border: 3px dashed #D9BE94; border-radius: 26px; color: #A5854F; font: 400 28px 'Chelsea Market'; }
+
+/* Mes progrès */
+.mp { display: block; width: fit-content; margin-top: 5px; padding: 3px 12px 4px; border: 2.500px solid var(--k); border-radius: 99px; background: var(--j); color: var(--k); font-size: 16px; text-shadow: none; }
+#ongl button { height: 52px; font-size: 18px; } .rg { color: #A8432F; } .btn.pg { height: 44px; padding: 0; font-size: 17px; } .pg { width: 130px; }
+.cal { display: grid; grid-template-columns: 154px repeat(7, 1fr); font: 700 16px/1.1 Mali; } .cal > * { height: 72px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border-bottom: 2px dashed #D9BE94; white-space: nowrap; }
+.cal .h { height: 32px; font-size: 17px; color: #6B5160; border-bottom: 3px solid #8A5A32; } .cal .s { align-items: flex-start; font-size: 17px; } .cal .s b { color: #A8432F; font-size: 19px; }
+.cal .ancre { grid-column: span 7; flex-direction: row; gap: 18px; font-size: 18px; font-weight: 600; color: #44626F; background: linear-gradient(90deg, #BFE0E000, #BFE0E099 20% 80%, #BFE0E000); }
+.tamp { display: flex; align-items: center; } .tamp img { filter: drop-shadow(0 2px 2px #5B3F4A55); } .tamp img + img { margin-left: -12px; }
+.bl { padding: 16px 8px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center; font-size: 17px; } .bl .jauge { align-self: stretch; height: 16px; margin: 0 4px; border-width: 2.500px; }
+.rec { flex: 1; height: 150px; padding: 14px 16px; display: flex; align-items: center; gap: 14px; }
+.mats { flex: 1; position: relative; display: flex; padding-right: 34px; } .mats::before { content: ''; position: absolute; left: 0; right: 0; bottom: 34px; height: 9px; border: 2.500px solid var(--k); border-radius: 9px; background: #9CC46A; }
+.mat { flex: 1; position: relative; } .mat span { position: absolute; left: 50%; bottom: 41px; width: 9px; margin-left: -4px; border: 2.500px solid var(--k); border-radius: 6px 6px 0 0; background: linear-gradient(90deg, #C99A5B, #8A5A32); } .mat svg { position: absolute; left: calc(50% + 2px); } .mat b { position: absolute; left: -20px; right: -20px; bottom: 4px; text-align: center; font-size: 16px; white-space: nowrap; }

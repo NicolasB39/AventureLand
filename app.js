@@ -10,7 +10,7 @@ const s_ = n => n > 1 ? 's' : '';
 
 /* ---------- Sauvegarde ---------- */
 const CLE = 'gardiens8iles';
-const VIDE = { nom: '', av: 1, code: '', log: [], lus: [], duels: [], remis: [], ami: '', boosters: [], brille: [], objets: [], tenue: {}, defis: [], troc: [], vues: null, oups: null, muet: false, max: 300, v: 4, pas: 2 * SEMAINE, avance: 0, cadeau: 'Un paquet de cartes Pokémon', maj: 0 };
+const VIDE = { nom: '', av: 1, code: '', log: [], lus: [], duels: [], remis: [], ami: '', boosters: [], brille: [], objets: [], tenue: {}, defis: [], tests: [], troc: [], vues: null, oups: null, muet: false, max: 300, v: 4, pas: 2 * SEMAINE, avance: 0, cadeau: 'Un paquet de cartes Pokémon', maj: 0 };
 const neuf = () => structuredClone(VIDE);
 let S = neuf(), GH = { depot: '', cle: '', etat: '' };
 try {
@@ -297,7 +297,7 @@ function carte(bulle) {
   const outil = (dessin, nom, clic, label, plus = '') => `<button class="outil" onclick="${clic}" aria-label="${label}">${dessin}<span class="f">${nom}</span>${plus}</button>`;
   montrer(`<div id="monde" class="abs"><img class="abs" src="${src(CIEL[moment()])}" alt="Carte des 8 îles" style="left:-267px;top:-64px;width:1713px"><canvas id="vie" class="abs" aria-hidden="true"></canvas>${iles}${habitants(C.xp)}<div class="abs flotte" style="pointer-events:none;left:${quai[0] - 52}px;top:${quai[1] - 60}px"><div class="roulis">${img('bateau', 110)}</div></div>
   ${cadeauPret(C) ? `<button class="abs roulis" style="left:1072px;top:304px" onclick="surprises([{cad:1}])" aria-label="Ouvrir le cadeau">${img('cadeau', 90)}</button>` : ''}</div>
-  <div class="abs row" style="left:22px;top:18px;gap:12px"><span class="anneau" style="--p:${g1 ? 100 * (C.ouverts - g0 + C.voyage % S.pas / S.pas) / (g1 - g0) : 100}%">${img('av' + S.av, 74)}</span><span class="ombre"><span class="f" style="font-size:28px;display:block">${esc(S.nom)}</span><b>${grade(C.ouverts)}</b></span></div>
+  <button class="abs row" style="left:22px;top:18px;gap:12px;text-align:left" onclick="carnet()" aria-label="Mes progrès"><span class="anneau" style="--p:${g1 ? 100 * (C.ouverts - g0 + C.voyage % S.pas / S.pas) / (g1 - g0) : 100}%">${img('av' + S.av, 74)}</span><span class="ombre"><span class="f" style="font-size:28px;display:block">${esc(S.nom)}</span><b>${grade(C.ouverts)}</b><span class="mp f">Mes progrès</span></span></button>
   <button class="abs carte row ${pret ? 'or appel' : ''}" id="but" onclick="${pret ? aller : `murmure('Bouge un peu, et la suite s’ouvrira. Moi, je garde le trésor.')`}"><span class="col"><b style="font-size:18px">${txt}</b><span class="jauge"><i style="width:${pret || fini ? 100 : 100 - 100 * reste / S.pas}%"></i></span><span class="petit">${esc(S.cadeau)} : <b>${tresor}</b></span></span>${img('coffre', 76)}</button>
   <button class="abs ${nb ? 'secoue' : ''}" style="right:96px;top:18px" onclick="${nb ? 'surprises([{boo:1}])' : `murmure('Encore ${rb} point${s_(rb)} et je te donne un booster. Je n’ai pas regardé dedans. Presque pas.')`}" aria-label="Booster${nb ? `, ${nb} à ouvrir` : ''}">${paquet(58)}${nb ? `<span class="pastille f">${nb}</span>` : `<span class="jauge" style="display:block;width:66px;height:14px;border-width:2px;margin:5px 0 0 -4px"><i style="width:${100 * partBooster(C.total)}%"></i></span>`}</button>
   <button class="abs rond" style="right:22px;top:18px" onclick="$('#menu').hidden=!$('#menu').hidden" aria-label="Menu"><svg width="24" height="24" viewBox="0 0 26 26" fill="none" stroke="#3B2436" stroke-width="3.4" stroke-linecap="round"><path d="M4 6h18M4 13h18M4 20h18"/></svg></button>
@@ -411,7 +411,7 @@ function valider() {
   const av = calcul(), neuves = enCours(), bravo = exploits(S.log, neuves);
   S.oups = { l: neuves.map(e => e.id), j: jour(), m: marque(), ami: S.ami };
   S.log.push(...neuves);
-  const ap = calcul(), pts = ap.total - av.total, ev = suites(av, ap);
+  const ap = calcul(), pts = ap.total - av.total, ev = [...blasonsGagnes(S.log.slice(0, -neuves.length), S.log), ...suites(av, ap)];
   sauver();
   const f = { av, ap, pts, ev, bravo, neuves };
   if (!pts) return surprises(ev, 0);
@@ -512,12 +512,12 @@ function surprise() {
   if (e.cad) return cadeau();
   if (e.tresor) lance(590, 420, 60);
   const c = e.id && creature(e.id), pas = EV.length ? 'Et ce n’est pas tout !' : 'Continuer';
-  bip(e.id ? [523, 659, 784, 1047] : [392, 523, 659]);
+  bip(e.id || e.bla >= 0 ? [523, 659, 784, 1047] : [392, 523, 659]);
   const [t, s, ph] = c ? e.neuf ? [`${c.noms[0]} te rejoint !`, 'Une carte de plus dans ton album.'] : [`${c.noms[e.st - 2]} évolue !`, `Voici ${c.noms[e.st - 1]}.`]
-    : e.tresor ? ['Un vrai trésor !', `Tu gagnes : ${esc(S.cadeau)}. Montre cet écran à un parent !`, 'coffre'] : e.grade ? [`Te voilà ${e.grade} !`, 'Pincette fait semblant de ne pas être impressionné.', 'pincette'] : [`Chapitre ${e.chap} ouvert !`, `« ${CHAPITRES[e.chap - 1].titre} »`, 'gard' + S.av];
+    : e.bla >= 0 ? [`Blason ${deN(e.n)} !`, `${ACTIVITES[e.bla].nom} : déjà ${duree(NIVEAUX[e.n].h * 60)} ! ${e.n > 3 ? 'Le voilà, le blason secret !' : 'Il est à toi, et pour toujours.'}`] : e.tresor ? ['Un vrai trésor !', `Tu gagnes : ${esc(S.cadeau)}. Montre cet écran à un parent !`, 'coffre'] : e.grade ? [`Te voilà ${e.grade} !`, 'Pincette fait semblant de ne pas être impressionné.', 'pincette'] : [`Chapitre ${e.chap} ouvert !`, `« ${CHAPITRES[e.chap - 1].titre} »`, 'gard' + S.av];
   montrer(`<div class="rayons col" style="--a:#54406F;--b:#6B5688;height:100%;align-items:center;justify-content:space-between;padding:52px 60px 48px;color:#FFF6DE;text-align:center;--o:50% 52%">
   <div class="col" style="gap:10px"><h1 style="font-size:52px">${t}</h1><p style="font-size:22px">${s}</p></div>
-  <div class="pop">${c ? carteDe(c.id + e.st, 330) : img(ph, 380)}</div>
+  <div class="pop">${c ? carteDe(c.id + e.st, 330) : e.bla >= 0 ? blason(ACTIVITES[e.bla].type, e.n, 330) : img(ph, 380)}</div>
   <div class="row" style="gap:18px;color:var(--k)">${e.chap && suite(calcul()) >= 0 ? `<button class="btn sec" onclick="surprise()">Plus tard</button><button class="btn" onclick="chapitre(suite(calcul()))">Lire l’histoire</button>` : `<button class="btn" onclick="surprise()">${pas}</button>`}</div></div>`);
   lance(590, 420, 60);
 }
@@ -818,7 +818,7 @@ function charger(t) {
   const boosters = l(o.boosters).map(b => ({ t: +b.t || 1, c: l(b.c).filter(connue), x: Object.fromEntries(Object.entries(b.x || {}).filter(([id, x]) => creature(id) && x > 0).map(([id, x]) => [id, +x])), ...(b.d >= 0 && { d: +b.d }) }));
   const defis = l(o.defis).filter(d => /^\d{4}-\d\d-\d\d$/.test(d?.j)).map(d => ({ j: d.j, id: creature(d.id) ? d.id : '' })), troc = l(o.troc).filter(e => connue(e?.c)).map(e => ({ t: +e.t || 1, c: e.c }));
   const eu = new Set([...objets, ...recues({ boosters, troc }).map(e => e.c)]), tenue = Object.fromEntries(['h', 'v', 'd'].map(k => [k, o.tenue?.[k]]).filter(([k, x]) => eu.has(x) && x[0] === k));
-  S = { ...neuf(), boosters, objets, tenue, defis, troc, vues: Array.isArray(o.vues) ? o.vues.filter(k => typeof k === 'string') : null, muet: S.muet, brille: l(o.brille).filter(creature), nom: o.nom.slice(0, 12), av: [1, 2, 3, 4].includes(o.av) ? o.av : 1, code: S.code, log, lus: o.lus.map(Number), duels: o.duels.map(Number), remis: o.remis.map(Number), ami: creature(o.ami) ? o.ami : '', max: +o.max || 300, pas: +o.pas || 150, avance: +o.avance || 0, v: +o.v || 1, cadeau: String(o.cadeau || VIDE.cadeau) };
+  S = { ...neuf(), boosters, objets, tenue, defis, tests: l(o.tests).filter(e => /^\d{4}-\d\d-\d\d$/.test(e?.j) && TESTS[e.t] && e.n >= 0).map(e => ({ j: e.j, t: +e.t, n: +e.n })), troc, vues: Array.isArray(o.vues) ? o.vues.filter(k => typeof k === 'string') : null, muet: S.muet, brille: l(o.brille).filter(creature), nom: o.nom.slice(0, 12), av: [1, 2, 3, 4].includes(o.av) ? o.av : 1, code: S.code, log, lus: o.lus.map(Number), duels: o.duels.map(Number), remis: o.remis.map(Number), ami: creature(o.ami) ? o.ami : '', max: +o.max || 300, pas: +o.pas || 150, avance: +o.avance || 0, v: +o.v || 1, cadeau: String(o.cadeau || VIDE.cadeau) };
   reprendre();
   sauver();
 }
