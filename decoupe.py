@@ -15,7 +15,7 @@ def bords(blanc, n):
     for i, p in enumerate(pos):
         q = [x for x in range(max(p - t // 14, 0), min(p + t // 14, t)) if b[x]]
         out.append((min(q), max(q) + 1) if q else (p, p))
-    return [(out[i][1] + 3 * (out[i][1] > 0), out[i + 1][0] - 3 * (out[i + 1][0] < t)) for i in range(n)]
+    return [(out[i][1] + 7 * (out[i][1] > 0), out[i + 1][0] - 3 * (out[i + 1][0] < t)) for i in range(n)]
 
 ys = bords((a > 236).mean(1), r)
 for i, nom in enumerate(noms):
