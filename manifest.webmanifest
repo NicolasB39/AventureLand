@@ -1,0 +1,15 @@
+{
+  "name": "Les Gardiens des 8 îles",
+  "short_name": "8 îles",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#0E7F9E",
+  "theme_color": "#0E7F9E",
+  "icons": [
+    { "src": "img/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "img/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

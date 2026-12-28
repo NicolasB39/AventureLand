@@ -1,0 +1,425 @@
+const $ = s => document.querySelector(s);
+const app = $('#app');
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const img = (n, w, alt = '') => `<img src="img/${n}.svg" width="${w}" height="${w}" alt="${alt}">`;
+const hasard = t => t[Math.floor(Math.random() * t.length)];
+const jour = (dec = 0) => { const d = new Date(); d.setDate(d.getDate() + dec); return iso(d); };
+const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const s_ = n => n > 1 ? 's' : '';
+
+/* ---------- Sauvegarde ---------- */
+const CLE = 'gardiens8iles';
+const VIDE = { nom: '', av: 1, code: '', log: [], lus: [], duels: [], remis: [], ami: '', max: 90, pas: 150, cadeau: 'Un paquet de cartes Pokémon', maj: 0 };
+const neuf = () => structuredClone(VIDE);
+let S = neuf(), GH = { depot: '', cle: '', etat: '' };
+try {
+  S = { ...neuf(), ...JSON.parse(localStorage[CLE] || '{}') };
+  GH = { ...GH, ...JSON.parse(localStorage[CLE + '-gh'] || '{}') };
+} catch {}
+function sauver() {
+  S.maj = Date.now();
+  try { localStorage[CLE] = JSON.stringify(S); } catch {}
+  if (GH.cle) clearTimeout(sauver.t), sauver.t = setTimeout(ghEnvoyer, 3000);
+}
+
+/* ---------- Calculs : tout se déduit du journal ---------- */
+function calcul(log = S.log) {
+  const parJour = {}, parType = {}, xp = {};
+  let total = 0;
+  for (const e of log) {
+    const type = ACTIVITES[e.a].type;
+    const pts = Math.max(0, Math.min(e.m, (e.x || S.max) - (parJour[e.j] || 0)));
+    parJour[e.j] = (parJour[e.j] || 0) + pts;
+    parType[type] = (parType[type] || 0) + pts;
+    total += pts;
+    for (const c of CREATURES) {
+      if (c.id in xp) xp[c.id] += c.type === type ? pts : c.id === e.ami ? Math.floor(pts / 2) : 0;
+      else if (c.type === type && parType[type] >= c.besoin) xp[c.id] = 0;
+    }
+  }
+  return { parJour, total, xp, ouverts: 1 + Math.floor(total / S.pas) };
+}
+const stade = x => EVOLUTIONS.filter(e => x >= e).length;
+const creature = id => CREATURES.find(c => c.id === id);
+const grade = t => GRADES.filter(g => t >= g[0]).pop()[1];
+const ileFinie = i => S.lus.length >= (i + 1) * 3 && (!ILES[i].gardien || S.duels.includes(i));
+const duelPret = () => { const i = S.lus.length / 3 - 1; return Number.isInteger(i) && i >= 0 && ILES[i].gardien && !S.duels.includes(i) ? i : -1; };
+const suite = C => duelPret() < 0 && S.lus.length < Math.min(C.ouverts, CHAPITRES.length) ? S.lus.length : -1;
+
+/* ---------- Affichage ---------- */
+function taille() {
+  const w = innerWidth, h = innerHeight, k = Math.min(w / 1180, h / 820);
+  app.style.transform = `translate(${(w - 1180 * k) / 2}px, ${(h - 820 * k) / 2}px) scale(${k})`;
+}
+addEventListener('resize', taille);
+taille();
+const montrer = h => { cancelAnimationFrame(duel.raf); app.innerHTML = h; };
+const retour = (f = 'carte()') => `<button class="rond" onclick="${f}" aria-label="Retour"><svg width="20" height="20" viewBox="0 0 18 18"><path d="M11 3L5 9l6 6" fill="none" stroke="#1B2145" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
+const CADENAS = `<svg width="16" height="18" viewBox="0 0 15 17" aria-label="verrouillé"><path d="M4 8V5a3.5 3.5 0 0 1 7 0v3" fill="none" stroke="#1B2145" stroke-width="2.2"/><rect x="1" y="7.5" width="13" height="9" rx="2.5" fill="#1B2145"/></svg>`;
+const COFFRE = `<svg width="58" height="54" viewBox="0 0 58 54"><g stroke="#1B2145" stroke-width="4" stroke-linejoin="round"><path d="M5 24C5 10 14 4 29 4s24 6 24 20v3H5Z" fill="#E88A3A"/><path d="M5 27h48v18a5 5 0 0 1-5 5H10a5 5 0 0 1-5-5Z" fill="#C4692A"/><path d="M16 6v43M42 6v43" fill="none"/><rect x="22" y="20" width="14" height="15" rx="3" fill="#FFC93C"/></g></svg>`;
+
+let son;
+function bip(notes) {
+  try {
+    son ||= new (window.AudioContext || window.webkitAudioContext)();
+    son.resume();
+    notes.forEach((f, i) => {
+      const o = son.createOscillator(), g = son.createGain(), t = son.currentTime + i * .11;
+      o.type = 'triangle'; o.frequency.value = f;
+      g.gain.setValueAtTime(.18, t); g.gain.exponentialRampToValueAtTime(.001, t + .25);
+      o.connect(g).connect(son.destination); o.start(t); o.stop(t + .26);
+    });
+  } catch {}
+}
+
+/* ---------- Premier lancement ---------- */
+function accueil() {
+  montrer(`<img class="abs" src="img/bg_fleuret.svg" alt="" style="width:1180px;height:820px;object-fit:cover">
+  <div class="abs bob" style="left:60px;top:506px">${img('piquoti1', 280)}</div><div class="abs" style="left:300px;top:560px">${img('pincette', 230)}</div>
+  <h1 class="abs" style="left:56px;top:60px;width:470px;font-size:76px;line-height:.95">Les Gardiens des 8 îles</h1>
+  <div class="abs bulle" style="left:196px;top:384px;width:320px;font-size:20px">Encore une nouvelle ? Bon. Moi, c’est Pincette. Et toi, tu as un nom ?</div>
+  <form class="abs carte col" style="right:40px;top:40px;width:560px;height:740px;padding:36px 44px 42px;border-radius:40px;justify-content:space-between" onsubmit="event.preventDefault();nommer()">
+    <div class="col" style="gap:16px"><h2 style="font-size:32px">Choisis ta gardienne</h2>
+    <div class="row" style="gap:12px">${[1, 2, 3, 4].map(i => `<button type="button" class="tuile" style="flex:1;height:112px;display:grid;place-items:end center" aria-label="Gardienne ${i}" aria-pressed="${S.av === i}" onclick="S.av=${i};nomEnCours();accueil()">${img('av' + i, 100)}</button>`).join('')}</div></div>
+    <div style="align-self:center;width:210px;height:210px;border-radius:50%;border:5px solid var(--k);background:var(--j);overflow:hidden">${img('av' + S.av, 200)}</div>
+    <div class="col" style="gap:10px"><label for="nom" class="f" style="font-size:24px">Ton nom de gardienne</label>
+    <input id="nom" class="champ f" style="height:64px;font:800 28px Grandstander,cursive;border-width:4px;border-radius:22px;background:var(--clair)" maxlength="12" autocomplete="off" value="${esc(S.nom)}"></div>
+    <button class="btn">En route !</button>
+  </form>`);
+}
+const nomEnCours = () => S.nom = $('#nom').value.trim();
+function nommer() {
+  nomEnCours();
+  if (!S.nom) return $('#nom').focus();
+  sauver();
+  navigator.storage?.persist?.();
+  chapitre(0);
+}
+
+/* ---------- Carte ---------- */
+function carte(bulle) {
+  const C = calcul(), lus = S.lus.length, d = duelPret(), n = suite(C);
+  const fini = C.ouverts >= CHAPITRES.length;
+  const ici = d >= 0 ? d : Math.min(7, Math.floor(lus / 3));
+  const pret = d >= 0 ? `${ILES[d].gardien} t’attend en duel !` : n >= 0 ? `Le chapitre ${n + 1} est prêt à lire !` : '';
+  const reste = S.pas - C.total % S.pas;
+  const txt = pret || (fini ? 'La suite de l’histoire arrive bientôt' : `Encore ${reste} point${s_(reste)} pour ouvrir le chapitre ${C.ouverts + 1}`);
+  const pct = pret ? 100 : 100 * (C.total % S.pas) / S.pas;
+  const iles = ILES.map((o, i) => {
+    const pos = `style="left:${o.x}px;top:${o.y}px"`;
+    if (i === ici) return `<button class="abs nom ici" ${pos} onclick="histoire()">${img('av' + S.av, 56)}<span><span class="f" style="font-size:21px;display:block">${o.nom}</span>${d === i ? 'Duel !' : `${lus - i * 3} chapitre${s_(lus - i * 3)} lu${s_(lus - i * 3)} sur 3`}</span></button>`;
+    if (i < ici) return `<div class="abs nom ok" ${pos}>${img('t_' + o.type, 28)}${o.nom}<span style="color:#1C7440">libérée</span></div>`;
+    return o.n.map(([x, y]) => `<img class="abs vogue" src="img/nuage.svg" alt="" style="left:${x - 62}px;top:${y - 34}px;width:124px;animation-delay:-${(x + y) % 7}s">`).join('') + `<div class="abs nom" ${pos}>${img('t_' + o.type, 28)}${o.nom}${CADENAS}</div>`;
+  }).join('');
+  const chap = 3 - lus % 3;
+  const tresor = d >= 0 ? 'Gagne le duel !' : `Dans ${chap} chapitre${s_(chap)}`;
+  const ami = S.ami && S.ami in C.xp ? S.ami : '';
+  montrer(`<img class="abs" src="img/carte.svg" alt="Carte des 8 îles" style="left:0;top:0">${iles}<img class="abs roulis" src="img/bateau.svg" alt="" width="92" style="left:${ILES[ici].b[0] - 46}px;top:${ILES[ici].b[1] - 60}px">
+  <div class="abs row" style="left:28px;top:28px;gap:14px;align-items:stretch">
+    <div class="carte row" style="gap:14px;padding:10px 22px 10px 12px"><div style="border-radius:50%;background:#BFEDEE;border:3px solid var(--k);overflow:hidden">${img('av' + S.av, 66)}</div>
+      <div class="col" style="gap:5px;width:350px"><div class="row" style="justify-content:space-between"><span class="f" style="font-size:24px">${esc(S.nom)}</span><span style="font-size:16px">${grade(C.total)}</span></div>
+      <div class="jauge"><i style="width:${pct}%"></i></div><span style="font-size:16px">${txt}</span></div></div>
+    <div class="carte row" style="gap:14px;padding:10px 22px 10px 16px;max-width:320px">${COFFRE}<div class="col" style="font-size:16px;line-height:1.25"><span class="f" style="font-size:19px">Prochain trésor</span><span>${esc(S.cadeau)}</span><span style="color:#0B5F7E">${tresor}</span></div></div>
+  </div>
+  <button class="abs rond" style="right:24px;top:24px" onclick="codeParent()" aria-label="Espace parent">${CADENAS}</button>
+  <button class="abs" style="left:18px;top:646px" onclick="carte()" aria-label="Pincette">${img('pincette', 160)}</button>
+  <div class="abs bulle" style="left:182px;bottom:38px;width:290px" role="status">${bulle || hasard(PINCETTE)}</div>
+  ${ami ? `<div class="abs bob" style="left:478px;bottom:14px">${img(ami + stade(C.xp[ami]), 104)}</div>` : ''}
+  <div class="abs col" style="right:28px;bottom:28px;width:312px;gap:12px">
+    <div class="row" style="gap:12px"><button class="btn sec" style="flex:1;height:52px;padding:4px 0 0;font-size:18px" onclick="album()">Album ${Object.keys(C.xp).length}/${CREATURES.length}</button>
+    <button class="btn sec ${pret ? 'appel' : ''}" style="flex:1;height:52px;padding:4px 0 0;font-size:18px;${pret ? 'background:var(--j)' : ''}" onclick="histoire()">Histoire</button></div>
+    <button class="btn" style="font-size:32px" onclick="D={a:-1,m:0,r:-1,hier:0};declarer()">J’ai bougé !</button>
+  </div>`);
+}
+
+/* ---------- Déclarer ---------- */
+let D;
+const VISAGES = [['Super', '#FFC93C', 'M17 20v2M33 20v2', 'M14 29Q25 42 36 29'], ['Bien', '#9BE0A8', 'M17 20v2M33 20v2', 'M16 32Q25 37 34 32'], ['Fatiguée', '#C8B6F5', 'M14 22h7M29 22h7', 'M18 34Q25 31 32 34']];
+function choisir(k, v) { D[k] = v; declarer(); }
+function declarer() {
+  const C = calcul(), j = jour(-D.hier);
+  const pts = Math.max(0, Math.min(D.m, S.max - (C.parJour[j] || 0)));
+  const avant = C.total % S.pas, apres = avant + pts, ok = D.a >= 0 && D.m && D.r >= 0;
+  const but = C.ouverts >= CHAPITRES.length ? 'Ton énergie nourrit tes créatures' : apres >= S.pas ? `Le chapitre ${C.ouverts + 1} va s’ouvrir !` : `Encore ${S.pas - apres} point${s_(S.pas - apres)} avant le chapitre ${C.ouverts + 1}`;
+  const mot = D.r === 2 ? 'Fatiguée ? Repose-toi bien. Même les crabes font la sieste. Surtout les crabes.' : D.a < 0 ? 'Alors, raconte. Je fais semblant de m’intéresser.' : ACTIVITES[D.a].mot;
+  const t = (k, v, h, st) => `<button class="tuile" style="${st}" aria-pressed="${D[k] === v}" onclick="choisir('${k}',${v})">${h}</button>`;
+  montrer(`<div class="row" style="height:100%;align-items:stretch">
+  <div class="col" style="width:370px;padding:32px;background:var(--j);border-right:5px solid var(--k);gap:20px">
+    ${retour()}
+    <div><div class="f" style="font-size:112px;line-height:.9">+${pts}</div><div class="f" style="font-size:28px">points d’énergie</div></div>
+    <div class="col" style="gap:8px"><div class="jauge" style="height:30px;background:#fff"><i style="width:${Math.min(100, 100 * apres / S.pas)}%;background:#FF5A4E"></i></div><span>${but}</span>${D.m > pts ? '<span>Tu as fait le plein pour cette journée !</span>' : ''}</div>
+    <div style="margin-top:auto"><div class="bulle" style="font-size:19px">${mot}</div>${img('pincette', 190)}</div>
+  </div>
+  <div class="col" style="flex:1;padding:34px 44px 44px;justify-content:space-between">
+    <div class="row" style="justify-content:space-between"><h1 style="font-size:38px">Qu’est-ce que tu as fait ?</h1><div class="seg">${['Aujourd’hui', 'Hier'].map((x, i) => `<button aria-pressed="${D.hier === i}" onclick="choisir('hier',${i})">${x}</button>`).join('')}</div></div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px">${ACTIVITES.map((x, i) => t('a', i, `<span class="col" style="align-items:center;gap:8px">${img('t_' + x.type, 62)}${x.nom}</span>`, 'height:130px')).join('')}</div>
+    <div class="col" style="gap:12px"><h2>Pendant combien de temps ?</h2><div class="row" style="gap:10px">${[10, 20, 30, 45, 60, 90].map(m => t('m', m, m === 60 ? '1 h' : m === 90 ? '1 h 30' : m + ' min', 'flex:1;height:60px')).join('')}</div></div>
+    <div class="row" style="justify-content:space-between;align-items:flex-end"><div class="col" style="gap:12px"><h2>Et tu te sens…</h2><div class="row" style="gap:12px">${VISAGES.map((v, i) => t('r', i, `<span class="col" style="align-items:center;gap:5px;font-size:17px"><svg width="50" height="50" viewBox="0 0 50 50" stroke="#1B2145" stroke-width="3.5" stroke-linecap="round"><circle cx="25" cy="25" r="22" fill="${v[1]}"/><path d="${v[2]}" stroke-width="4.5"/><path d="${v[3]}" fill="none"/></svg>${v[0]}</span>`, 'width:112px;height:104px')).join('')}</div></div>
+    <button class="btn" style="width:290px;height:82px;font-size:32px" ${ok ? '' : 'disabled'} onclick="valider()">C’est fait !</button></div>
+  </div></div>`);
+}
+function valider() {
+  const av = calcul();
+  S.log.push({ id: Date.now(), j: jour(-D.hier), a: D.a, m: D.m, r: D.r, x: S.max, ami: S.ami });
+  const ap = calcul(), pts = ap.total - av.total, ev = [];
+  for (const id in ap.xp) {
+    if (!(id in av.xp)) { ev.push({ id, st: 1, neuf: 1 }); S.ami ||= id; }
+    else if (stade(ap.xp[id]) > stade(av.xp[id])) ev.push({ id, st: stade(ap.xp[id]) });
+  }
+  sauver();
+  if (ap.ouverts > av.ouverts && ap.ouverts <= CHAPITRES.length) ev.push({ chap: ap.ouverts });
+  if (grade(ap.total) !== grade(av.total)) ev.push({ grade: grade(ap.total) });
+  surprises(ev, pts);
+}
+
+/* ---------- Surprises ---------- */
+let EV, PTS;
+function surprises(ev, pts) { EV = ev; PTS = pts; surprise(); }
+function surprise() {
+  const e = EV.shift();
+  if (!e) return carte(PTS ? `+${PTS} points. Pas mal. Mais je ne l’ai pas dit.` : 'La jauge du jour est pleine ! Demain, on repart.');
+  const c = e.id && creature(e.id), pas = EV.length ? 'Et ce n’est pas tout !' : 'Continuer';
+  bip(e.id ? [523, 659, 784, 1047] : [392, 523, 659]);
+  const [t, s, im] = c ? e.neuf ? [`${c.noms[0]} te rejoint !`, c.txt, c.id + 1] : [`${c.noms[e.st - 2]} évolue !`, `Voici ${c.noms[e.st - 1]}.`, c.id + e.st]
+    : e.grade ? [`Te voilà ${e.grade} !`, 'Pincette fait semblant de ne pas être impressionné.', 'pincette'] : [`Chapitre ${e.chap} ouvert !`, `« ${CHAPITRES[e.chap - 1].titre} »`, 'av' + S.av];
+  montrer(`<div class="rayons col" style="--a:#6E55C4;--b:#8468DE;height:100%;align-items:center;justify-content:space-between;padding:52px 60px 48px;color:#fff;text-align:center;--o:50% 52%">
+  <div class="col" style="gap:10px"><h1 style="font-size:58px">${t}</h1><p style="font-size:24px">${s}</p></div>
+  <div class="pop">${img(im, 380)}</div>
+  <div class="row" style="gap:18px;color:var(--k)">${e.chap && suite(calcul()) >= 0 ? `<button class="btn sec" onclick="surprise()">Plus tard</button><button class="btn" onclick="chapitre(suite(calcul()))">Lire l’histoire</button>` : `<button class="btn" onclick="surprise()">${pas}</button>`}</div></div>`);
+}
+
+/* ---------- Histoire ---------- */
+function histoire() {
+  const C = calcul(), d = duelPret(), n = suite(C);
+  const li = CHAPITRES.map((c, i) => {
+    const lu = i < S.lus.length, pret = i === n, reste = S.pas * i - C.total;
+    const etat = lu ? 'Relire' : pret ? 'À lire !' : i < C.ouverts ? 'Lis d’abord la suite' : `Encore ${reste} points`;
+    return `<button class="carte row" ${lu || pret ? '' : 'disabled'} style="gap:22px;padding:0 28px 0 18px;height:92px;text-align:left;${pret ? 'background:var(--j)' : lu ? '' : 'background:#D5EEF2'}" onclick="chapitre(${i})">${img('t_' + ILES[Math.floor(i / 3)].type, 54)}<span class="f" style="font-size:25px;flex:1">${i + 1}. ${lu || pret ? c.titre : '???'}</span><span style="font:800 18px Nunito">${etat}</span></button>`;
+  });
+  if (d >= 0 || S.duels.includes(0)) li.splice(3, 0, `<button class="carte row" style="gap:22px;padding:0 28px 0 18px;height:92px;text-align:left;${d >= 0 ? 'background:var(--j)' : ''}" onclick="duel(0)">${img('rouille', 62)}<span class="f" style="font-size:25px;flex:1">Duel contre Sire Rouille</span><span style="font:800 18px Nunito">${d >= 0 ? 'En garde !' : 'Rejouer'}</span></button>`);
+  montrer(`<div class="col" style="height:100%;background:var(--fond);padding:28px 120px 24px 32px;gap:18px"><div class="row" style="gap:18px;color:#fff">${retour()}<h1>Mon histoire</h1></div>
+  <div class="col" style="gap:12px;padding-left:70px">${li.join('')}<p style="color:#fff;font-size:20px;padding:4px 0 0 8px">La suite arrive bientôt…</p></div></div>`);
+}
+const UNIS = { jaune: ['#FFC93C', '#FFD970'], rouge: ['#FF5A4E', '#FF8073'], violet: ['#6E55C4', '#8468DE'] };
+const nomme = t => t.replace('{n}', esc(S.nom));
+function caseBD(p, gd) {
+  const qui = k => p[k] ? `<img class="p ${k}" src="img/${p[k] === 'moi' ? 'av' + S.av : p[k]}.svg" alt="">` : '';
+  const u = UNIS[p.bg];
+  return `<div class="case ${gd ? 'gd' : 'pt'} ${p.cap ? 'cc' : ''} ${u ? 'rayons' : ''}" style="${u ? `--a:${u[0]};--b:${u[1]}` : `background-image:url(img/bg_${p.bg}.svg)`}">${qui('g')}${qui('d')}
+  <div class="bs">${p.b.map(([k, t]) => `<div class="bulle b${k === 'g' ? 'g1' : 'd1'}">${nomme(t)}</div>`).join('')}</div>${p.cap ? `<div class="cap">${p.cap}</div>` : ''}</div>`;
+}
+function chapitre(i, page = 0, choix = -1) {
+  const c = CHAPITRES[i], fin = page === c.pages.length;
+  const suivant = i >= S.lus.length;
+  let bas;
+  if (fin) bas = `<div class="row" style="justify-content:flex-end"><button class="btn" onclick="finir(${i},${choix})">${c.duel && suivant ? 'En garde !' : 'Fin du chapitre'}</button></div>`;
+  else if (page < c.pages.length - 1) bas = `<div class="row" style="justify-content:flex-end"><button class="btn" onclick="chapitre(${i},${page + 1})">Tourner la page</button></div>`;
+  else bas = `<h2 style="margin-bottom:10px">${nomme(c.question)}</h2><div class="row" style="gap:14px">${c.choix.map((o, k) => `<button class="btn sec" style="flex:1;height:66px;background:#EFEAFF" onclick="chapitre(${i},${page + 1},${k})">${o.t}</button>`).join('')}</div>`;
+  montrer(`<div class="col" style="height:100%;padding:18px 32px 22px;gap:14px"><div class="row" style="gap:18px;flex:none">${retour(page && !fin ? `chapitre(${i},${page - 1})` : 'carte()')}<h1 style="font-size:34px">${c.titre}</h1><span class="row" style="margin-left:auto;gap:10px">${img('t_' + ILES[Math.floor(i / 3)].type, 36)}Chapitre ${i + 1}</span></div>
+  ${fin ? `<div class="bd" style="grid-template:1fr/1fr">${caseBD(c.choix[choix].fin, 1)}</div>` : `<div class="bd">${c.pages[page].map((p, k) => caseBD(p, !k)).join('')}</div>`}<div style="flex:1;display:flex;flex-direction:column;justify-content:center">${bas}</div></div>`);
+}
+function finir(i, choix) {
+  const neuf = i >= S.lus.length;
+  if (neuf) { S.lus.push(choix); sauver(); bip([523, 659, 784]); }
+  if (neuf && CHAPITRES[i].duel) return duel(Math.floor(i / 3));
+  carte(neuf && i === 0 ? 'Pour avancer, il faut bouger. Dès que tu as fait une activité, dis-le-moi !' : '');
+}
+
+/* ---------- Duel ---------- */
+let Q, gel = 0;
+app.addEventListener('click', e => { if (e.timeStamp < gel && e.detail) e.stopPropagation(); }, true);
+function duel(ile) {
+  const xp = calcul().xp;
+  const eq = Object.keys(xp).sort((a, b) => xp[b] - xp[a]).map(id => ({ im: id + stade(xp[id]), nom: creature(id).noms[stade(xp[id]) - 1], st: stade(xp[id]) }));
+  eq.push({ im: 'av' + S.av, nom: S.nom, st: 1 }, { im: 'pincette', nom: 'Pincette', st: 1 }, { im: 'piquoti1', nom: 'Piquoti', st: 1 });
+  const vus = new Set();
+  Q = { ile, eq: eq.filter(e => !vus.has(e.nom) && vus.add(e.nom)).slice(0, 3), pris: [], qui: -1, dit: DUEL.debut };
+  arene();
+}
+function arene() {
+  const n = Q.pris.length, g = ILES[Q.ile], fini = n === 3;
+  let bas;
+  if (fini) bas = `<div class="row" style="flex:1;justify-content:space-between;gap:30px"><div class="col" style="gap:8px"><h1>${g.nom} libérée !</h1><p style="font-size:21px">Tu gagnes un vrai trésor : <b>${esc(S.cadeau)}</b>. Montre cet écran à un parent !</p></div><button class="btn" style="flex:none" onclick="carte('Libérée ! Et moi, on me félicite quand ?')">Voir la carte</button></div>`;
+  else if (Q.qui >= 0) bas = `<h2>Touche quand la lame blanche passe dans le vert !</h2><div class="piste"><div class="zone"></div><div class="cur"></div></div><button class="btn" onpointerdown="touche(event)" onclick="event.detail||touche()">Touche !</button>`;
+  else bas = `<h2>Qui envoies-tu ?</h2><div class="row" style="gap:16px">${Q.eq.map((e, i) => `<button class="row" ${Q.pris.includes(i) ? 'disabled' : ''} style="flex:1;height:140px;padding:8px 14px;gap:12px;border-radius:28px;text-align:left;color:var(--k);background:${Q.pris.includes(i) ? '#9AA5C4' : '#fff'}" onclick="Q.qui=${i};arene()">${img(e.im, 118)}<span><span style="font-size:23px;display:block">${esc(e.nom)}</span><span style="font:700 17px Nunito">${Q.pris.includes(i) ? 'Se repose' : ['En forme', 'En pleine forme', 'Imbattable'][e.st - 1]}</span></span></button>`).join('')}</div>`;
+  montrer(`<img class="abs" src="img/bg_fort.svg" alt="" style="width:1180px;height:682px;object-fit:cover">
+  <div class="abs row" style="left:28px;top:26px;gap:20px;color:#fff">${retour()}<h1 style="font-size:40px;padding:8px 24px 4px;background:var(--k);border-radius:22px">${g.gardien}</h1><div class="carte row" style="gap:8px;padding:6px 16px;color:var(--k)">Armure ${[0, 1, 2].map(i => `<svg width="35" height="40" viewBox="0 0 42 48"><path d="M21 3L39 9v14c0 12-8 19-18 22C11 42 3 35 3 23V9Z" fill="${i < 3 - n ? '#FF5A4E' : '#E8EEFA'}" stroke="#1B2145" stroke-width="4" stroke-linejoin="round"/></svg>`).join('')}</div></div>
+  <div class="abs ${fini ? '' : 'bob'}" style="left:640px;top:86px">${img(g.img, 470)}</div>
+  <div class="abs bulle" role="status" style="right:530px;top:150px;width:320px;font-size:21px;border-radius:26px 26px 4px 26px">${Q.dit}</div>
+  <div class="abs" style="left:60px;top:286px">${img(Q.qui >= 0 && !fini ? Q.eq[Q.qui].im : 'av' + S.av, 270)}</div>
+  <div class="abs col" style="left:0;right:0;bottom:0;height:262px;padding:22px 32px 26px;background:var(--k);color:#fff;gap:16px">${bas}</div>`);
+  if (Q.qui >= 0 && !fini) viser();
+}
+function viser() {
+  const l = 20 + 6 * Q.eq[Q.qui].st, x0 = 25 + Math.random() * (60 - l), vit = 1700 - 250 * Q.pris.length, t0 = performance.now();
+  Object.assign($('.zone').style, { left: x0 + '%', width: l + '%' });
+  Q.zone = [x0, x0 + l];
+  const pas = t => {
+    const p = Math.max(0, t - t0) % (2 * vit) / vit;
+    Q.x = 100 * (p < 1 ? p : 2 - p);
+    $('.cur').style.left = Q.x + '%';
+    duel.raf = requestAnimationFrame(pas);
+  };
+  pas(t0);
+}
+function touche(e) {
+  e?.preventDefault();
+  if (Q.qui < 0) return;
+  gel = performance.now() + 400;
+  if (Q.x >= Q.zone[0] - 1 && Q.x <= Q.zone[1] + 1) {
+    Q.pris.push(Q.qui);
+    const fini = Q.pris.length === 3;
+    Q.dit = fini ? DUEL.fin : DUEL.touche[Q.pris.length - 1];
+    bip(fini ? [523, 659, 784, 1047, 1319] : [880, 1175]);
+    if (fini && !S.duels.includes(Q.ile)) { S.duels.push(Q.ile); sauver(); }
+    Q.qui = -1;
+  } else { Q.dit = hasard(DUEL.rate.filter(r => r !== Q.dit)); bip([220, 175]); }
+  arene();
+}
+
+/* ---------- Album ---------- */
+let VU;
+function album(id) {
+  const C = calcul(), ids = Object.keys(C.xp);
+  VU = id || (S.ami in C.xp ? S.ami : ids[0]);
+  const tp = Object.keys(TYPES);
+  const cel = [tp.slice(0, 4), tp.slice(4)].map(q => q.map(t => `<div class="row" style="justify-content:center;gap:8px;color:#fff">${img('t_' + t, 38)}${TYPES[t]}</div>`).join('') + [0, 1].flatMap(l => q.map(t => {
+    const c = CREATURES.filter(c => c.type === t)[l];
+    if (!c) return `<div class="c" style="display:grid;place-items:center;font:700 16px Nunito;border-style:dotted">Bientôt</div>`;
+    return c.id in C.xp ? `<button class="c oui" aria-pressed="${c.id === VU}" aria-label="${c.noms[0]}" onclick="album('${c.id}')">${img(c.id + stade(C.xp[c.id]), 122)}</button>` : `<button class="c" aria-label="Créature ${TYPES[t]} mystère" onclick="album('?${c.id}')">?</button>`;
+  })).join('')).join('');
+  let f = `<p style="margin:auto;text-align:center;font-size:22px">Ton album est vide. Bouge un peu, une créature viendra sûrement voir !</p>`;
+  if (VU?.[0] === '?') {
+    const c = creature(VU.slice(1)), act = ACTIVITES.filter(a => a.type === c.type)[0].nom;
+    f = `<div style="border-radius:24px;background:#D5EEF2;display:grid;place-items:center;height:280px;flex:none"><img src="img/${c.id}1.svg" alt="" width="240" style="filter:brightness(0);opacity:.3"></div><h2 style="font-size:36px">???</h2><p style="font-size:20px">Une créature ${TYPES[c.type]} se cache par ici. ${c.besoin ? 'Très timide : il lui faut beaucoup d’énergie.' : ''} Elle adore : ${act.toLowerCase()}.</p><span></span>`;
+  } else if (VU) {
+    const c = creature(VU), x = C.xp[VU], st = stade(x), but = EVOLUTIONS[st], act = ACTIVITES.filter(a => a.type === c.type)[0].nom.toLowerCase();
+    f = `<div style="border-radius:24px;background:#D5EEF2;display:grid;place-items:center;height:240px;flex:none">${img(c.id + st, 224)}</div>
+    <div class="col" style="gap:6px"><div class="row" style="gap:10px"><h2 style="font-size:${c.noms[st - 1].length > 11 ? 29 : 36}px">${c.noms[st - 1]}</h2>${img('t_' + c.type, 36, TYPES[c.type])}</div><p>${c.txt}</p></div>
+    <div class="col" style="gap:8px"><div class="row" style="justify-content:space-between">${[1, 2, 3].map(k => `<img src="img/${c.id + k}.svg" alt="Stade ${k}" width="${72 + k * 9}" style="${k > st ? 'filter:brightness(0);opacity:.3' : ''}">`).join('')}</div>
+    <div class="jauge"><i style="width:${but ? 100 * (x - EVOLUTIONS[st - 1]) / (but - EVOLUTIONS[st - 1]) : 100}%"></i></div><span style="font-size:17px">${but ? `Encore ${but - x} points pour évoluer. Aime : ${act}.` : 'Évolution maximale !'}</span></div>
+    <button class="btn sec" style="height:62px;background:${S.ami === VU ? '#9BE0A8' : 'var(--j)'}" onclick="S.ami=VU;sauver();album(VU)">${S.ami === VU ? 'C’est ton compagnon' : 'Choisir comme compagnon'}</button>`;
+  }
+  montrer(`<div class="row" style="height:100%;background:var(--fond);align-items:stretch"><div class="col" style="width:780px;padding:28px 28px 28px 32px;gap:20px">
+  <div class="row" style="gap:18px;color:#fff">${retour()}<h1 style="font-size:44px">Mon album</h1><span class="f" style="margin-left:auto;font-size:30px">${ids.length} / ${CREATURES.length}</span></div>
+  <div class="alb">${cel}</div>
+  <p style="color:#fff">Ton compagnon te suit partout et gagne la moitié de l’énergie de toutes tes activités.</p></div>
+  <div class="carte col" style="flex:1;margin:24px 24px 24px 0;padding:24px 26px;border-width:5px;border-radius:38px;justify-content:space-between">${f}</div></div>`);
+}
+
+/* ---------- Espace parent ---------- */
+let K, SEM = 0;
+function codeParent() { K = { s: '', un: '', msg: S.code ? 'Entre ton code' : 'Choisis un code à 4 chiffres', n: 0 }; clavier(); }
+function clavier() {
+  montrer(`<div class="col" style="height:100%;background:var(--clair);align-items:center;justify-content:center;gap:26px"><div class="abs" style="left:28px;top:28px">${retour()}</div>
+  <h1 onclick="if(++K.n>9){S.code='';sauver();codeParent()}">Espace parent</h1><p role="status" style="font-size:20px">${K.msg}</p>
+  <div class="row" style="gap:16px">${[0, 1, 2, 3].map(i => `<i style="width:24px;height:24px;border-radius:50%;border:3px solid var(--k);background:${i < K.s.length ? 'var(--k)' : '#fff'}"></i>`).join('')}</div>
+  <div class="touches">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '', 0, '←'].map(x => x === '' ? '<span></span>' : `<button onclick="chiffre('${x}')" ${x === '←' ? 'aria-label="Effacer"' : ''}>${x}</button>`).join('')}</div></div>`);
+}
+function chiffre(x) {
+  K.s = x === '←' ? K.s.slice(0, -1) : (K.s + x).slice(0, 4);
+  if (K.s.length === 4) {
+    if (S.code) { if (K.s === S.code) { SEM = 0; return parent(); } K.msg = 'Ce n’est pas le bon code'; }
+    else if (!K.un) { K.un = K.s; K.msg = 'Encore une fois pour confirmer'; }
+    else if (K.un === K.s) { S.code = K.s; sauver(); return parent(); }
+    else { K.un = ''; K.msg = 'Les deux codes sont différents. Recommence.'; }
+    K.s = '';
+  }
+  clavier();
+}
+const JOURS = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
+const date = j => { const [a, m, d] = j.split('-').map(Number); return new Date(a, m - 1, d); };
+function parent(msg = '') {
+  const lundi = new Date(); lundi.setDate(lundi.getDate() - (lundi.getDay() + 6) % 7 + SEM * 7);
+  const js = [0, 1, 2, 3, 4, 5, 6].map(i => { const d = new Date(lundi); d.setDate(d.getDate() + i); return iso(d); });
+  const sem = S.log.filter(e => js.includes(e.j)), som = l => l.reduce((t, e) => t + e.m, 0);
+  const mins = js.map(j => som(sem.filter(e => e.j === j))), haut = Math.max(90, ...mins);
+  const acts = ACTIVITES.map((a, i) => [a, som(sem.filter(e => e.a === i))]).filter(x => x[1]).sort((a, b) => b[1] - a[1]);
+  const dus = S.duels.filter(i => !S.remis.includes(i));
+  const defil = $('#journal')?.scrollTop || 0;
+  montrer(`<div class="par col"><div class="row" style="height:76px;flex:none;padding:0 32px;background:var(--k);color:#fff;gap:18px"><h1 style="font-size:30px">Espace parent</h1><span role="status">${msg}</span><button class="b" style="margin-left:auto;color:var(--k)" onclick="carte()">Verrouiller et revenir au jeu</button></div>
+  <div style="flex:1;min-height:0;display:grid;grid-template-columns:1.6fr 1fr">
+  <div class="col" style="padding:22px 32px;gap:18px;min-height:0">
+    <div class="row" style="justify-content:space-between"><h2>${som(sem)} minutes ${SEM ? `la semaine du ${lundi.getDate()}/${lundi.getMonth() + 1}` : 'cette semaine'}</h2><div class="row" style="gap:8px"><button class="b" onclick="SEM--;parent()">Semaine précédente</button><button class="b" ${SEM ? '' : 'disabled style="opacity:.4"'} onclick="SEM++;parent()">Suivante</button></div></div>
+    <div class="row" style="gap:32px;height:218px;flex:none;align-items:stretch"><div class="row" style="flex:1.1;gap:10px;align-items:flex-end">${mins.map((m, i) => `<div class="col" style="flex:1;align-items:center;gap:4px"><b>${m || '–'}</b><div style="width:100%;height:${3 + 155 * m / haut}px;border-radius:8px 8px 0 0;background:${js[i] === jour() ? 'var(--j)' : 'var(--mer)'}"></div>${JOURS[(i + 1) % 7]}</div>`).join('')}</div>
+    <div class="col" style="flex:1;gap:5px;justify-content:${acts.length > 5 ? 'space-between' : 'flex-start'}">${acts.map(([a, m]) => `<div class="row" style="gap:8px;font-size:15px;line-height:1.2">${img('t_' + a.type, acts.length > 5 ? 22 : 30)}<span style="width:92px">${a.nom}</span><div style="flex:1"><div style="width:${100 * m / acts[0][1]}%;height:12px;border-radius:6px;background:var(--mer)"></div></div><span>${m} min</span></div>`).join('') || 'Aucune activité déclarée cette semaine.'}</div></div>
+    <h2>Journal</h2>
+    <div id="journal" style="overflow-y:auto;flex:1;min-height:0">${S.log.length ? `<table><thead><tr><th>Activité</th><th>Jour</th><th>Durée</th><th>Ressenti</th><th></th></tr></thead><tbody>${[...S.log].sort((a, b) => b.j.localeCompare(a.j) || b.id - a.id).slice(0, 200).map(e => { const d = date(e.j); return `<tr><th>${ACTIVITES[e.a].nom}</th><td>${JOURS[d.getDay()]} ${d.getDate()}/${d.getMonth() + 1}</td><td>${e.m} min</td><td>${VISAGES[e.r][0]}</td><td><button class="lien" onclick="corriger(${e.id})">Corriger</button></td></tr>`; }).join('')}</tbody></table>` : 'Les activités déclarées apparaîtront ici.'}</div>
+  </div>
+  <div class="col" style="padding:22px 32px;background:var(--clair);gap:18px;overflow-y:auto">
+    ${dus.map(i => `<div class="col" style="gap:12px;padding:18px 20px;background:var(--j);border-radius:22px"><h2>Une récompense à remettre</h2><b>${esc(S.cadeau)}, pour ${ILES[i].nom} libérée.</b><button class="b n" onclick="S.remis.push(${i});sauver();parent('Récompense remise')">Marquer comme remise</button></div>`).join('')}
+    <div class="col" style="gap:10px"><h2>Réglages</h2><label for="cad">Récompense à chaque île libérée</label><input id="cad" maxlength="40" value="${esc(S.cadeau)}" onchange="S.cadeau=this.value.trim()||VIDE.cadeau;sauver();parent('Enregistré')">
+    <div class="row" style="gap:12px"><label style="flex:1">Points max par jour<select onchange="S.max=+this.value;sauver();parent('Enregistré')">${[45, 60, 90, 120].map(v => `<option ${v === S.max ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
+    <label style="flex:1">Points par chapitre<select onchange="S.pas=+this.value;sauver();parent('Enregistré')">${[100, 150, 200, 300].map(v => `<option ${v === S.pas ? 'selected' : ''}>${v}</option>`).join('')}</select></label></div></div>
+    <div class="col" style="gap:10px"><h2>Sauvegarde</h2><span>Tout reste sur cet iPad. Exporte un fichier de temps en temps.</span>
+    <div class="row" style="gap:10px"><button class="b n" style="flex:1" onclick="exporter()">Exporter</button><button class="b" style="flex:1" onclick="$('#fic').click()">Restaurer</button><input id="fic" type="file" accept=".json,application/json" hidden onchange="importer(this.files[0])"></div>
+    <button class="b" onclick="github()">${GH.cle ? 'Copie GitHub activée' : 'Activer la copie GitHub'}</button>${GH.cle ? `<span>${esc(GH.etat)}</span>` : ''}</div>
+    <button class="lien" style="align-self:flex-start;margin-top:auto;flex:none" onclick="if(this.sur){S={...neuf(),code:S.code};sauver();accueil()}else{this.sur=1;this.textContent='Tout effacer ? Appuie encore pour confirmer'}">Recommencer le jeu à zéro</button>
+  </div></div></div>`);
+  $('#journal').scrollTop = defil;
+}
+const boite = h => app.insertAdjacentHTML('beforeend', `<div class="voile par"><div class="boite">${h}</div></div>`);
+function corriger(id) {
+  const e = S.log.find(e => e.id === id);
+  boite(`<h2>${ACTIVITES[e.a].nom}</h2><label>Durée<select id="dur">${[...new Set([5, 10, 15, 20, 30, 45, 60, 75, 90, 120, e.m])].sort((a, b) => a - b).map(m => `<option value="${m}" ${m === e.m ? 'selected' : ''}>${m} min</option>`).join('')}</select></label>
+  <div class="row" style="gap:10px"><button class="b n" style="flex:1" onclick="S.log.find(e=>e.id===${id}).m=+$('#dur').value;sauver();parent('Corrigé')">Enregistrer</button><button class="b" onclick="S.log=S.log.filter(e=>e.id!==${id});sauver();parent('Supprimé')">Supprimer</button><button class="b" onclick="parent()">Annuler</button></div>`);
+}
+async function exporter() {
+  const nom = `gardiens-${jour()}.json`, f = new File([JSON.stringify(S, null, 1)], nom, { type: 'application/json' });
+  try {
+    if (navigator.canShare?.({ files: [f] })) return await navigator.share({ files: [f] });
+  } catch (e) { if (e.name === 'AbortError') return; }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(f); a.download = nom; a.click();
+}
+function charger(t) {
+  const o = JSON.parse(t);
+  if (typeof o.nom !== 'string' || ![o.log, o.lus, o.duels, o.remis].every(Array.isArray)) throw 0;
+  const log = o.log.map(e => ({ id: +e.id, j: String(e.j), a: +e.a, m: +e.m, r: +e.r, x: +e.x || 90, ami: creature(e.ami) ? e.ami : '' }));
+  if (!log.every(e => e.id && /^\d{4}-\d\d-\d\d$/.test(e.j) && ACTIVITES[e.a] && e.m > 0 && VISAGES[e.r])) throw 0;
+  S = { ...neuf(), nom: o.nom.slice(0, 12), av: [1, 2, 3, 4].includes(o.av) ? o.av : 1, code: S.code, log, lus: o.lus.map(Number), duels: o.duels.map(Number), remis: o.remis.map(Number), ami: creature(o.ami) ? o.ami : '', max: +o.max || 90, pas: +o.pas || 150, cadeau: String(o.cadeau || VIDE.cadeau) };
+  sauver();
+}
+async function importer(f) {
+  try { charger(await f.text()); parent('Sauvegarde restaurée'); } catch { parent('Ce fichier n’est pas une sauvegarde du jeu'); }
+}
+
+/* ---------- Copie GitHub ---------- */
+const ghApi = (o = {}) => fetch(`https://api.github.com/repos/${GH.depot}/contents/gardiens.json`, { ...o, cache: 'no-store', headers: { Authorization: 'Bearer ' + GH.cle, Accept: 'application/vnd.github+json' } });
+const ghGarder = () => { try { localStorage[CLE + '-gh'] = JSON.stringify(GH); } catch {} };
+function github() {
+  boite(`<h2>Copie sur GitHub</h2><span>Utilise un dépôt privé et une clé limitée à ce dépôt (droit « Contents : read and write »). La clé reste sur cet iPad.</span>
+  <label>Dépôt<input id="ghd" placeholder="moncompte/mon-depot" autocapitalize="off" autocomplete="off" value="${esc(GH.depot)}"></label><label>Clé d’accès<input id="ghk" type="password" autocomplete="off" placeholder="${GH.cle ? 'Déjà enregistrée' : 'github_pat_…'}"></label>
+  <div class="row" style="gap:10px"><button class="b n" style="flex:1" onclick="ghActiver(ghEnvoyer)">Envoyer</button><button class="b" style="flex:1" onclick="ghActiver(ghLire)">Récupérer</button></div>
+  <div class="row" style="gap:10px"><button class="b" style="flex:1" onclick="GH={depot:'',cle:'',etat:''};ghGarder();parent('Copie GitHub désactivée')">Désactiver</button><button class="b" style="flex:1" onclick="parent()">Fermer</button></div>`);
+}
+async function ghActiver(f) {
+  GH.depot = $('#ghd').value.trim(); GH.cle = $('#ghk').value.trim() || GH.cle;
+  if (!/^[\w.-]+\/[\w.-]+$/.test(GH.depot) || !GH.cle) return parent('Dépôt ou clé à compléter');
+  await f(); parent(GH.etat);
+}
+async function ghEnvoyer() {
+  try {
+    const v = await ghApi();
+    if (!v.ok && v.status !== 404) throw v.status;
+    const sha = v.ok ? (await v.json()).sha : undefined;
+    const r = await ghApi({ method: 'PUT', body: JSON.stringify({ message: 'Sauvegarde', sha, content: btoa(unescape(encodeURIComponent(JSON.stringify({ ...S, code: '' }, null, 1)))) }) });
+    if (!r.ok) throw r.status;
+    GH.etat = `Dernière copie GitHub : ${new Date().toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })}`;
+  } catch (e) { GH.etat = `Échec de la copie GitHub (${typeof e === 'number' ? 'erreur ' + e : 'pas de réseau'})`; }
+  ghGarder();
+}
+async function ghLire() {
+  try {
+    const r = await ghApi();
+    if (!r.ok) throw r.status;
+    charger(decodeURIComponent(escape(atob((await r.json()).content.replace(/\s/g, '')))));
+    GH.etat = 'Partie récupérée depuis GitHub';
+  } catch (e) { GH.etat = `Récupération impossible (${typeof e === 'number' ? 'erreur ' + e : 'réseau ou fichier illisible'})`; }
+  ghGarder();
+}
+
+/* ---------- Démarrage ---------- */
+S.nom ? carte() : accueil();
+const PRE = CREATURES.flatMap(c => [1, 2, 3].map(k => c.id + k)).concat('rouille', 'pincette', 'nuage', 'bateau').map(n => Object.assign(new Image(), { src: `img/${n}.svg` }));
+navigator.serviceWorker?.register('sw.js').catch(() => {});
