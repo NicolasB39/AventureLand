@@ -9,11 +9,12 @@ const s_ = n => n > 1 ? 's' : '';
 
 /* ---------- Sauvegarde ---------- */
 const CLE = 'gardiens8iles';
-const VIDE = { nom: '', av: 1, code: '', log: [], lus: [], duels: [], remis: [], ami: '', boosters: [], brille: [], objets: [], tenue: {}, max: 90, pas: 150, cadeau: 'Un paquet de cartes Pokémon', maj: 0 };
+const VIDE = { nom: '', av: 1, code: '', log: [], lus: [], duels: [], remis: [], ami: '', boosters: [], brille: [], objets: [], tenue: {}, max: 300, v: 2, pas: 150, cadeau: 'Un paquet de cartes Pokémon', maj: 0 };
 const neuf = () => structuredClone(VIDE);
 let S = neuf(), GH = { depot: '', cle: '', etat: '' };
 try {
-  S = { ...neuf(), ...JSON.parse(localStorage[CLE] || '{}') };
+  const o = JSON.parse(localStorage[CLE] || '{}');
+  S = { ...neuf(), ...o, ...(o.v ? {} : { max: 300 }) };
   GH = { ...GH, ...JSON.parse(localStorage[CLE + '-gh'] || '{}') };
 } catch {}
 function sauver() {
@@ -603,7 +604,7 @@ function parent(msg = '') {
   <div class="col" style="padding:22px 32px;background:var(--clair);gap:18px;overflow-y:auto">
     ${dus.map(i => `<div class="col" style="gap:12px;padding:18px 20px;background:var(--j);border-radius:22px"><h2>Une récompense à remettre</h2><b>${esc(S.cadeau)}, pour ${ILES[i].nom} libérée.</b><button class="b n" onclick="S.remis.push(${i});sauver();parent('Récompense remise')">Marquer comme remise</button></div>`).join('')}
     <div class="col" style="gap:10px"><h2>Réglages</h2><label for="cad">Récompense à chaque île libérée</label><input id="cad" maxlength="40" value="${esc(S.cadeau)}" onchange="S.cadeau=this.value.trim()||VIDE.cadeau;sauver();parent('Enregistré')">
-    <div class="row" style="gap:12px"><label style="flex:1">Points max par jour<select onchange="S.max=+this.value;sauver();parent('Enregistré')">${[45, 60, 90, 120].map(v => `<option ${v === S.max ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
+    <div class="row" style="gap:12px"><label style="flex:1">Points max par jour<select onchange="S.max=+this.value;sauver();parent('Enregistré')">${[60, 90, 120, 200, 300].map(v => `<option ${v === S.max ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
     <label style="flex:1">Points par chapitre<select onchange="S.pas=+this.value;sauver();parent('Enregistré')">${[100, 150, 200, 300].map(v => `<option ${v === S.pas ? 'selected' : ''}>${v}</option>`).join('')}</select></label></div></div>
     <div class="col" style="gap:10px"><h2>Sauvegarde</h2><span>Tout reste sur cet iPad. Exporte un fichier de temps en temps.</span>
     <div class="row" style="gap:10px"><button class="b n" style="flex:1" onclick="exporter()">Exporter</button><button class="b" style="flex:1" onclick="$('#fic').click()">Restaurer</button><input id="fic" type="file" accept=".json,application/json" hidden onchange="importer(this.files[0])"></div>
@@ -634,7 +635,7 @@ function charger(t) {
   const l = t => Array.isArray(t) ? t : [], objets = l(o.objets).filter(x => Object.hasOwn(OBJETS, x));
   const boosters = l(o.boosters).map(b => ({ t: +b.t || 1, c: l(b.c).filter(k => Object.hasOwn(CARTE, k)), x: Object.fromEntries(Object.entries(b.x || {}).filter(([id, x]) => creature(id) && x > 0).map(([id, x]) => [id, +x])) }));
   const eu = new Set([...objets, ...boosters.flatMap(b => b.c)]), tenue = Object.fromEntries(['h', 'v', 'd'].map(k => [k, o.tenue?.[k]]).filter(([k, x]) => eu.has(x) && x[0] === k));
-  S = { ...neuf(), boosters, objets, tenue, brille: l(o.brille).filter(creature), nom: o.nom.slice(0, 12), av: [1, 2, 3, 4].includes(o.av) ? o.av : 1, code: S.code, log, lus: o.lus.map(Number), duels: o.duels.map(Number), remis: o.remis.map(Number), ami: creature(o.ami) ? o.ami : '', max: +o.max || 90, pas: +o.pas || 150, cadeau: String(o.cadeau || VIDE.cadeau) };
+  S = { ...neuf(), boosters, objets, tenue, brille: l(o.brille).filter(creature), nom: o.nom.slice(0, 12), av: [1, 2, 3, 4].includes(o.av) ? o.av : 1, code: S.code, log, lus: o.lus.map(Number), duels: o.duels.map(Number), remis: o.remis.map(Number), ami: creature(o.ami) ? o.ami : '', max: +o.max || 300, pas: +o.pas || 150, cadeau: String(o.cadeau || VIDE.cadeau) };
   sauver();
 }
 async function importer(f) {

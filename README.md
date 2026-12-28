@@ -5,7 +5,7 @@ Jeu web installable sur iPad : ouvrir l'adresse dans Safari, puis Partager > Sur
 - `data.js` : activités, créatures, garde-robe, îles, chapitres et répliques
 - `app.js` : le jeu
 - `bd/` : les dessins du jeu
-- `cartes/` : illustrations des cartes ; pour en ajouter, `python3 cartes.py dossier` (images nommées `piquoti1.png`, `ile_feu.png`…)
+- `cartes/` : illustrations des cartes ; pour en ajouter, `python3 cartes.py dossier` (planches `planche-feu.png` découpées toutes seules, ou images seules `piquoti1.png`)
 - `sw.js` : hors ligne ; après un changement d'image, `python3 cartes.py` met à jour la liste et le numéro de version
 
 Essai en local : `python3 -m http.server`
