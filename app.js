@@ -743,7 +743,7 @@ function github() {
   <label>Dépôt<input id="ghd" placeholder="moncompte/mon-depot" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" value="${esc(GH.depot)}"></label>
   <label>${GH.cle ? 'Nouvelle clé (vide : garder l’actuelle)' : 'Clé d’accès'}<div class="row" style="gap:8px"><input id="ghk" type="password" style="flex:1;min-width:0" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="${GH.cle ? 'Actuelle : …' + esc(GH.cle.slice(-4)) : 'github_pat_…'}"><button class="b" onclick="const k=$('#ghk'),v=k.type==='password';k.type=v?'text':'password';this.textContent=v?'Cacher':'Voir'">Voir</button></div></label>
   <b id="ghm" role="alert" style="color:#A83224"></b>
-  <div class="row" style="gap:10px"><button class="b n" style="flex:1" onclick="ghActiver(() => ghEnvoyer())">${GH.cle ? 'Enregistrer' : 'Relier cet iPad'}</button><button class="b" style="flex:1" onclick="ghActiver(ghLire)">Récupérer une partie</button></div>
+  <div class="row" style="gap:10px"><button class="b n" style="flex:1" onclick="ghActiver(ghRelier)">${GH.cle ? 'Enregistrer' : 'Relier cet iPad'}</button><button class="b" style="flex:1" onclick="ghActiver(() => ghLire())">Récupérer une partie</button></div>
   <div class="row" style="gap:10px">${GH.cle ? `<button class="b" style="flex:1" onclick="GH={depot:'',cle:'',etat:''};ghGarder();parent('Dépôt GitHub oublié')">Oublier la clé</button>` : ''}<button class="b" style="flex:1" onclick="parent()">Fermer</button></div>`);
 }
 // La nouvelle clé n'est gardée que si elle marche
@@ -756,7 +756,7 @@ async function ghActiver(f) {
   dit('Vérification…');
   document.querySelectorAll('.boite button').forEach(b => b.disabled = true);
   GH = { depot, cle, etat: '' };
-  const ko = await f();
+  const ko = await f(avant);
   if (ko) {
     GH = avant; ghGarder(); dit(ko);
     document.querySelectorAll('.boite button').forEach(b => b.disabled = false);
@@ -765,6 +765,17 @@ async function ghActiver(f) {
   dit('C’est bon ! Je cherche les cartes…');
   await prefSync();
   if ($('.par.col')) parent('Dépôt relié');
+}
+// Première liaison : ne pas écraser une partie déjà dans le dépôt
+async function ghRelier(avant) {
+  if (!avant.cle && !ghRelier.sur) try {
+    const r = await ghApi(), o = r.ok && JSON.parse(decodeURIComponent(escape(atob((await r.json()).content.replace(/\s/g, '')))));
+    if (o && o.maj !== S.maj && (o.log?.length || o.boosters?.length)) {
+      ghRelier.sur = true;
+      return `Ce dépôt contient déjà la partie de ${o.nom || 'quelqu’un'}. Touche « Récupérer une partie » pour la reprendre, ou encore « Relier cet iPad » pour la remplacer.`;
+    }
+  } catch {}
+  return ghEnvoyer();
 }
 // Copie automatique : après chaque action, et dès que possible si elle n'a pas pu partir
 let ghCours = null;
