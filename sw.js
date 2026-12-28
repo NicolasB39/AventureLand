@@ -1,10 +1,11 @@
-const CACHE = 'iles-46';
+const CACHE = 'iles-49';
 const FILES = [
   "./",
   "index.html",
   "style.css",
   "data.js",
   "fete.js",
+  "prefere.js",
   "app.js",
   "manifest.webmanifest",
   "cartes/liste.js",
@@ -27,6 +28,7 @@ const FILES = [
   "bd/chouettoile2b.svg",
   "bd/chouettoile3.svg",
   "bd/chouettoile3b.svg",
+  "bd/coeur.svg",
   "bd/couronne.svg",
   "bd/d_ballons.svg",
   "bd/d_cape.svg",

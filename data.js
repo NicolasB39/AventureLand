@@ -536,7 +536,7 @@ const ULTRAS = {
 const CHANCE_ULTRA = .15, BOOSTERS_ULTRA = 8;
 
 // Pages de l'album : [titre, icône]
-const ONGLETS = { ...Object.fromEntries(Object.keys(TYPES).map(t => [t, [ILES.find(i => i.type === t).nom, 't_' + t]])), ultra: ['Les ultra rares', 'couronne'], heros: ['Les héros', 'av1'], objets: ['La garde-robe', 'h_pirate'] };
+const ONGLETS = { pref: ['Mes préférés', 'coeur'], ...Object.fromEntries(Object.keys(TYPES).map(t => [t, [ILES.find(i => i.type === t).nom, 't_' + t]])), ultra: ['Les ultra rares', 'couronne'], heros: ['Les héros', 'av1'], objets: ['La garde-robe', 'h_pirate'] };
 const CARTES = [
   ...Object.keys(TYPES).flatMap(type => [
     ...CREATURES.filter(c => c.type === type).flatMap(c => ['', 'b'].flatMap(b => [1, 2, 3].map(st => ({ id: c.id + st + b, page: type, type, fond: type, crea: c.id, st, b: !!b, rare: !!b || st === 3, nom: c.noms[st - 1], coup: c.coup, txt: c.txt })))),

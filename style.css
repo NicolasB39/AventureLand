@@ -203,3 +203,10 @@ button:disabled { cursor: default; }
 .flottant > span { display: block; animation: flotte2 2.4s ease-in-out calc(var(--i) * -.5s) infinite alternate; }
 @keyframes flotte2 { from { transform: rotate(-4deg); } to { transform: translateY(-9px) rotate(4deg); } }
 #hero, .danseur { position: absolute; }
+
+/* Cartes préférées */
+.a-pref { display: grid; grid-template: none / repeat(6, 1fr); grid-auto-rows: 172px; overflow-y: auto; padding: 8px; margin: -8px; align-content: start; }
+.illu.fixe { object-fit: fill; } .illu.large { object-fit: contain; }
+.pref .ct-a, .a-pref .mini { background: #F0DDB4 url(img/papier-fond.webp) center/cover; } .a-pref .mini.dos { background: linear-gradient(#24304A66, #24304A66), url(img/c_dos.webp) center/cover; }
+.a-pref .mini b { display: none; }
+.pref .ct-a { inset: .45em; } .pref .ct-a::after { display: none; }
