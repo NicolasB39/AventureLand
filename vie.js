@@ -383,6 +383,11 @@ function avance(dt, g, ox, oy) {
   }
   const i = Math.floor(X.t / per) + 1;
   if (i > n) return etape();
+  if (i !== X.n && k === 'o') {
+    X.n = i; ecrit(i); note(587, 0, .14, .14);
+    X.ordre = hasard(ORDRES.filter(o => o !== X.ordre));
+    $('#consigne').textContent = X.ordre[0]; bougeHote(X.ordre[1], per); parle(X.ordre[0]);
+  }
   if (i !== X.n) { X.n = i; ecrit(i); note(i === n ? 1047 : 587, 0, .14, .14); if (X.p && mouv !== 'penche') X.p.ph = 0; if (per >= 1.5) parle(i === n ? `${i}, dernier !` : String(i)); }
 }
 function defiFin() {
