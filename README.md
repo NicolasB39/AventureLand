@@ -4,7 +4,8 @@ Jeu web installable sur iPad : ouvrir l'adresse dans Safari, puis Partager > Sur
 
 - `data.js` : activités, créatures, garde-robe, îles, chapitres et répliques
 - `app.js` : le jeu
-- `sw.js` : hors ligne ; changer `CACHE` (iles-3, iles-4…) et compléter `FILES` quand une image change
+- `bd/` : les dessins
+- `sw.js` : hors ligne ; changer `CACHE` (iles-4, iles-5…) et compléter `FILES` quand une image change
 
 Essai en local : `python3 -m http.server`
 

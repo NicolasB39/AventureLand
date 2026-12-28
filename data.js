@@ -16,22 +16,22 @@ const ACTIVITES = [
 
 // besoin : énergie du type nécessaire pour attirer la créature
 const CREATURES = [
-  { id: 'piquoti', type: 'acier', besoin: 0, noms: ['Piquoti', 'Piquanto', 'Piquissime'], txt: 'Salue toujours avant de piquer. Question de politesse.' },
-  { id: 'valsouris', type: 'air', besoin: 0, noms: ['Valsouris', 'Tangouris', 'Balletouris'], txt: 'Danse sur les nuages, surtout ceux qui voudraient dormir.' },
-  { id: 'plouffon', type: 'eau', besoin: 0, noms: ['Plouffon', 'Vaguelon', 'Tsunamou'], txt: 'Éclabousse d’abord, s’excuse ensuite. Parfois.' },
-  { id: 'mousseron', type: 'plante', besoin: 0, noms: ['Mousseron', 'Boletor', 'Champignarque'], txt: 'Pas fâché. C’est juste sa tête.' },
-  { id: 'braisette', type: 'feu', besoin: 0, noms: ['Braisette', 'Flambette', 'Volcanette'], txt: 'Fait griller ses tartines avec sa queue.' },
-  { id: 'boingrelot', type: 'foudre', besoin: 0, noms: ['Boingrelot', 'Rebondor', 'Trampolor'], txt: 'Rebondit même en dormant. Surtout en dormant.' },
-  { id: 'rocaillou', type: 'roche', besoin: 0, noms: ['Rocaillou', 'Rocaillard', 'Rocamont'], txt: 'Adore la vitesse. Personne n’ose lui dire la vérité.' },
-  { id: 'dodolune', type: 'lune', besoin: 0, noms: ['Dodolune', 'Ronflune', 'Pleinelune'], txt: 'S’étire, bâille, recommence. Un vrai programme.' },
-  { id: 'casserolin', type: 'acier', besoin: 150, noms: ['Casserolin', 'Marmitor', 'Chaudronix'], txt: 'Bout de colère au moindre courant d’air. Puis refroidit.' },
-  { id: 'plumeau', type: 'air', besoin: 150, noms: ['Plumeau', 'Plumage', 'Plumajesté'], txt: 'Se croit très élégant. Éternue à chaque pirouette.' },
-  { id: 'poulpito', type: 'eau', besoin: 150, noms: ['Poulpito', 'Poulpeto', 'Poulpissimo'], txt: 'Fait des câlins à huit bras. Prévois du temps.' },
-  { id: 'cactounet', type: 'plante', besoin: 150, noms: ['Cactounet', 'Cactouffe', 'Cactempereur'], txt: 'Voudrait un câlin. Personne ne se propose.' },
-  { id: 'pimentin', type: 'feu', oeuf: 1, noms: ['Pimentin', 'Pimentor', 'Pimentissime'], txt: 'Jure qu’il ne pique pas. Tout le monde pleure.' },
-  { id: 'ampoulot', type: 'foudre', oeuf: 1, noms: ['Ampoulot', 'Lampistor', 'Eurêkator'], txt: 'A une idée géniale par seconde. Souvent la même.' },
-  { id: 'foncargot', type: 'roche', oeuf: 1, noms: ['Fonçargot', 'Turbogot', 'Supersonigot'], txt: 'L’escargot le plus rapide du monde. D’après lui.' },
-  { id: 'chouettoile', type: 'lune', oeuf: 1, noms: ['Chouettoile', 'Chouettastre', 'Chouettissime'], txt: 'Connaît toutes les étoiles par leur prénom. Surtout Gérard.' }
+  { id: 'piquoti', type: 'acier', besoin: 0, noms: ['Piquoti', 'Piquanto', 'Piquissime'], coup: 'Mille lames polies', txt: 'Salue toujours avant de piquer. Question de politesse.' },
+  { id: 'valsouris', type: 'air', besoin: 0, noms: ['Valsouris', 'Tangouris', 'Balletouris'], coup: 'Pirouette cyclone', txt: 'Danse sur les nuages, surtout ceux qui voudraient dormir.' },
+  { id: 'plouffon', type: 'eau', besoin: 0, noms: ['Plouffon', 'Vaguelon', 'Tsunamou'], coup: 'Éclabousse royale', txt: 'Éclabousse d’abord, s’excuse ensuite. Parfois.' },
+  { id: 'mousseron', type: 'plante', besoin: 0, noms: ['Mousseron', 'Boletor', 'Champignarque'], coup: 'Regard qui tue', txt: 'Pas fâché. C’est juste sa tête.' },
+  { id: 'braisette', type: 'feu', besoin: 0, noms: ['Braisette', 'Flambette', 'Volcanette'], coup: 'Tartine ardente', txt: 'Fait griller ses tartines avec sa queue.' },
+  { id: 'boingrelot', type: 'foudre', besoin: 0, noms: ['Boingrelot', 'Rebondor', 'Trampolor'], coup: 'Rebond survolté', txt: 'Rebondit même en dormant. Surtout en dormant.' },
+  { id: 'rocaillou', type: 'roche', besoin: 0, noms: ['Rocaillou', 'Rocaillard', 'Rocamont'], coup: 'Dérapage sismique', txt: 'Adore la vitesse. Personne n’ose lui dire la vérité.' },
+  { id: 'dodolune', type: 'lune', besoin: 0, noms: ['Dodolune', 'Ronflune', 'Pleinelune'], coup: 'Sieste foudroyante', txt: 'S’étire, bâille, recommence. Un vrai programme.' },
+  { id: 'casserolin', type: 'acier', besoin: 150, noms: ['Casserolin', 'Marmitor', 'Chaudronix'], coup: 'Coup de poêle', txt: 'Bout de colère au moindre courant d’air. Puis refroidit.' },
+  { id: 'plumeau', type: 'air', besoin: 150, noms: ['Plumeau', 'Plumage', 'Plumajesté'], coup: 'Atchoum de gala', txt: 'Se croit très élégant. Éternue à chaque pirouette.' },
+  { id: 'poulpito', type: 'eau', besoin: 150, noms: ['Poulpito', 'Poulpeto', 'Poulpissimo'], coup: 'Étreinte des abysses', txt: 'Fait des câlins à huit bras. Prévois du temps.' },
+  { id: 'cactounet', type: 'plante', besoin: 150, noms: ['Cactounet', 'Cactouffe', 'Cactempereur'], coup: 'Crochet piquant', txt: 'Voudrait un câlin. Personne ne se propose.' },
+  { id: 'pimentin', type: 'feu', oeuf: 1, noms: ['Pimentin', 'Pimentor', 'Pimentissime'], coup: 'Haleine volcanique', txt: 'Jure qu’il ne pique pas. Tout le monde pleure.' },
+  { id: 'ampoulot', type: 'foudre', oeuf: 1, noms: ['Ampoulot', 'Lampistor', 'Eurêkator'], coup: 'Idée lumineuse', txt: 'A une idée géniale par seconde. Souvent la même.' },
+  { id: 'foncargot', type: 'roche', oeuf: 1, noms: ['Fonçargot', 'Turbogot', 'Supersonigot'], coup: 'Turbo-bave', txt: 'L’escargot le plus rapide du monde. D’après lui.' },
+  { id: 'chouettoile', type: 'lune', oeuf: 1, noms: ['Chouettoile', 'Chouettastre', 'Chouettissime'], coup: 'Pluie d’étoiles', txt: 'Connaît toutes les étoiles par leur prénom. Surtout Gérard.' }
 ];
 
 // Énergie pour faire éclore un œuf
@@ -44,12 +44,24 @@ const OBJETS = {
   d_cape: 'Cape rouge', d_nuit: 'Cape de nuit', d_fee: 'Ailes de fée', d_dragon: 'Ailes de dragon', d_ballons: 'Ballons', d_fusee: 'Sac fusée'
 };
 
-// Où poser les objets : tête, yeux, dos (x, y, taille)
+// Où poser les objets, pour chaque stade : tête, yeux, dos (x, y, taille)
 const POSE = {
-  piquoti: [120, 92, 1, 120, 140, 1, 120, 140, 1], valsouris: [120, 80, .8, 120, 112, .9, 120, 140, .95], plouffon: [120, 78, .8, 120, 136, 1, 120, 140, 1], mousseron: [120, 50, .85, 120, 156, .82, 120, 150, .95],
-  braisette: [108, 74, .85, 108, 122, .96, 108, 140, 1], boingrelot: [120, 54, .9, 120, 72, 1.6, 120, 140, 1.1], rocaillou: [188, 130, .62, 188, 152, .64, 112, 130, 1.15], dodolune: [165, 102, .8, 165, 144, .79, 165, 150, .85],
-  casserolin: [120, 74, .85, 122, 138, .96, 120, 140, 1], plumeau: [120, 84, .85, 120, 126, .93, 120, 140, 1], poulpito: [120, 56, .9, 120, 116, 1, 120, 120, 1], cactounet: [120, 60, .8, 120, 116, .82, 120, 140, .9],
-  pimentin: [120, 72, .95, 122, 126, .96, 120, 130, 1], ampoulot: [120, 48, .9, 120, 110, 1.03, 120, 120, 1], foncargot: [188, 112, .62, 188, 140, .57, 110, 130, 1.15], chouettoile: [120, 74, .95, 120, 118, 1, 120, 140, 1.05]
+  piquoti: [[120, 79, .91, 120, 112.9, .76, 120, 180.2, .72], [120, 79.4, .79, 120, 108.6, .66, 120, 175.6, .82], [120, 82.6, .62, 120, 105.7, .52, 120, 170.1, .88]],
+  valsouris: [[120, 79, .74, 120, 111, .64, 120, 173.3, .7], [120, 69.7, .67, 120, 98.5, .58, 120, 162.9, .82], [120, 63.7, .58, 120, 88.7, .5, 120, 153.8, .95]],
+  plouffon: [[118, 110.4, .62, 120, 151.7, .61, 120, 158, .74], [118, 94, .72, 120, 142, .71, 120, 148, .86], [118, 84.2, .75, 120, 134.1, .74, 120, 140, .9]],
+  mousseron: [[120, 60.9, .82, 120, 125.5, .53, 120, 180.8, .72], [120, 49.1, .77, 120, 117.2, .49, 120, 174.8, .8], [120, 40.1, .71, 120, 107.3, .45, 120, 167.6, .9]],
+  braisette: [[120, 83, .8, 120, 116, .68, 120, 178.8, .72], [120, 77.7, .72, 120, 107.4, .61, 120, 172.4, .84], [120, 69.7, .62, 120, 95.5, .53, 120, 162.8, .95]],
+  boingrelot: [[120, 113.2, .69, 120, 111.4, .79, 120, 176, .78], [120, 94, .78, 120, 92, .89, 120, 164, .9], [120, 83.6, .81, 120, 81.5, .93, 120, 156, .95]],
+  rocaillou: [[189, 120.8, .44, 194.8, 141.8, .39, 76.4, 146, .67], [201.3, 83.8, .49, 207.9, 107.5, .44, 74, 112.3, .76], [199.4, 86.5, .48, 205.9, 109.8, .43, 74.8, 114.4, .74]],
+  dodolune: [[110, 130, .68, 110, 161, .61, 140, 176, .72], [120, 80.4, .67, 120, 110.1, .64, 120, 172.4, .82], [120, 74.8, .59, 120, 101.2, .57, 120, 165.2, .92]],
+  casserolin: [[112, 101.2, .74, 112, 163.2, .61, 112, 162, .8], [108, 84.6, .83, 108, 153.8, .69, 108, 152, .88], [106, 76, .86, 106, 148, .71, 106, 146, .92]],
+  plumeau: [[120, 56.6, .61, 120, 76.4, .58, 120, 140, .72], [120, 49.7, .67, 120, 71.3, .63, 120, 140, .8], [120, 48, .68, 120, 70, .64, 120, 140, .9]],
+  poulpito: [[120, 98.4, .77, 120, 143.1, .64, 120, 142, .78], [120, 82.4, .86, 120, 132.3, .72, 120, 132, .9], [120, 74, .9, 120, 126, .75, 120, 126, .95]],
+  cactounet: [[120, 89.5, .6, 120, 129.1, .55, 120, 152, .72], [120, 70.7, .67, 120, 114.9, .62, 120, 140, .84], [120, 63.4, .69, 120, 108.4, .63, 120, 134, .9]],
+  pimentin: [[120, 95.6, .74, 120, 135.1, .61, 120, 144, .74], [120, 79.2, .81, 120, 122.5, .67, 120, 132, .84], [120, 78.3, .79, 120, 120.6, .66, 120, 130, .86]],
+  ampoulot: [[120, 52.5, .79, 120, 101.4, .6, 120, 178.5, .74], [120, 46.6, .77, 120, 94.5, .59, 120, 173.3, .84], [120, 47.3, .71, 120, 91, .54, 120, 168.1, .9]],
+  foncargot: [[180.2, 118.5, .48, 180.7, 142.6, .32, 96.8, 142.6, .64], [188.4, 103.9, .53, 188.8, 130.2, .35, 97.2, 130.2, .7], [191.8, 101.8, .49, 192.2, 126.5, .33, 106.4, 126.5, .65]],
+  chouettoile: [[120, 104, .81, 120, 137.4, .66, 120, 154, .76], [120, 90, .88, 120, 126.5, .72, 120, 144, .86], [120, 86, .88, 120, 122.5, .72, 120, 140, .92]]
 };
 
 const AMI = {
