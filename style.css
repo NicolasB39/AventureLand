@@ -124,7 +124,7 @@ button:disabled { cursor: default; }
 .pack { display: block; position: relative; width: var(--l); height: calc(var(--l) * 1.5); font-size: calc(var(--l) / 10); color: #fff; text-align: center; }
 .pack-h, .pack-c { position: absolute; left: 0; right: 0; border: .13em solid var(--k); box-shadow: 0 .5em 1.4em #120D2580; }
 .pack-h { top: 0; height: 1.7em; z-index: 1; background: linear-gradient(#FFF6D880, #8A5A2A50), repeating-linear-gradient(90deg, #F2D488 0 .22em, #C08F42 .22em .44em); transform-origin: 100% 100%; transform: rotate(calc(var(--d, 0) * 14deg)); }
-#paquet, .voile .ct { touch-action: none; } img { -webkit-user-drag: none; }
+#paquet { touch-action: none; } img { -webkit-user-drag: none; }
 .pack-c { top: 1.5em; bottom: 0; overflow: hidden; border-radius: 0 0 .5em .5em; background: url(img/booster.webp) center/cover; }
 .pack-c::after { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, #FFFFFF00 40%, #FFFFFF40 48%, #FFFFFF00 56%); }
 .pack b { position: absolute; left: 0; right: 0; top: .5em; font: 400 1.75em/1.1 'Chelsea Market'; color: var(--j); --o: .11em; }
@@ -144,13 +144,38 @@ button:disabled { cursor: default; }
 .ct-e i { font: 1.5em/1 sans-serif; color: #FFD778; } .ct-e .non { opacity: .3; color: #fff; }
 .ct-t { left: 1.3em; right: 1.3em; top: 21.6em; font-size: .97em; }
 .ct-t b { display: block; font: 400 1.25em/1.3 'Chelsea Market'; color: #FFD778; }
-.ct.ultra { background: linear-gradient(135deg, #FFF3B8, #FF9BC4 25%, #9FE8F2 50%, #C9A8FF 72%, #FFE27A); }
 .dos-ct.or { box-shadow: 0 0 60px 20px #FFD95A; }
 .tremble { animation: tremble .14s linear infinite alternate; } @keyframes tremble { from { transform: translate(-4px, 2px) rotate(-1.4deg); } to { transform: translate(4px, -2px) rotate(1.4deg); } }
-.holo::after { content: ''; position: absolute; inset: 0; border-radius: 1.1em; pointer-events: none; z-index: 3; mix-blend-mode: overlay; background: linear-gradient(115deg, #0000 22%, #FF6FA5 36%, #FFE27A 45%, #7DE8F0 54%, #A58DF0 63%, #0000 78%) var(--h, 50%) 0/260% 100%; opacity: .75; animation: holo 5s ease-in-out infinite alternate; }
+/* Reflets des petites cartes de l'album : une lueur qui passe */
+.m-or::after, .m-arc::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 3; mix-blend-mode: overlay; background: linear-gradient(115deg, #0000 34%, #FFE9A8 47%, #FFFFFF 50%, #FFE9A8 53%, #0000 66%) 0 0/300% 100%; opacity: .75; animation: holo 6s ease-in-out infinite alternate; }
+.m-arc::after { background-image: linear-gradient(115deg, #0000 22%, #FF6FA5 36%, #FFE27A 45%, #7DE8F0 54%, #A58DF0 63%, #0000 78%); }
 @keyframes holo { from { background-position: 0 0; } to { background-position: 100% 0; } }
-.voile > button { outline: none; }
-.voile .holo::after { animation: none; }
+
+/* Reflets des grandes cartes : --x et --y placent la lumière, --f sa force */
+@property --x { syntax: '<number>'; inherits: true; initial-value: 50; }
+.br { --et: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 200%22%3E%3Cpath transform=%22translate%2824 30%29 scale%281.5%29%22 d=%22M0-10Q1.2-1.2 10 0 1.2 1.2 0 10-1.2 1.2-10 0-1.2-1.2 0-10Z%22/%3E%3Cpath transform=%22translate%2892 14%29 scale%280.6%29%22 d=%22M0-10Q1.2-1.2 10 0 1.2 1.2 0 10-1.2 1.2-10 0-1.2-1.2 0-10Z%22/%3E%3Cpath transform=%22translate%28150 44%29 scale%281.1%29%22 d=%22M0-10Q1.2-1.2 10 0 1.2 1.2 0 10-1.2 1.2-10 0-1.2-1.2 0-10Z%22/%3E%3Cpath transform=%22translate%2860 84%29 scale%280.8%29%22 d=%22M0-10Q1.2-1.2 10 0 1.2 1.2 0 10-1.2 1.2-10 0-1.2-1.2 0-10Z%22/%3E%3Cpath transform=%22translate%28122 104%29 scale%281.7%29%22 d=%22M0-10Q1.2-1.2 10 0 1.2 1.2 0 10-1.2 1.2-10 0-1.2-1.2 0-10Z%22/%3E%3Cpath transform=%22translate%28182 122%29 scale%280.7%29%22 d=%22M0-10Q1.2-1.2 10 0 1.2 1.2 0 10-1.2 1.2-10 0-1.2-1.2 0-10Z%22/%3E%3Cpath transform=%22translate%2830 146%29 scale%281.1%29%22 d=%22M0-10Q1.2-1.2 10 0 1.2 1.2 0 10-1.2 1.2-10 0-1.2-1.2 0-10Z%22/%3E%3Cpath transform=%22translate%2888 172%29 scale%280.7%29%22 d=%22M0-10Q1.2-1.2 10 0 1.2 1.2 0 10-1.2 1.2-10 0-1.2-1.2 0-10Z%22/%3E%3Cpath transform=%22translate%28158 178%29 scale%281.3%29%22 d=%22M0-10Q1.2-1.2 10 0 1.2 1.2 0 10-1.2 1.2-10 0-1.2-1.2 0-10Z%22/%3E%3Cpath transform=%22translate%288 96%29 scale%280.5%29%22 d=%22M0-10Q1.2-1.2 10 0 1.2 1.2 0 10-1.2 1.2-10 0-1.2-1.2 0-10Z%22/%3E%3Cpath transform=%22translate%28104 60%29 scale%280.45%29%22 d=%22M0-10Q1.2-1.2 10 0 1.2 1.2 0 10-1.2 1.2-10 0-1.2-1.2 0-10Z%22/%3E%3Cpath transform=%22translate%2870 126%29 scale%280.45%29%22 d=%22M0-10Q1.2-1.2 10 0 1.2 1.2 0 10-1.2 1.2-10 0-1.2-1.2 0-10Z%22/%3E%3C/svg%3E"); animation: lumiere 5s ease-in-out infinite alternate; } @keyframes lumiere { from { --x: 5; } to { --x: 95; } }
+.ref { position: absolute; inset: 0; pointer-events: none; opacity: var(--f, .8); }
+.dore .foil { mix-blend-mode: color-dodge; background: linear-gradient(112deg, #0000 32%, #8A5A1C 41%, #F3CF7A 47%, #FFF3C8 50%, #F3CF7A 53%, #8A5A1C 59%, #0000 68%) calc(var(--x, 50) * 1%) 0/320% 100%; }
+.dore .foil { opacity: calc(var(--f, .8) * .7); }
+/* Les images préférées sont déjà claires : un voile doré, sans les brûler */
+.pref .foil { mix-blend-mode: soft-light; opacity: 1; background-image: linear-gradient(112deg, #0000 30%, #FFD36A 43%, #FFFFFF 50%, #FFD36A 57%, #0000 70%); } .pref > .lueur { opacity: calc(var(--f, .8) * .6); }
+.arc .foil, .ultra .foil { mix-blend-mode: color-dodge; background: repeating-linear-gradient(90deg, #0000 0 2px, #0003 2px 4px), repeating-linear-gradient(112deg, #B8325A 0%, #B88A2A 6%, #4E9A3A 12%, #2C93A8 18%, #4A4FB8 24%, #A03CA0 30%, #B8325A 36%) calc(var(--x, 50) * 1%) calc(var(--y, 42) * 1%)/300% 300%; -webkit-mask-image: linear-gradient(112deg, #0002 20%, #000 45% 55%, #0002 80%); mask-image: linear-gradient(112deg, #0002 20%, #000 45% 55%, #0002 80%); -webkit-mask-size: 300% 100%; mask-size: 300% 100%; -webkit-mask-position: calc(var(--x, 50) * 1%) 0; mask-position: calc(var(--x, 50) * 1%) 0; }
+.ultra .foil { -webkit-mask-image: linear-gradient(112deg, #0006, #000, #0006); mask-image: linear-gradient(112deg, #0006, #000, #0006); }
+.etoiles { mix-blend-mode: screen; } .dore .etoiles, .arc .e2 { display: none; }
+.e1 { background: radial-gradient(circle at calc(var(--x, 50) * 1%) calc(var(--y, 42) * 1%), #FFFFFF, #FFE9A8 22%, #FF9BC480 42%, #FF9BC400 62%); -webkit-mask: var(--et) 0 0/46% auto; mask: var(--et) 0 0/46% auto; }
+.e2 { background: radial-gradient(circle at calc(100% - var(--x, 50) * 1%) calc(var(--y, 42) * 1%), #FFFFFF, #9FE8F2 25%, #C9A8FF80 45%, #C9A8FF00 65%); -webkit-mask: var(--et) 60% 30%/31% auto; mask: var(--et) 60% 30%/31% auto; }
+.ct > .ref, .dos3 > .ref { z-index: 4; border-radius: 1.2em; }
+.lueur { mix-blend-mode: soft-light; background: radial-gradient(farthest-corner circle at calc(var(--x, 50) * 1%) calc(var(--y, 42) * 1%), #FFFFFFF0, #FFFFFF50 28%, #00000000 50%, #0000008C); }
+.point { background: radial-gradient(circle at calc(var(--x, 50) * 1%) calc(var(--y, 42) * 1%), #FFFFFF66, #FFFFFF14 18%, #FFFFFF00 34%); }
+.ct.dore, .ct.arc { background: linear-gradient(112deg, #C98A3A, #F9E2A0 20%, #A8682E 38%, #FFF8DC 50%, #A8682E 62%, #F9E2A0 80%, #C98A3A) calc(var(--x, 50) * 1%) 0/260% 100%; }
+.ct.ultra { background: linear-gradient(112deg, #FFF3B8, #FF9BC4 18%, #9FE8F2 36%, #FFFFFF 50%, #C9A8FF 64%, #FFE27A 82%, #FFF3B8) calc(var(--x, 50) * 1%) 0/260% 100%; }
+
+/* La carte en grand, en volume */
+.grand3 { background: #2B2140EC; perspective: 1500px; touch-action: none; cursor: grab; } .c3 { position: relative; transform-style: preserve-3d; -webkit-transform-style: preserve-3d; will-change: transform; }
+.c3 > .avant, .c3 > .dos3 { backface-visibility: hidden; -webkit-backface-visibility: hidden; } .avant { transform: translateZ(3px); } .c3 .br { animation: none; }
+.c3 > .tr { position: absolute; inset: 0; border-radius: var(--ra); background: #B98436; } .ct.plate { box-shadow: inset 0 0 0 .13em var(--t), inset 0 0 0 .3em #FFF0BE66; }
+.dos3 { position: absolute; inset: 0; overflow: hidden; border-radius: var(--ra); transform: rotateY(180deg) translateZ(3px); } .dos3 > div { position: absolute; inset: 0; border: 10px solid #D9A650; border-radius: var(--ra); background: url(img/c_dos.webp) center/100% 100%; }
+.dos3 > .couche { inset: auto; left: 50%; top: 50%; width: 66.67%; aspect-ratio: 2/3; transform: translate(-50%, -50%) rotate(90deg); }
 
 .piste { position: relative; height: 60px; border: 3px solid var(--k); border-radius: 20px; background: #8D7C8C; overflow: hidden; }
 .piste .zone { position: absolute; top: 0; bottom: 0; background: #9CC46A; }
@@ -175,7 +200,7 @@ button:disabled { cursor: default; }
 #tourne { display: none; position: fixed; inset: 0; background: var(--papier); flex-direction: column; align-items: center; justify-content: center; font-size: 22px; text-align: center; }
 #tourne img { width: 220px; } #tourne b { font: 400 38px 'Chelsea Market'; }
 @media (orientation: portrait) { #tourne { display: flex; } }
-@media (prefers-reduced-motion: reduce) { .bob, .pop, .appel, .roulis, .secoue, .tremble, #corps, .holo::after { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .bob, .pop, .appel, .roulis, .secoue, .tremble, #corps, .m-or::after, .m-arc::after, .br { animation: none; } }
 
 .jr { flex: 1; min-width: 0; height: 104px; padding: 8px 2px; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 16px; }
 .jr .row { gap: 3px; height: 50px; justify-content: center; }

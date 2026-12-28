@@ -188,33 +188,76 @@ function dessin(k, w, mys) {
   const normale = k.b ? k.id.slice(0, -1) : k.id, il = ILLUS.includes(k.id) ? k.id : ILLUS.includes(normale) ? normale : '';
   return il && !mys ? `<img class="illu ${k.b && il === normale ? 'teinte' : ''}" src="cartes/${il}.webp" alt="">` : k.ultra && !mys ? `<img class="illu" src="${src(k.id)}" alt="">` : `<img class="${mys && !k.ultra ? 'mys' : ''}" src="${src(k.ultra ? 'couronne' : k.id)}" alt="" style="width:${w}">`;
 }
+// Reflets : or pour les rares, arc-en-ciel pour les brillantes, étoiles en plus pour les ultra rares
+const eclat = k => k.ultra ? 'ultra' : k.b ? 'arc' : k.rare ? 'dore' : '';
+const FOIL = '<i class="ref foil"></i><i class="ref etoiles e1"></i><i class="ref etoiles e2"></i>', LUEUR = '<i class="ref lueur"></i><i class="ref point"></i>';
 // Une carte de l'album en petit
-const vignette = (k, eue, sel, clic, fois = 0) => `<button class="mini ${eue ? k.b || k.ultra || k.pref && k.rare ? 'holo' : '' : 'dos'} ${k.page in TYPES && !k.crea ? 'ile' : ''} ${large(k.id) ? 'large' : ''} ${k.ultra ? 'u' : ''}" aria-pressed="${sel}" aria-label="${eue ? k.nom + (k.b ? ' brillante' : '') + (fois > 1 ? `, ${fois} fois` : '') : 'Carte mystère'}" ${k.pref ? `style="aspect-ratio:${prefForme(k.id)}"` : !eue ? '' : `style="background-image:url(${src('c_' + k.fond)})"`} onclick="${clic}">${eue ? `${dessin(k, '')}<b>${k.nom}</b>${fois > 1 ? `<span class="fois f">×${fois}</span>` : ''}` : ''}</button>`;
+const vignette = (k, eue, sel, clic, fois = 0) => `<button class="mini ${eue ? eclat(k) && (eclat(k) === 'dore' ? 'm-or' : 'm-arc') : 'dos'} ${k.page in TYPES && !k.crea ? 'ile' : ''} ${large(k.id) ? 'large' : ''} ${k.ultra ? 'u' : ''}" aria-pressed="${sel}" aria-label="${eue ? k.nom + (k.b ? ' brillante' : '') + (fois > 1 ? `, ${fois} fois` : '') : 'Carte mystère'}" ${k.pref ? `style="aspect-ratio:${prefForme(k.id)}"` : !eue ? '' : `style="background-image:url(${src('c_' + k.fond)})"`} onclick="${clic}">${eue ? `${dessin(k, '')}<b>${k.nom}</b>${fois > 1 ? `<span class="fois f">×${fois}</span>` : ''}` : ''}</button>`;
 // Cartes gagnées mais pas encore regardées dans l'album
 const nouvelles = (eu = eues()) => [...eu].filter(k => CARTE[k] && !S.vues?.includes(k));
 // Une carte de collection (l = largeur) ; mys = pas encore découverte
 function carteDe(id, l, mys = '') {
+  const ec = mys ? '' : eclat(CARTE[id]), foil = ec && FOIL, lueur = ec && LUEUR;
   const k = CARTE[id], nom = mys ? '???' : k.nom, et = k.st || (k.rare ? 3 : 1);
   if (k.pref && !mys) {
     const r = prefForme(id), L = !large(id) ? l : l > 320 ? Math.min(l * 2.1, 760) : l > 200 ? 336 : l * 2.1;
-    return `<div class="ct pref t-heros ${k.rare ? 'holo' : ''}" style="--l:${L}px;height:${19.1 / r + .9}em"><div class="ct-a">${dessin(k)}</div></div>`;
+    return `<div class="ct pref t-heros ${ec && `br ${ec}`}" style="--l:${L}px;height:${19.1 / r + .9}em"><div class="ct-a">${dessin(k)}${foil}</div>${lueur}</div>`;
   }
-  return `<div class="ct t-${k.type || k.page} ${!mys && (k.b || k.ultra) ? 'holo' : ''} ${!mys && k.ultra ? 'ultra' : ''}" style="--l:${l}px"><div class="ct-h"><b class="f" style="${nom.length > 16 ? 'font-size:1.2em' : nom.length > 11 ? 'font-size:1.45em' : ''}">${nom}</b>${img(ONGLETS[k.page][1], Math.round(l * .115))}</div>
-  <div class="ct-a" style="background-image:url(${src('c_' + k.fond)})">${dessin(k, '92%', mys)}</div>
+  return `<div class="ct t-${k.type || k.page} ${ec && `br ${ec}`}" style="--l:${l}px"><div class="ct-h"><b class="f" style="${nom.length > 16 ? 'font-size:1.2em' : nom.length > 11 ? 'font-size:1.45em' : ''}">${nom}</b>${img(ONGLETS[k.page][1], Math.round(l * .115))}</div>
+  <div class="ct-a" style="background-image:url(${src('c_' + k.fond)})">${dessin(k, '92%', mys)}${foil}</div>
   <div class="ct-e"><span>${[1, 2, 3].map(n => `<i class="${n > et || mys ? 'non' : ''}">★</i>`).join('')}${k.b ? ' Brillante' : k.ultra ? ' Ultra rare' : ''}</span>n° ${CARTES.indexOf(k) + 1} / ${CARTES.length}</div>
-  <div class="ct-t"><b>${mys ? 'Carte mystère' : k.coup}</b>${mys || k.txt}</div></div>`;
+  <div class="ct-t"><b>${mys ? 'Carte mystère' : k.coup}</b>${mys || k.txt}</div>${lueur}</div>`;
 }
+// La carte en grand : elle tourne avec le doigt, et la lumière suit
 function zoom(id) {
-  const v = document.createElement('div');
-  v.className = 'voile pop'; v.innerHTML = `<button aria-label="Fermer la carte">${carteDe(id, 470)}</button>`;
-  v.onclick = () => v.remove();
-  const c = v.querySelector('.ct');
-  v.onpointermove = e => {
-    const r = v.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
-    c.style.transform = `perspective(1200px) rotateY(${x * 36}deg) rotateX(${-y * 28}deg)`;
-    c.style.setProperty('--h', 50 + x * 90 + '%');
+  const v = document.createElement('div'), L = large(id);
+  v.className = 'voile grand3';
+  v.innerHTML = `<div class="c3" style="--ra:${L ? 45 : 28}px" role="img" aria-label="${CARTE[id].nom}">${[-2, -1, 0, 1, 2].map(z => `<div class="tr" style="transform:translateZ(${z}px)"></div>`).join('')}<div class="avant">${carteDe(id, 470).replace('class="ct ', 'class="ct plate ')}</div><div class="dos3 br dore"><div class="${L ? 'couche' : ''}"></div><i class="ref foil"></i>${LUEUR}</div></div>
+  <button class="rond abs" style="right:28px;top:28px" aria-label="Fermer la carte"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#3B2436" stroke-width="3.6" stroke-linecap="round"><path d="M4 4l14 14M18 4L4 18"/></svg></button>
+  <button class="btn sec abs" style="right:28px;bottom:28px;height:60px">Retourner</button><p class="abs f" style="left:28px;bottom:32px;width:190px;font-size:20px;color:#FFF6DE">Fais-la tourner avec ton doigt\u00a0!</p>`;
+  const c = v.firstChild, [ferme, tourne] = v.querySelectorAll('button');
+  let rx = 0, ry = calme ? 0 : -60, vx = 0, vy = 0, but = 0, prise = null, tap = 0, av = performance.now(), repos = av + 900;
+  const demi = () => { but = Math.round(ry / 180) * 180 + 180; vy = 0; repos = performance.now() + 1500; bip([523, 659]); if (calme) ry = but; };
+  ferme.onclick = () => v.remove();
+  tourne.onclick = demi;
+  v.onpointerdown = e => {
+    if (e.target.closest('button')) return;
+    prise = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, carte: e.target.closest('.c3') };
+    vx = vy = 0; v.setPointerCapture(e.pointerId);
   };
-  app.append(v); v.firstChild.focus({ preventScroll: true }); bip([659, 988]);
+  v.onpointermove = e => {
+    if (!prise) return;
+    const dx = e.clientX - prise.x, dy = e.clientY - prise.y;
+    prise.x = e.clientX; prise.y = e.clientY;
+    vy = .6 * vy + .22 * dx; vx = .6 * vx - .16 * dy;
+    ry += dx * .55; rx = Math.max(-55, Math.min(55, rx - dy * .4));
+  };
+  v.onpointerup = v.onpointercancel = e => {
+    if (!prise) return;
+    const t = performance.now(), bouge = Math.hypot(e.clientX - prise.x0, e.clientY - prise.y0) > 8, dessus = prise.carte;
+    prise = null; repos = t + 1200;
+    // Elle se pose sur la face la plus proche de là où l'élan la porte
+    but = Math.round((ry + vy * 14) / 180) * 180;
+    if (bouge || e.type === 'pointercancel') return;
+    if (!dessus) return v.remove();
+    if (t - tap < 350) { tap = 0; demi(); } else tap = t;
+  };
+  const pas = t => {
+    if (!v.isConnected) return;
+    const k = Math.max(0, Math.min(3, (t - av) / 16.7)); av = t;
+    if (!prise) {
+      const libre = t > repos && !calme, cy = but + (libre ? 13 * Math.sin((t - repos) / 1100) : 0), cx = libre ? 7 * Math.sin((t - repos) / 1500) : 0;
+      vy = (vy + (cy - ry) * .012 * k) * .9 ** k; ry += vy * k;
+      vx = (vx + (cx - rx) * .02 * k) * .84 ** k; rx += vx * k;
+    }
+    const a = ((ry + 90) % 180 + 180) % 180 - 90, borne = n => Math.max(-20, Math.min(120, n)).toFixed(1);
+    c.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+    c.style.setProperty('--x', borne(50 - a * 1.7)); c.style.setProperty('--y', borne(42 + rx * 1.8));
+    c.style.setProperty('--f', Math.min(1, .68 + (Math.abs(a) + Math.abs(rx)) / 40).toFixed(2));
+    requestAnimationFrame(pas);
+  };
+  app.append(v); pas(av);
+  ferme.focus({ preventScroll: true }); bip([659, 988]);
 }
 const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const COULEURS = ['#C9503F', '#FFD778', '#58A4A0', '#9A83BE', '#9CC46A', '#FFF6DE'];
@@ -665,7 +708,7 @@ function album(id) {
 const indice = k => k.ultra ? 'Ultra rare ! Bouge pour gagner des boosters, elle finira par sortir.' : k.crea && !k.b && k.st > 1 ? 'Fais évoluer sa créature en bougeant, ou trouve-la dans un booster.' : k.crea && !k.b && !creature(k.crea).booster ? `Elle adore : ${actDe(k.type)}. Ou cherche dans les boosters !` : k.page === 'objets' ? 'Dans un booster ou un cadeau du jour.' : 'Cachée dans un booster. Bouge pour en gagner !';
 // Sous la carte : énergie de la créature et choix du compagnon
 function fiche(k, C, eue, fois) {
-  if (!k.crea) return eue && k.page === 'objets' && S.ami in C.xp ? '<button class="btn sec large" onclick="cabine()">Aller à la garde-robe</button>' : `<p style="font-size:18px;text-align:center">${eue ? fois > 1 ? `Tu l’as ${fois} fois !` : 'Touche la carte pour la voir en grand.' : 'Pincette sait ce que c’est. Il ne dira rien.'}</p>`;
+  if (!k.crea) return eue && k.page === 'objets' && S.ami in C.xp ? '<button class="btn sec large" onclick="cabine()">Aller à la garde-robe</button>' : `<p style="font-size:18px;text-align:center">${eue ? fois > 1 ? `Tu l’as ${fois} fois !` : 'Touche la carte pour la faire tourner.' : 'Pincette sait ce que c’est. Il ne dira rien.'}</p>`;
   const c = creature(k.crea);
   if (!(c.id in C.xp)) return `<p style="font-size:18px;text-align:center">${c.booster ? 'Cette créature se cache dans les boosters.' : c.besoin ? `Très timide : elle viendra après ${c.besoin} points d’énergie ${TYPES[c.type]}.` : `Elle te rejoindra dès que tu feras ${ACTIVITES.find(a => a.type === c.type).de}.`}</p>`;
   const x = C.xp[c.id], st = stade(x), but = EVOLUTIONS[st], ici = S.ami === c.id && S.brille.includes(c.id) === k.b;
