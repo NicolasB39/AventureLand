@@ -415,7 +415,7 @@ async function montre() {
   t.innerHTML = carteDe(id, 330);
   t.setAttribute('aria-label', k.nom);
   if (!calme) t.animate([{ transform: 'scaleX(0)' }, { transform: 'scale(1.08)' }, { transform: 'none' }], 320);
-  t.parentNode.firstChild.innerHTML = titre(k.ultra ? 'ULTRA RARE !' : q === null ? k.b ? 'Une brillante !' : 'Nouvelle carte !' : 'Encore elle !', q === null ? `${k.nom} rejoint ton album.` : q ? `Doublon : +10 points d’énergie pour ${q}.` : 'Tu l’as déjà.');
+  t.parentNode.firstChild.innerHTML = titre(k.ultra ? 'ULTRA RARE !' : q === null ? k.b ? 'Une brillante !' : 'Nouvelle carte !' : 'Encore elle !', q === null ? k.pref ? `Dans ton album : « ${k.nom} »` : `${k.nom} rejoint ton album.` : q ? `Doublon : +10 points d’énergie pour ${q}.` : 'Tu l’as déjà.');
   t.parentNode.lastChild.innerHTML = `<button class="btn" onclick="montre()">${B.n < 5 ? 'Carte suivante' : 'Voir mes 6 cartes'}</button>`;
   bip(k.ultra ? [523, 659, 784, 1047, 784, 1047, 1319, 1568, 2093] : k.b ? [659, 784, 988, 1319, 1568, 1976] : k.rare ? [523, 659, 784, 1047] : [659, 880]);
   if (k.rare) lance(590, 420, 60); if (k.b || k.ultra) lance(590, 420, k.ultra ? 34 : 14, 'etoile'); if (k.ultra) lance(590, 420, 120);
