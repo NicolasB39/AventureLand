@@ -70,17 +70,26 @@ function records(t = records.t || 0) {
   const J = plusGros(range(S.log, e => e.j)), W = plusGros(range(S.log, e => semaineDe(e.j))), lundi = semaineDe(jour()), nd = S.defis.filter(d => semaineDe(d.j) === lundi).length;
   const rec = (im, t, v, s) => `<div class="carte rec">${im}<span class="col" style="gap:3px;align-items:flex-start"><b style="font-size:17px;white-space:nowrap">${t}</b><span class="f titre" style="font-size:42px;--o:3px;white-space:nowrap">${v}</span><span style="font-size:16px;line-height:1.2">${s}</span></span></div>`;
   const T = TESTS[t], l = essais(t), top = Math.max(...l.map(e => e.n)), rouge = l.findLastIndex(e => e.n === top), plus = top - l[0]?.n;
-  // Le premier essai, puis les cinq derniers
-  const vus = l.length > 6 ? [l[0], ...l.slice(-5)] : l;
+  // Six fanions au plus : le premier, le record et les derniers
+  const six = new Set([l[0], l[rouge]]);
+  for (let i = l.length - 1; i >= 0 && six.size < 6; i--) six.add(l[i]);
+  const vus = l.filter(e => six.has(e));
   const drapeau = e => {
-    const h = 290 * Math.max(.17, e.n / top), or = e === l[rouge], w = or ? 88 : 78;
-    return `<div class="mat"><span style="height:${h}px"></span><svg style="bottom:${h - 2}px" width="${w}" height="46" viewBox="0 0 ${w} 46"><path d="M2 3Q${w / 2} 12 ${w - 4} 4L${w - 15} 22 ${w - 4} 40Q${w / 2} 34 2 42Z" fill="${or ? '#C9503F' : '#F3E3C0'}" stroke="#3B2436" stroke-width="3" stroke-linejoin="round"/><text x="${w / 2 - 6}" y="31" text-anchor="middle" font-family="Chelsea Market" font-size="24" fill="${or ? '#FFF6DE' : '#3B2436'}">${e.n}</text></svg><b>${e.j === jour() ? 'Aujourd’hui' : court(e.j)}</b></div>`;
+    const h = 290 * Math.max(.17, e.n / (top || 1)), or = e === l[rouge], w = or ? 88 : 78;
+    return `<button class="mat" onclick="enlever(${t},'${e.j}')" aria-label="Fanion du ${court(e.j)} : ${compte(e.n, T)}"><span style="height:${h}px"></span><svg style="bottom:${h - 2}px" width="${w}" height="46" viewBox="0 0 ${w} 46"><path d="M2 3Q${w / 2} 12 ${w - 4} 4L${w - 15} 22 ${w - 4} 40Q${w / 2} 34 2 42Z" fill="${or ? '#C9503F' : '#F3E3C0'}" stroke="#3B2436" stroke-width="3" stroke-linejoin="round"/><text x="${w / 2 - 6}" y="31" text-anchor="middle" font-family="Chelsea Market" font-size="24" fill="${or ? '#FFF6DE' : '#3B2436'}">${e.n}</text></svg><b>${e.j === jour() ? 'Aujourd’hui' : court(e.j)}</b></button>`;
   };
   pageP('records', 'Mes records', `<div class="row" style="gap:16px">${rec(img('t_' + ACTIVITES[J ? J[2].sort((a, b) => b.m - a.m)[0].a : 0].type, 72), 'Ma plus grosse journée', J ? duree(J[1]) : '?', J ? J[0] === jour() ? 'C’est aujourd’hui !' : `Le ${LONGS[date(J[0]).getDay()].toLowerCase()} ${court(J[0])}` : 'Bientôt la première !')}${rec(img('coffre', 84), 'Ma plus belle semaine', W ? duree(W[1]) : '?', W ? W[0] === lundi ? 'C’est celle-ci !' : `Du ${du(W[0])}` : 'Bientôt la première !')}${rec(dessinHote(hote(), 96), 'Défis réussis', S.defis.length, nd ? `Dont ${nd} cette semaine` : 'Ton compagnon en a plein d’autres')}</div>
-  <div class="row" style="flex:1;gap:16px;align-items:stretch;min-height:0"><div class="carte col" style="flex:1;padding:16px 24px 14px;gap:4px"><div class="row" style="justify-content:space-between;min-height:38px"><h2 style="font-size:26px">${T.titre}</h2>${l.length ? `<span class="f" style="padding:5px 14px;border-radius:99px;background:var(--j);font-size:18px">${plus > 0 ? `${compte(plus, T)} de plus qu’au début !` : 'Premier fanion planté !'}</span>` : ''}</div><p style="font-size:17px">${l.length ? 'Un fanion par essai. Tu te mesures seulement à toi-même.' : T.but}</p>
+  <div class="row" style="flex:1;gap:16px;align-items:stretch;min-height:0"><div class="carte col" style="flex:1;padding:16px 24px 14px;gap:4px"><div class="row" style="justify-content:space-between;min-height:38px"><h2 style="font-size:26px">${T.titre}</h2>${l.length ? `<span class="f" style="padding:5px 14px;border-radius:99px;background:var(--j);font-size:18px">${plus > 0 ? `${compte(plus, T)} de plus qu’au début !` : 'Premier fanion planté !'}</span>` : ''}</div><p style="font-size:17px">${l.length ? 'Un fanion par essai. Une erreur ? Touche le fanion pour l’enlever.' : T.but}</p>
   ${l.length ? `<div class="mats">${vus.map(drapeau).join('')}</div>` : `<div class="col" style="flex:1;align-items:center;justify-content:center;gap:12px"><div class="flotte">${img('balise', 230)}</div><b style="font-size:19px">Plante ton premier fanion ici !</b></div>`}
   <div class="row" style="gap:16px"><button class="btn" style="height:66px;font-size:26px;flex:none" onclick="test(${t})">${l.length ? 'Refaire le test !' : 'Premier essai !'}</button><span style="font-size:17px">Une fois par semaine, c’est parfait. Les jours fatigués, on laisse les fanions tranquilles.</span></div></div>
   <div class="col" style="width:330px;gap:12px"><h2 style="color:#FFF6DE;font-size:22px">Mes petits tests</h2>${TESTS.map((T, i) => { const l = essais(i), m = Math.max(...l.map(e => e.n)); return `<button class="tuile row" aria-pressed="${i === t}" style="gap:12px;padding:0 14px;height:92px;text-align:left" onclick="records(${i})">${img('t_' + T.type, 54)}<span class="col" style="gap:4px"><span class="f" style="font-size:19px">${T.nom}</span><span style="font:600 17px Mali">${l.length ? `Record : <b class="rg">${compte(m, T)}</b>` : 'À essayer'}</span></span></button>`; }).join('')}<div style="flex:1;position:relative"><div class="abs" id="pin" style="left:-6px;bottom:-14px">${img('pincette', 134)}</div><div class="abs bulle" data-de="#pin img" style="left:136px;right:0;bottom:22px;font-size:16px;padding:9px 13px">Mon record de sieste tient toujours.</div></div></div></div>`);
+}
+
+// Enlever un fanion planté par erreur
+function enlever(t, j) {
+  const e = essais(t).find(e => e.j === j), v = document.createElement('div');
+  v.className = 'voile'; v.innerHTML = `<div class="boite carte" style="text-align:center;font-size:19px"><h2 style="font-size:27px">Enlever ce fanion ?</h2><p>${compte(e.n, TESTS[t])}, le ${court(j)}</p><div class="row" style="gap:12px;justify-content:center"><button class="btn sec" style="height:64px" onclick="records()">Je le garde</button><button class="btn" style="height:64px;font-size:24px" onclick="S.tests=S.tests.filter(e=>e.t!==${t}||e.j!=='${j}');sauver();records()">Je l’enlève</button></div></div>`;
+  app.append(v);
 }
 
 /* Un petit test : 30 secondes, ou le plus longtemps possible */
@@ -115,6 +124,6 @@ function noter(n) {
   ambiance('');
   rayons('#54406F', '#6B5688', titre(!autres.length ? 'Premier fanion planté !' : record ? 'Nouveau record !' : 'C’est noté !', !autres.length ? 'On recommence dans une semaine, pour voir ?' : record ? `${compte(n - top, T)} de plus que ton ancien record.` : n > dernier.n ? `${compte(n - dernier.n, T)} de plus que la dernière fois.` : 'Il y a des jours avec et des jours sans. Même pour les crabes.'),
     `<div class="row pop" style="gap:40px"><span class="saute3" style="display:block">${dessinHote(X.h, 300)}</span><span class="f titre" style="font-size:130px;--o:6px;white-space:nowrap">${compte(n, T)}</span></div>`,
-    `${T.chrono ? '' : '<button class="btn sec" onclick="S.tests=X.avant;saisie()">Je me suis trompée</button>'}<button class="btn" onclick="records()">Voir mes fanions</button>`);
+    `<button class="btn sec" onclick="S.tests=X.avant;sauver();${T.chrono ? 'test(X.test)' : 'saisie()'}">${T.chrono ? 'Raté, je recommence' : 'Je me suis trompée'}</button><button class="btn" onclick="records()">Voir mes fanions</button>`);
   bip(record ? [523, 659, 784, 1047, 784, 1047, 1319] : [523, 659, 784]); lance(590, 420, record ? 90 : 30);
 }
