@@ -103,11 +103,25 @@ const dus = () => Array.from({ length: Math.floor(finis() / 2) }, (_, k) => k).f
 const suite = C => duelPret() < 0 && S.lus.length < Math.min(C.ouverts, CHAPITRES.length) ? S.lus.length : -1;
 
 /* ---------- Affichage ---------- */
+const ecran = document.documentElement, installee = navigator.standalone || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
+// Repère caché : hauteur 100vh, et marge de la barre du haut (heure, batterie)
+const repere = document.createElement('i');
+repere.style.cssText = 'position:fixed;visibility:hidden;height:100vh;box-sizing:border-box;padding-top:env(safe-area-inset-top)';
+document.body.append(repere);
+// Appli installée : iPadOS oublie parfois la barre du haut dans la hauteur de la page
+function hauteurReelle() {
+  const s = [screen.width, screen.height].sort((a, b) => a - b);
+  if (!installee || Math.abs(innerWidth - s[1]) > 1) return 0;
+  const h = parseFloat(getComputedStyle(repere).paddingTop) > 0 ? s[0] : Math.min(repere.offsetHeight, s[0]);
+  return h >= innerHeight && h - innerHeight < 80 ? h : 0;
+}
 function taille() {
   // L'iPad se trompe parfois : on garde la plus petite des hauteurs (sauf quand le clavier est ouvert)
-  const v = window.visualViewport, clavier = /INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName), r = document.body.getBoundingClientRect();
+  const v = window.visualViewport, clavier = /INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName);
   if (!clavier && (scrollX || scrollY)) scrollTo(0, 0);
-  const w = Math.min(innerWidth, r.width), h = Math.min(innerHeight, r.height, v && !clavier && v.scale < 1.01 ? v.height : 1e4), k = Math.min(w / 1180, h / 820);
+  const reelle = hauteurReelle();
+  ecran.classList.toggle('grand', !!reelle); ecran.style.setProperty('--h', reelle + 'px');
+  const r = document.body.getBoundingClientRect(), w = Math.min(innerWidth, r.width), h = reelle || Math.min(innerHeight, r.height, v && !clavier && v.scale < 1.01 ? v.height : 1e4), k = Math.min(w / 1180, h / 820);
   // La scène fait au moins 1180 x 820 et remplit tout l'écran
   Object.assign(app.style, { width: w / k + 'px', height: h / k + 'px', transform: `scale(${k})` });
   queues();
@@ -116,8 +130,7 @@ const mesurer = () => [0, 100, 400, 1000].forEach(t => setTimeout(taille, t));
 ['resize', 'orientationchange', 'pageshow', 'focusout'].forEach(e => addEventListener(e, mesurer));
 document.addEventListener('visibilitychange', mesurer);
 window.visualViewport?.addEventListener('resize', mesurer);
-const ecran = document.documentElement, plein = ecran.requestFullscreen || ecran.webkitRequestFullscreen;
-const installee = navigator.standalone || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
+const plein = ecran.requestFullscreen || ecran.webkitRequestFullscreen;
 const pleinPossible = () => plein && !installee && (document.fullscreenEnabled || document.webkitFullscreenEnabled) && !(document.fullscreenElement || document.webkitFullscreenElement);
 const montrer = h => { cancelAnimationFrame(duel.raf); app.innerHTML = h; queues(); };
 
@@ -704,7 +717,7 @@ function parent(msg = '') {
     <div class="row" style="gap:10px"><button class="b n" style="flex:1" onclick="exporter()">Exporter</button><button class="b" style="flex:1" onclick="$('#fic').click()">Restaurer</button><input id="fic" type="file" accept=".json,application/json" hidden onchange="importer(this.files[0])"></div>
     <button class="b ${GH.ko ? 'n' : ''}" onclick="github()">${GH.cle ? 'Changer la clé ou le dépôt' : 'Relier un dépôt GitHub'}</button>${GH.cle ? `<span ${GH.ko ? 'style="color:#A83224;font-weight:700"' : ''}>${esc(GH.etat)}</span><h2>Cartes préférées</h2><span>${prefEtat || `${PL.length} sur cet iPad`}</span><button class="b" onclick="this.textContent='Recherche…';prefSync().then(()=>$('.par.col')&&!$('.boite')&&parent())">Chercher de nouvelles cartes</button>` : '<span>Pour la copie de la partie et les cartes préférées.</span>'}</div>
     <button class="lien" style="align-self:flex-start;margin-top:auto;flex:none" onclick="if(this.sur){S={...neuf(),code:S.code};sauver();accueil()}else{this.sur=1;this.textContent='Tout effacer ? Appuie encore pour confirmer'}">Recommencer le jeu à zéro</button>
-    <small id="ver" style="flex:none;font-size:12px;opacity:.7">Écran ${innerWidth}×${innerHeight}, page ${Math.round(document.body.getBoundingClientRect().height)}</small>
+    <small id="ver" style="flex:none;font-size:12px;opacity:.7">Écran ${screen.width}×${screen.height}, page ${innerWidth}×${innerHeight}, jeu ${Math.round(app.getBoundingClientRect().height)}, haut ${parseFloat(getComputedStyle(repere).paddingTop)}, vh ${repere.offsetHeight}${installee ? ', appli' : ''}</small>
   </div></div></div>`);
   $('#journal').scrollTop = defil;
 }
