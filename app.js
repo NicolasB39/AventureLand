@@ -104,12 +104,18 @@ const suite = C => duelPret() < 0 && S.lus.length < Math.min(C.ouverts, CHAPITRE
 
 /* ---------- Affichage ---------- */
 function taille() {
-  const w = innerWidth, h = innerHeight, k = Math.min(w / 1180, h / 820);
+  // L'iPad se trompe parfois : on garde la plus petite des hauteurs (sauf quand le clavier est ouvert)
+  const v = window.visualViewport, clavier = /INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName), r = document.body.getBoundingClientRect();
+  if (!clavier && (scrollX || scrollY)) scrollTo(0, 0);
+  const w = Math.min(innerWidth, r.width), h = Math.min(innerHeight, r.height, v && !clavier && v.scale < 1.01 ? v.height : 1e4), k = Math.min(w / 1180, h / 820);
   // La scène fait au moins 1180 x 820 et remplit tout l'écran
   Object.assign(app.style, { width: w / k + 'px', height: h / k + 'px', transform: `scale(${k})` });
+  queues();
 }
-addEventListener('resize', taille);
-taille();
+const mesurer = () => [0, 100, 400, 1000].forEach(t => setTimeout(taille, t));
+['resize', 'orientationchange', 'pageshow', 'focusout'].forEach(e => addEventListener(e, mesurer));
+document.addEventListener('visibilitychange', mesurer);
+window.visualViewport?.addEventListener('resize', mesurer);
 const ecran = document.documentElement, plein = ecran.requestFullscreen || ecran.webkitRequestFullscreen;
 const installee = navigator.standalone || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
 const pleinPossible = () => plein && !installee && (document.fullscreenEnabled || document.webkitFullscreenEnabled) && !(document.fullscreenElement || document.webkitFullscreenElement);
@@ -141,7 +147,7 @@ function queues() {
     b.insertAdjacentHTML('beforeend', `<svg class="queue" aria-hidden="true"><path d="${t}Z" fill="#FFF8E6" stroke="#FFF8E6" stroke-width="2"/><path d="${t}" fill="none" stroke="#3B2436" stroke-width="3" stroke-linejoin="round"/></svg>`);
   }
 }
-addEventListener('resize', queues);
+mesurer();
 document.fonts.ready.then(queues);
 const retour = (f = 'carte()') => `<button class="rond" onclick="${f}" aria-label="Retour"><svg width="20" height="20" viewBox="0 0 18 18"><path d="M11 3L5 9l6 6" fill="none" stroke="#3B2436" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
 const CADENAS = `<svg width="16" height="18" viewBox="0 0 15 17" aria-label="verrouillé"><path d="M4 8V5a3.5 3.5 0 0 1 7 0v3" fill="none" stroke="#3B2436" stroke-width="2.2"/><rect x="1" y="7.5" width="13" height="9" rx="2.5" fill="#3B2436"/></svg>`;
@@ -322,7 +328,7 @@ function declarer() {
   montrer(`<div class="row" style="height:100%;align-items:stretch">
   <div class="col" style="position:relative;overflow:hidden;width:370px;flex:none;padding:28px;background:linear-gradient(#2B2140C0 30%, #2B214000 46%),url(${src('bg_plage')}) 42% 0/auto 100%;border-right:4px solid var(--k);gap:14px;color:#FFF6DE"><img class="abs" src="${src('garde' + S.av)}" alt="" style="left:-10px;top:300px;width:390px">
     ${retour()}
-    <div><div class="f titre" style="font-size:84px;line-height:1">+${pts}</div><div class="f titre" style="font-size:24px;-webkit-text-stroke-width:5px">points d’énergie</div></div>
+    <div><div class="f titre" style="font-size:84px;line-height:1">+${pts}</div><div class="f titre" style="font-size:24px;--o:2.5px">points d’énergie</div></div>
     <div class="col" style="gap:8px"><div class="jauge" style="height:26px"><i class="rouge" style="width:${100 * partBooster(C.total + pts)}%"></i></div><b>${but}</b>${max > pts ? `<b>Tu as fait le plein pour ${sem ? 'une' : 'cette'} journée !</b>` : ''}</div>
     <div style="position:relative;margin:auto -14px -46px;color:var(--k)"><div class="bulle" data-de="img[src*=pincette]" style="font-size:16px;width:fit-content;max-width:300px">${mot}</div>${img('pincette', 180)}</div>
   </div>
@@ -688,6 +694,7 @@ function parent(msg = '') {
     <div class="row" style="gap:10px"><button class="b n" style="flex:1" onclick="exporter()">Exporter</button><button class="b" style="flex:1" onclick="$('#fic').click()">Restaurer</button><input id="fic" type="file" accept=".json,application/json" hidden onchange="importer(this.files[0])"></div>
     <button class="b ${GH.ko ? 'n' : ''}" onclick="github()">${GH.cle ? 'Changer la clé ou le dépôt' : 'Relier un dépôt GitHub'}</button>${GH.cle ? `<span ${GH.ko ? 'style="color:#A83224;font-weight:700"' : ''}>${esc(GH.etat)}</span><h2>Cartes préférées</h2><span>${prefEtat || `${PL.length} sur cet iPad`}</span><button class="b" onclick="this.textContent='Recherche…';prefSync().then(()=>$('.par.col')&&!$('.boite')&&parent())">Chercher de nouvelles cartes</button>` : '<span>Pour la copie de la partie et les cartes préférées.</span>'}</div>
     <button class="lien" style="align-self:flex-start;margin-top:auto;flex:none" onclick="if(this.sur){S={...neuf(),code:S.code};sauver();accueil()}else{this.sur=1;this.textContent='Tout effacer ? Appuie encore pour confirmer'}">Recommencer le jeu à zéro</button>
+    <small id="ver" style="flex:none;font-size:12px;opacity:.7">Écran ${innerWidth}×${innerHeight}, page ${Math.round(document.body.getBoundingClientRect().height)}</small>
   </div></div></div>`);
   $('#journal').scrollTop = defil;
 }

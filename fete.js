@@ -137,7 +137,7 @@ function fete(f) {
   <span id="aura" class="abs"></span><span id="halo" class="abs"></span>
   <span id="hero" class="abs perso" style="left:400px;top:318px;width:380px;height:380px">${img('garde' + S.av, 380)}</span>
   <div id="tit" class="abs col"><span class="f titre">Garde le doigt appuyé !</span></div>
-  <div id="bas" class="abs"><div id="force" class="f titre" style="font-size:30px;-webkit-text-stroke-width:6px">Fais monter l’énergie</div><div class="jauge" style="height:30px"><i id="jch" style="width:0"></i></div></div>
+  <div id="bas" class="abs"><div id="force" class="f titre" style="font-size:36px;--o:3px">Fais monter l’énergie</div><div class="jauge" style="height:30px"><i id="jch" style="width:0"></i></div></div>
   </div><button id="charge" class="abs" aria-label="Garde le doigt appuyé pour charger l’énergie"></button>`);
   const t = scene(), b = $('#charge'), sc = $('#sc'), dur = 1.5 + n * .5;
   let tient = false, niv = 0, son1 = 0;
@@ -152,7 +152,7 @@ function fete(f) {
     t.c = Math.max(0, t.c + (tient ? dt / dur : -dt * .1));
     const c = t.c, [nom, coul] = FORCES[Math.min(n - 1, Math.floor(c * n))];
     sc.style.setProperty('--c', c); sc.style.setProperty('--coul', coul); $('#nuit').style.opacity = .3 + c * .5;
-    sc.style.transform = tient ? `translate(${(Math.random() - .5) * 16 * c * c}px,${(Math.random() - .5) * 16 * c * c}px)` : '';
+    for (const v of ['--sx', '--sy']) sc.style.setProperty(v, (tient ? (Math.random() - .5) * 16 * c * c : 0) + 'px');
     $('#jch').style.width = Math.min(100, c * 100) + '%';
     if (tient) {
       for (let i = 0; i < 1 + c * n; i++) { const a = Math.random() * 6.28, r = 330 + Math.random() * 180; seme('etincelle', 590 + Math.cos(a) * r, 500 + Math.sin(a) * r, { vx: -Math.cos(a) * r * 2, vy: -Math.sin(a) * r * 2, d: .45, c: coul, s: 3 + 3 * c }); }
@@ -173,7 +173,7 @@ function boum() {
   t.boucle = null; t.c = 1;
   $('#charge').remove(); $('#bas').remove(); $('#aura').remove(); $('#halo').remove();
   $('#nuit').style.cssText = `transition:opacity .8s;opacity:${bravo.length ? .85 : 0}`;
-  $('#sc').style.transform = '';
+  for (const v of ['--sx', '--sy']) $('#sc').style.setProperty(v, '0px');
   app.insertAdjacentHTML('beforeend', '<div id="eclair" class="abs"></div>');
   $('#eclair').animate([{ opacity: 1 }, { opacity: 0 }], { duration: 650, easing: 'ease-out' }).onfinish = () => $('#eclair')?.remove();
   $('#sc').animate(Array.from({ length: 9 }, (_, i) => ({ transform: i === 8 ? 'none' : `translate(${(i % 2 ? 1 : -1) * (14 - i)}px,${(i % 3 - 1) * 10}px)` })), 480);
