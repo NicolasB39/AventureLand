@@ -115,7 +115,7 @@ button:disabled { cursor: default; }
 .a-objets .mini b { font-size: 12px; }
 .alb .mini.dos.u { background-image: linear-gradient(#5A2AA099, #5A2AA099), url(img/c_dos.webp); border-color: #D9A02E; } .a-ultra { grid-template-rows: repeat(3, 1fr); } .mini.u .illu { object-position: 50% 25%; }
 .mini.dos { background-image: linear-gradient(#24304A66, #24304A66), url(img/c_dos.webp); border-color: #8C7A8E; }
-.mini.ile { grid-area: 1/4/3/5; } .page { grid-area: 3/4/5/5; display: grid; place-items: center; text-align: center; border: 4px dashed #FFFFFF80; border-radius: 16px; color: #FFF6DE; font-size: 28px; }
+.mini.ile { grid-area: 1/4/3/5; } .page { grid-area: 3/4/5/5; display: grid; place-items: center; text-align: center; border: 4px dashed #FFFFFF80; border-radius: 16px; color: #FFF6DE; font-size: 24px; }
 .mini[aria-pressed=true] { border-color: #FFF3B8; box-shadow: 0 0 0 7px var(--j); }
 .onglets { display: flex; gap: 8px; }
 .onglets button { flex: 1; height: 72px; padding-top: 5px; border-radius: 16px; background: #F8E9C926; color: #FFF6DE; font: 700 14px Mali; }
