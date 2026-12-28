@@ -93,7 +93,8 @@ function tirage(eu = eues()) {
   return c;
 }
 const resteObjets = (eu = eues()) => Object.keys(OBJETS).filter(o => !eu.has(o));
-const cadeauPret = C => resteObjets().length > 0 && Object.values(C.parJour).filter(p => p > 0).length > S.objets.length;
+const cadeaux = C => Math.min(resteObjets().length, Object.values(C.parJour).filter(p => p > 0).length - S.objets.length);
+const cadeauPret = C => cadeaux(C) > 0;
 const grade = t => GRADES.filter(g => t >= g[0]).pop()[1];
 const ileFinie = i => S.lus.length >= (i + 1) * 3 && (!ILES[i].gardien || S.duels.includes(i));
 const duelPret = () => { const i = S.lus.length / 3 - 1; return Number.isInteger(i) && i >= 0 && ILES[i].gardien && !S.duels.includes(i) ? i : -1; };
@@ -280,28 +281,51 @@ function carte(bulle) {
 
 /* ---------- Déclarer ---------- */
 let D;
+const QUAND = ['Aujourd’hui', 'Hier', 'Ma semaine'];
+// Les activités en cours de déclaration (h = nombre de jours en arrière)
+const enCours = () => (D.hier === 2 ? [...D.sem].sort((a, b) => b.h - a.h) : D.a >= 0 && D.m ? [{ h: D.hier, a: D.a, m: D.m }] : [])
+  .map((e, i) => ({ id: Date.now() + i, j: jour(-e.h), a: e.a, m: e.m, r: D.r, x: S.max, ami: S.ami }));
+// Semaine : toucher un jour y pose l'activité et la durée choisies, ou l'enlève
+function pose(h) {
+  const i = D.sem.findIndex(e => e.h === h && e.a === D.a), e = D.sem[i];
+  if (e?.m === D.m) D.sem.splice(i, 1);
+  else if (e) e.m = D.m;
+  else D.sem.push({ h, a: D.a, m: D.m });
+  declarer();
+}
 const eclairs = n => `<span class="ecl" role="img" aria-label="Effort ${n} sur 3">${[1, 2, 3].map(k => `<svg width="19" height="22" viewBox="0 0 18 22"><path d="M11.500 1L2 12.500h5L5 21 16 8.500h-5.500Z" fill="${k > n ? '#fff' : '#FFC93C'}" stroke="#3B2436" stroke-width="1.3" stroke-linejoin="round" opacity="${k > n ? .3 : 1}"/></svg>`).join('')}</span>`;
 const VISAGES = [['Super', '#FFC93C', 'M17 20v2M33 20v2', 'M14 29Q25 42 36 29'], ['Bien', '#9BE0A8', 'M17 20v2M33 20v2', 'M16 32Q25 37 34 32'], ['Fatiguée', '#C8B6F5', 'M14 22h7M29 22h7', 'M18 34Q25 31 32 34']];
 function choisir(k, v) { D[k] = v; declarer(); }
+// Les 7 derniers jours, avec ce qui est déjà déclaré (pâle) et ce qu'elle vient de poser
+function semaine() {
+  const pret = D.a >= 0 && D.m;
+  const tampon = (e, vieux) => `<span class="col" style="align-items:center;font-size:13px;line-height:1.1;${vieux ? 'opacity:.45' : ''}">${img('t_' + ACTIVITES[e.a].type, 30, ACTIVITES[e.a].nom)}${duree(e.m)}</span>`;
+  return `<div class="col" style="gap:8px"><h2>${pret ? 'Touche tes jours' : 'Choisis une activité et une durée, puis touche tes jours'}</h2><div class="row" style="gap:8px">${[6, 5, 4, 3, 2, 1, 0].map(h => {
+    const d = new Date(), la = D.sem.filter(e => e.h === h), deja = S.log.filter(e => e.j === jour(-h));
+    d.setDate(d.getDate() - h);
+    return `<button class="tuile jr" ${pret ? '' : 'disabled'} aria-pressed="${la.length > 0}" onclick="pose(${h})"><b>${JOURS[d.getDay()]} ${d.getDate()}</b><span class="row">${[...deja.map(e => tampon(e, 1)), ...la.map(e => tampon(e))].slice(-3).join('')}</span></button>`;
+  }).join('')}</div></div>`;
+}
 function declarer() {
-  const C = calcul(), j = jour(-D.hier);
-  const max = D.a < 0 ? 0 : gagne(D.a, D.m), pts = Math.max(0, Math.min(max, S.max - (C.parJour[j] || 0)));
-  const nb = boostersPrets(C.total + pts), rb = resteBooster(C.total + pts), ok = D.a >= 0 && D.m && D.r >= 0;
+  D.sem ||= [];
+  const C = calcul(), sem = D.hier === 2, l = enCours(), max = l.reduce((s, e) => s + gagne(e.a, e.m), 0), pts = calcul([...S.log, ...l]).total - C.total;
+  const nb = boostersPrets(C.total + pts), rb = resteBooster(C.total + pts), ok = l.length && D.r >= 0;
   const but = nb ? `${nb} booster${s_(nb)} à ouvrir !` : `Encore ${rb} point${s_(rb)} avant le prochain booster`;
-  const mot = D.r === 2 ? 'Fatiguée ? Repose-toi bien. Même les crabes font la sieste. Surtout les crabes.' : D.a < 0 ? 'Alors, raconte. Je fais semblant de m’intéresser.' : ACTIVITES[D.a].mot;
+  const mot = D.r === 2 ? 'Fatiguée ? Repose-toi bien. Même les crabes font la sieste. Surtout les crabes.' : sem && !D.sem.length ? 'Toute la semaine d’un coup ? Attends, je prends mes lunettes.' : D.a < 0 ? 'Alors, raconte. Je fais semblant de m’intéresser.' : ACTIVITES[D.a].mot;
   const t = (k, v, h, st) => `<button class="tuile" style="${st}" aria-pressed="${D[k] === v}" onclick="choisir('${k}',${v})">${h}</button>`;
   montrer(`<div class="row" style="height:100%;align-items:stretch">
   <div class="col" style="position:relative;overflow:hidden;width:370px;flex:none;padding:28px;background:linear-gradient(#2B2140C0 30%, #2B214000 46%),url(${src('bg_plage')}) 42% 0/auto 100%;border-right:4px solid var(--k);gap:14px;color:#FFF6DE"><img class="abs" src="${src('garde' + S.av)}" alt="" style="left:-10px;top:300px;width:390px">
     ${retour()}
     <div><div class="f titre" style="font-size:84px;line-height:1">+${pts}</div><div class="f titre" style="font-size:24px;-webkit-text-stroke-width:5px">points d’énergie</div></div>
-    <div class="col" style="gap:8px"><div class="jauge" style="height:26px"><i class="rouge" style="width:${100 * partBooster(C.total + pts)}%"></i></div><b>${but}</b>${max > pts ? '<b>Tu as fait le plein pour cette journée !</b>' : ''}</div>
+    <div class="col" style="gap:8px"><div class="jauge" style="height:26px"><i class="rouge" style="width:${100 * partBooster(C.total + pts)}%"></i></div><b>${but}</b>${max > pts ? `<b>Tu as fait le plein pour ${sem ? 'une' : 'cette'} journée !</b>` : ''}</div>
     <div style="position:relative;margin:auto -14px -46px;color:var(--k)"><div class="bulle" data-de="img[src*=pincette]" style="font-size:16px;width:fit-content;max-width:300px">${mot}</div>${img('pincette', 180)}</div>
   </div>
-  <div class="col" style="flex:1;padding:34px 44px 44px;justify-content:space-between">
-    <div class="row" style="justify-content:space-between"><h1 style="font-size:33px">Qu’est-ce que tu as fait ?</h1><div class="seg">${['Aujourd’hui', 'Hier'].map((x, i) => `<button aria-pressed="${D.hier === i}" onclick="choisir('hier',${i})">${x}</button>`).join('')}</div></div>
-    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px">${ACTIVITES.map((x, i) => t('a', i, `<span class="col" style="align-items:center;gap:8px">${img('t_' + x.type, 50)}${x.nom}${eclairs(x.effort)}</span>`, 'height:132px')).join('')}</div>
-    <div class="col" style="gap:12px"><div class="row" style="justify-content:space-between"><h2>Pendant combien de temps ?</h2><span class="row" style="gap:8px;font-size:17px">Plus d’éclairs, plus de points !</span></div><div class="row" style="gap:10px">${[10, 20, 30, 45, 60, 90, 120].map(m => t('m', m, m === 60 ? '1 h' : m === 90 ? '1 h 30' : m === 120 ? '2 h' : m + ' min', 'flex:1;height:60px')).join('')}</div></div>
-    <div class="row" style="justify-content:space-between;align-items:flex-end"><div class="col" style="gap:12px"><h2>Et tu te sens…</h2><div class="row" style="gap:12px">${VISAGES.map((v, i) => t('r', i, `<span class="col" style="align-items:center;gap:5px;font-size:17px"><svg width="50" height="50" viewBox="0 0 50 50" stroke="#3B2436" stroke-width="3.5" stroke-linecap="round"><circle cx="25" cy="25" r="22" fill="${v[1]}"/><path d="${v[2]}" stroke-width="4.5"/><path d="${v[3]}" fill="none"/></svg>${v[0]}</span>`, 'width:112px;height:104px')).join('')}</div></div>
+  <div class="col" style="flex:1;padding:${sem ? '26px 44px 32px' : '34px 44px 44px'};justify-content:space-between">
+    <div class="row" style="justify-content:space-between"><h1 style="font-size:26px;white-space:nowrap">Qu’est-ce que tu as fait ?</h1><div class="seg">${QUAND.map((x, i) => `<button aria-pressed="${D.hier === i}" onclick="choisir('hier',${i})">${x}</button>`).join('')}</div></div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px">${ACTIVITES.map((x, i) => t('a', i, `<span class="col" style="align-items:center;gap:${sem ? 3 : 8}px">${img('t_' + x.type, sem ? 40 : 50)}${x.nom}${eclairs(x.effort)}</span>`, `height:${sem ? 110 : 132}px`)).join('')}</div>
+    <div class="col" style="gap:12px"><div class="row" style="justify-content:space-between"><h2>Pendant combien de temps ?</h2><span class="row" style="gap:8px;font-size:17px">Plus d’éclairs, plus de points !</span></div><div class="row" style="gap:10px">${[10, 20, 30, 45, 60, 90, 120].map(m => t('m', m, duree(m), `flex:1;height:${sem ? 52 : 60}px`)).join('')}</div></div>
+    ${sem ? semaine() : ''}
+    <div class="row" style="justify-content:space-between;align-items:flex-end"><div class="col" style="gap:12px"><h2>Et tu te sens…</h2><div class="row" style="gap:12px">${VISAGES.map((v, i) => t('r', i, `<span class="col" style="align-items:center;gap:5px;font-size:17px"><svg width="${sem ? 40 : 50}" height="${sem ? 40 : 50}" viewBox="0 0 50 50" stroke="#3B2436" stroke-width="3.5" stroke-linecap="round"><circle cx="25" cy="25" r="22" fill="${v[1]}"/><path d="${v[2]}" stroke-width="4.5"/><path d="${v[3]}" fill="none"/></svg>${v[0]}</span>`, `width:112px;height:${sem ? 92 : 104}px`)).join('')}</div></div>
     <button class="btn" style="width:290px;height:82px;font-size:32px" ${ok ? '' : 'disabled'} onclick="valider()">C’est fait !</button></div>
   </div></div>`);
 }
@@ -315,47 +339,24 @@ function arrivees(av, ap) {
   return ev;
 }
 function valider() {
-  const av = calcul();
-  S.log.push({ id: Date.now(), j: jour(-D.hier), a: D.a, m: D.m, r: D.r, x: S.max, ami: S.ami });
+  const av = calcul(), neuves = enCours(), bravo = exploits(S.log, neuves);
+  S.log.push(...neuves);
   const ap = calcul(), pts = ap.total - av.total, ev = arrivees(av, ap);
   sauver();
-  if (cadeauPret(ap)) ev.push({ cad: 1 });
+  for (let i = cadeaux(ap); i > 0; i--) ev.push({ cad: 1 });
   for (let i = 0; i < boostersPrets(ap.total); i++) ev.push({ boo: 1 });
   if (grade(ap.ouverts) !== grade(av.ouverts)) ev.push({ grade: grade(ap.ouverts) });
   if (ap.ouverts > av.ouverts && ap.ouverts <= CHAPITRES.length) ev.push({ chap: ap.ouverts });
-  if (pts) energie(av, ap, pts, ev); else surprises(ev, 0);
+  const f = { av, ap, pts, ev, bravo, neuves };
+  if (!pts) surprises(ev, 0); else if (calme) energie(f); else fete(f);
 }
 
 /* ---------- Surprises ---------- */
 let EV, PTS;
-function energie(av, ap, pts, ev) {
-  const fini = av.ouverts >= CHAPITRES.length, o0 = partBooster(av.total), o1 = partBooster(ap.total);
-  const c0 = av.voyage % S.pas / S.pas, c1 = Math.min(1, c0 + pts / S.pas);
-  const p0 = fini ? o0 : c0, p1 = fini ? o1 : c1, x = p => 50 + 610 * p;
-  const ami = S.ami in ap.xp ? perso(S.ami, stade(ap.xp[S.ami]), 116) : img('pincette', 116), type = ACTIVITES[D.a].type;
-  const jauge = (t, a, id, c) => `<div class="col" style="flex:1;gap:8px"><b style="font-size:20px">${t}</b><div class="jauge" style="height:28px"><i id="${id}" class="${c}" style="width:${100 * a}%;transition:width 1.6s ease-in-out"></i></div></div>`;
-  montrer(`<img class="abs" src="${src('bg_large')}" alt="" style="width:100%;height:100%;object-fit:cover"><div class="scene">
-  <div class="abs" style="right:30px;top:${fini ? 300 : 250}px">${fini ? paquet(180) : `<div class="flotte">${img('balise', 300)}</div>`}</div>
-  <div id="bat" class="abs" style="left:0;top:300px;transform:translateX(${x(p0)}px);transition:transform 1.7s ease-in-out"><div class="flotte"><div class="roulis" style="position:relative;width:300px;height:300px">${img('bateau', 300)}<span class="abs" style="left:22px;top:92px">${ami}</span></div></div></div>
-  <div class="abs f gros" style="left:0;right:0;top:44px;text-align:center"><span id="cpt">+0</span><div style="font-size:30px">points d’énergie</div></div>
-  ${calme ? '' : Array.from({ length: 12 }, (_, i) => `<span class="abs orbe" style="left:${200 + Math.random() * 780}px;top:${40 + Math.random() * 190}px;--x:${x(p0) + 110}px;animation-delay:${i * .09}s">${img('t_' + type, 54)}</span>`).join('')}
-  </div><div class="abs carte row" style="left:28px;right:28px;bottom:28px;padding:20px 26px 24px;gap:34px">${fini ? '' : jauge(p1 >= 1 ? `Chapitre ${ap.ouverts} : terre en vue !` : `Vers le chapitre ${ap.ouverts + 1}`, c0, 'jc', 'rouge')}${jauge(o1 >= 1 ? 'Booster gagné !' : 'Vers le prochain booster', o0, 'jo', '')}<button class="btn" style="flex:none" onclick="surprises(EV,${pts})">Continuer</button></div>`);
-  EV = ev;
-  const bat = $('#bat'), vu = () => bat.isConnected, t0 = performance.now(), dur = calme ? 1 : 1500;
-  bip([392, 440, 494, 523, 587, 659, 698, 784, 880, 988]);
-  const compte = t => { if (!vu()) return; const k = Math.min(1, Math.max(0, t - t0) / dur); $('#cpt').textContent = '+' + Math.round(pts * k); if (k < 1) requestAnimationFrame(compte); };
-  requestAnimationFrame(compte);
-  setTimeout(() => {
-    if (!vu()) return;
-    bat.style.transform = `translateX(${x(p1)}px)`;
-    if ($('#jc')) $('#jc').style.width = 100 * c1 + '%';
-    if ($('#jo')) $('#jo').style.width = 100 * o1 + '%';
-  }, calme ? 50 : 1100);
-  setTimeout(() => { if (vu()) { lance(x(p1) + 160, 380, 60); if (p1 >= 1) bip([523, 659, 784, 1047]); } }, calme ? 60 : 2800);
-}
 const rayons = (a, b, haut, milieu, bas) => montrer(`<div class="rayons col" style="--a:${a};--b:${b};height:100%;align-items:center;justify-content:space-between;padding:52px 60px 48px;color:#FFF6DE;text-align:center;--o:50% 52%"><div class="col" style="gap:10px">${haut}</div>${milieu}<div class="row" style="gap:18px;color:var(--k);height:86px">${bas}</div></div>`);
 const titre = (t, s) => `<h1 style="font-size:52px">${t}</h1><p style="font-size:22px">${s}</p>`;
-const encore = () => `<button class="btn" onclick="surprise()">${EV.length ? 'Et ce n’est pas tout !' : 'Continuer'}</button>`;
+const tard = () => { EV = EV.filter(e => !e.boo && !e.cad); surprise(); };
+const encore = () => `${EV.filter(e => e.boo || e.cad).length > 1 ? '<button class="btn sec" onclick="tard()">Garder le reste pour plus tard</button>' : ''}<button class="btn" onclick="surprise()">${EV.length ? 'Et ce n’est pas tout !' : 'Continuer'}</button>`;
 /* ---------- Boosters ---------- */
 const paquet = l => `<span class="pack" style="--l:${l}px"><span class="pack-h"></span><span class="pack-c"><b>Les 8 îles</b><i>6 cartes</i></span></span>`;
 let B;

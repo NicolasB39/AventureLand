@@ -1,9 +1,10 @@
-const CACHE = 'iles-44';
+const CACHE = 'iles-46';
 const FILES = [
   "./",
   "index.html",
   "style.css",
   "data.js",
+  "fete.js",
   "app.js",
   "manifest.webmanifest",
   "cartes/liste.js",

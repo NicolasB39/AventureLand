@@ -65,8 +65,6 @@ button:disabled { cursor: default; }
 @keyframes vole { from { opacity: 1; transform: none; } 45% { opacity: 1; transform: translate(var(--x), var(--y)) rotate(var(--r)); } to { opacity: 0; transform: translate(calc(var(--x) * 1.15), calc(var(--y) + 260px)) rotate(calc(var(--r) * 1.6)); } }
 .nuee .symb { animation-name: monte; }
 @keyframes monte { from { opacity: 0; transform: scale(.3); } 25% { opacity: 1; } to { opacity: 0; transform: translate(var(--x), calc(var(--y) - 60px)); } }
-.orbe { opacity: 0; animation: orbe .9s ease-in; }
-@keyframes orbe { from { opacity: 1; } 85% { opacity: 1; } to { opacity: 0; left: var(--x); top: 440px; transform: scale(.4); } }
 .gros { font-size: 104px; line-height: .95; color: var(--j); -webkit-text-stroke: 12px var(--k); paint-order: stroke fill; }
 .gros div { color: #fff; -webkit-text-stroke-width: 7px; }
 .secoue { display: block; animation: secoue 1.5s ease-in-out infinite; transform-origin: 50% 88%; }
@@ -86,7 +84,7 @@ button:disabled { cursor: default; }
 .tuile { font: 600 18px/1.2 Mali; }
 .tuile[aria-pressed=true] { font-weight: 700; }
 .seg { display: flex; gap: 8px; }
-.seg button { height: 46px; padding: 0 18px; font: 700 16px Mali; }
+.seg button { white-space: nowrap; height: 46px; padding: 0 14px; font: 700 16px Mali; }
 .seg [aria-pressed=true] { --ui: url(img/ui-bleu.webp); color: #FFF6DE; }
 
 .bd { display: grid; grid-template: 1fr 1fr / 7fr 5fr; gap: 14px; height: calc(100% - 190px); }
@@ -177,4 +175,31 @@ button:disabled { cursor: default; }
 #tourne { display: none; position: fixed; inset: 0; background: var(--papier); flex-direction: column; align-items: center; justify-content: center; font-size: 22px; text-align: center; }
 #tourne img { width: 220px; } #tourne b { font: 400 38px 'Chelsea Market'; }
 @media (orientation: portrait) { #tourne { display: flex; } }
-@media (prefers-reduced-motion: reduce) { .bob, .pop, .appel, .vogue, .roulis, .secoue, .tremble, .orbe, #corps, .holo::after { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .bob, .pop, .appel, .vogue, .roulis, .secoue, .tremble, #corps, .holo::after { animation: none; } }
+
+.jr { flex: 1; min-width: 0; height: 104px; padding: 8px 2px; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 16px; }
+.jr .row { gap: 3px; height: 50px; justify-content: center; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* La fête */
+.toile { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 4; }
+#pont, #nuit, #eclair, #charge { inset: 0; width: 100%; height: 100%; }
+#pont { background: center bottom/cover; }
+#nuit { background: linear-gradient(#0D0A2B, #1D1642 50%, #2A1E4C80); opacity: .3; }
+#eclair { background: #FFFBE8; z-index: 6; pointer-events: none; }
+#charge { z-index: 7; background: none; border: 0; touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; outline: none; }
+#aura { left: 190px; top: 100px; width: 800px; height: 800px; border-radius: 50%; background: radial-gradient(closest-side, #FFFDF0, var(--coul, #8FE3FF) 32%, #0000); opacity: calc(.25 + var(--c, 0) * .75); transform: scale(calc(.3 + var(--c, 0) * .8)); }
+#halo { left: 90px; top: 0; width: 1000px; height: 1000px; border-radius: 50%; background: repeating-conic-gradient(var(--coul, #8FE3FF) 0 8deg, #0000 8deg 24deg); -webkit-mask-image: radial-gradient(closest-side, #000 20%, #0000); mask-image: radial-gradient(closest-side, #000 20%, #0000); opacity: calc(var(--c, 0) * .55); animation: halo 9s linear infinite; }
+@keyframes halo { to { transform: rotate(360deg); } }
+#tit { left: 0; right: 0; top: 40px; align-items: center; gap: 16px; text-align: center; z-index: 5; }
+#bas { left: 340px; right: 340px; bottom: 34px; text-align: center; }
+#bas .jauge { margin-top: 12px; }
+#mot { z-index: 5; }
+.danseur { cursor: pointer; }
+#cpt { justify-content: center; }
+.rl { height: 1.1em; overflow: hidden; line-height: 1.1; padding: 0 .06em; margin: 0 -.02em; }
+.rl i, .rl b { display: block; font-style: normal; font-weight: 400; }
+#cpt.va i { transform: translateY(calc(var(--n) * -1.1em)); transition: transform 1.6s cubic-bezier(.2, .7, .2, 1); }
+.flottant > span { display: block; animation: flotte2 2.4s ease-in-out calc(var(--i) * -.5s) infinite alternate; }
+@keyframes flotte2 { from { transform: rotate(-4deg); } to { transform: translateY(-9px) rotate(4deg); } }
+#hero, .danseur { position: absolute; }
