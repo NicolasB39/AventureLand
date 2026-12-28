@@ -1,4 +1,4 @@
-const CACHE = 'iles-39';
+const CACHE = 'iles-44';
 const FILES = [
   "./",
   "index.html",
@@ -145,6 +145,12 @@ const FILES = [
   "img/casserolin3.webp",
   "img/casserolin3b.webp",
   "img/coffre.webp",
+  "img/g_bourrasque.webp",
+  "img/g_flambine.webp",
+  "img/g_granit.webp",
+  "img/g_hippolyte.webp",
+  "img/g_kangowatt.webp",
+  "img/g_racine.webp",
   "img/garde1.webp",
   "img/garde2.webp",
   "img/garde3.webp",
