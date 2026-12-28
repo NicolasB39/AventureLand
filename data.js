@@ -4,7 +4,7 @@ const TYPES = {
 };
 
 // Points gagnés par minute selon l'effort de l'activité (1, 2 ou 3 éclairs)
-const EFFORT = [0, .7, 1, 1.3];
+const EFFORT = [0, .75, 1, 4 / 3];
 const ACTIVITES = [
   { nom: 'Escrime', effort: 3, de: 'de l’escrime', type: 'acier', mot: 'Touché ! Non, pas moi. Range ça tout de suite.' },
   { nom: 'Danse', effort: 2, de: 'de la danse', type: 'air', mot: 'Moi, j’ai le tournis rien qu’à marcher de côté.' },
@@ -36,8 +36,10 @@ const CREATURES = [
   { id: 'chouettoile', type: 'lune', booster: 1, noms: ['Chouettoile', 'Chouettastre', 'Chouettissime'], coup: 'Pluie d’étoiles', txt: 'Connaît toutes les étoiles par leur prénom. Surtout Gérard.' }
 ];
 
-// Points d'énergie pour gagner un booster
-const BOOSTER = 120;
+// Points d'énergie pour gagner un booster : 1 h d'escrime
+const BOOSTER = 80;
+// Points d'énergie pour une semaine d'histoire : 7 h d'escrime
+const SEMAINE = 560;
 
 // Garde-robe : h = tête, v = visage, d = dos (préfixe des images)
 const OBJETS = {
@@ -85,7 +87,7 @@ const AMI = {
 
 const EVOLUTIONS = [0, 120, 300];
 
-const GRADES = [[0, 'Moussaillonne'], [150, 'Exploratrice'], [300, 'Navigatrice'], [450, 'Capitaine'], [900, 'Gardienne'], [1800, 'Grande Gardienne'], [2700, 'Légende des îles']];
+const GRADES = [[0, 'Moussaillonne'], [1120, 'Exploratrice'], [2240, 'Navigatrice'], [3360, 'Capitaine'], [6720, 'Gardienne'], [13440, 'Grande Gardienne'], [20160, 'Légende des îles']];
 
 // n : nuages quand l’île est verrouillée, b : place du bateau
 const ILES = [

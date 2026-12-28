@@ -11,12 +11,12 @@ const s_ = n => n > 1 ? 's' : '';
 
 /* ---------- Sauvegarde ---------- */
 const CLE = 'gardiens8iles';
-const VIDE = { nom: '', av: 1, code: '', log: [], lus: [], duels: [], remis: [], ami: '', boosters: [], brille: [], objets: [], tenue: {}, max: 300, v: 2, pas: 150, cadeau: 'Un paquet de cartes Pokémon', maj: 0 };
+const VIDE = { nom: '', av: 1, code: '', log: [], lus: [], duels: [], remis: [], ami: '', boosters: [], brille: [], objets: [], tenue: {}, max: 300, v: 3, pas: 2 * SEMAINE, cadeau: 'Un paquet de cartes Pokémon', maj: 0 };
 const neuf = () => structuredClone(VIDE);
 let S = neuf(), GH = { depot: '', cle: '', etat: '' };
 try {
   const o = JSON.parse(localStorage[CLE] || '{}');
-  S = { ...neuf(), ...o, ...(o.v ? {} : { max: 300 }) };
+  S = { ...neuf(), ...o, ...(o.v ? {} : { max: 300 }), ...(o.v >= 3 ? {} : { v: 3, pas: VIDE.pas }) };
   GH = { ...GH, ...JSON.parse(localStorage[CLE + '-gh'] || '{}') };
 } catch {}
 function sauver() {
@@ -194,7 +194,7 @@ function carte(bulle) {
   const ici = d >= 0 ? d : Math.min(7, Math.floor(lus / 3));
   const pret = d >= 0 ? `${ILES[d].gardien} t’attend en duel !` : n >= 0 ? `Le chapitre ${n + 1} est prêt à lire !` : '';
   const reste = S.pas - C.total % S.pas;
-  const txt = pret || (fini ? 'La suite de l’histoire arrive bientôt' : `Encore ${reste} point${s_(reste)} pour ouvrir le chapitre ${C.ouverts + 1}`);
+  const txt = pret || (fini ? 'La suite de l’histoire arrive bientôt' : `Encore ${reste} point${s_(reste)} avant le chapitre ${C.ouverts + 1}`);
   const pct = pret ? 100 : 100 * (C.total % S.pas) / S.pas;
   const iles = ILES.map((o, i) => {
     const pos = `style="left:${o.x}px;top:${o.y}px"`;
@@ -236,21 +236,21 @@ function choisir(k, v) { D[k] = v; declarer(); }
 function declarer() {
   const C = calcul(), j = jour(-D.hier);
   const max = D.a < 0 ? 0 : gagne(D.a, D.m), pts = Math.max(0, Math.min(max, S.max - (C.parJour[j] || 0)));
-  const avant = C.total % S.pas, apres = avant + pts, ok = D.a >= 0 && D.m && D.r >= 0;
-  const but = C.ouverts >= CHAPITRES.length ? 'Ton énergie nourrit tes créatures' : apres >= S.pas ? `Le chapitre ${C.ouverts + 1} va s’ouvrir !` : `Encore ${S.pas - apres} point${s_(S.pas - apres)} avant le chapitre ${C.ouverts + 1}`;
+  const apres = C.total % BOOSTER + pts, nb = Math.floor(apres / BOOSTER), ok = D.a >= 0 && D.m && D.r >= 0;
+  const but = nb ? `${nb} booster${s_(nb)} à ouvrir !` : `Encore ${BOOSTER - apres} point${s_(BOOSTER - apres)} avant le prochain booster`;
   const mot = D.r === 2 ? 'Fatiguée ? Repose-toi bien. Même les crabes font la sieste. Surtout les crabes.' : D.a < 0 ? 'Alors, raconte. Je fais semblant de m’intéresser.' : ACTIVITES[D.a].mot;
   const t = (k, v, h, st) => `<button class="tuile" style="${st}" aria-pressed="${D[k] === v}" onclick="choisir('${k}',${v})">${h}</button>`;
   montrer(`<div class="row" style="height:100%;align-items:stretch">
   <div class="col" style="position:relative;overflow:hidden;width:370px;flex:none;padding:28px;background:linear-gradient(#2B2140C0 30%, #2B214000 46%),url(${src('bg_plage')}) 42% 0/auto 100%;border-right:4px solid var(--k);gap:14px;color:#FFF6DE"><img class="abs" src="${src('garde' + S.av)}" alt="" style="left:-10px;top:300px;width:390px">
     ${retour()}
     <div><div class="f titre" style="font-size:84px;line-height:1">+${pts}</div><div class="f titre" style="font-size:24px;-webkit-text-stroke-width:5px">points d’énergie</div></div>
-    <div class="col" style="gap:8px"><div class="jauge" style="height:26px"><i class="rouge" style="width:${Math.min(100, 100 * apres / S.pas)}%"></i></div><b>${but}</b>${max > pts ? '<b>Tu as fait le plein pour cette journée !</b>' : ''}</div>
+    <div class="col" style="gap:8px"><div class="jauge" style="height:26px"><i class="rouge" style="width:${Math.min(100, 100 * apres / BOOSTER)}%"></i></div><b>${but}</b>${max > pts ? '<b>Tu as fait le plein pour cette journée !</b>' : ''}</div>
     <div style="position:relative;margin:auto -14px -46px;color:var(--k)"><div class="bulle" style="font-size:16px;width:fit-content;max-width:300px">${mot}</div>${img('pincette', 180)}</div>
   </div>
   <div class="col" style="flex:1;padding:34px 44px 44px;justify-content:space-between">
     <div class="row" style="justify-content:space-between"><h1 style="font-size:33px">Qu’est-ce que tu as fait ?</h1><div class="seg">${['Aujourd’hui', 'Hier'].map((x, i) => `<button aria-pressed="${D.hier === i}" onclick="choisir('hier',${i})">${x}</button>`).join('')}</div></div>
     <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px">${ACTIVITES.map((x, i) => t('a', i, `<span class="col" style="align-items:center;gap:8px">${img('t_' + x.type, 50)}${x.nom}${eclairs(x.effort)}</span>`, 'height:132px')).join('')}</div>
-    <div class="col" style="gap:12px"><div class="row" style="justify-content:space-between"><h2>Pendant combien de temps ?</h2><span class="row" style="gap:8px;font-size:17px">Plus d’éclairs, plus de points !</span></div><div class="row" style="gap:10px">${[10, 20, 30, 45, 60, 90].map(m => t('m', m, m === 60 ? '1 h' : m === 90 ? '1 h 30' : m + ' min', 'flex:1;height:60px')).join('')}</div></div>
+    <div class="col" style="gap:12px"><div class="row" style="justify-content:space-between"><h2>Pendant combien de temps ?</h2><span class="row" style="gap:8px;font-size:17px">Plus d’éclairs, plus de points !</span></div><div class="row" style="gap:10px">${[10, 20, 30, 45, 60, 90, 120].map(m => t('m', m, m === 60 ? '1 h' : m === 90 ? '1 h 30' : m === 120 ? '2 h' : m + ' min', 'flex:1;height:60px')).join('')}</div></div>
     <div class="row" style="justify-content:space-between;align-items:flex-end"><div class="col" style="gap:12px"><h2>Et tu te sens…</h2><div class="row" style="gap:12px">${VISAGES.map((v, i) => t('r', i, `<span class="col" style="align-items:center;gap:5px;font-size:17px"><svg width="50" height="50" viewBox="0 0 50 50" stroke="#3B2436" stroke-width="3.5" stroke-linecap="round"><circle cx="25" cy="25" r="22" fill="${v[1]}"/><path d="${v[2]}" stroke-width="4.5"/><path d="${v[3]}" fill="none"/></svg>${v[0]}</span>`, 'width:112px;height:104px')).join('')}</div></div>
     <button class="btn" style="width:290px;height:82px;font-size:32px" ${ok ? '' : 'disabled'} onclick="valider()">C’est fait !</button></div>
   </div></div>`);
@@ -289,7 +289,7 @@ function energie(av, ap, pts, ev) {
   <div id="bat" class="abs" style="left:0;top:300px;transform:translateX(${x(p0)}px);transition:transform 1.7s ease-in-out"><div class="flotte"><div class="roulis" style="position:relative;width:300px;height:300px">${img('bateau', 300)}<span class="abs" style="left:22px;top:92px">${ami}</span></div></div></div>
   <div class="abs f gros" style="left:0;right:0;top:44px;text-align:center"><span id="cpt">+0</span><div style="font-size:30px">points d’énergie</div></div>
   ${calme ? '' : Array.from({ length: 12 }, (_, i) => `<span class="abs orbe" style="left:${200 + Math.random() * 780}px;top:${40 + Math.random() * 190}px;--x:${x(p0) + 110}px;animation-delay:${i * .09}s">${img('t_' + type, 54)}</span>`).join('')}
-  </div><div class="abs carte row" style="left:28px;right:28px;bottom:28px;padding:20px 26px 24px;gap:34px">${fini ? '' : jauge(p1 >= 1 ? `Chapitre ${ap.ouverts} : terre en vue !` : `Vers le chapitre ${ap.ouverts + 1}`, c0, 'jc', 'rouge')}${jauge(o1 >= 1 ? 'Un booster à ouvrir !' : 'Vers le prochain booster', o0, 'jo', '')}<button class="btn" style="flex:none" onclick="surprises(EV,${pts})">Continuer</button></div>`);
+  </div><div class="abs carte row" style="left:28px;right:28px;bottom:28px;padding:20px 26px 24px;gap:34px">${fini ? '' : jauge(p1 >= 1 ? `Chapitre ${ap.ouverts} : terre en vue !` : `Vers le chapitre ${ap.ouverts + 1}`, c0, 'jc', 'rouge')}${jauge(o1 >= 1 ? 'Booster gagné !' : 'Vers le prochain booster', o0, 'jo', '')}<button class="btn" style="flex:none" onclick="surprises(EV,${pts})">Continuer</button></div>`);
   EV = ev;
   const bat = $('#bat'), vu = () => bat.isConnected, t0 = performance.now(), dur = calme ? 1 : 1500;
   bip([392, 440, 494, 523, 587, 659, 698, 784, 880, 988]);
@@ -611,7 +611,7 @@ function parent(msg = '') {
     ${dus.map(i => `<div class="col" style="gap:12px;padding:18px 20px;background:var(--j);border-radius:22px"><h2>Une récompense à remettre</h2><b>${esc(S.cadeau)}, pour ${ILES[i].nom} libérée.</b><button class="b n" onclick="S.remis.push(${i});sauver();parent('Récompense remise')">Marquer comme remise</button></div>`).join('')}
     <div class="col" style="gap:10px"><h2>Réglages</h2><label for="cad">Récompense à chaque île libérée</label><input id="cad" maxlength="40" value="${esc(S.cadeau)}" onchange="S.cadeau=this.value.trim()||VIDE.cadeau;sauver();parent('Enregistré')">
     <div class="row" style="gap:12px"><label style="flex:1">Points max par jour<select onchange="S.max=+this.value;sauver();parent('Enregistré')">${[60, 90, 120, 200, 300].map(v => `<option ${v === S.max ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
-    <label style="flex:1">Points par chapitre<select onchange="S.pas=+this.value;sauver();parent('Enregistré')">${[100, 150, 200, 300].map(v => `<option ${v === S.pas ? 'selected' : ''}>${v}</option>`).join('')}</select></label></div></div>
+    <label style="flex:1">Durée d’un chapitre<select onchange="S.pas=+this.value;sauver();parent('Enregistré')">${[1, 2, 3, 4].map(n => `<option value="${n * SEMAINE}" ${n * SEMAINE === S.pas ? 'selected' : ''}>${n} semaine${s_(n)}</option>`).join('')}</select></label></div><span>1 semaine = 7 h d’escrime. 1 h d’escrime = 1 booster.</span></div>
     <div class="col" style="gap:10px"><h2>Sauvegarde</h2><span>Tout reste sur cet iPad. Exporte un fichier de temps en temps.</span>
     <div class="row" style="gap:10px"><button class="b n" style="flex:1" onclick="exporter()">Exporter</button><button class="b" style="flex:1" onclick="$('#fic').click()">Restaurer</button><input id="fic" type="file" accept=".json,application/json" hidden onchange="importer(this.files[0])"></div>
     <button class="b" onclick="github()">${GH.cle ? 'Copie GitHub activée' : 'Activer la copie GitHub'}</button>${GH.cle ? `<span>${esc(GH.etat)}</span>` : ''}</div>
@@ -641,7 +641,7 @@ function charger(t) {
   const l = t => Array.isArray(t) ? t : [], objets = l(o.objets).filter(x => Object.hasOwn(OBJETS, x));
   const boosters = l(o.boosters).map(b => ({ t: +b.t || 1, c: l(b.c).filter(k => Object.hasOwn(CARTE, k)), x: Object.fromEntries(Object.entries(b.x || {}).filter(([id, x]) => creature(id) && x > 0).map(([id, x]) => [id, +x])) }));
   const eu = new Set([...objets, ...boosters.flatMap(b => b.c)]), tenue = Object.fromEntries(['h', 'v', 'd'].map(k => [k, o.tenue?.[k]]).filter(([k, x]) => eu.has(x) && x[0] === k));
-  S = { ...neuf(), boosters, objets, tenue, brille: l(o.brille).filter(creature), nom: o.nom.slice(0, 12), av: [1, 2, 3, 4].includes(o.av) ? o.av : 1, code: S.code, log, lus: o.lus.map(Number), duels: o.duels.map(Number), remis: o.remis.map(Number), ami: creature(o.ami) ? o.ami : '', max: +o.max || 300, pas: +o.pas || 150, cadeau: String(o.cadeau || VIDE.cadeau) };
+  S = { ...neuf(), boosters, objets, tenue, brille: l(o.brille).filter(creature), nom: o.nom.slice(0, 12), av: [1, 2, 3, 4].includes(o.av) ? o.av : 1, code: S.code, log, lus: o.lus.map(Number), duels: o.duels.map(Number), remis: o.remis.map(Number), ami: creature(o.ami) ? o.ami : '', max: +o.max || 300, pas: o.v >= 3 && +o.pas || VIDE.pas, cadeau: String(o.cadeau || VIDE.cadeau) };
   sauver();
 }
 async function importer(f) {
