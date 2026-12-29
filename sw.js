@@ -1,5 +1,5 @@
-const CACHE = 'iles-135';
-const FILES = ["./", "index.html", "style.css", "data.js", "histoire.js", "fete.js", "prefere.js", "vie.js", "vivant.js", "progres.js", "iles.js", "trouve.js", "gestes.js", "chemin.js", "app.js", "manifest.webmanifest", "cartes/liste.js"];
+const CACHE = 'iles-137';
+const FILES = ["./", "index.html", "style.css", "data.js", "histoire.js", "fete.js", "prefere.js", "vie.js", "vivant.js", "progres.js", "iles.js", "trouve.js", "gestes.js", "modele.js", "chemin.js", "app.js", "manifest.webmanifest", "cartes/liste.js"];
 // Images et polices, avec leur empreinte : seules celles qui changent sont téléchargées à une mise à jour
 const IMAGES = {
  "bd/coeur.svg": "fbfecbeb",

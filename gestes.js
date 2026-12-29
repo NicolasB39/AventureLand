@@ -33,9 +33,9 @@ const G = {
   poulpe: { v: 'f', p: [posture(5, '60 120 -110 -60', '18 -4 -18 4'), posture(0, '110 60 -60 -120', '18 -4 -18 4'), posture(-5, '140 90 -80 -140', '18 -4 -18 4'), posture(0, '80 140 -140 -90', '18 -4 -18 4')], t: .35, dit: 'Fais des vagues avec tes deux bras. Tout est mou.' },
   crabe: { v: 'f', p: [posture(0, '70 150 -70 -150', '46 -16 -46 16', { x: -18 }), posture(0, '70 150 -70 -150', '60 6 -40 10', { x: -6 }), posture(0, '70 150 -70 -150', '46 -16 -46 16', { x: 18 }), posture(0, '70 150 -70 -150', '40 -10 -60 -6', { x: 6 })], t: .4, dit: 'Genoux pliés, marche sur le côté : trois pas à droite, trois pas à gauche.' },
   genoux: { p: [posture(0, '40 110 -40 20', '92 0 -2 -2'), posture(0, '-40 20 40 110', '-2 -2 92 0')], t: .45, dit: 'Marche en levant les genoux aussi haut que ton ventre.' },
-  enjambe: { d: 'racine', p: [posture(0, '30 60 -30 -10', '3 0 -3 0', { x: -34 }), posture(-3, '70 80 -50 -40', '96 10 -4 -4', { x: -30 }), posture(6, '50 60 -50 -30', '44 4 -36 -50', { x: 2 }), posture(3, '40 60 -40 -10', '0 0 80 -40', { x: 26 }), posture(0, '30 60 -30 -10', '3 0 -3 0', { x: 34, s: 1 })], t: .42, dit: 'Lève haut un genou et passe la jambe par-dessus. Puis l’autre.' },
+  enjambe: { d: 'racine', p: [posture(0, '30 60 -30 -10', '3 0 -3 0', { x: -36 }), posture(-3, '70 80 -50 -40', '96 10 -4 -4', { x: -32 }), posture(6, '50 60 -50 -30', '44 4 -36 -50', { x: 7 }), posture(3, '40 60 -40 -10', '0 0 80 -40', { x: 32 }), posture(0, '30 60 -30 -10', '3 0 -3 0', { x: 38, s: 1 })], t: .42, dit: 'Lève haut un genou et passe la jambe par-dessus. Puis l’autre.' },
   attrape: { v: 'f', p: [FACE, posture(5, '172 176 -30 -15', '4 0 -4 0', { p: 1, q: 1 }), posture(5, '172 176 -30 -15', '4 0 -4 0', { p: 1, q: 1 }), FACE, posture(-5, '30 15 -172 -176', '4 0 -4 0', { p: 1, q: 1 }), posture(-5, '30 15 -172 -176', '4 0 -4 0', { p: 1, q: 1 })], t: .45, dit: 'Monte sur la pointe des pieds et tends un bras, le plus haut possible. Puis l’autre.' },
-  ours: { p: [posture(104, '20 4 -14 -20', '34 10 -6 -40'), posture(104, '-14 -20 20 4', '-6 -40 34 10')], t: .6, dit: 'Les mains et les pieds par terre, les fesses en l’air. Avance doucement.' },
+  ours: { p: [posture(104, '32 22 -26 -34', '34 10 -6 -40'), posture(104, '-26 -34 32 22', '-6 -40 34 10')], t: .6, dit: 'Les mains et les pieds par terre, les fesses en l’air. Avance doucement.' },
   penche: { v: 'f', p: [posture(24, '165 172 -165 -172', '14 6 -14 -6'), posture(0, '172 178 -172 -178', '14 6 -14 -6'), posture(-24, '165 172 -165 -172', '14 6 -14 -6'), posture(0, '172 178 -172 -178', '14 6 -14 -6')], b: 1, t: .6, dit: 'Bras levés, penche-toi d’un côté, puis de l’autre.' },
   graine: { p: [posture(38, '60 90 50 80', '118 -48 110 -52', { k: 6 }), posture(38, '60 90 50 80', '118 -48 110 -52', { k: 6 }), DEBOUT, posture(-3, '170 176 165 170', '3 0 -3 0', { p: 1, q: 1 }), posture(-3, '170 176 165 170', '3 0 -3 0', { p: 1, q: 1 })], t: .75, dit: 'Accroupis-toi, toute petite. Puis remonte lentement, bras vers le ciel.' },
   pierres: { v: 'f', p: [posture(6, '80 90 -80 -90', '10 -4 -30 40', { x: 22 }), posture(0, '110 120 -110 -120', '24 10 -24 -10', { h: 18, p: 1, q: 1 }), posture(-6, '80 90 -80 -90', '30 -40 -10 4', { x: -22 }), posture(0, '110 120 -110 -120', '24 10 -24 -10', { h: 18, p: 1, q: 1 })], t: .36, dit: 'Saute sur le côté : tu pars d’un pied, tu arrives sur l’autre.' },
@@ -49,55 +49,12 @@ const G = {
   respire: { v: 'f', p: [FACE, posture(0, '165 172 -165 -172', '5 1 -5 -1'), posture(0, '165 172 -165 -172', '5 1 -5 -1'), FACE], t: 1.8, dit: 'Lève les bras en inspirant. Baisse-les en soufflant.' },
   lune: { p: foulee(4, '55 80 -40 -10', {}).flatMap((p, i) => [p, posture(0, '30 50 -20 0', i ? '-2 -2 62 -30' : '62 -30 -2 -2')]), t: 1.1, dit: 'Marche très, très lentement. Tes bras flottent.' },
 };
-G.ordres = { e: 1, p: [...G.avance.p, ...G.touche.p, ...G.saut.p], t: .6, dit: 'Avance, recule, touche, saute, ne bouge plus : fais ce que dit la voix. Le dessin te montre à chaque fois.' };
+G.ordres = { e: 1, p: [...G.avance.p, ...G.touche.p, ...G.saut.p.map(p => ({ ...p, e: 95 }))], t: .6, dit: 'Avance, recule, touche, saute, ne bouge plus : fais ce que dit la voix. Le dessin te montre à chaque fois.' };
 const DECO = {
-  racine: '<path d="M96 186q14-30 34 0z" fill="#8A5A32" stroke="#3B2436" stroke-width="3" stroke-linejoin="round"/>',
+  racine: '<path d="M96 188q10-28 24 0z" fill="#8A5A32" stroke="#3B2436" stroke-width="3" stroke-linejoin="round"/>',
   marmite: '<path d="M142 146h54l-6 34q-21 10-42 0z" fill="#5B5563" stroke="#3B2436" stroke-width="3" stroke-linejoin="round"/>'
 };
-// Le modèle prend l'allure de l'héroïne choisie : peau, cheveux, écharpe
-const LOOKS = [['#F2C9A0', '#A8532E', '#D9542E'], ['#A96B43', '#3A2328', '#E9A52E'], ['#F7D3A8', '#E0A63A', '#8E55B8'], ['#EFC096', '#3D2B38', '#3F9FA8']];
-function coiffure(i, f, S) {
-  const c = LOOKS[i][1], fil = (d, l, c1 = c) => `<path d="${d}" stroke="#3B2436" stroke-width="${l + 5}"/><path d="${d}" stroke="${c1}" stroke-width="${l}"/>`, boule = (x, y, r = 9.5) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="#3B2436" stroke-width="2.500"/>`;
-  const derriere = [
-    f ? fil('M7-13Q24-16 21 8', 8) : fil(`M${-11 * S}-6Q${-29 * S}-10 ${-25 * S} 16`, 9),
-    f ? boule(-15, -11) + boule(15, -11) : boule(-3 * S, -17) + boule(-15 * S, -8),
-    f ? [[15, 6, 6.5], [16, 16, 6], [14, 26, 5]].map(([x, y, r]) => boule(-x, y, r) + boule(x, y, r)).join('') : boule(-12 * S, 6, 7) + boule(-14 * S, 16, 6.5) + boule(-12 * S, 26, 5.5),
-    f ? fil('M-12 0Q-18 16-14 34M12 0Q18 16 14 34', 11) : fil(`M${-8 * S} 0Q${-19 * S} 14 ${-13 * S} 36`, 15)
-  ][i];
-  return derriere + (f ? fil('M-8 18Q-18 20-22 30', 6, LOOKS[i][2]) + fil('M-8 17Q0 22 8 17', 7, LOOKS[i][2]) : fil(`M${-6 * S} 18Q${-18 * S} 14 ${-25 * S} 23`, 6, LOOKS[i][2]) + fil(`M${-5 * S} 17Q${1 * S} 21 ${7 * S} 17`, 7, LOOKS[i][2]));
-}
-function dessinGeste(g, P) {
-  const av = (S.av || 1) - 1, [peau, poil] = LOOKS[av];
-  return figure(g, P, av, peau, poil);
-}
-function figure(g, P, look, peau, poil) {
-  const f = g.v === 'f', S = P.m, W = f ? 12 : 3, H = f ? 7 : 2, r = Math.PI / 180;
-  const os = (o, a, l) => [o[0] + l * Math.sin(a * r), o[1] + l * Math.cos(a * r)];
-  const h = [0, 0], e = os(h, 180 - P.l, 50), n = os(e, 180 - P.l * (f ? 1 : .85) + P.k * -2.2, 21), bout = (a, o, b, l) => { const u = os(o, a, l); return [o, u, os(u, b, l)]; };
-  const A = bout(P.a[0], [e[0] + W, e[1] + 3], P.a[1], 25), B = bout(P.a[2], [e[0] - W, e[1] + 3], P.a[3], 25), C = bout(P.c[0], [h[0] + H, h[1]], P.c[1], 31), D = bout(P.c[2], [h[0] - H, h[1]], P.c[3], 31);
-  // Le pied : à plat, ou sur la pointe ; la jambe couchée garde son pied dans l'axe
-  const pied = (l, b, k, c) => { const v = l[2], plat = Math.abs(b) < 72 ? f ? c * 38 : 90 : b, a = plat + (Math.abs(b) < 72 ? (f ? -c * 30 : -62) * k : 0); return [v, os(v, a, 11)]; };
-  const pc = pied(C, P.c[1], P.p, 1), pd = pied(D, P.c[3], P.q, -1);
-  const bas = Math.max(...[C[1], C[2], D[1], D[2], pc[1], pd[1], A[2], B[2]].map(q => q[1])), ox = (g.e ? 80 : 100) + P.x, oy = 180 - bas - P.h, xy = q => `${(ox + q[0] * S).toFixed(1)} ${(oy + q[1]).toFixed(1)}`;
-  const trace = (l, c, w = 11) => { const d = 'M' + l.map(xy).join('L'); return `<path d="${d}" stroke="#3B2436" stroke-width="${w + 6}"/><path d="${d}" stroke="${c}" stroke-width="${w}"/>`; };
-  const jambe = (l, p, c, s) => trace(p, s, 9) + trace(l, c, 12), bras = (l, c) => trace([l[1], l[2]], peau, 8) + trace([l[0], l[1]], c, 10);
-  const mil = [(h[0] + e[0]) / 2 - P.k * Math.cos(P.l * r), (h[1] + e[1]) / 2 - P.k * Math.sin(P.l * r)], dos = [0, 1, 2, 3, 4, 5, 6].map(i => i / 6).map(t => [0, 1].map(j => (1 - t) ** 2 * h[j] + 2 * t * (1 - t) * mil[j] + t * t * e[j])), w = f ? 27 : 21; // en segments : Safari efface une courbe toute droite
-  let lame = '';
-  if (g.e) { const m = A[2], a = P.e ?? P.a[1], z = os(m, a, g.e === 2 ? 34 : 50); lame = g.e === 2 ? `<path d="M${xy(os(m, a + 180, 18))}L${xy(z)}" stroke="#8A5A32" stroke-width="5"/><path d="M${xy(z)}l26 8l-26 9z" fill="#E9A84E" stroke="#3B2436" stroke-width="2.500" stroke-linejoin="round"/>` : `<path d="M${xy(m)}L${xy(z)}" stroke="#3B2436" stroke-width="6"/><path d="M${xy(m)}L${xy(z)}" stroke="#E8EEF4" stroke-width="2.600"/><path d="M${xy(os(os(m, a, 5), a - 90, 7))}L${xy(os(os(m, a, 5), a + 90, 7))}" stroke="#E9A84E" stroke-width="5"/>`; }
-  const t = xy(n).split(' ').map(Number), av = f ? 0 : S, inc = (P.l * (f ? 1 : .8) + P.k * 2) * (S < 0 ? -1 : 1);
-  const tete = `<g transform="translate(${t}) rotate(${inc.toFixed(1)})">${coiffure(look, f, S)}<circle r="15" fill="${f && S < 0 ? poil : peau}" stroke="#3B2436" stroke-width="3"/><path d="M-15 1A15 15 0 0 1 15 1Q${6 * S} -9 0 -7T-15 1Z" fill="${poil}" stroke="#3B2436" stroke-width="2.500" stroke-linejoin="round"/>${look === 3 ? `<circle cx="${f ? 9 * S : 1}" cy="-12" r="4" fill="#8FD8EE" stroke="#3B2436" stroke-width="2"/>` : ''}${f && S < 0 ? '' : f ? '<circle cx="-5" cy="3" r="1.900" fill="#3B2436"/><circle cx="5" cy="3" r="1.900" fill="#3B2436"/><path d="M-4 8q4 3.500 8 0" stroke="#3B2436" stroke-width="2"/>' : `<circle cx="${7 * av}" cy="2" r="1.900" fill="#3B2436"/><path d="M${5 * av} 8q${3 * av} 2 ${6 * av} 0" stroke="#3B2436" stroke-width="2"/>`}</g>`;
-  const ombre = `<ellipse cx="${ox.toFixed(1)}" cy="186" rx="${(46 - P.h * .5).toFixed(1)}" ry="6" fill="#3B2436" opacity=".16"/>`;
-  return `${ombre}<g fill="none" stroke-linecap="round" stroke-linejoin="round">${DECO[g.d] || ''}${bras(B, '#414E86')}${jambe(D, pd, '#6B4A36', '#4F3222')}${jambe(C, pc, '#93694A', '#6B4327')}${trace(dos, '#6274B5', w)}${tete}${lame}${bras(A, '#6274B5')}</g>`;
-}
-// Position au temps t : on glisse d'une pose à la suivante
-function poseA(g, t) {
-  const l = g.p, u = t / g.t % l.length, i = Math.floor(u), a = l[i], b = l[(i + 1) % l.length], v = calme || a.s ? 0 : Math.min(1, (u - i) / .75), k = v * v * (3 - 2 * v), m = (x, y) => x + (y - x) * k;
-  const o = { a: a.a.map((x, j) => m(x, b.a[j])), c: a.c.map((x, j) => m(x, b.c[j])) };
-  for (const q of ['l', 'h', 'x', 'm', 'k', 'p', 'q']) o[q] = m(a[q], b[q]);
-  if (a.e !== undefined || b.e !== undefined) o.e = m(a.e ?? a.a[1], b.e ?? b.a[1]);
-  return o;
-}
-const geste = (k, l) => `<svg class="geste" data-g="${k}" viewBox="-14 -38 236 232" width="${l}" height="${l * .983}" aria-hidden="true">${dessinGeste(G[k], G[k].p[0])}</svg>`;
+const geste = (k, l) => `<svg class="geste" data-g="${k}" viewBox="-12 -50 256 256" width="${l}" height="${l}" aria-hidden="true">${dessinGeste(k, 0)}</svg>`;
 let MIME;
 function mimer() {
   cancelAnimationFrame(MIME);
@@ -108,7 +65,7 @@ function mimer() {
     MIME = requestAnimationFrame(f);
     if (s - vu < (calme ? 400 : 30)) return;
     vu = s;
-    for (const e of l) { const g = G[e.dataset.g]; e.innerHTML = dessinGeste(g, poseA(g, s / 1000)); }
+    for (const e of l) e.innerHTML = dessinGeste(e.dataset.g, s / 1000);
   };
   MIME = requestAnimationFrame(f);
 }
