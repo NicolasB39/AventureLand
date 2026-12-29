@@ -386,7 +386,7 @@ function accueil() {
 const nomEnCours = () => S.nom = $('#nom').value.trim();
 function nommer() {
   nomEnCours();
-  if (!S.nom) return $('#nom').focus();
+  if (!S.nom) { const l = $('label[for=nom]'); l.textContent = 'Écris d’abord ton nom ici'; l.style.color = '#A8432F'; return $('#nom').focus(); }
   sauver();
   navigator.storage?.persist?.();
   chapitre(0);
@@ -397,7 +397,7 @@ function regle() {
   const etape = (n, dessin, t) => `<div class="carte col regle"><span class="rang f la">${n}</span><div>${dessin}</div><b>${t}</b></div>`;
   montrer(`<img class="abs" src="${src('bg_mer')}" alt="" style="width:100%;height:100%;object-fit:cover"><div class="abs" style="inset:0;background:#2B214066"></div><div class="col" style="position:relative;height:100%;padding:52px 56px 48px;align-items:center;justify-content:space-between;text-align:center"><h1 class="titre" style="font-size:46px">Le bateau avance quand tu bouges</h1>
   <div class="row" style="gap:26px;align-self:stretch">${etape(1, img('garde' + S.av, 230), 'Tu bouges, dans la vraie vie')}${etape(2, '<span class="btn" style="display:grid;place-items:center;font-size:32px;height:92px;padding:0 26px">J’ai bougé !</span>', 'Tu le dis à Pincette')}${etape(3, paquet(150), 'Tu avances et tu gagnes des cartes')}</div>
-  <button class="btn" onclick="surprises([{boo:1}],0)">Compris !</button></div>`);
+  <button class="btn" onclick="${S.boosters.length ? 'chemin()' : 'surprises([{boo:1}],0)'}">Compris !</button></div>`);
 }
 const depart = () => !S.lus.length ? chapitre(0) : !S.boosters.length ? regle() : chemin();
 
@@ -433,13 +433,13 @@ function carte(bulle) {
   const outil = (dessin, nom, clic, label, plus = '') => `<button class="outil" onclick="${clic}" aria-label="${label}">${dessin}<span class="f">${nom}</span>${plus}</button>`;
   montrer(`<div id="monde" class="abs"><img class="abs" src="${src(CIEL[moment()])}" alt="Carte des 8 îles" style="left:-267px;top:-64px;width:1713px;height:949px"><canvas id="vie" class="abs" aria-hidden="true"></canvas>${decorsIles(C.xp)}${meteo() === 'neige' ? BONHOMME : ''}${iles}${habitants(C.xp)}${visite(C.xp)}${bouteille()}<div class="abs flotte" style="pointer-events:none;left:${quai[0] - 52}px;top:${quai[1] - 60}px"><div class="roulis">${img('bateau', 110)}</div></div>
   ${cadeauPret(C) ? `<button class="abs roulis" style="left:1072px;top:304px" onclick="surprises([{cad:1}])" aria-label="Ouvrir le cadeau">${img('cadeau', 90)}</button>` : ''}</div>
-  <button class="abs row" style="left:22px;top:18px;gap:12px;text-align:left" onclick="carnet()" aria-label="Mes progrès"><span class="anneau" style="--p:${g1 ? 100 * (C.ouverts - g0 + C.part) / (g1 - g0) : 100}%">${img('av' + S.av, 74)}</span><span class="ombre"><span class="f" style="font-size:28px;display:block">${esc(S.nom)}</span><b>${grade(C.ouverts)}</b><span class="mp f">Mes progrès</span></span></button>
+  <button class="abs row" style="left:22px;top:18px;gap:12px;text-align:left" onclick="carnet()" aria-label="Mes progrès"><span class="anneau" style="--p:${g1 ? 100 * (C.ouverts - g0 + C.part) / (g1 - g0) : 100}%">${img('av' + S.av, 74)}</span><span class="ombre"><span class="f" id="monnom" style="font-size:${S.nom.length > 9 ? 21 : 28}px">${esc(S.nom)}</span><b>${grade(C.ouverts)}</b><span class="mp f">Mes progrès</span></span></button>
   <button class="abs carte row ${pret ? 'or appel' : ''}" id="but" onclick="${aller}"><span class="col"><b style="font-size:18px">${txt}</b><span class="jauge"><i style="width:${pret || fini ? 100 : 100 * C.part}%"></i></span><span class="petit">${esc(S.cadeau)} : <b>${tresor}</b></span></span>${img('coffre', 76)}</button>
   ${debut && !nb ? '' : `<button class="abs ${nb ? 'secoue' : ''}" style="right:96px;top:18px" onclick="${nb ? 'surprises([{boo:1}])' : b ? `murmure('Tes boosters sont derrière ${b.nom}. Trois défis, et on passe !')` : `murmure('Encore ${rb} point${s_(rb)} et je te donne un booster. Je n’ai pas regardé dedans. Presque pas.')`}" aria-label="Booster${nb ? `, ${nb} à ouvrir` : ''}">${paquet(58)}${nb ? `<span class="pastille f">${nb}</span>` : `<span class="jauge" style="display:block;width:66px;height:14px;border-width:2px;margin:5px 0 0 -4px"><i style="width:${100 * partBooster(C.total)}%"></i></span>`}</button>`}
   <button class="abs rond" style="right:22px;top:18px" onclick="$('#menu').hidden=!$('#menu').hidden" aria-label="Menu"><svg width="24" height="24" viewBox="0 0 26 26" fill="none" stroke="#3B2436" stroke-width="3.4" stroke-linecap="round"><path d="M4 6h18M4 13h18M4 20h18"/></svg></button>
   <div class="abs carte col" id="menu" hidden>${boutonSon()}${pleinPossible() ? `<button class="ligne" onclick="plein.call(ecran).then?.(() => carte())" aria-label="Plein écran"><svg width="24" height="22" viewBox="0 0 22 22"><path d="M2 8V2h6M14 2h6v6M20 14v6h-6M8 20H2v-6" fill="none" stroke="#3B2436" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Plein écran</button>` : ''}<button class="ligne" onclick="codeParent()" aria-label="Espace parent"><span style="width:24px;display:grid;place-items:center">${CADENAS}</span>Espace parent</button></div>
   <button class="abs" style="left:14px;bottom:122px" onclick="murmure(hasard(PINCETTE))" aria-label="Pincette">${img('pincette', 126)}</button>
-  <div class="abs bulle" data-de="img[src*=pincette]" style="left:142px;bottom:150px;width:212px;padding:9px 15px;font-size:16px" role="status">${bulle || (debut ? S.lus.length ? 'Voilà les 8 îles. On commence par celle du château : touche-la !' : 'Je t’attends. On n’a pas toute la vie.' : ami && !S.defis.some(d => d.id) && S.log.length < 4 ? `${hote().nom} t’attend en bas à droite. L’éclair, c’est son défi de ${DUREE_DEFI}.` : motNeuf() ? 'Il y a une bouteille qui flotte, là-bas. Ce n’est pas la mienne.' : hasard(!debut && Math.random() < .4 && METEO_PINCETTE[meteo()] || PINCETTE))}</div>
+  <div class="abs bulle" data-de="img[src*=pincette]" style="left:138px;bottom:150px;width:176px;padding:9px 12px;font-size:16px" role="status">${bulle || (debut ? S.lus.length ? 'Voilà les 8 îles. On commence par celle du château : touche-la !' : 'Je t’attends. On n’a pas toute la vie.' : ami && !S.defis.some(d => d.id) && S.log.length < 4 ? `${hote().nom} t’attend en bas à droite. L’éclair, c’est son défi de ${DUREE_DEFI}.` : motNeuf() ? 'Il y a une bouteille qui flotte, là-bas. Ce n’est pas la mienne.' : hasard(!debut && Math.random() < .4 && METEO_PINCETTE[meteo()] || PINCETTE))}</div>
   <div class="abs carte ${debut ? 'debut' : ''}" id="barre">
     ${outil(EVENTAIL, `Album <small>${eues(C.xp).size}/${CARTES.length}</small>`, 'album()', 'Album', nv ? `<span class="pastille f">${nv}</span>` : '')}
     ${outil(LIVRE, 'Histoire', 'histoire()', 'Histoire', pret ? '<span class="pastille f">!</span>' : '')}
@@ -468,13 +468,13 @@ function pose(h) {
 }
 const eclairs = n => `<span class="ecl" role="img" aria-label="Effort ${n} sur 3">${[1, 2, 3].map(k => `<svg width="19" height="22" viewBox="0 0 18 22"><path d="M11.500 1L2 12.500h5L5 21 16 8.500h-5.500Z" fill="${k > n ? '#fff' : '#FFC93C'}" stroke="#3B2436" stroke-width="1.3" stroke-linejoin="round" opacity="${k > n ? .3 : 1}"/></svg>`).join('')}</span>`;
 const VISAGES = [['Super', '#FFC93C', 'M17 20v2M33 20v2', 'M14 29Q25 42 36 29'], ['Bien', '#9BE0A8', 'M17 20v2M33 20v2', 'M16 32Q25 37 34 32'], ['Fatiguée', '#C8B6F5', 'M14 22h7M29 22h7', 'M18 34Q25 31 32 34']];
-function choisir(k, v) { D[k] = v; declarer(); }
+function choisir(k, v) { D[k] = v; D.sur = 0; declarer(); }
 // Les 7 derniers jours, avec ce qui est déjà déclaré (pâle) et ce qu'elle vient de poser
 function semaine(cible) {
   const pret = D.a >= 0 && D.m;
   const tampon = (e, vieux) => `<span class="col" style="align-items:center;font-size:13px;line-height:1.1;${vieux ? 'opacity:.45' : ''}">${img('t_' + ACTIVITES[e.a].type, 30, ACTIVITES[e.a].nom)}${duree(e.m)}</span>`;
   return `<div class="col ${cible}" style="gap:8px"><h2>${pret ? 'Touche tes jours' : 'Choisis une activité et une durée, puis touche tes jours'}</h2><div class="row" style="gap:8px">${[6, 5, 4, 3, 2, 1, 0].map(h => {
-    const d = new Date(), la = D.sem.filter(e => e.h === h), deja = S.log.filter(e => e.j === jour(-h));
+    const d = new Date(), la = D.sem.filter(e => e.h === h), deja = autres().filter(e => e.j === jour(-h));
     d.setDate(d.getDate() - h);
     return `<button class="tuile jr" ${pret ? '' : 'disabled'} aria-pressed="${la.length > 0}" onclick="pose(${h})"><b>${JOURS[d.getDay()]} ${d.getDate()}</b><span class="row">${[...deja.map(e => tampon(e, 1)), ...la.map(e => tampon(e))].slice(-3).join('')}</span></button>`;
   }).join('')}</div></div>`;
@@ -486,23 +486,31 @@ function habitudes() {
   return Object.entries(n).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k]) => k.split('-').map(Number));
 }
 function rapide(a, m) { Object.assign(D, { a, m, r: -1 }); valider(); }
-// Annuler la dernière déclaration, tant que rien n'a été ouvert depuis
-const marque = () => [S.boosters, S.objets, S.lus, S.troc, S.defis].map(l => l.length).join();
-const derniere = () => S.oups?.j === jour() && S.oups.m === marque() ? S.log.filter(e => S.oups.l.includes(e.id)) : [];
+// Corriger la dernière déclaration du jour : rien ne change avant « C'est fait ! »
+const derniere = () => S.oups?.j === jour() ? S.log.filter(e => S.oups.l.includes(e.id)) : [];
+const autres = () => D.c ? S.log.filter(e => !D.c.includes(e.id)) : S.log;
 function oups() {
   const l = derniere();
   if (!l.length) return carte();
   const e = l.at(-1), sem = l.map(e => ({ h: [0, 1, 2, 3, 4, 5, 6].findIndex(h => jour(-h) === e.j), a: e.a, m: e.m })), h = sem[0].h, seul = l.length === 1 && h < 2;
-  S.log = S.log.filter(e => !l.includes(e)); S.ami = S.oups.ami; S.oups = null;
-  sauver();
-  D = { a: e.a, m: e.m, r: e.r, hier: seul ? h : 2, sem: seul ? [] : sem };
-  declarer('Effacé ! Corrige, et on n’en parle plus. Je me trompe aussi. Jamais, en fait.');
+  D = { a: e.a, m: e.m, r: e.r, hier: seul ? h : 2, sem: seul ? [] : sem, c: S.oups.l };
+  declarer('Corrige, et on n’en parle plus. Je me trompe aussi. Jamais, en fait.');
+}
+function retire() {
+  if (!D.c) return;
+  S.log = autres();
+  if (!(S.ami in calcul().xp)) S.ami = S.oups.ami;
+  D.c = S.oups = null;
+}
+function efface() {
+  if (!D.sur) { D.sur = 1; return declarer('Tout effacer ? Touche encore une fois, et je n’ai rien vu.'); }
+  retire(); sauver(); carte('Effacé. Je n’ai rien vu. J’ai les yeux trop hauts.');
 }
 const MANQUE = ['Choisis une activité', 'Choisis une durée', 'Touche tes jours', 'Et tu te sens ?'];
 function declarer(dit) {
   D.sem ||= [];
-  const C = calcul(), sem = D.hier === 2, l = enCours(), max = l.reduce((s, e) => s + gagne(e.a, e.m), 0), C2 = calcul([...S.log, ...l]), pts = C2.total - C.total;
-  const nb = boostersPrets(C2), rb = resteBooster(C.total + pts), fait = derniere(), hab = sem ? [] : habitudes();
+  const C = calcul(autres()), sem = D.hier === 2, l = enCours(), max = l.reduce((s, e) => s + gagne(e.a, e.m), 0), C2 = calcul([...autres(), ...l]), pts = C2.total - C.total;
+  const nb = boostersPrets(C2), rb = resteBooster(C.total + pts), fait = D.c ? [] : derniere(), hab = sem || D.c ? [] : habitudes();
   // Ce qu'il reste à remplir
   const manque = sem && D.sem.length ? D.r < 0 ? 3 : -1 : D.a < 0 ? 0 : !D.m ? 1 : sem ? 2 : D.r < 0 ? 3 : -1, cible = i => i === manque ? 'cible' : '';
   const debut = debute(), apres = i => debut && manque >= 0 && manque < i ? 'apres' : '';
@@ -511,14 +519,14 @@ function declarer(dit) {
   const t = (k, v, h, st) => `<button class="tuile" style="${st}" aria-pressed="${D[k] === v}" onclick="choisir('${k}',${v})">${h}</button>`;
   montrer(`<div class="row" style="height:100%;align-items:stretch">
   <div class="col" style="position:relative;overflow:hidden;width:370px;flex:none;padding:28px;background:linear-gradient(#2B2140C0 30%, #2B214000 46%),url(${src('bg_plage')}) 42% 0/auto 100%,${flou(src('bg_plage'))} 42% 0/auto 100%;border-right:4px solid var(--k);gap:14px;color:#FFF6DE"><img class="abs" src="${src('garde' + S.av)}" alt="" style="left:-10px;top:300px;width:390px">
-    <div class="row" style="gap:12px;color:var(--k)">${retour()}${fait.length ? `<button class="btn sec" style="height:54px;padding:0 16px;font-size:17px" onclick="oups()">Corriger ${fait.length > 1 ? 'ma semaine' : `: ${ACTIVITES[fait[0].a].nom}`}</button>` : ''}</div>
+    <div class="row" style="gap:12px;color:var(--k)">${retour()}${fait.length ? `<button class="btn sec" style="height:54px;padding:0 16px;font-size:17px" onclick="oups()">Corriger ${fait.length > 1 ? 'ma semaine' : `: ${ACTIVITES[fait[0].a].nom}`}</button>` : ''}${D.c ? `<button class="btn sec" style="height:54px;padding:0 16px;font-size:17px" onclick="efface()">${D.sur ? 'Oui, tout effacer' : 'Supprimer'}</button>` : ''}</div>
     <div><div class="f titre" style="font-size:84px;line-height:1">+${pts}</div><div class="f titre" style="font-size:24px;--o:2.5px">points d’énergie</div></div>
     <div class="col" style="gap:8px"><div class="jauge" style="height:26px"><i class="rouge" style="width:${100 * partBooster(C.total + pts)}%"></i></div><b>${but}</b>${max > pts ? `<b>Tu as fait le plein pour ${sem ? 'une' : 'cette'} journée !</b>` : ''}</div>
     <div style="position:relative;margin:auto -14px -46px;color:var(--k)"><div class="bulle" data-de="img[src*=pincette]" style="font-size:16px;width:fit-content;max-width:300px">${mot}</div>${img('pincette', 180)}</div>
   </div>
   <div class="col" style="flex:1;padding:${sem ? '26px 44px 32px' : '34px 44px 44px'};justify-content:space-between">
     <div class="row" style="justify-content:space-between"><h1 style="font-size:26px;white-space:nowrap">Qu’est-ce que tu as fait ?</h1><div class="seg">${QUAND.slice(0, debut ? 2 : 3).map((x, i) => `<button aria-pressed="${D.hier === i}" onclick="choisir('hier',${i})">${x}</button>`).join('')}</div></div>
-    ${hab.length ? `<div class="row" style="gap:10px"><h2 style="font-size:21px;white-space:nowrap">Comme d’habitude ?</h2>${hab.map(([a, m]) => `<button class="tuile row hab-r" onclick="rapide(${a},${m})">${img('t_' + ACTIVITES[a].type, 32)}${ACTIVITES[a].nom}, ${duree(m)}</button>`).join('')}</div>` : ''}
+    ${hab.length ? `<div class="row" style="gap:10px"><h2 style="font-size:20px;width:122px">Comme d’habitude\u00a0?</h2>${hab.map(([a, m]) => `<button class="tuile row hab-r" onclick="rapide(${a},${m})">${img('t_' + ACTIVITES[a].type, 32)}<span>${ACTIVITES[a].nom}<br>${duree(m)}</span></button>`).join('')}</div>` : ''}
     <div class="${cible(0)}" style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px">${ACTIVITES.map((x, i) => t('a', i, `<span class="col" style="align-items:center;gap:${sem ? 3 : 8}px">${img('t_' + x.type, sem ? 40 : 50)}${x.nom}${eclairs(x.effort)}</span>`, `height:${sem ? 110 : 132}px`)).join('')}</div>
     <div class="col ${cible(1)} ${apres(1)}" style="gap:12px"><div class="row" style="justify-content:space-between"><h2>Pendant combien de temps ?</h2><span class="row" style="gap:8px;font-size:17px">Plus d’éclairs, plus de points !</span></div><div class="row" style="gap:10px">${[5, 10, 20, 30, 45, 60, 90, 120].map(m => t('m', m, duree(m), `flex:1;height:${sem ? 52 : 60}px`)).join('')}</div></div>
     ${sem ? semaine(cible(2)) : ''}
@@ -548,8 +556,9 @@ function suites(av, ap, premier = debute()) {
   return ev;
 }
 function valider() {
+  retire();
   const av = calcul(), neuves = enCours(), bravo = exploits(S.log, neuves);
-  S.oups = { l: neuves.map(e => e.id), j: jour(), m: marque(), ami: S.ami };
+  S.oups = { l: neuves.map(e => e.id), j: jour(), ami: S.ami };
   S.log.push(...neuves);
   PAS_VU = av.pos;
   const ap = calcul(), pts = ap.total - av.total, premier = S.log.length === neuves.length, ev = [...premier ? [] : blasonsGagnes(S.log.slice(0, -neuves.length), S.log), ...suites(av, ap, premier), ...premier ? [] : trouve()];
@@ -750,7 +759,7 @@ function chapitre(i, page = 0, choix = '') {
 function finir(i, choix) {
   const neuf = i === S.lus.length && i < CHAPITRES.length;
   if (neuf) { S.lus.push(choix); sauver(); bip([523, 659, 784]); }
-  if (neuf && i === 0) return debute() ? depart() : chemin();
+  if (neuf && i === 0) return debute() ? regle() : chemin();
   if (neuf && finis() % 2 === 0) return surprises([{ tresor: 1 }], TRESOR);
   if (neuf) chemin(); else histoire();
 }

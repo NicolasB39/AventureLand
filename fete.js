@@ -138,7 +138,7 @@ function fete(f) {
   const t = scene(), b = $('#charge'), sc = $('#sc'), dur = 1.5 + n * .5;
   let tient = false, niv = 0, son1 = 0;
   vivant($('#hero'), 'charge').then(d => t.hero = d);
-  b.onpointerdown = () => { tient = true; };
+  b.onpointerdown = () => { tient = true; t.c += .16; }; // en tapotant, ça monte aussi
   b.onpointerup = b.onpointercancel = b.onpointerleave = b.onblur = () => { tient = false; };
   b.oncontextmenu = e => e.preventDefault();
   b.onkeydown = e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); tient = true; } };
