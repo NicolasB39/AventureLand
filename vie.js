@@ -328,7 +328,7 @@ function defi(autre) {
   const l = DEFIS.filter(d => d !== X?.d && (autre || !type || d.type === type || Math.random() < .25));
   X = { d: hasard(l), h };
   ambiance('');
-  rayons('#2F6F84', '#3D8296', titre(`Le défi ${/^[AEIOUYÉ]/.test(h.nom) ? 'd’' : 'de '}${h.nom}`, reste > 0 ? `${DUREE_DEFI} pour bouger avec ${h.nom}, et ${DEFI} points d’énergie à gagner.` : 'Tes points du jour sont déjà gagnés. Celui-là, c’est pour le plaisir !'),
+  rayons('#2F6F84', '#3D8296', titre(`Le défi ${/^[AEIOUYÉ]/.test(h.nom) ? 'd’' : 'de '}${h.nom}`, reste > 0 ? `${DUREE_DEFI} pour bouger avec ${h.nom} : ${DEFI} points et un mini booster à gagner.` : 'Tes points du jour sont déjà gagnés. Celui-là, c’est pour le plaisir !'),
     `<div class="row pop" style="gap:34px"><div>${dessinHote(h, 280)}</div><div class="carte col" style="width:470px;padding:26px 30px;gap:12px;text-align:left;color:var(--k)"><h2 class="row" style="gap:10px;font-size:29px">${img('t_' + X.d.type, 44)}${X.d.nom}</h2><p style="font-size:19px">${X.d.mot}</p><p style="font-size:17px"><b>Avant de commencer :</b> pose l’iPad bien en vue et fais de la place autour de toi.</p></div></div>`,
     `<button class="btn sec" onclick="debute()?chemin():carte()">Pas maintenant</button><button class="btn sec" onclick="defi(1)">Un autre</button><button class="btn" onclick="gestes()">C’est parti !</button>`);
   criAmi(h);
@@ -423,17 +423,18 @@ function defiFin() {
   const gagne = defisJour() < DEFIS_JOUR, av = calcul(), h = X.h;
   if (gagne) { S.defis.push({ j: jour(), id: h.id || '' }); sauver(); }
   EV = suites(av, calcul());
+  if (gagne) EV = [{ mini: 1 }, ...EV, ...tirer(X.d.type)];
   ambiance('');
   parle('Bravo, défi réussi !');
   rayons('#54406F', '#6B5688', titre('Défi réussi !', gagne ? `+${DEFI} points d’énergie. ${h.nom} réclame un grand verre d’eau. Toi aussi, non ?` : `Pour le plaisir, et avec panache. ${h.nom} applaudit !`),
     `<div class="pop"><span class="saute3" style="display:block">${dessinHote(h, 360)}</span></div>`,
-    `${EV.length ? '' : '<button class="btn sec" onclick="defi(1)">Encore un !</button>'}<button class="btn" onclick="surprises(EV,${gagne ? DEFI : 'null'})">Continuer</button>`);
+    `${EV.length ? '' : '<button class="btn sec" onclick="defi(1)">Encore un !</button>'}<button class="btn" onclick="surprises(EV,${gagne ? DEFI : 'null'})">${gagne ? 'Ouvrir mon mini booster' : 'Continuer'}</button>`);
   bip([523, 659, 784, 1047, 784, 1047, 1319]); lance(590, 420, 70); lance(590, 400, 12, 'etoile');
   setTimeout(() => criAmi(h), 900);
 }
 
 /* ---------- Le coffre des doublons ---------- */
-const doublons = () => S.boosters.reduce((n, b) => n + b.d, 0) - PRIX * S.troc.length;
+const doublons = () => paquets().reduce((n, b) => n + b.d, 0) - PRIX * S.troc.length;
 // Huit cartes qui manquent, les mêmes jusqu'au prochain échange
 function etalage() {
   const eu = eues(), h = k => [...k + S.troc.length].reduce((s, c) => Math.imul(s ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261);

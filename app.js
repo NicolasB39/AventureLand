@@ -10,7 +10,7 @@ const s_ = n => n > 1 ? 's' : '';
 
 /* ---------- Sauvegarde ---------- */
 const CLE = 'gardiens8iles';
-const VIDE = { nom: '', av: 1, code: '', log: [], lus: [], duels: [], remis: [], ami: '', boosters: [], brille: [], objets: [], tenue: {}, defis: [], tests: [], troc: [], vues: null, oups: null, muet: false, max: 450, v: 6, pas: 2 * SEMAINE, avance: 0, boss: 0, cadeau: 'Un vrai booster', maj: 0 };
+const VIDE = { nom: '', av: 1, code: '', log: [], lus: [], duels: [], remis: [], ami: '', boosters: [], minis: [], brille: [], objets: [], tenue: {}, defis: [], tests: [], troc: [], vues: null, oups: null, muet: false, max: 450, v: 6, pas: 2 * SEMAINE, avance: 0, boss: 0, cadeau: 'Un vrai booster', maj: 0 };
 const neuf = () => structuredClone(VIDE);
 let S = neuf(), GH = { depot: '', cle: '', etat: '' };
 try {
@@ -44,7 +44,7 @@ function calcul(log = S.log) {
     }
   }
   for (const [id] of nees) xp[id] ??= 0;
-  for (const b of S.boosters) for (const id in b.x) if (id in xp) xp[id] += b.x[id];
+  for (const b of paquets()) for (const id in b.x) if (id in xp) xp[id] += b.x[id];
   // Défis réussis : des points en plus, hors du maximum du jour
   for (const d of S.defis) { total += DEFI; if (d.id in xp) xp[d.id] += DEFI; }
   const voyage = Math.max(0, total + S.avance);
@@ -97,7 +97,8 @@ const stade = x => EVOLUTIONS.filter(e => x >= e).length;
 const creature = id => CREATURES.find(c => c.id === id);
 const im = (id, st) => id + st + (S.brille.includes(id) ? 'b' : '');
 // Cartes sorties des boosters ou du coffre des doublons
-const recues = (s = S) => [...s.boosters.flatMap(b => b.c.map(c => ({ c, t: b.t }))), ...s.troc];
+const paquets = (s = S) => [...s.boosters, ...s.minis];
+const recues = (s = S) => [...paquets(s).flatMap(b => b.c.map(c => ({ c, t: b.t }))), ...s.troc];
 // Toutes les cartes gagnées : boosters, cadeaux, créatures arrivées et leurs évolutions
 const eues = (xp = calcul().xp) => new Set([...recues().map(e => e.c), ...S.objets, ...Object.entries(xp).flatMap(([id, x]) => [1, 2, 3].slice(0, stade(x)).map(k => id + k))]);
 // Ceux qui sont derrière un boss attendent qu'il soit battu
@@ -126,6 +127,11 @@ function tirage(eu = eues()) {
     if (eu.has(c[i]) && reste.length) c[i] = hasard(reste).id;
   }
   return c;
+}
+// Mini booster d'un défi : une carte de l'île du défi, ou une préférée. Jamais d'ultra rare
+function tirageMini(eu, type) {
+  const rare = Math.random() < .25, l = CARTES.filter(k => !k.ultra), pref = l.filter(k => k.pref && PREF[k.id]), base = pref.length && Math.random() < .5 ? pref : l.filter(k => !k.pref && k.type === type), bonnes = base.filter(k => !!k.rare === rare);
+  return hasard((bonnes.length ? bonnes : base).flatMap(k => Array(eu.has(k.id) ? 1 : 3).fill(k.id)));
 }
 const resteObjets = (eu = eues()) => Object.keys(OBJETS).filter(o => !eu.has(o));
 const cadeaux = C => Math.min(resteObjets().length, Object.values(C.parJour).filter(p => p > 0).length - S.objets.length);
@@ -559,45 +565,51 @@ const titre = (t, s) => `<h1 style="font-size:52px">${t}</h1><p style="font-size
 const tard = () => { EV = EV.filter(e => !e.boo && !e.cad); surprise(); };
 const encore = () => `${EV.filter(e => e.boo || e.cad).length > 1 ? '<button class="btn sec" onclick="tard()">Garder le reste pour plus tard</button>' : ''}<button class="btn" onclick="surprise()">${EV.length ? 'Et ce n’est pas tout !' : 'Continuer'}</button>`;
 /* ---------- Boosters ---------- */
-const paquet = l => `<span class="pack" style="--l:${l}px"><span class="pack-h"></span><span class="pack-c"><b>Les 8 îles</b><i>6 cartes</i></span></span>`;
+const paquet = (l, n = 6) => `<span class="pack" style="--l:${l}px"><span class="pack-h"></span><span class="pack-c"><b>Les 8 îles</b><i>${n} carte${s_(n)}</i></span></span>`;
 let B;
-function booster() {
-  B = null;
-  rayons('#2F4468', '#3D587E', S.boosters.length ? titre('Un booster !', 'Déchire le haut du paquet avec ton doigt.') : titre('Cadeau de bienvenue !', 'Ton premier booster, offert par Pincette. Déchire le haut avec ton doigt.'),
-    `<button id="paquet" class="secoue" aria-label="Ouvrir le booster" onclick="dechirer()">${paquet(325)}</button>`, '');
+function booster(mini) {
+  if (!mini) B = null;
+  rayons('#2F4468', '#3D587E', mini ? titre('Un mini booster !', 'Une carte t’attend dedans. Déchire le haut avec ton doigt.') : S.boosters.length ? titre('Un booster !', 'Déchire le haut du paquet avec ton doigt.') : titre('Cadeau de bienvenue !', 'Ton premier booster, offert par Pincette. Déchire le haut avec ton doigt.'),
+    `<button id="paquet" class="secoue" aria-label="Ouvrir le booster" onclick="dechirer()">${mini ? paquet(250, 1) : paquet(325)}</button>`, '');
   const p = $('#paquet');
   let x0 = null;
   p.onpointerdown = e => { x0 = e.clientX; p.className = ''; p.setPointerCapture(e.pointerId); };
   p.onpointermove = e => {
-    if (x0 === null || B) return;
+    if (x0 === null || B?.ouvert) return;
     const d = Math.abs(e.clientX - x0) / p.getBoundingClientRect().width;
     p.style.setProperty('--d', Math.min(1, d * 1.5));
     if (d > .6) dechirer();
   };
 }
-function dechirer() {
-  if (B) return;
-  const av = calcul(), eu = eues(av.xp), c = tirage(eu), x = {};
+// Tire les cartes et les garde tout de suite dans l'album ; mini : île du défi réussi
+function tirer(mini) {
+  const av = calcul(), eu = eues(av.xp), c = mini ? [tirageMini(eu, mini)] : tirage(eu), x = {};
   B = { c, n: 0, qui: c.map(id => {
     if (!eu.has(id)) return null;
     const k = CARTE[id].crea, q = k in av.xp && stade(av.xp[k]) < 3 ? k : S.ami in av.xp ? S.ami : '';
     if (q) x[q] = (x[q] || 0) + 10;
     return q && creature(q).noms[stade(av.xp[q]) - 1];
   }) };
-  S.boosters.push({ t: Date.now(), c, x, d: c.filter(k => eu.has(k)).length, ...(c.some(k => CARTE[k].ultra) && { u: 1 }) });
-  EV.unshift(...arrivees(av, calcul()));
+  (mini ? S.minis : S.boosters).push({ t: Date.now(), c, x, d: c.filter(k => eu.has(k)).length, ...(c.some(k => CARTE[k].ultra) && { u: 1 }) });
   sauver();
-  c.forEach(id => { new Image().src = src(id); });
+  return arrivees(av, calcul());
+}
+function dechirer() {
+  if (B?.ouvert) return;
+  if (!B) EV.unshift(...tirer());
+  B.ouvert = 1;
+  sauver();
+  B.c.forEach(id => { new Image().src = src(id); });
   $('#paquet').className = 'ouvert';
   bip([180, 240, 320, 523, 784]); lance(590, 300, 40);
   setTimeout(retourne, calme ? 0 : 800);
 }
 function retourne() {
-  const n = B.n, u = CARTE[B.c[n]].ultra;
+  const n = B.n, u = CARTE[B.c[n]].ultra, nb = B.c.length;
   B.vue = 0;
   if (u) bip([110, 104, 110, 104, 110, 104]);
-  rayons(...(u ? ['#35204F', '#5B3A80'] : n === 5 ? ['#9A6430', '#B27C3E'] : ['#2F4468', '#3D587E']), u ? titre('Attends… elle tremble ?!', 'Même Pincette a reculé de dix pattes.') : titre(`Carte ${n + 1} sur 6`, n === 5 ? 'La dernière est toujours rare…' : 'Touche-la pour la retourner.'),
-    `<button id="tiree" class="${u ? 'tremble' : n === 5 ? 'secoue' : 'pop'}" aria-label="Retourner la carte" onclick="montre()"><span class="dos-ct ${u ? 'or' : ''}" style="--l:330px"></span></button>`, u || n > 4 || S.boosters.length < 2 ? '' : '<button class="btn sec" onclick="toutes()">Tout retourner</button>');
+  rayons(...(u ? ['#35204F', '#5B3A80'] : n === 5 || nb === 1 ? ['#9A6430', '#B27C3E'] : ['#2F4468', '#3D587E']), u ? titre('Attends… elle tremble ?!', 'Même Pincette a reculé de dix pattes.') : nb === 1 ? titre('Ta carte', 'Touche-la pour la retourner.') : titre(`Carte ${n + 1} sur 6`, n === 5 ? 'La dernière est toujours rare…' : 'Touche-la pour la retourner.'),
+    `<button id="tiree" class="${u ? 'tremble' : n === 5 ? 'secoue' : 'pop'}" aria-label="Retourner la carte" onclick="montre()"><span class="dos-ct ${u ? 'or' : ''}" style="--l:330px"></span></button>`, u || n > nb - 2 || S.boosters.length < 2 ? '' : '<button class="btn sec" onclick="toutes()">Tout retourner</button>');
 }
 // Tout retourner d'un coup, sauf une ultra rare : celle-là se savoure
 function toutes() {
@@ -608,7 +620,8 @@ function toutes() {
 }
 async function montre() {
   if (B.vue === 1) return;
-  if (B.vue) return ++B.n < 6 ? retourne() : bilan();
+  const seule = B.c.length === 1;
+  if (B.vue) return seule ? surprise() : ++B.n < 6 ? retourne() : bilan();
   B.vue = 1;
   const t = $('#tiree'), id = B.c[B.n], k = CARTE[id], q = B.qui[B.n];
   t.className = '';
@@ -618,7 +631,7 @@ async function montre() {
   t.setAttribute('aria-label', k.nom);
   if (!calme) t.animate([{ transform: 'scaleX(0)' }, { transform: 'scale(1.08)' }, { transform: 'none' }], 320);
   t.parentNode.firstChild.innerHTML = titre(k.ultra ? 'ULTRA RARE !' : q === null ? k.b ? 'Une brillante !' : 'Nouvelle carte !' : 'Encore elle !', q === null ? k.pref ? `Dans ton album : « ${k.nom} »` : `${k.nom} rejoint ton album.` : q ? `Doublon : +10 points d’énergie pour ${q}.` : 'Tu l’as déjà.');
-  t.parentNode.lastChild.innerHTML = `<button class="btn" onclick="montre()">${B.n < 5 ? 'Carte suivante' : 'Voir mes 6 cartes'}</button>`;
+  t.parentNode.lastChild.innerHTML = seule ? (EV.length ? '' : '<button class="btn sec" onclick="defi(1)">Encore un défi !</button>') + encore() : `<button class="btn" onclick="montre()">${B.n < 5 ? 'Carte suivante' : 'Voir mes 6 cartes'}</button>`;
   bip(k.ultra ? [523, 659, 784, 1047, 784, 1047, 1319, 1568, 2093] : k.b ? [659, 784, 988, 1319, 1568, 1976] : k.rare ? [523, 659, 784, 1047] : [659, 880]);
   if (k.rare) lance(590, 420, 60); if (k.b || k.ultra) lance(590, 420, k.ultra ? 34 : 14, 'etoile'); if (k.ultra) lance(590, 420, 120);
   B.vue = 2;
@@ -641,7 +654,7 @@ function surprises(ev, pts = null) { EV = ev; PTS = pts; surprise(); }
 function surprise() {
   const e = EV.shift();
   if (!e) return (PTS === null ? carte : chemin)(typeof PTS === 'string' ? PTS : PTS === null ? '' : PTS ? `+${PTS} points. Pas mal. Mais je ne l’ai pas dit.` : debute() ? '' : 'La jauge du jour est pleine ! Demain, on repart.');
-  if (e.boo) return booster();
+  if (e.boo || e.mini) return booster(e.mini);
   if (e.cad) return cadeau();
   if (e.tresor) lance(590, 420, 60);
   const c = e.id && creature(e.id), pas = EV.length ? 'Et ce n’est pas tout !' : 'Continuer';
@@ -759,7 +772,7 @@ function album(id) {
   const cel = liste.map(c => vignette(c, eu.has(c.id), c.id === VU, `album('${c.id}')`, fois[c.id])).join('');
   const vue = `${eue && k.pref ? `<h2 style="text-align:center">${k.nom}</h2>` : ''}${eue ? `<button aria-label="Voir la carte en grand" onclick="zoom('${VU}')">${carteDe(VU, k.pref ? 300 : 322)}</button>` : carteDe(VU, 322, indice(k))}${fiche(k, C, eue, fois[VU])}`;
   // Même page : on change la carte de droite sans toucher à la liste
-  const etat = [pg, eu.size, S.boosters.length, liste.length, ur].join(), db = doublons(), A = $('.alb');
+  const etat = [pg, eu.size, recues().length, liste.length, ur].join(), db = doublons(), A = $('.alb');
   if (A?.dataset.etat === etat) {
     $('#vue').innerHTML = vue;
     A.querySelectorAll('.mini').forEach((m, i) => m.setAttribute('aria-pressed', liste[i].id === VU));
@@ -926,11 +939,11 @@ function charger(t) {
   if (typeof o.nom !== 'string' || ![o.log, o.lus, o.duels, o.remis].every(Array.isArray)) throw 0;
   const log = o.log.map(e => ({ id: +e.id, j: String(e.j), a: +e.a, m: +e.m, r: +e.r, x: +e.x || 90, ami: creature(e.ami) ? e.ami : '', ...(e.p >= 0 && { p: +e.p }) }));
   if (!log.every(e => e.id && /^\d{4}-\d\d-\d\d$/.test(e.j) && ACTIVITES[e.a] && e.m > 0 && (VISAGES[e.r] || e.r === -1))) throw 0;
-  const l = t => Array.isArray(t) ? t : [], connue = k => Object.hasOwn(CARTE, k) || prefConnue(k), objets = l(o.objets).filter(x => Object.hasOwn(OBJETS, x));
-  const boosters = l(o.boosters).map(b => ({ t: +b.t || 1, c: l(b.c).filter(connue), x: Object.fromEntries(Object.entries(b.x || {}).filter(([id, x]) => creature(id) && x > 0).map(([id, x]) => [id, +x])), ...(b.d >= 0 && { d: +b.d }), ...(b.u && { u: 1 }) }));
+  const l = t => Array.isArray(t) ? t : [], lots = t => l(t).map(b => ({ t: +b.t || 1, c: l(b.c).filter(connue), x: Object.fromEntries(Object.entries(b.x || {}).filter(([id, x]) => creature(id) && x > 0).map(([id, x]) => [id, +x])), ...(b.d >= 0 && { d: +b.d }), ...(b.u && { u: 1 }) })), connue = k => Object.hasOwn(CARTE, k) || prefConnue(k), objets = l(o.objets).filter(x => Object.hasOwn(OBJETS, x));
+  const boosters = lots(o.boosters), minis = lots(o.minis);
   const defis = l(o.defis).filter(d => /^\d{4}-\d\d-\d\d$/.test(d?.j)).map(d => ({ j: d.j, id: creature(d.id) ? d.id : '', ...(d.b && { b: 1 }) })), troc = l(o.troc).filter(e => connue(e?.c)).map(e => ({ t: +e.t || 1, c: e.c }));
-  const eu = new Set([...objets, ...recues({ boosters, troc }).map(e => e.c)]), tenue = Object.fromEntries(['h', 'v', 'd'].map(k => [k, o.tenue?.[k]]).filter(([k, x]) => eu.has(x) && x[0] === k));
-  S = { ...neuf(), boosters, objets, tenue, defis, tests: l(o.tests).filter(e => /^\d{4}-\d\d-\d\d$/.test(e?.j) && TESTS[e.t] && e.n >= 0).map(e => ({ j: e.j, t: +e.t, n: +e.n })), troc, vues: Array.isArray(o.vues) ? o.vues.filter(k => typeof k === 'string') : null, muet: S.muet, brille: l(o.brille).filter(creature), nom: o.nom.slice(0, 12), av: [1, 2, 3, 4].includes(o.av) ? o.av : 1, code: S.code, log, lus: o.lus.map(c => String(c).replace(/[^a-z]/g, '')), duels: o.duels.map(Number), remis: o.remis.map(Number), ami: creature(o.ami) ? o.ami : '', max: +o.max || 300, pas: +o.pas || 150, avance: +o.avance || 0, boss: Math.min(NB_BOSS, Math.max(0, Math.floor(+o.boss) || 0)), v: +o.v || 1, cadeau: String(o.cadeau || VIDE.cadeau) };
+  const eu = new Set([...objets, ...recues({ boosters, minis, troc }).map(e => e.c)]), tenue = Object.fromEntries(['h', 'v', 'd'].map(k => [k, o.tenue?.[k]]).filter(([k, x]) => eu.has(x) && x[0] === k));
+  S = { ...neuf(), boosters, minis, objets, tenue, defis, tests: l(o.tests).filter(e => /^\d{4}-\d\d-\d\d$/.test(e?.j) && TESTS[e.t] && e.n >= 0).map(e => ({ j: e.j, t: +e.t, n: +e.n })), troc, vues: Array.isArray(o.vues) ? o.vues.filter(k => typeof k === 'string') : null, muet: S.muet, brille: l(o.brille).filter(creature), nom: o.nom.slice(0, 12), av: [1, 2, 3, 4].includes(o.av) ? o.av : 1, code: S.code, log, lus: o.lus.map(c => String(c).replace(/[^a-z]/g, '')), duels: o.duels.map(Number), remis: o.remis.map(Number), ami: creature(o.ami) ? o.ami : '', max: +o.max || 300, pas: +o.pas || 150, avance: +o.avance || 0, boss: Math.min(NB_BOSS, Math.max(0, Math.floor(+o.boss) || 0)), v: +o.v || 1, cadeau: String(o.cadeau || VIDE.cadeau) };
   reprendre();
   sauver();
 }
