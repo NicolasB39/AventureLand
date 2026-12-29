@@ -50,7 +50,7 @@ const OBJETS = {
 
 // Où poser les objets, pour chaque stade : tête, yeux, dos (x, y, taille)
 // Bouche des autres personnages, en part de l'image ; celle des créatures se déduit de leurs yeux
-const BOUCHES = { garde1: [.61, .22], garde2: [.59, .295], garde3: [.565, .25], garde4: [.575, .225], pincette: [.585, .61], rouille: [.51, .36],
+const BOUCHES = { garde1: [.61, .22], garde2: [.59, .295], garde3: [.565, .25], garde4: [.575, .225], pincette: [.585, .61], pincettedort: [.585, .61], rouille: [.51, .36],
   g_bourrasque: [.66, .18], g_hippolyte: [.62, .27], g_racine: [.63, .38], g_kangowatt: [.65, .28], g_granit: [.58, .24], g_flambine: [.59, .27] };
 const POSE = {
   piquoti: [[122, 93, .62, 121, 115, .5, 120, 190, .72], [115, 72, .6, 118, 103, .5, 110, 165, .85], [115, 73, .5, 120, 94, .42, 115, 160, .9]],
@@ -182,335 +182,6 @@ const PINCETTE = [
   'Le bateau brille. Ce n’est pas moi, je n’ai rien touché.'
 ];
 
-// Cases : bg = décor, cap = cartouche, g / d = personnage à gauche / à droite, b = bulles [côté, texte]
-const CHAPITRES = [
-  {
-    titre: 'Un crabe, un bateau, des ennuis',
-    pages: [[
-      { bg: 'plage', cap: 'Ce matin-là, sur la plage.', g: 'moi', d: 'pincette', b: [['g', 'Oh, un crabe ! Qu’il est mignon.'], ['d', 'Mignon ? Je suis REDOUTABLE. Et je m’appelle Pincette.']] },
-      { bg: 'jaune', d: 'pincette', b: [['d', 'Tu tombes bien. J’ai un bateau et aucune envie de ramer.']] },
-      { bg: 'plage', cap: 'La Coquille, bateau de course.', g: 'moi', b: [['g', 'Il n’a ni moteur, ni voile, ni rames…']] }
-    ], [
-      { bg: 'mer', g: 'moi', d: 'pincette', b: [['d', 'Il avance à l’énergie des gens qui bougent. Moi, je marche de côté : ça ne compte pas.'], ['g', 'Donc quand je bouge, on avance ?']] },
-      { bg: 'violet', d: 'pincette', b: [['d', 'Voilà. J’en serais presque ému.']] },
-      { bg: 'brume', cap: 'Au large, 8 îles dans le brouillard.', d: 'pincette', b: [['d', 'Leurs gardiens ont perdu la mémoire. À toi de la leur rendre.']] }
-    ]],
-    question: 'Qui tient la barre ?',
-    choix: [
-      { t: 'Moi, évidemment !', fin: { bg: 'mer', cap: 'La Coquille prend le large.', g: 'moi', d: 'pincette', b: [['g', 'Cap sur l’Île Fleuret !'], ['d', 'C’est à gauche. Non. L’AUTRE gauche.']] } },
-      { t: 'Pincette, à toi l’honneur', fin: { bg: 'mer', cap: 'La Coquille prend le large. Enfin, presque.', g: 'moi', d: 'pincette', b: [['d', 'Enfin ! Attention, je ne sais aller que sur le côté.'], ['g', 'On a déjà fait trois tours sur nous-mêmes…']] } }
-    ]
-  },
-  {
-    titre: 'La plage qui pique',
-    pages: [[
-      { bg: 'fleuret', cap: 'Île Fleuret. Ici, même le sable a du caractère.', g: 'moi', d: 'pincette', b: [['g', 'Des épées plantées partout ! C’est magnifique.'], ['d', 'C’est surtout très mauvais pour mes pattes. J’en ai dix.']] },
-      { bg: 'rouge', g: 'piquoti1', b: [['g', 'En garde ! Pardon. D’abord bonjour. PUIS en garde.']] },
-      { bg: 'fleuret', d: 'moi', b: [['d', 'Bonjour ! Moi aussi, je sais me mettre en garde.']] }
-    ], [
-      { bg: 'fleuret', g: 'piquoti1', d: 'pincette', b: [['g', 'Je suis Piquoti, écuyer de Sire Rouille. Il a tout oublié. Même moi.'], ['d', 'J’aimerais bien t’oublier aussi : tu viens de me piquer la pince.']] },
-      { bg: 'fort', cap: 'Tout en haut, le fort.', g: 'piquoti1', b: [['g', 'Il attaque tout ce qui bouge. Hier, un rideau.']] },
-      { bg: 'jaune', d: 'moi', b: [['d', 'Alors on va lui rafraîchir la mémoire !']] }
-    ]],
-    question: 'Comment entrer dans le fort ?',
-    choix: [
-      { t: 'Par la grande porte, avec un beau salut', fin: { bg: 'fort', cap: 'La grande porte s’ouvre toute seule.', g: 'moi', d: 'piquoti1', b: [['g', 'Salut réglementaire, lame vers le ciel…'], ['d', 'Bravo ! Cette porte adore la politesse.']] } },
-      { t: 'Par la fenêtre, sur la pointe des pieds', fin: { bg: 'fort', cap: 'CLANG. BONG. Cling, cling, cling.', g: 'moi', d: 'pincette', b: [['d', 'Discrets comme des ombres…'], ['g', 'Pincette, tu viens de renverser douze casseroles.']] } }
-    ]
-  },
-  {
-    titre: 'Sire Rouille a oublié',
-    duel: true,
-    pages: [[
-      { bg: 'fort', cap: 'Dans la salle du trône.', g: 'moi', d: 'rouille', b: [['d', 'QUI VA LÀ ? Et d’ailleurs… qui suis-je, MOI ?'], ['g', 'Sire Rouille, le gardien de l’Île Fleuret !']] },
-      { bg: 'violet', d: 'pincette', b: [['d', 'Et moi, la reine des crevettes. On peut rentrer ?']] },
-      { bg: 'rouge', d: 'rouille', b: [['d', 'Une vraie gardienne saurait me toucher trois fois !']] }
-    ], [
-      { bg: 'fort', g: 'piquoti1', d: 'rouille', b: [['g', 'Maître, c’est moi ! Je cire votre armure depuis sept ans !'], ['d', 'Vraiment ? Regarde-moi toute cette rouille.']] },
-      { bg: 'fleuret', g: 'piquoti1', b: [['g', 'Bon. J’ai peut-être oublié un côté.']] },
-      { bg: 'jaune', d: 'moi', b: [['d', 'Trois touches, et la mémoire vous revient. Marché conclu ?']] }
-    ]],
-    question: 'Juste avant le duel, {n}…',
-    choix: [
-      { t: 'salue Sire Rouille', fin: { bg: 'fort', cap: 'Le silence tombe sur la salle.', g: 'moi', d: 'rouille', b: [['g', 'Sire, à vous l’honneur.'], ['d', 'Quel salut ! Ça me rappelle… quelque chose. EN GARDE !']] } },
-      { t: 'refait ses lacets', fin: { bg: 'fort', cap: 'Le silence tombe. Un lacet aussi.', g: 'moi', d: 'rouille', b: [['g', 'Double nœud. On ne plaisante pas avec ça.'], ['d', 'Prends ton temps. Mon genou aussi en a besoin.']] } }
-    ]
-  },
-  {
-    titre: 'Décoiffant !',
-    pages: [[
-      { bg: 'tourbillon', cap: 'Île Tourbillon. Vent : beaucoup trop.', g: 'moi', d: 'pincette', b: [['g', 'On dirait que l’île s’est levée du mauvais pied.'], ['d', 'Elle, au moins, elle s’est coiffée.']] },
-      { bg: 'tourbillon', g: 'valsouris1', b: [['g', 'Attention, la numéro 4 arrive par la droite !']] },
-      { bg: 'violet', d: 'pincette', b: [['d', 'Elles ont des NUMÉROS ?']] }
-    ], [
-      { bg: 'tourbillon', g: 'valsouris1', d: 'moi', b: [['g', 'Je suis Valsouris. Avant, nos tornades dansaient ensemble tous les soirs.'], ['d', 'Et maintenant ?']] },
-      { bg: 'grotte', g: 'valsouris1', b: [['g', 'Elles se marchent sur les pieds. Enfin, sur les pointes.']] },
-      { bg: 'jaune', d: 'moi', b: [['d', 'Je danse aussi ! Montre-moi leurs pas.']] }
-    ]],
-    question: 'Quelle danse essayer ?',
-    choix: [
-      { t: 'Une valse, tout en douceur', fin: { bg: 'tourbillon', cap: 'La numéro 4 s’incline poliment.', g: 'moi', d: 'pincette', b: [['g', 'Un, deux, trois… Elle me suit !'], ['d', 'Elle m’a surtout emporté. Au secours, deux, trois.']] } },
-      { t: 'Du hip-hop, avec plein d’énergie', fin: { bg: 'tourbillon', cap: 'La numéro 4 se déchaîne.', g: 'valsouris1', d: 'pincette', b: [['g', 'Elle adore ! Elle fait même la toupie !'], ['d', 'C’est une tornade. Elle ne sait faire QUE la toupie.']] } }
-    ]
-  },
-  {
-    titre: 'Le vent qui boude',
-    pages: [[
-      { bg: 'tourbillon', cap: 'Le lendemain matin.', g: 'moi', d: 'valsouris1', b: [['g', 'Les tornades ont l’air bizarre aujourd’hui.'], ['d', 'Elles boudent. Quelqu’un a volé notre musique cette nuit !']] },
-      { bg: 'rouge', d: 'pincette', b: [['d', 'Des tornades sans rythme. Ma journée est parfaite.']] },
-      { bg: 'grotte', g: 'valsouris1', b: [['g', 'Écoute… Ça vient de la grotte !']] }
-    ], [
-      { bg: 'grotte', cap: 'Au fond de la grotte.', g: 'moi', d: 'pincette', b: [['g', 'Chut ! Quelqu’un joue du tuba.'], ['d', 'Quelqu’un ESSAIE de jouer du tuba. Nuance.']] },
-      { bg: 'violet', g: 'valsouris1', b: [['g', 'Maestro Bourrasque ! À chaque note, il s’envole.']] },
-      { bg: 'jaune', d: 'moi', b: [['d', 'Un gardien qui joue faux ET qui vole ? J’ai un plan.']] }
-    ]],
-    question: 'Quel est le plan de {n} ?',
-    choix: [
-      { t: 'Lui apprendre le rythme en dansant', fin: { bg: 'grotte', cap: 'Dans l’ombre, le tuba s’arrête net. À suivre…', g: 'moi', d: 'pincette', b: [['g', 'Suivez mes pieds, Maestro ! Et un, et deux…'], ['d', 'Il nous regarde. J’ai mal choisi ma semaine.']] } },
-      { t: 'Échanger son tuba contre un triangle', fin: { bg: 'grotte', cap: 'Dans l’ombre, le tuba s’arrête net. À suivre…', g: 'moi', d: 'pincette', b: [['g', 'C’est petit, c’est léger, et on ne s’envole pas.'], ['d', 'Et surtout, ça fait « ting ». Juste « ting ».']] } }
-    ]
-  }
-];
-
-// Chapitres 6 à 24, en plus court. Case : décor, légende, à gauche, à droite, puis les bulles « g: » ou « d: »
-const vig = (bg, cap, g, d, ...b) => ({ bg, ...(cap && { cap }), ...(g && { g }), ...(d && { d }), b: b.map(t => [t[0], t.slice(2)]) });
-const chap = (titre, duel, p1, p2, question, t1, fin1, t2, fin2) => CHAPITRES.push({ titre, ...(duel && { duel }), pages: [p1, p2], question, choix: [{ t: t1, fin: fin1 }, { t: t2, fin: fin2 }] });
-
-// Île Tourbillon
-chap('Le grand bal des tornades', true, [
-  vig('grotte', 'Au fond de la grotte, une ombre et un tuba.', 'moi', 'g_bourrasque', 'g:Maestro Bourrasque ! Le gardien de l’île !', 'd:Qui ça ? Moi, je répète. Depuis… depuis quand, déjà ?'),
-  vig('rouge', '', '', 'pincette', 'd:Depuis bien trop longtemps pour mes oreilles.'),
-  vig('tourbillon', '', 'valsouris1', '', 'g:Maître, vous dirigiez nos tornades ! À la baguette !')
-], [
-  vig('grotte', '', 'plumeau1', 'g_bourrasque', 'g:Et moi, j’étais votre premier danseur. A… A… ATCHOUM !', 'd:Cet éternuement en si bémol… Je le connais !'),
-  vig('violet', '', '', 'pincette', 'd:Formidable. Sa mémoire marche au rhume.'),
-  vig('jaune', '', '', 'moi', 'd:Un duel de danse, et tout va lui revenir !')
-], 'Quel morceau pour le duel ?',
-'Une valse à mille temps', vig('tourbillon', 'Huit tornades se mettent en ligne.', 'moi', 'g_bourrasque', 'g:Trois temps suffiront, Maestro.', 'd:Quelle prétention ! J’adore. EN PISTE !'),
-'Du rock, très fort', vig('tourbillon', 'Même les palmiers battent la mesure.', 'moi', 'pincette', 'g:Un, deux, un deux trois QUATRE !', 'd:Je n’entends plus rien. Enfin une bonne nouvelle.'));
-
-// Île Lagon
-chap('La mer est partie', false, [
-  vig('plage', 'Île Lagon. Il manque juste un détail.', 'moi', 'pincette', 'g:Où est passée la mer ?!', 'd:Enfin une île bien rangée. On repart ?'),
-  vig('jaune', '', 'plouffon1', '', 'g:Elle boude au large. Je la connais, c’est ma grand-mère.'),
-  vig('lagon', '', '', 'moi', 'd:Une mer, ça ne part pas comme ça. Qui la garde ?')
-], [
-  vig('lagon', '', 'plouffon1', 'moi', 'g:La Comtesse Hippolyte. Un hippocampe très, très distingué.', 'd:Et elle est où ?'),
-  vig('violet', '', 'plouffon1', '', 'g:Dans sa baignoire. Vide. Avec une bouée.'),
-  vig('rouge', '', '', 'pincette', 'd:Un hippocampe qui a peur de l’eau. J’aurai tout vu.')
-], 'Comment rejoindre le palais ?',
-'En courant sur le sable mouillé', vig('plage', 'SPLOTCH. SPLOTCH. SPLOTCH.', 'moi', 'pincette', 'g:Le dernier arrivé nettoie le bateau !', 'd:Je connais un raccourci. Ne me demande pas comment.'),
-'En glissant sur les algues', vig('plage', 'Ziiiiiip.', 'moi', 'plouffon1', 'g:Attention devaaaaant !', 'd:Chez nous, on ne freine pas. On éclabousse.'));
-
-chap('Huit bras, zéro réponse', false, [
-  vig('lagon', 'Devant le palais de corail.', 'moi', 'poulpito1', 'g:Bonjour ! On cherche la Comtesse.', 'd:Câlin d’abord. Question après. C’est le règlement.'),
-  vig('violet', '', '', 'pincette', 'd:Il a huit bras. On en a pour la journée.'),
-  vig('jaune', '', 'poulpito1', '', 'g:Je tiens ses huit agendas. Tous vides depuis le brouillard.')
-], [
-  vig('lagon', '', 'poulpito1', 'moi', 'g:Il est arrivé une nuit, par la mer. Il faisait « RRRON… PSHHH… ».', 'd:Un brouillard qui ronfle ?'),
-  vig('rouge', '', '', 'pincette', 'd:Ridicule. Personne ne ronfle, ici. Surtout pas moi.'),
-  vig('lagon', '', 'plouffon1', '', 'g:Au matin, la Comtesse ne savait plus nager.')
-], 'Comment lui redonner envie de nager ?',
-'Avec une toute petite flaque', vig('lagon', 'Une flaque. Très petite. Très polie.', 'moi', 'g_hippolyte', 'g:Juste le bout de la queue, Comtesse ?', 'd:C’est mouillé ! Quelle horreur ! … Encore.'),
-'Avec un concours de plongeons', vig('lagon', 'PLOUF. PLOUF. Plif.', 'poulpito1', 'pincette', 'g:Dix sur dix ! J’ai assez de bras pour noter.', 'd:J’ai eu deux. DEUX. Je demande à voir le juge.'));
-
-chap('La Comtesse se jette à l’eau', true, [
-  vig('lagon', 'Au palais, dans une baignoire vide.', 'moi', 'g_hippolyte', 'g:Comtesse, la mer vous attend !', 'd:La mer ? Cette chose qui fait des vagues SANS PRÉVENIR ?'),
-  vig('violet', '', '', 'pincette', 'd:Sur ce point, je suis assez d’accord avec elle.'),
-  vig('jaune', '', 'plouffon1', '', 'g:Mamie revient si la Comtesse plonge. Elle l’a juré !')
-], [
-  vig('lagon', '', 'poulpito1', 'g_hippolyte', 'g:Vous nagiez debout ! Personne ne nage debout avec autant de chic !', 'd:Du chic, dites-vous ? Continuez, jeune homme.'),
-  vig('plage', '', '', 'moi', 'd:Trois longueurs contre nous, Comtesse. Chiche ?'),
-  vig('rouge', '', 'g_hippolyte', '', 'g:CHICHE ?! Qu’on m’apporte mon bonnet de bain !')
-], 'Qui donne le signal du départ ?',
-'Moi, avec un sifflet', vig('lagon', 'Au loin, une vague dresse l’oreille.', 'moi', 'g_hippolyte', 'g:À vos marques… Prêts…', 'd:Une Comtesse ne part pas. Elle S’ÉLANCE.'),
-'Pincette, sans faire exprès', vig('lagon', 'PLOUF.', 'moi', 'pincette', 'g:Il a plongé ! C’est parti !', 'd:Je n’ai pas plongé. J’ai GLISSÉ.'));
-
-// Île Racine
-chap('La forêt qui tourne en rond', false, [
-  vig('foret', 'Île Racine. Arbres : 4 012. Panneaux : zéro.', 'moi', 'pincette', 'g:On est déjà passés devant ce champignon, non ?', 'd:Trois fois. Et il a l’air de plus en plus fâché.'),
-  vig('jaune', '', 'mousseron1', '', 'g:Je ne suis pas fâché. C’est ma tête.'),
-  vig('violet', '', '', 'pincette', 'd:Enfin quelqu’un qui me comprend.')
-], [
-  vig('foret', '', 'mousseron1', 'moi', 'g:Les sentiers bougent. Ils suivent notre gardien, qui s’est perdu.', 'd:Perdu ? Dans sa propre forêt ?'),
-  vig('foret', '', 'mousseron1', '', 'g:Papi Racine. Le seul arbre qui marche. Il cherche ses racines.'),
-  vig('rouge', '', '', 'pincette', 'd:Elles sont au bout de ses pieds. Voilà. Affaire classée.')
-], 'Comment ne plus se perdre ?',
-'Semer des petits cailloux', vig('foret', 'Un caillou, deux cailloux, trois…', 'moi', 'pincette', 'g:Comme ça, on retrouvera le chemin !', 'd:Ton dernier caillou vient de partir. C’était un escargot.'),
-'Suivre Pincette, de côté', vig('foret', 'Pas chassé, pas chassé, pas chassé.', 'moi', 'mousseron1', 'g:Ça marche ! On avance !', 'd:Comment connaît-il ce sentier ? Même moi, je ne le connais pas.'));
-
-chap('Un câlin, ça pique', false, [
-  vig('foret', 'Au milieu de la clairière.', 'cactounet1', 'moi', 'g:Personne ne passe sans me faire un câlin.', 'd:Heu… Un tout petit, alors ?'),
-  vig('rouge', '', '', 'pincette', 'd:Ma carapace se dévoue. Vite, avant que je réfléchisse.'),
-  vig('jaune', '', 'cactounet1', '', 'g:Snif. C’est le plus beau jour de ma vie.')
-], [
-  vig('foret', '', 'cactounet1', 'moi', 'g:Papi Racine est passé hier. Et avant-hier. Et tout à l’heure.', 'd:Il tourne en rond ! Il faut marcher avec lui.'),
-  vig('violet', '', 'cactounet1', '', 'g:Il demande à tout le monde où il est planté.'),
-  vig('foret', '', 'mousseron1', '', 'g:Chut. Le sol tremble. Boum… Boum… Le voilà.')
-], 'Comment arrêter un arbre qui marche ?',
-'Marcher avec lui en discutant', vig('foret', 'Petits pas, grands pas. Boum. Boum.', 'moi', 'g_racine', 'g:Belle journée pour une promenade, Papi !', 'd:Une promenade ? Je croyais que j’étais en retard. Mais à quoi ?'),
-'Lui faire un croche-racine', vig('foret', 'BADABOUM.', 'moi', 'pincette', 'g:Oups. Pardon, Papi !', 'd:Bravo. Trois cents ans qu’il tenait debout.'));
-
-chap('Papi Racine prend racine', true, [
-  vig('foret', 'Devant le plus vieil arbre creux.', 'moi', 'g_racine', 'g:Papi Racine, c’est vous, le gardien de cette île !', 'd:Moi ? Je ne retrouve déjà pas mes feuilles.'),
-  vig('violet', '', 'mousseron1', '', 'g:Vous m’avez appris à bouder, quand j’étais petit.'),
-  vig('jaune', '', 'cactounet1', '', 'g:Et moi, à dire bonjour AVANT de piquer.')
-], [
-  vig('foret', '', 'g_racine', 'moi', 'g:Cette nuit-là, le brouillard ronflait. Il sentait… le crabe.', 'd:Le crabe ?'),
-  vig('rouge', '', '', 'pincette', 'd:Quoi ? Pourquoi vous me regardez TOUS ?'),
-  vig('jaune', '', '', 'moi', 'd:On verra ça plus tard. D’abord, trois tours de forêt, Papi !')
-], 'Comment on marche, pour le premier tour ?',
-'Sans écraser une seule fleur', vig('foret', 'Sur la pointe des racines.', 'moi', 'g_racine', 'g:Tout en douceur…', 'd:Pardon, pâquerette. Pardon, violette. À NOUS, petite !'),
-'À reculons', vig('foret', 'Boum. Boum. Aïe. Boum.', 'moi', 'pincette', 'g:Attention derrière, Papi !', 'd:Et de côté, personne n’y pense ? C’est pourtant très chic.'));
-
-// Île Ressort
-chap('L’île qui fait boing', false, [
-  vig('orage', 'Île Ressort. Le sol fait BOING.', 'moi', 'pincette', 'g:Regarde, je rebondis !', 'd:Et moi, je refuse. BOING. J’ai dit que je ref… BOING.'),
-  vig('jaune', '', 'boingrelot1', '', 'g:Bonjoooour ! Au revoiiiir ! Rebonjoooour !'),
-  vig('violet', '', '', 'moi', 'd:Il ne s’arrête donc jamais ?')
-], [
-  vig('orage', '', 'boingrelot1', 'moi', 'g:L’orage est coincé. Toujours le même éclair, depuis des années !', 'd:Et votre gardienne ne fait rien ?'),
-  vig('orage', '', 'boingrelot1', '', 'g:La Professeure Kangowatt ? Elle porte des semelles de plomb.'),
-  vig('rouge', '', '', 'pincette', 'd:Une kangourou qui ne saute plus. Quelle personne raisonnable.')
-], 'Comment traverser l’île ?',
-'De trampoline en trampoline', vig('orage', 'BOING. BOING. BOING.', 'moi', 'pincette', 'g:Plie les genoux, Pincette !', 'd:J’ai dix pattes. LEQUEL de mes genoux ?'),
-'Accrochée à Boingrelot', vig('orage', 'Direction : en haut. Puis en bas.', 'moi', 'boingrelot1', 'g:Et pour freiner, on fait comment ?', 'd:Freiner ? Connais pas ce mot.'));
-
-chap('Une idée par seconde', false, [
-  vig('orage', 'Devant le laboratoire.', 'ampoulot1', 'moi', 'g:J’ai une idée ! … Perdue. J’ai une idée ! … Perdue aussi.', 'd:Une seule suffirait, tu sais.'),
-  vig('violet', '', '', 'pincette', 'd:Elle clignote. C’est fatigant. Tout est fatigant.'),
-  vig('jaune', '', 'ampoulot1', '', 'g:J’ai une idée ! Pour sauter, il faut… SAUTER !')
-], [
-  vig('orage', '', 'ampoulot1', 'moi', 'g:La Professeure a tout noté sur le brouillard. Lis !', 'd:« Il ronfle. Il revient la nuit. Il suit… UN BATEAU. »'),
-  vig('rouge', '', '', 'pincette', 'd:Un bateau ? Lequel ? Il y en a plein. Enfin, un.'),
-  vig('orage', '', '', 'moi', 'd:Cette nuit, on monte la garde.')
-], 'Qui guette le brouillard cette nuit ?',
-'Moi, avec une lampe', vig('brume', 'Minuit.', 'moi', 'pincette', 'g:Je ne vois rien, mais j’entends… RRRON. PSHHH. C’est tout près !', 'd:Zzz… Pas fatigué… Zzz…'),
-'Ampoulot, il éclaire tout seul', vig('brume', 'Minuit. Clic, clac, clic.', 'ampoulot1', 'pincette', 'g:J’ai vu d’où il vient ! C’est… Ah. Perdue.', 'd:Zzz… Pas moi… Zzz…'));
-
-chap('Les semelles de plomb', true, [
-  vig('orage', 'Au laboratoire, les pieds bien au sol.', 'moi', 'g_kangowatt', 'g:Professeure, l’île a besoin que vous sautiez !', 'd:Et si je ne redescends pas ? Avez-vous fait le calcul ?'),
-  vig('jaune', '', 'boingrelot1', '', 'g:On redescend toujoooours ! C’est la meilleure partie !'),
-  vig('violet', '', 'ampoulot1', '', 'g:J’ai une idée ! Enlevez vos chaussures !')
-], [
-  vig('orage', '', 'g_kangowatt', 'moi', 'g:Enlever mes… Personne n’y avait pensé en deux cents ans.', 'd:On saute ensemble. Trois fois. Vous me suivez ?'),
-  vig('rouge', '', '', 'pincette', 'd:Moi, je compte. D’ici. Assis.'),
-  vig('orage', '', 'g_kangowatt', '', 'g:Oh ! J’ai des fourmis dans les ressorts !')
-], 'Quel premier saut ?',
-'Un grand écart dans les airs', vig('orage', 'Clonk. Les semelles tombent.', 'moi', 'g_kangowatt', 'g:Regardez, sans les mains !', 'd:Personne ne saute avec les mains. À MOI !'),
-'Un salto, tout en boule', vig('orage', 'Clonk. Les semelles tombent.', 'moi', 'pincette', 'g:Et hop, la boule !', 'd:Sur MA patte. La sixième. Ma préférée.'));
-
-// Île Rocaille
-chap('Ça monte, ça monte, ça monte', false, [
-  vig('roche', 'Île Rocaille. Que des montées.', 'moi', 'pincette', 'g:On roule depuis une heure et ça monte toujours !', 'd:Toi, tu roules. Moi, je suis dans le panier. Plus vite.'),
-  vig('jaune', '', 'rocaillou1', '', 'g:Place ! Bolide en approche ! … J’arrive. … Bientôt.'),
-  vig('violet', '', '', 'pincette', 'd:À ce rythme-là, il arrivera l’hiver prochain.')
-], [
-  vig('roche', '', 'rocaillou1', 'moi', 'g:Avant, il y avait des descentes. Fiouuuu ! Le Baron les a perdues.', 'd:Perdre des descentes ? Mais comment ?'),
-  vig('roche', '', 'rocaillou1', '', 'g:Il a oublié le mot « bas ». Il ne connaît que « haut ».'),
-  vig('rouge', '', '', 'pincette', 'd:Le château est à gauche du rocher. Enfin… j’imagine.')
-], 'Comment grimper plus vite ?',
-'À vélo, debout sur les pédales', vig('roche', 'Pfff. Pfff. Pfff.', 'moi', 'rocaillou1', 'g:Allez, encore un virage !', 'd:Attends-moi ! Je suis juste derrière ! … Depuis ce matin.'),
-'En roller, en zigzag', vig('roche', 'Zig. Zag. Zig. BONG.', 'moi', 'pincette', 'g:C’était quoi, ce bong ?', 'd:Le panneau « Attention au panneau ».'));
-
-chap('La course du siècle', false, [
-  vig('roche', 'Au dernier virage.', 'foncargot1', 'rocaillou1', 'g:Je suis l’escargot le plus rapide du monde !', 'd:Et moi, la tortue la plus rapide de l’univers !'),
-  vig('jaune', '', '', 'moi', 'd:Alors faites la course ! Le premier au château a gagné.'),
-  vig('violet', '', '', 'pincette', 'd:Prévenez-moi dans un siècle.')
-], [
-  vig('roche', 'Trois heures et deux mètres plus tard.', 'foncargot1', 'moi', 'g:Tu as vu ce départ ? Ma coquille fume !', 'd:C’est de la buée. Mais c’est très impressionnant.'),
-  vig('nuit', 'Cette nuit-là.', 'rocaillou1', '', 'g:RRRON… Le brouillard ! Il sort de… votre bateau !'),
-  vig('rouge', 'Au matin.', '', 'pincette', 'd:J’ai très mal dormi. Quelqu’un ronflait.')
-], 'Qui gagne la course ?',
-'Rocaillou, d’une carapace', vig('roche', 'Photo-finish !', 'rocaillou1', 'foncargot1', 'g:Victoire ! Je n’ai presque pas vu le paysage !', 'd:Ma bave a calé. Je demande une revanche !'),
-'Fonçargot, d’une antenne', vig('roche', 'Photo-finish !', 'foncargot1', 'pincette', 'g:TURBO-BAVE ! Merci, merci, pas d’autographe !', 'd:Ils ont fait douze mètres. DOUZE. J’ai vieilli.'));
-
-chap('Le Baron a perdu le bas', true, [
-  vig('roche', 'Au château, tout en haut de tout.', 'moi', 'g_granit', 'g:Baron Granit, il faut nous rendre les descentes !', 'd:Des-cen-tes ? Ça ne me dit rien. C’est joli, remarquez.'),
-  vig('jaune', '', 'rocaillou1', '', 'g:Le vent dans la carapace, Baron ! Les virages ! Le FIOUUU !'),
-  vig('violet', '', 'g_granit', '', 'g:Le fiou… J’ai eu un vélo, autrefois. Un rouge.')
-], [
-  vig('roche', '', 'g_granit', 'moi', 'g:Et si, une fois en bas, je n’arrivais plus à remonter ?', 'd:On remontera ensemble. Ça, on sait faire !'),
-  vig('rouge', '', '', 'pincette', 'd:Parle pour toi. Je reste dans le panier.'),
-  vig('jaune', '', 'foncargot1', '', 'g:Je donne le départ ! Attention… Attenti… Atten…')
-], 'Quel engin pour le Baron ?',
-'Un vélo rouge tout neuf', vig('roche', 'Dring, dring !', 'moi', 'g_granit', 'g:Et il a une sonnette, Baron.', 'd:UNE SONNETTE ?! Il fallait commencer par là !'),
-'Une luge à roulettes', vig('roche', 'Ça grince. C’est sûrement normal.', 'moi', 'pincette', 'g:J’ai serré toutes les vis. Enfin, presque.', 'd:Il en reste quatre dans ta main. QUATRE.'));
-
-// Île Braise
-chap('Le volcan a le hoquet', false, [
-  vig('volcan', 'Île Braise. HIC !', 'moi', 'pincette', 'g:C’est le volcan qui vient de faire « hic » ?', 'd:Il m’a craché dessus. Un GLAÇON.'),
-  vig('jaune', '', 'braisette1', '', 'g:Vite, vite ! Mes tartines sont froides ! Au secours !'),
-  vig('violet', '', '', 'moi', 'd:Un volcan qui crache des glaçons ?')
-], [
-  vig('volcan', '', 'braisette1', 'moi', 'g:Notre gardienne, Cheffe Flambine, est une dragonne. Avant, elle crachait du feu.', 'd:Et maintenant ?'),
-  vig('violet', '', 'braisette1', '', 'g:Elle souffle du givre. On patine dans sa cuisine.'),
-  vig('rouge', '', '', 'pincette', 'd:Il fait frais, c’est calme… J’achète une maison ici.')
-], 'Comment faire passer un hoquet de volcan ?',
-'Courir trois fois autour', vig('volcan', 'Et d’un ! Et de deux ! Et de…', 'moi', 'braisette1', 'g:Allez, on garde le rythme !', 'd:Je cours si vite que ma queue se rallume !'),
-'Lui faire très peur', vig('volcan', '« BOUH ! »', 'moi', 'pincette', 'g:Il a sursauté !', 'd:MOI aussi. Préviens, la prochaine fois.'));
-
-chap('Promis, ça ne pique pas', false, [
-  vig('volcan', 'Devant la cuisine gelée.', 'pimentin1', 'moi', 'g:Goûte ma sauce ! Promis, elle ne pique pas.', 'd:Pourquoi tu pleures, alors ?'),
-  vig('jaune', '', 'pimentin1', '', 'g:C’est l’émotion. Et un peu la sauce.'),
-  vig('rouge', '', '', 'pincette', 'd:Donne. Un crabe ne craint ri… HAAAAA !')
-], [
-  vig('volcan', 'Pincette court. Vite. Et TOUT DROIT.', 'moi', 'pimentin1', 'g:Pincette ! Tu marches tout droit !', 'd:Ma sauce fait des miracles.'),
-  vig('violet', '', '', 'pincette', 'd:Tout droit… Je faisais ça, avant. Avant quoi, déjà ?'),
-  vig('volcan', '', '', 'moi', 'd:Pincette… Toi aussi, tu as oublié quelque chose ?')
-], 'Que faire de cette sauce ?',
-'La porter à Cheffe Flambine', vig('volcan', 'Une cuillère. Une toute petite.', 'moi', 'g_flambine', 'g:Goûtez, Cheffe. Juste pour avoir votre avis.', 'd:Il manque du sel. Et… tiens ? J’ai chaud aux narines.'),
-'La verser dans le volcan', vig('volcan', 'Glou, glou, glou… BLOP.', 'pimentin1', 'pincette', 'g:Le hoquet est parti ! Il est monté, en fait.', 'd:Le volcan me regarde. Avec appétit.'));
-
-chap('Flamme, reviens !', true, [
-  vig('volcan', 'Le volcan gronde. La Cheffe grelotte.', 'moi', 'g_flambine', 'g:Cheffe, il faut rallumer votre flamme !', 'd:Ma flamme ? Perdue, un soir de brouillard. Avec mes recettes.'),
-  vig('jaune', '', 'braisette1', '', 'g:Vous m’avez appris à griller mes tartines !'),
-  vig('violet', '', 'pimentin1', '', 'g:Et moi, à ne plus pleurer. Bon, ça a raté.')
-], [
-  vig('volcan', '', 'g_flambine', 'moi', 'g:Pour chauffer mes narines, il fallait… courir. Ça me revient !', 'd:Alors trois sprints ! On est prêts !'),
-  vig('rouge', '', '', 'pincette', 'd:J’ai couru hier. Je suis tranquille pour dix ans.'),
-  vig('volcan', '', 'braisette1', '', 'g:À vos marques… Prêts… TOASTEZ !')
-], 'On court où ?',
-'Autour du cratère', vig('volcan', 'Le sol est chaud. Très bon pour le rythme.', 'moi', 'g_flambine', 'g:Le dernier arrivé fait la vaisselle !', 'd:La vaisselle de DEUX CENTS ans ? ON FONCE !'),
-'Jusqu’à la plage et retour', vig('plage', 'Trois traces de pieds. Une de pinces.', 'moi', 'pincette', 'g:Tu cours avec nous, finalement ?', 'd:Je tiens le chrono. De très près. C’est tout.'));
-
-// Île Dodo
-chap('Minuit, encore minuit', false, [
-  vig('nuit', 'Île Dodo. Il est minuit. Depuis longtemps.', 'moi', 'pincette', 'g:Tout le monde est debout. Personne n’arrive à dormir !', 'd:Quelle drôle d’île. Elle me rappelle… Non. Rien.'),
-  vig('jaune', '', 'dodolune1', '', 'g:Huit siècles que je bâille. AAAAH… Toujours rien.'),
-  vig('violet', '', '', 'moi', 'd:Et votre gardien, où est-il ?')
-], [
-  vig('nuit', '', 'dodolune1', 'moi', 'g:Un soir, il a pris son bateau. Depuis, plus de sommeil.', 'd:Son bateau ? Il était comment ?'),
-  vig('nuit', '', 'dodolune1', '', 'g:Petit. En bois. Il s’appelait « La Coquille ».'),
-  vig('rouge', '', '', 'pincette', 'd:Un nom très courant. Très, TRÈS courant.')
-], 'Que faire pour aider les habitants ?',
-'Des étirements, tous ensemble', vig('nuit', 'On tire les bras. On tire les pattes.', 'moi', 'pincette', 'g:Et on souffle, tout doucement…', 'd:Et de neuf, et de dix. Voilà. J’ai tout étiré.'),
-'Compter les moutons', vig('nuit', 'Trois mille six, trois mille sept…', 'dodolune1', 'pincette', 'g:C’est long, un troupeau.', 'd:Il y en a un qui triche. Il est déjà passé.'));
-
-chap('Le trône minuscule', false, [
-  vig('nuit', 'Sur le toit du village.', 'chouettoile1', 'moi', 'g:Cette étoile, là-haut, c’est Gérard. Gérard a tout vu.', 'd:Et il a vu quoi, Gérard ?'),
-  vig('jaune', '', 'chouettoile1', '', 'g:Un gardien si fatigué qu’il ronflait du brouillard.'),
-  vig('violet', '', '', 'moi', 'd:Un brouillard qui fait tout oublier… Même à lui !')
-], [
-  vig('nuit', 'Dans le palais, un trône. Minuscule.', 'moi', 'chouettoile1', 'g:Un coussin rond, et de la place pour dix pattes…', 'd:Et une lettre brodée. Un P.'),
-  vig('rouge', '', '', 'pincette', 'd:P comme Patate. P comme Porte. P comme PAS MOI.'),
-  vig('jaune', '', '', 'moi', 'd:P comme Pincette ! C’est TOI, le huitième gardien !')
-], 'Que dire à Pincette ?',
-'« Personne ne t’en veut »', vig('nuit', 'Un long silence. Dix pattes qui gigotent.', 'moi', 'pincette', 'g:Tu ne savais pas. Et tu nous as tous aidés.', 'd:J’ai une poussière dans l’œil. Dans les deux. Ne regarde pas.'),
-'« Assieds-toi, pour voir »', vig('nuit', 'Pile à sa taille.', 'moi', 'pincette', 'g:Alors, il est confortable ?', 'd:C’est… exactement la forme de mes fesses. Oh non.'));
-
-chap('Bonne nuit, Pincette', true, [
-  vig('nuit', 'Sur le petit trône.', 'moi', 'pincette', 'g:Il te faut une vraie nuit. Sans brouillard.', 'd:Dormir ? JAMAIS. Je ne suis PAS fati… AAAAH… gué.'),
-  vig('nuit', '', 'rouille', '', 'g:Nous sommes tous venus ! J’ai même éteint le four.'),
-  vig('jaune', '', 'g_flambine', '', 'g:J’ai apporté du lait chaud. Et un extincteur.')
-], [
-  vig('nuit', '', 'g_bourrasque', 'moi', 'g:Berceuse en crabe mineur ! Et un, et deux…', 'd:Prêt, Pincette ? Trois berceuses, et au lit.'),
-  vig('rouge', '', '', 'pincette', 'd:Essayez donc ! J’ai huit siècles d’entraînement !'),
-  vig('violet', '', '', 'moi', 'd:Et demain, tu te souviendras de tout.')
-], 'Juste avant la berceuse, {n}…',
-'lui fait un câlin', vig('nuit', 'Dix pattes d’un coup.', 'moi', 'pincette', 'g:Pour te porter chance, vieux grognon.', 'd:Lâche-moi. … Pas tout de suite.'),
-'lui raconte une histoire', vig('nuit', '« Il était une fois un crabe… »', 'moi', 'pincette', 'g:… qui avait un bateau et aucune envie de ramer.', 'd:Je la connais. Le crabe est très beau, dedans.'));
-
 // Le gardien de chaque île, boss de son dernier chapitre
 const DUELS = [
   {
@@ -522,7 +193,7 @@ const DUELS = [
     fond: 'tourbillon',
     debut: 'Musique ! Heu… Quelle musique, déjà ?',
     touche: ['Ce pas chassé… Je l’ai inventé un mardi !', 'Mes pieds s’en souviennent ! Et ma tête arrive !'],
-    fin: 'Ma baguette ! Mes tornades ! Et ce brouillard qui ronflait, la nuit où j’ai tout oublié !'
+    fin: 'Ma baguette ! Mes tornades ! Et la fin de ma chanson ! Elle était au bout de mes pieds !'
   }, {
     fond: 'lagon',
     debut: 'Pas de vague, je vous prie. Je sors du coiffeur.',
@@ -537,7 +208,7 @@ const DUELS = [
     fond: 'orage',
     debut: 'D’après mes calculs, ceci est une très mauvaise idée.',
     touche: ['Je décolle ! C’est contraire à tous mes calculs !', 'Plus haut ! PLUS HAUT ! Où est mon crayon ?'],
-    fin: 'EURÊKA ! Je suis la gardienne de l’orage ! Note : le brouillard vient d’un BATEAU !'
+    fin: 'EURÊKA ! L’éclair est tombé, et tout va bien ! Je suis la gardienne de l’orage !'
   }, {
     fond: 'roche',
     debut: 'Haut. Très haut. Je ne connais que haut.',
@@ -552,7 +223,7 @@ const DUELS = [
     fond: 'nuit',
     debut: 'Je vous préviens : je dors très mal. C’est mon seul talent.',
     touche: ['Je ferme juste UN œil. Pour vérifier.', 'Les deux yeux. Mais c’est pour… AAAAH… réfléchir.'],
-    fin: 'Je me souviens de tout. Je suis le gardien de l’Île Dodo. Merci, {n}. Bonne nu… Zzz.'
+    fin: 'Il me restait une chose à dire : merci, {n}. Je suis le gardien de l’Île Dodo. Et je… Zzz.'
   }
 ];
 
@@ -584,7 +255,7 @@ const ULTRAS = {
   u_feu: ['Double Brasier', 'Barbecue cosmique', 'Ils ont grillé le dîner. Et la cuisine.'], u_foudre: ['Haute Tension', 'Court-circuit sauteur', 'Une idée de génie, un saut de grenouille. Boum.'],
   u_roche: ['La Course du Siècle', 'Photo-finish', 'Tortue contre escargot. Elle dure depuis un siècle.'], u_lune: ['Nuit Blanche', 'Berceuse ultime', 'L’une compte les étoiles. L’autre dort déjà.'],
   u_pincette: ['Pincette en or', 'Grognement royal', 'Fait semblant de s’en moquer. A commandé douze cadres.'], u_rouille: ['Sire Tout-Neuf', 'Éclat aveuglant', 'Il brille tellement qu’il ne se reconnaît plus.'],
-  u_gardiennes: ['Les Gardiennes', 'Serment des quatre', 'Quatre héroïnes, un bateau, zéro frein.'], u_iles: ['Les 8 îles réunies', 'Grand rassemblement', 'Elles se reparlent enfin. Huit siècles de potins à rattraper.']
+  u_gardiennes: ['Les Gardiennes', 'Serment des quatre', 'Quatre héroïnes, un bateau, zéro frein.'], u_iles: ['Les 8 îles réunies', 'Grand rassemblement', 'Elles se reparlent enfin. Cent ans de potins à rattraper.']
 };
 // Chance d'en trouver une dans un booster, et nombre de boosters au bout duquel elle est garantie
 const CHANCE_ULTRA = .15, BOOSTERS_ULTRA = 8;

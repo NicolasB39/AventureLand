@@ -1,9 +1,10 @@
-const CACHE = 'iles-105';
+const CACHE = 'iles-112';
 const FILES = [
   "./",
   "index.html",
   "style.css",
   "data.js",
+  "histoire.js",
   "fete.js",
   "prefere.js",
   "vie.js",
@@ -91,8 +92,12 @@ const FILES = [
   "img/bg_lagon.webp",
   "img/bg_large.webp",
   "img/bg_mer.webp",
+  "img/bg_nuit.webp",
+  "img/bg_orage.webp",
   "img/bg_plage.webp",
+  "img/bg_roche.webp",
   "img/bg_tourbillon.webp",
+  "img/bg_volcan.webp",
   "img/boingrelot1.webp",
   "img/boingrelot1b.webp",
   "img/boingrelot2.webp",
@@ -180,6 +185,7 @@ const FILES = [
   "img/pimentin3.webp",
   "img/pimentin3b.webp",
   "img/pincette.webp",
+  "img/pincettedort.webp",
   "img/piquoti1.webp",
   "img/piquoti1b.webp",
   "img/piquoti2.webp",

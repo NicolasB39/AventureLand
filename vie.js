@@ -107,14 +107,14 @@ function parle(t) {
 // Lire la page à voix haute, bulle après bulle, avec une voix par personnage
 let LIT = 0;
 const HP = '<svg width="24" height="22" viewBox="0 0 24 22" fill="none" stroke="#3B2436" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8h4l6-5v16l-6-5H2Z" fill="#3B2436"/><path d="M16 7q3 4 0 8M19 4q5.500 7 0 14"/></svg>';
-const voix = v => ({ moi: 1.25, pincette: .7 })[v] || (ILES.some(o => o.img === v) ? .4 : v ? 1.7 : 1);
+const voix = v => ({ moi: 1.25, pincette: .7, pincettedort: .7 })[v] || (ILES.some(o => o.img === v) ? .4 : v ? 1.7 : 1);
 function tais() {
   if (!LIT) return;
   LIT = 0; parle('');
   $('.dite')?.classList.remove('dite'); $('#lire')?.setAttribute('aria-pressed', false);
 }
 function lire() {
-  const moi = LIT = { l: [...document.querySelectorAll('.case')].flatMap(c => [...c.querySelectorAll('.cap'), ...c.querySelectorAll('.bulle')]).concat(...document.querySelectorAll('#dessous h2, #dessous .sec')) };
+  const moi = LIT = { l: [...document.querySelectorAll('.case')].flatMap(c => [...c.querySelectorAll('.cap'), ...c.querySelectorAll('.lettre'), ...c.querySelectorAll('.bulle')]).concat(...document.querySelectorAll('#dessous h2, #dessous .sec')) };
   $('#lire').setAttribute('aria-pressed', true);
   const suite = () => {
     if (LIT !== moi) return;

@@ -648,40 +648,73 @@ function histoire() {
     return ligne(`${i + 1}. ${lu || pret ? c.titre : '???'}`, 't_' + ILES[k].type, etat, pret, `chapitre(${i})`, !lu && !pret);
   });
   montrer(`<div class="col" style="height:100%;background:var(--fond);padding:28px 120px 0 32px;gap:18px"><div class="row" style="gap:18px;color:#FFF6DE">${retour()}<h1>Mon histoire</h1></div>
-  <div id="liste" class="col" style="gap:12px;margin-left:58px;padding:4px 12px 24px;flex:1;min-height:0;overflow-y:auto">${li.join('')}<p style="color:#fff;font-size:20px;padding:4px 0 0 8px">${finis() === CHAPITRES.length ? 'Fin ! Les 8 îles te disent merci.' : `${CHAPITRES.length} chapitres en tout. Pincette a promis de ne rien raconter.`}</p></div></div>`);
+  <div id="liste" class="col" style="gap:12px;margin-left:58px;padding:4px 12px 24px;flex:1;min-height:0;overflow-y:auto">${li.join('')}${S.boss >= NB_BOSS ? ligne('Épilogue. ' + EPILOGUE.titre, 't_lune', 'Lire', 1, `chapitre(${CHAPITRES.length})`) : ''}<p style="color:#fff;font-size:20px;padding:4px 0 0 8px">${finis() === CHAPITRES.length ? 'Fin ! Les 8 îles te disent merci.' : `${CHAPITRES.length} chapitres en tout. Pincette a promis de ne rien raconter.`}</p></div></div>`);
   const vu = $('#liste .or') || $('#liste button:disabled');
   if (vu) $('#liste').scrollTop = vu.offsetTop - $('#liste').offsetTop - 200;
 }
 const UNIS = { jaune: ['#E9A84E', '#F2BD6A'], rouge: ['#C9503F', '#D9705A'], violet: ['#6B5688', '#80699E'] };
-const nomme = t => t.replace('{n}', esc(S.nom)).replace(/ (?=[?!:;»])|(?<=«) /g, '\u00a0');
+const nomme = t => t.replaceAll('{n}', esc(S.nom)).replace(/ (?=[?!:;»])|(?<=«) /g, '\u00a0');
 // Décors des îles : le fond de carte sert tant qu'il n'y a pas de grande image bg_...
 const DECORS = { lagon: 'c_eau', foret: 'c_plante', orage: 'c_foudre', roche: 'c_roche', volcan: 'c_feu', nuit: 'c_lune' };
 const decor = b => src(DECORS[b] && !PEINTS.includes('bg_' + b) ? DECORS[b] : 'bg_' + b);
-function caseBD(p, gd) {
-  // Dans les petites cases, chacun est remonté pour qu'on voie sa bouche
+// {14a?oui|non} : selon ce qu'elle a choisi au chapitre 14
+const recit = t => nomme(t.replace(/\{(\d+)([a-z])\?(.*?)\|(.*?)\}/g, (_, c, l, oui, non) => String(S.lus[c - 1] ?? '').includes(l) ? oui : non));
+// Forme de la page : [grille, taille de chaque case]
+function forme(page, n) {
+  const duo = page.map(p => p.g && p.d), t = page.length;
+  if (t === 1) return ['1fr/1fr', ['gd']];
+  if (t === 2) return duo[0] && duo[1] ? ['1fr 1fr/1fr', ['lg', 'lg']] : [`1fr/${duo.map(d => d ? '7fr' : '5fr').join(' ')}`, ['gd', 'gd']];
+  if (t === 4) return ['1fr 1fr/1fr 1fr', ['pt', 'pt', 'pt', 'pt']];
+  const i = duo[2] && !duo[0] ? 2 : 0, bande = n % 2 || duo.filter(Boolean).length > 1;
+  return bande ? ['1fr 1fr/1fr 1fr', i ? ['pt', 'pt', 'lg'] : ['lg', 'pt', 'pt'], { [i]: 'grid-column:1/3' }]
+    : i ? ['1fr 1fr/5fr 7fr', ['pt', 'pt', 'gd'], ['', 'grid-area:2/1', 'grid-area:1/2/3/3']] : ['1fr 1fr/7fr 5fr', ['gd', 'pt', 'pt'], ['grid-row:1/3']];
+}
+function planche(page, n) {
+  const [grille, tailles, places = []] = forme(page, n);
+  return `<div class="bd" style="grid-template:${grille}">${page.map((p, i) => caseBD(p, tailles[i], places[i])).join('')}</div>`;
+}
+const LARGE = { gd: 350, lg: 260, pt: 260 };
+function caseBD(p, taille, place = '') {
+  const u = UNIS[p.bg], fx = p.effets.split(' '), gros = fx.includes('zoom'), foule = p.g?.includes('+');
+  // Beaucoup de texte : les personnages se font plus petits
+  const long = p.b.reduce((n, [, t]) => n + recit(t).length + 25, 0) > (place ? 190 : 270), base = taille === 'gd' && p.g && p.d && long ? 300 : LARGE[taille];
+  const nom = q => q === 'moi' ? 'garde' + S.av : q;
   const qui = k => {
     if (!p[k]) return '';
-    const n = p[k] === 'moi' ? 'garde' + S.av : p[k];
-    return `<img class="p ${k}" src="${src(n)}" alt="" ${gd ? '' : `style="bottom:${Math.max(-78, Math.min(6, 66 - 260 * (1 - lieuBouche(n)[1])))}px"`}>`;
+    const vole = fx.includes('vol'), l = base * (gros ? 1.5 : vole && taille !== 'gd' ? .74 : vole ? .85 : 1), bouche = l * (1 - lieuBouche(nom(p[k]))[1]);
+    // Dans les petites cases et les gros plans, on cadre sur la bouche
+    const bas = vole ? (taille === 'gd' ? 90 : 10) : taille === 'gd' ? gros ? Math.min(0, 230 - bouche) : 6 : Math.max(-.3 * l, Math.min(6, (gros ? 104 : 66) - bouche));
+    return `<img class="p ${k}" src="${src(nom(p[k]))}" alt="" style="width:${l}px;bottom:${bas}px">`;
   };
-  const u = UNIS[p.bg];
-  return `<div class="case ${gd ? 'gd' : 'pt'} ${p.cap ? 'cc' : ''} ${u ? 'rayons' : ''}" style="${u ? `--a:${u[0]};--b:${u[1]}` : `background-image:url(${decor(p.bg)})`}">${qui('g')}${qui('d')}
-  <div class="bs">${p.b.map(([k, t]) => `<div class="bulle b${k === 'g' ? 'g1' : 'd1'}" data-de=".p.${k}" data-v="${p[k] || ''}">${nomme(t)}</div>`).join('')}</div>${p.cap ? `<div class="cap">${p.cap}</div>` : ''}</div>`;
+  const gens = foule ? `<div class="foule">${p.g.split('+').map((q, i) => `<img class="p p${i + 1}" src="${src(nom(q))}" alt="">`).join('')}</div>` : qui('g') + qui('d');
+  const voix = k => k === 'x' ? '' : foule ? p.g.split('+')[k - 1] : p[k];
+  return `<div class="case ${taille} ${p.cap ? 'cc' : ''} ${u ? 'rayons' : ''} ${p.effets}" style="${place};${u ? `--a:${u[0]};--b:${u[1]}` : p.bg === 'noir' || p.bg === 'papier' ? '' : `background-image:url(${decor(p.bg)})`}" data-bg="${p.bg}">${gens}${p.bruit ? `<b class="bruit ${p.g && p.d || p.b.length > 1 ? 'mi' : p.g ? 'dr' : p.d ? 'ga' : ''}">${nomme(p.bruit)}</b>` : ''}
+  ${p.lettre ? `<div class="lettre">${p.lettre.map(l => `<p>${recit(l)}</p>`).join('')}</div>` : ''}<div class="bs">${p.b.map(([k, t, e]) => `<div class="bulle b${{ g: 'g', d: 'd', x: 'x' }[k] || (k > 1 ? 'd' : 'g')}1 ${{ '~': 'pense', '!': 'cri' }[e] || ''}" ${k === 'x' ? '' : `data-de=".p.${foule ? 'p' + k : k}"`} data-v="${voix(k) || ''}">${recit(t)}</div>`).join('')}</div>${p.cap ? `<div class="cap">${recit(p.cap)}</div>` : ''}</div>`;
 }
-function chapitre(i, page = 0, choix = -1) {
-  const c = CHAPITRES[i], fin = page === c.pages.length, ecoute = LIT;
-  ambiance(ILES[Math.floor(i / 3)].type);
-  const suivant = i >= S.lus.length;
-  let bas;
-  if (fin) bas = `<div class="row" style="justify-content:flex-end"><button class="btn" onclick="finir(${i},${choix})">${suivant ? 'En route !' : 'Fin du chapitre'}</button></div>`;
-  else if (page < c.pages.length - 1) bas = `<div class="row" style="justify-content:flex-end"><button class="btn" onclick="chapitre(${i},${page + 1})">Tourner la page</button></div>`;
-  else bas = `<h2 style="margin-bottom:8px">${nomme(c.question)}</h2><div class="row" style="gap:14px">${c.choix.map((o, k) => `<button class="btn sec" style="flex:1;height:64px;padding:0 10px" onclick="chapitre(${i},${page + 1},${k})">${o.t}</button>`).join('')}</div>`;
-  montrer(`<div class="col" style="height:100%;padding:18px 32px 22px;gap:14px"><div class="row" style="gap:18px;flex:none">${retour(page && !fin ? `chapitre(${i},${page - 1})` : 'carte()')}<h1 style="font-size:31px">${c.titre}</h1>${'speechSynthesis' in window ? `<button class="btn sec" id="lire" aria-pressed="false" onclick="LIT?tais():lire()">${HP}<span>Écouter</span></button>` : ''}<span class="carte row" style="flex:none;gap:8px;height:48px;padding:0 16px 0 8px;font-weight:700">${img('t_' + ILES[Math.floor(i / 3)].type, 32)}Chapitre ${i + 1}</span></div>
-  ${fin ? `<div class="bd" style="grid-template:1fr/1fr">${caseBD(c.choix[choix].fin, 1)}</div>` : `<div class="bd">${c.pages[page].map((p, k) => caseBD(p, !k)).join('')}</div>`}<div id="dessous" style="flex:1;display:flex;flex-direction:column;justify-content:center">${bas}</div></div>`);
+// Pages lues avec ces choix ('ac' = a puis c), et la question qui vient ensuite
+function deroule(c, choix) {
+  const pages = [];
+  let k = 0;
+  for (const x of c.suite) {
+    if (Array.isArray(x)) pages.push(x);
+    else if (k < choix.length) pages.push(...x.choix[choix.charCodeAt(k++) - 97].suite);
+    else return { pages, q: x };
+  }
+  return { pages };
+}
+function chapitre(i, page = 0, choix = '') {
+  const c = CHAPITRES[i] || EPILOGUE, ecoute = LIT, ile = ILES[Math.floor(i / 3)] || ILES[7];
+  while (choix && deroule(c, choix.slice(0, -1)).pages.length > page) choix = choix.slice(0, -1);
+  const { pages, q } = deroule(c, choix), bout = page === pages.length - 1;
+  ambiance(ile.type);
+  const bas = bout && q ? `<h2 style="margin-bottom:8px">${nomme(q.question)}</h2><div class="row" style="gap:14px">${q.choix.map((o, k) => `<button class="btn sec" style="flex:1;height:64px;padding:0 10px;font-size:19px" onclick="chapitre(${i},${page + 1},'${choix + String.fromCharCode(97 + k)}')">${nomme(o.t)}</button>`).join('')}</div>`
+    : `<div class="row" style="justify-content:space-between"><b style="color:#8A5A32;font-size:18px">Page ${page + 1}</b><button class="btn" onclick="${bout ? `finir(${i},'${choix}')` : `chapitre(${i},${page + 1},'${choix}')`}">${!bout ? 'Tourner la page' : CHAPITRES[i] && i === S.lus.length ? 'En route !' : 'Fin du chapitre'}</button></div>`;
+  montrer(`<div class="col" style="height:100%;padding:18px 32px 22px;gap:14px"><div class="row" style="gap:18px;flex:none">${retour(page ? `chapitre(${i},${page - 1},'${choix}')` : 'carte()')}<h1 style="font-size:31px">${c.titre}</h1>${'speechSynthesis' in window ? `<button class="btn sec" id="lire" aria-pressed="false" onclick="LIT?tais():lire()">${HP}<span>Écouter</span></button>` : ''}<span class="carte row" style="flex:none;gap:8px;height:48px;padding:0 16px 0 8px;font-weight:700">${img('t_' + ile.type, 32)}${CHAPITRES[i] ? `Chapitre ${i + 1}` : 'Épilogue'}</span></div>
+  ${planche(pages[page], page)}<div id="dessous" style="flex:1;display:flex;flex-direction:column;justify-content:center">${bas}</div></div>`);
   if (ecoute) lire();
 }
 function finir(i, choix) {
-  const neuf = i >= S.lus.length;
+  const neuf = i === S.lus.length && i < CHAPITRES.length;
   if (neuf) { S.lus.push(choix); sauver(); bip([523, 659, 784]); }
   if (neuf && i === 0) return surprises(boostersPrets(calcul()) ? [{ boo: 1 }] : [], 'Pour avancer, il faut bouger. Dès que tu as fait une activité, dis-le-moi !');
   if (neuf && finis() % 2 === 0) return surprises([{ tresor: 1 }], TRESOR);
@@ -880,7 +913,7 @@ function charger(t) {
   const boosters = l(o.boosters).map(b => ({ t: +b.t || 1, c: l(b.c).filter(connue), x: Object.fromEntries(Object.entries(b.x || {}).filter(([id, x]) => creature(id) && x > 0).map(([id, x]) => [id, +x])), ...(b.d >= 0 && { d: +b.d }), ...(b.u && { u: 1 }) }));
   const defis = l(o.defis).filter(d => /^\d{4}-\d\d-\d\d$/.test(d?.j)).map(d => ({ j: d.j, id: creature(d.id) ? d.id : '', ...(d.b && { b: 1 }) })), troc = l(o.troc).filter(e => connue(e?.c)).map(e => ({ t: +e.t || 1, c: e.c }));
   const eu = new Set([...objets, ...recues({ boosters, troc }).map(e => e.c)]), tenue = Object.fromEntries(['h', 'v', 'd'].map(k => [k, o.tenue?.[k]]).filter(([k, x]) => eu.has(x) && x[0] === k));
-  S = { ...neuf(), boosters, objets, tenue, defis, tests: l(o.tests).filter(e => /^\d{4}-\d\d-\d\d$/.test(e?.j) && TESTS[e.t] && e.n >= 0).map(e => ({ j: e.j, t: +e.t, n: +e.n })), troc, vues: Array.isArray(o.vues) ? o.vues.filter(k => typeof k === 'string') : null, muet: S.muet, brille: l(o.brille).filter(creature), nom: o.nom.slice(0, 12), av: [1, 2, 3, 4].includes(o.av) ? o.av : 1, code: S.code, log, lus: o.lus.map(Number), duels: o.duels.map(Number), remis: o.remis.map(Number), ami: creature(o.ami) ? o.ami : '', max: +o.max || 300, pas: +o.pas || 150, avance: +o.avance || 0, boss: Math.min(NB_BOSS, Math.max(0, Math.floor(+o.boss) || 0)), v: +o.v || 1, cadeau: String(o.cadeau || VIDE.cadeau) };
+  S = { ...neuf(), boosters, objets, tenue, defis, tests: l(o.tests).filter(e => /^\d{4}-\d\d-\d\d$/.test(e?.j) && TESTS[e.t] && e.n >= 0).map(e => ({ j: e.j, t: +e.t, n: +e.n })), troc, vues: Array.isArray(o.vues) ? o.vues.filter(k => typeof k === 'string') : null, muet: S.muet, brille: l(o.brille).filter(creature), nom: o.nom.slice(0, 12), av: [1, 2, 3, 4].includes(o.av) ? o.av : 1, code: S.code, log, lus: o.lus.map(c => String(c).replace(/[^a-z]/g, '')), duels: o.duels.map(Number), remis: o.remis.map(Number), ami: creature(o.ami) ? o.ami : '', max: +o.max || 300, pas: +o.pas || 150, avance: +o.avance || 0, boss: Math.min(NB_BOSS, Math.max(0, Math.floor(+o.boss) || 0)), v: +o.v || 1, cadeau: String(o.cadeau || VIDE.cadeau) };
   reprendre();
   sauver();
 }
