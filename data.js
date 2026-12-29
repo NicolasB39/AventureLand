@@ -157,7 +157,7 @@ const GRADES = [[1, 'Moussaillonne'], [2, 'Exploratrice'], [3, 'Navigatrice'], [
 const ILES = [
   { nom: 'Île Fleuret', b: [64, 566], type: 'acier', sol: [175, 462, 52], fond: 'fleuret', x: 174, y: 472, gardien: 'Sire Rouille', img: 'rouille' },
   { nom: 'Île Tourbillon', b: [610, 300], type: 'air', sol: [411, 303, 46], fond: 'tourbillon', x: 423, y: 313, gardien: 'Maestro Bourrasque', img: 'g_bourrasque' },
-  { nom: 'Île Lagon', b: [800, 466], type: 'eau', sol: [566, 468, 30], fond: 'plage', x: 629, y: 477, gardien: 'Comtesse Hippolyte', img: 'g_hippolyte' },
+  { nom: 'Île Lagon', b: [800, 466], type: 'eau', sol: [566, 468, 30], fond: 'lagon', x: 629, y: 477, gardien: 'Comtesse Hippolyte', img: 'g_hippolyte' },
   { nom: 'Île Racine', b: [196, 640], type: 'plante', sol: [390, 634, 60], fond: 'foret', x: 395, y: 645, gardien: 'Papi Racine', img: 'g_racine' },
   { nom: 'Île Ressort', b: [520, 654], type: 'foudre', sol: [714, 640, 52], fond: 'orage', x: 708, y: 648, gardien: 'Professeure Kangowatt', img: 'g_kangowatt' },
   { nom: 'Île Rocaille', b: [796, 492], type: 'roche', sol: [985, 580, 46], fond: 'roche', x: 999, y: 589, gardien: 'Baron Granit', img: 'g_granit' },
