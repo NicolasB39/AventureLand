@@ -197,6 +197,9 @@ button:disabled { cursor: default; }
 #tourne { display: none; position: fixed; inset: 0; background: var(--papier); flex-direction: column; align-items: center; justify-content: center; font-size: 22px; text-align: center; }
 #tourne img { width: 220px; } #tourne b { font: 400 38px 'Chelsea Market'; }
 @media (orientation: portrait) { #tourne { display: flex; } }
+/* Le modèle qui montre les gestes */
+.socle { display: block; border-radius: 26px; background: #FFF8E6; border: 2.5px solid #D9B98A; } .geste { display: block; }
+
 /* Le chemin et ses boss */
 #lieu { position: absolute; left: 50%; bottom: 0; width: 1180px; height: 820px; margin-left: -590px; transform-origin: 50% 100%; } #lieu > * { position: absolute; max-width: none; } #lieu > svg { inset: 0; width: 1180px; height: 820px; overflow: visible; pointer-events: none; }
 .chose { transform: translate(-50%, -100%); } #lieu #moi, #lieu #ami { transform-origin: 50% 100%; pointer-events: none; } .chose img { display: block; }

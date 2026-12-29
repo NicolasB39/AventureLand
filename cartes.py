@@ -65,7 +65,7 @@ noms = sorted(os.path.basename(f)[:-5] for f in glob.glob('cartes/*.webp'))
 peints = sorted(os.path.basename(f)[:-5] for f in glob.glob('img/*.webp'))
 open('cartes/liste.js', 'w').write(f'const ILLUS = {json.dumps(noms)};\nconst PEINTS = {json.dumps(peints)};\n')
 
-fixes = ['./', 'index.html', 'style.css', 'data.js', 'fete.js', 'prefere.js', 'vie.js', 'progres.js', 'chemin.js', 'app.js', 'manifest.webmanifest', 'cartes/liste.js']
+fixes = ['./', 'index.html', 'style.css', 'data.js', 'fete.js', 'prefere.js', 'vie.js', 'progres.js', 'gestes.js', 'chemin.js', 'app.js', 'manifest.webmanifest', 'cartes/liste.js']
 fichiers = fixes + sorted(glob.glob('fonts/*.woff2') + [f for f in glob.glob('bd/*') if os.path.basename(f)[:-4] not in peints] + glob.glob('img/*') + glob.glob('cartes/*.webp'))
 sw = open('sw.js').read()
 sw = re.sub(r"iles-(\d+)", lambda m: f'iles-{int(m[1]) + 1}', sw, count=1)

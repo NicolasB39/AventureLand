@@ -95,7 +95,7 @@ function enlever(t, j) {
 /* Un petit test : 30 secondes, ou le plus longtemps possible */
 function test(t) {
   const T = TESTS[t];
-  X = { d: { type: T.type, et: [[T.chrono ? 'q' : 'd', T.consigne, T.s, 0, T.mouv]] }, h: hote(), test: t, avant: S.tests };
+  X = { d: { type: T.type, et: [[T.chrono ? 'q' : 'd', T.consigne, T.s, 0, T.mouv, T.geste]] }, h: hote(), test: t, avant: S.tests };
   ambiance('');
   rayons('#2F6F84', '#3D8296', titre(T.titre, T.but), `<div class="row pop" style="gap:34px"><div>${dessinHote(X.h, 280)}</div><div class="carte col" style="width:500px;padding:26px 30px;gap:12px;text-align:left;color:var(--k);font-size:19px"><h2 class="row" style="gap:10px;font-size:29px">${img('t_' + T.type, 44)}Comment on fait ?</h2><p>${T.aide}</p><p style="font-size:17px"><b>Avant de commencer :</b> ${T.place}</p></div></div>`,
     `<button class="btn sec" onclick="records()">Pas maintenant</button><button class="btn" onclick="defiVa()">C’est parti !</button>`);
