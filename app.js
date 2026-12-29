@@ -167,7 +167,8 @@ function taille() {
   cadrer(); queues();
 }
 const mesurer = () => [0, 100, 400, 1000].forEach(t => setTimeout(taille, t));
-['resize', 'orientationchange', 'pageshow', 'focusout'].forEach(e => addEventListener(e, mesurer));
+['resize', 'pageshow', 'focusout'].forEach(e => addEventListener(e, mesurer));
+screen.orientation?.addEventListener('change', mesurer);
 document.addEventListener('visibilitychange', mesurer);
 window.visualViewport?.addEventListener('resize', mesurer);
 const plein = ecran.requestFullscreen || ecran.webkitRequestFullscreen;
@@ -356,7 +357,7 @@ function lance(x, y, n, quoi) {
   b.className = 'nuee';
   b.innerHTML = Array.from({ length: n }, () => {
     const a = Math.random() * 6.28, d = 120 + Math.random() * (quoi ? 130 : 420);
-    const st = `left:${x}px;top:${y}px;--x:${Math.cos(a) * d}px;--y:${Math.sin(a) * d - (quoi ? 90 : 160)}px;--r:${Math.random() * 900 - 450}deg;animation-delay:${Math.random() * (quoi ? .8 : .15)}s`;
+    const st = `left:${x}px;top:${y}px;--dx:${Math.cos(a) * d}px;--y:${Math.sin(a) * d - (quoi ? 90 : 160)}px;--r:${Math.random() * 900 - 450}deg;animation-delay:${Math.random() * (quoi ? .8 : .15)}s`;
     return quoi ? `<i class="symb" style="${st}">${SYMB[quoi]}</i>` : `<i style="${st};background:${hasard(COULEURS)}"></i>`;
   }).join('');
   app.append(b);
@@ -997,7 +998,7 @@ async function ghActiver(f) {
 // Première liaison : ne pas écraser une partie déjà dans le dépôt
 async function ghRelier(avant) {
   if (!avant.cle && !ghRelier.sur) try {
-    const r = await ghApi(), o = r.ok && JSON.parse(decodeURIComponent(escape(atob((await r.json()).content.replace(/\s/g, '')))));
+    const r = await ghApi({}, undefined, true), o = r.ok && JSON.parse(await r.text());
     if (o && o.maj !== S.maj && (o.log?.length || o.boosters?.length)) {
       ghRelier.sur = true;
       return `Ce dépôt contient déjà la partie de ${o.nom || 'quelqu’un'}. Touche « Récupérer une partie » pour la reprendre, ou encore « Relier cet iPad » pour la remplacer.`;
@@ -1021,7 +1022,7 @@ async function ghEnvoyer(essai) {
     const v = await ghApi();
     if (!v.ok && v.status !== 404) throw v.status;
     const sha = v.ok ? (await v.json()).sha : undefined;
-    const r = await ghApi({ method: 'PUT', body: JSON.stringify({ message: 'Sauvegarde', sha, content: btoa(unescape(encodeURIComponent(partie))) }) });
+    const r = await ghApi({ method: 'PUT', body: JSON.stringify({ message: 'Sauvegarde', sha, content: btoa(Array.from(new TextEncoder().encode(partie), o => String.fromCharCode(o)).join('')) }) });
     if (r.status === 409 && !essai) { await new Promise(o => setTimeout(o, 1500)); return ghEnvoyer(1); }
     if (!r.ok) throw r.status;
     GH.du = partie !== JSON.stringify({ ...S, code: '' }, null, 1);
@@ -1034,9 +1035,9 @@ async function ghEnvoyer(essai) {
 async function ghLire() {
   let ko = '';
   try {
-    const r = await ghApi();
+    const r = await ghApi({}, undefined, true);
     if (!r.ok) throw r.status;
-    charger(decodeURIComponent(escape(atob((await r.json()).content.replace(/\s/g, '')))));
+    charger(await r.text());
     GH.etat = 'Partie récupérée depuis GitHub';
   } catch (e) { ko = e === 404 ? 'Aucune partie trouvée : vérifie le dépôt et la clé.' : e === 0 || e instanceof SyntaxError ? 'La sauvegarde est illisible.' : ghErreur(e); }
   GH.ko = false;

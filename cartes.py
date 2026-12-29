@@ -75,7 +75,7 @@ fixes = ['./', 'index.html', 'style.css', 'data.js', 'histoire.js', 'fete.js', '
 images = sorted(glob.glob('fonts/*.woff2') + [f for f in glob.glob('bd/*') if os.path.basename(f)[:-4] not in peints] + glob.glob('img/*') + glob.glob('cartes/*.webp'))
 sw = open('sw.js').read()
 sw = re.sub(r"iles-(\d+)", lambda m: f'iles-{int(m[1]) + 1}', sw, count=1)
-images = [f for f in images if not (f.endswith('.svg') and os.path.basename(f)[:-4] in noms)]
+images = [f for f in images if f not in ('bd/icon-192.png', 'bd/icon-512.png') and not (f.endswith('.svg') and os.path.basename(f)[:-4] in noms)]
 marque = {f: hashlib.md5(open(f, 'rb').read()).hexdigest()[:8] for f in images}
 sw = re.sub(r'FILES = \[.*?\];', lambda m: 'FILES = ' + json.dumps(fixes) + ';', sw, flags=re.S)
 sw = re.sub(r'IMAGES = \{.*?\};', lambda m: 'IMAGES = ' + json.dumps(marque, indent=1) + ';', sw, flags=re.S)

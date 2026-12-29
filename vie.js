@@ -2,7 +2,7 @@
 let sortie, amb = null, ambVoulue = null;
 function audio() {
   if (!son) {
-    son = new (window.AudioContext || window.webkitAudioContext)();
+    son = new AudioContext();
     sortie = son.createGain(); sortie.connect(son.destination);
   }
   if (S.muet) son.suspend(); else if (!document.hidden) son.resume();

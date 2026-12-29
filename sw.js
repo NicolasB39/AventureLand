@@ -1,4 +1,4 @@
-const CACHE = 'iles-131';
+const CACHE = 'iles-132';
 const FILES = ["./", "index.html", "style.css", "data.js", "histoire.js", "fete.js", "prefere.js", "vie.js", "progres.js", "gestes.js", "chemin.js", "app.js", "manifest.webmanifest", "cartes/liste.js"];
 // Images et polices, avec leur empreinte : seules celles qui changent sont téléchargées à une mise à jour
 const IMAGES = {
@@ -16,8 +16,6 @@ const IMAGES = {
  "bd/gard4.svg": "9245678e",
  "bd/h_fete.svg": "c18eed3f",
  "bd/icon-180.png": "76acfbac",
- "bd/icon-192.png": "ebbb6fc1",
- "bd/icon-512.png": "bcadc3bb",
  "bd/nuage.svg": "56a6dde3",
  "bd/u_feu.svg": "c97217cd",
  "bd/u_foudre.svg": "51a06263",
