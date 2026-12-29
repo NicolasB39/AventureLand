@@ -71,7 +71,7 @@ def flou(n):
 flous = {n: flou(n) for n in peints if n.startswith(('bg_', 'carte'))}
 open('cartes/liste.js', 'w').write(f'const ILLUS = {json.dumps(noms)};\nconst PEINTS = {json.dumps(peints)};\nconst FLOUS = {json.dumps(flous)};\n')
 
-fixes = ['./', 'index.html', 'style.css', 'data.js', 'histoire.js', 'fete.js', 'prefere.js', 'vie.js', 'vivant.js', 'progres.js', 'iles.js', 'gestes.js', 'chemin.js', 'app.js', 'manifest.webmanifest', 'cartes/liste.js']
+fixes = ['./', 'index.html', 'style.css', 'data.js', 'histoire.js', 'fete.js', 'prefere.js', 'vie.js', 'vivant.js', 'progres.js', 'iles.js', 'trouve.js', 'gestes.js', 'chemin.js', 'app.js', 'manifest.webmanifest', 'cartes/liste.js']
 images = sorted(glob.glob('fonts/*.woff2') + [f for f in glob.glob('bd/*') if os.path.basename(f)[:-4] not in peints] + glob.glob('img/*') + glob.glob('cartes/*.webp'))
 sw = open('sw.js').read()
 sw = re.sub(r"iles-(\d+)", lambda m: f'iles-{int(m[1]) + 1}', sw, count=1)

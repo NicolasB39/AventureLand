@@ -10,7 +10,7 @@ const s_ = n => n > 1 ? 's' : '';
 
 /* ---------- Sauvegarde ---------- */
 const CLE = 'gardiens8iles';
-const VIDE = { nom: '', av: 1, code: '', log: [], lus: [], duels: [], remis: [], ami: '', boosters: [], minis: [], mots: [], brille: [], objets: [], tenue: {}, defis: [], tests: [], troc: [], vues: null, oups: null, muet: false, max: 450, v: 6, pas: 2 * SEMAINE, avance: 0, boss: 0, cadeau: 'Un vrai booster', maj: 0 };
+const VIDE = { nom: '', av: 1, code: '', log: [], lus: [], duels: [], remis: [], ami: '', boosters: [], minis: [], mots: [], trouv: [], brille: [], objets: [], tenue: {}, defis: [], tests: [], troc: [], vues: null, oups: null, muet: false, max: 450, v: 6, pas: 2 * SEMAINE, avance: 0, boss: 0, cadeau: 'Un vrai booster', maj: 0 };
 const neuf = () => structuredClone(VIDE);
 let S = neuf(), GH = { depot: '', cle: '', etat: '' };
 try {
@@ -551,7 +551,7 @@ function valider() {
   S.oups = { l: neuves.map(e => e.id), j: jour(), m: marque(), ami: S.ami };
   S.log.push(...neuves);
   PAS_VU = av.pos;
-  const ap = calcul(), pts = ap.total - av.total, premier = S.log.length === neuves.length, ev = [...premier ? [] : blasonsGagnes(S.log.slice(0, -neuves.length), S.log), ...suites(av, ap, premier)];
+  const ap = calcul(), pts = ap.total - av.total, premier = S.log.length === neuves.length, ev = [...premier ? [] : blasonsGagnes(S.log.slice(0, -neuves.length), S.log), ...suites(av, ap, premier), ...premier ? [] : trouve()];
   sauver();
   const f = { av, ap, pts, ev, bravo, neuves };
   if (!pts) return surprises(ev, 0);
@@ -657,6 +657,7 @@ function surprise() {
   if (!e) return (PTS === null ? carte : chemin)(typeof PTS === 'string' ? PTS : PTS === null ? '' : PTS ? `+${PTS} points. Pas mal. Mais je ne l’ai pas dit.` : debute() ? '' : 'La jauge du jour est pleine ! Demain, on repart.');
   if (e.boo || e.mini) return booster(e.mini);
   if (e.cad) return cadeau();
+  if (e.obj) return trouvaille(e.obj);
   if (e.tresor) lance(590, 420, 60);
   const c = e.id && creature(e.id), pas = EV.length ? 'Et ce n’est pas tout !' : 'Continuer';
   bip(e.id || e.bla >= 0 ? [523, 659, 784, 1047] : [392, 523, 659]);
@@ -742,6 +743,7 @@ function chapitre(i, page = 0, choix = '') {
     : `<div class="row" style="justify-content:space-between"><b style="color:#8A5A32;font-size:18px">Page ${page + 1}</b><button class="btn" onclick="${bout ? `finir(${i},'${choix}')` : `chapitre(${i},${page + 1},'${choix}')`}">${!bout ? 'Tourner la page' : CHAPITRES[i] && i === S.lus.length ? 'En route !' : 'Fin du chapitre'}</button></div>`;
   montrer(`<div class="col" style="height:100%;padding:18px 32px 22px;gap:14px"><div class="row" style="gap:18px;flex:none">${retour(page ? `chapitre(${i},${page - 1},'${choix}')` : 'carte()')}<h1 style="font-size:31px">${c.titre}</h1>${'speechSynthesis' in window ? `<button class="btn sec" id="lire" aria-pressed="false" onclick="LIT?tais():lire()">${HP}<span>Écouter</span></button>` : ''}<span class="carte row" style="flex:none;gap:8px;height:48px;padding:0 16px 0 8px;font-weight:700">${img('t_' + ile.type, 32)}${CHAPITRES[i] ? `Chapitre ${i + 1}` : 'Épilogue'}</span></div>
   ${planche(pages[page], page)}<div id="dessous" style="flex:1;display:flex;flex-direction:column;justify-content:center">${bas}</div></div>`);
+  animeBD();
   if (ecoute) lire();
 }
 function finir(i, choix) {
@@ -811,7 +813,7 @@ function cabine(eq) {
   H = { n: 0, boude: 0, tour: H.tour + 1, dort };
   const agir = (k, t) => `<button class="btn sec" style="flex:1;height:64px;padding:0;font-size:20px" onclick="agir('${k}')">${t}</button>`;
   montrer(`<div class="row" style="height:100%;align-items:stretch;background:#7A4E34"><div style="position:relative;flex:1;border-right:4px solid var(--k);background:url(${src('bg_cabine')}) center/auto 100% no-repeat,${flou(src('bg_cabine'))} center/auto 100% no-repeat">
-  ${moment() === 'nuit' ? '<div class="abs" style="inset:0;background:#1D1642;opacity:.42"></div><div class="abs hublot"></div>' : ''}<div class="abs row" style="left:28px;top:28px;gap:16px">${retour()}<h1 class="pan" style="font-size:32px">${nom}</h1></div>${boutonSon('abs rond')}
+  ${moment() === 'nuit' ? '<div class="abs" style="inset:0;background:#1D1642;opacity:.42"></div><div class="abs hublot"></div>' : ''}<div class="abs row" style="left:28px;top:28px;gap:16px">${retour()}<h1 class="pan" style="font-size:32px">${nom}</h1></div>${boutonSon('abs rond')}<button class="abs btn sec" id="etag" onclick="etagere()">Trouvailles <small>${S.trouv.length}/${Object.keys(TROUVES).length}</small></button>
   <div class="abs bulle" id="dit" data-de="#corps img" role="status" style="bottom:calc(16.3% + 398px);text-align:center;font-size:19px;width:fit-content;max-width:600px;left:50%;transform:translateX(-50%)">${dort ? RONFLE : bonjour()}</div>
   <button class="abs" id="ami" style="left:calc(50% - 160px);bottom:16.3%;width:320px;height:320px" onclick="agir('poke')" aria-label="Toucher ${nom}"><span id="corps" class="${dort ? 'dodo' : 'respire'}" style="display:block">${corps()}</span></button>
   <div class="abs row" style="left:28px;right:28px;bottom:28px;gap:12px"><button class="btn sec or" style="flex:1;height:64px;padding:0;font-size:20px" onclick="defi()">Un défi !</button>${agir('danse', 'Danse !')}${agir('blague', 'Blague !')}${agir('chatouille', 'Chatouilles')}</div></div>
@@ -945,7 +947,7 @@ function charger(t) {
   const boosters = lots(o.boosters), minis = lots(o.minis);
   const defis = l(o.defis).filter(d => /^\d{4}-\d\d-\d\d$/.test(d?.j)).map(d => ({ j: d.j, id: creature(d.id) ? d.id : '', ...(d.b && { b: 1 }) })), troc = l(o.troc).filter(e => connue(e?.c)).map(e => ({ t: +e.t || 1, c: e.c }));
   const eu = new Set([...objets, ...recues({ boosters, minis, troc }).map(e => e.c)]), tenue = Object.fromEntries(['h', 'v', 'd'].map(k => [k, o.tenue?.[k]]).filter(([k, x]) => eu.has(x) && x[0] === k));
-  S = { ...neuf(), boosters, minis, mots: l(o.mots).filter(m => typeof m?.m === 'string' && m.m).map(m => ({ t: +m.t || 1, m: m.m.slice(0, 220), de: String(m.de || '').slice(0, 24), ...(m.lu && { lu: String(m.lu).slice(0, 10) }) })), objets, tenue, defis, tests: l(o.tests).filter(e => /^\d{4}-\d\d-\d\d$/.test(e?.j) && TESTS[e.t] && e.n >= 0).map(e => ({ j: e.j, t: +e.t, n: +e.n })), troc, vues: Array.isArray(o.vues) ? o.vues.filter(k => typeof k === 'string') : null, muet: S.muet, brille: l(o.brille).filter(creature), nom: o.nom.slice(0, 12), av: [1, 2, 3, 4].includes(o.av) ? o.av : 1, code: S.code, log, lus: o.lus.map(c => String(c).replace(/[^a-z]/g, '')), duels: o.duels.map(Number), remis: o.remis.map(Number), ami: creature(o.ami) ? o.ami : '', max: +o.max || 300, pas: +o.pas || 150, avance: +o.avance || 0, boss: Math.min(NB_BOSS, Math.max(0, Math.floor(+o.boss) || 0)), v: +o.v || 1, cadeau: String(o.cadeau || VIDE.cadeau) };
+  S = { ...neuf(), boosters, minis, trouv: l(o.trouv).filter(e => /^\d{4}-\d\d-\d\d$/.test(e?.j) && Object.hasOwn(TROUVES, e.k)).map(e => ({ j: e.j, k: e.k })), mots: l(o.mots).filter(m => typeof m?.m === 'string' && m.m).map(m => ({ t: +m.t || 1, m: m.m.slice(0, 220), de: String(m.de || '').slice(0, 24), ...(m.lu && { lu: String(m.lu).slice(0, 10) }) })), objets, tenue, defis, tests: l(o.tests).filter(e => /^\d{4}-\d\d-\d\d$/.test(e?.j) && TESTS[e.t] && e.n >= 0).map(e => ({ j: e.j, t: +e.t, n: +e.n })), troc, vues: Array.isArray(o.vues) ? o.vues.filter(k => typeof k === 'string') : null, muet: S.muet, brille: l(o.brille).filter(creature), nom: o.nom.slice(0, 12), av: [1, 2, 3, 4].includes(o.av) ? o.av : 1, code: S.code, log, lus: o.lus.map(c => String(c).replace(/[^a-z]/g, '')), duels: o.duels.map(Number), remis: o.remis.map(Number), ami: creature(o.ami) ? o.ami : '', max: +o.max || 300, pas: +o.pas || 150, avance: +o.avance || 0, boss: Math.min(NB_BOSS, Math.max(0, Math.floor(+o.boss) || 0)), v: +o.v || 1, cadeau: String(o.cadeau || VIDE.cadeau) };
   reprendre();
   sauver();
 }
