@@ -186,44 +186,44 @@ const PINCETTE = [
 const DUELS = [
   {
     fond: 'fort',
-    debut: 'Halte ! Nul ne passe… Aïe, mon genou grince.',
-    touche: ['Aïe ! Ça pique ! C’est de la triche !', 'Encore ?! Mon armure n’a plus un boulon !'],
-    fin: 'Je me souviens de TOUT ! Je suis le gardien ! Et j’ai laissé le four allumé !'
+    debut: 'Trois touches. Mon bras contre le vôtre. Ma tête, elle, n’a pas voix au chapitre.',
+    touche: ['Joli. Je connais cette attaque. Pourquoi je la connais ?', 'Celle-ci, c’est moi qui l’ai apprise à… à Piquoti !'],
+    fin: 'Piquoti. La petite épée, le plateau devant la porte… Je me souviens. Pardonnez-moi, tous.'
   }, {
     fond: 'tourbillon',
-    debut: 'Musique ! Heu… Quelle musique, déjà ?',
-    touche: ['Ce pas chassé… Je l’ai inventé un mardi !', 'Mes pieds s’en souviennent ! Et ma tête arrive !'],
-    fin: 'Ma baguette ! Mes tornades ! Et la fin de ma chanson ! Elle était au bout de mes pieds !'
+    debut: 'Je préfère vous prévenir : je tremble. Faites comme si c’était du style.',
+    touche: ['Ce pas-là, je l’ai inventé un soir où j’avais encore plus peur.', 'Ils applaudissent. Ils m’ont vu me tromper, et ils applaudissent !'],
+    fin: 'Je me souviens de la fin ! Et vous savez quoi ? Elle n’est pas parfaite. Je la garde.'
   }, {
     fond: 'lagon',
-    debut: 'Pas de vague, je vous prie. Je sors du coiffeur.',
-    touche: ['C’est froid ! C’est humide ! C’est… délicieux ?', 'Regardez ! Je flotte avec élégance !'],
-    fin: 'Je nage ! Je suis la Comtesse du Lagon ! Mer, ma chérie, tu peux rentrer !'
+    debut: 'Si je crie, ce sera par élégance. Pas par peur.',
+    touche: ['J’ai de l’eau dans les oreilles. J’avais oublié à quel point c’est désagréable. Continuons.', 'Je ne coule pas ! {n}, regardez, je ne coule pas !'],
+    fin: 'Ma vieille amie… Deux tasses, à sept heures. C’était donc toi.'
   }, {
     fond: 'foret',
-    debut: 'Un tour, deux tours… J’en suis à combien, moi ?',
-    touche: ['Ah, cette souche ! Ma cousine Germaine !', 'Encore un pas… Ça sent la maison !'],
-    fin: 'C’est ICI que je suis planté ! Quelle vue ! Bon. Je vais enfin m’asseoir.'
+    debut: 'Un tour. Puis un tour plus lent. Vous me direz quand je peux m’arrêter ?',
+    touche: ['Mes racines ralentissent. Ça fait cent ans que j’attends ça.', 'Là. Non. Là ! Je n’ai pas froid, ici.'],
+    fin: 'C’est ma place. Je le sais, parce que je n’ai plus envie de la chercher.'
   }, {
     fond: 'orage',
-    debut: 'D’après mes calculs, ceci est une très mauvaise idée.',
-    touche: ['Je décolle ! C’est contraire à tous mes calculs !', 'Plus haut ! PLUS HAUT ! Où est mon crayon ?'],
-    fin: 'EURÊKA ! L’éclair est tombé, et tout va bien ! Je suis la gardienne de l’orage !'
+    debut: 'Il y a dix-sept façons de se blesser en sautant. J’ai la liste. J’y vais quand même.',
+    touche: ['Ampoulot, note : « Elle est retombée. » Et souligne : « Tout va bien. »', 'Plus haut ! Au diable la liste !'],
+    fin: 'L’éclair est tombé, et rien n’a cassé ! Je me rappelle pourquoi j’aime mon métier.'
   }, {
     fond: 'roche',
-    debut: 'Haut. Très haut. Je ne connais que haut.',
-    touche: ['Oh ! Le sol penche… dans le BON sens !', 'Fiou ! J’ai dit « fiou » ! Tout seul !'],
-    fin: 'EN BAS ! Voilà le mot ! Je suis le Baron des descentes ! FIOUUUU !'
+    debut: 'Bien. Je vais descendre. Que personne ne regarde. Ou plutôt si, regardez.',
+    touche: ['Je suis tombé. Voilà, c’est fait. C’était donc ça, le pire ?', 'Le vent ! Les virages ! Rocaillou, essaie de me suivre !'],
+    fin: 'On voit moins loin, d’en bas. Mais il y a beaucoup plus de monde. Je me souviens de vous tous.'
   }, {
     fond: 'volcan',
-    debut: 'Atch… Pardon. Un glaçon.',
-    touche: ['Ça fume ! Mes narines fument !', 'Une étincelle ! Reculez les rideaux !'],
-    fin: 'FWOOOSH ! Je suis la gardienne du feu ! Et tout le monde reprend une tartine !'
+    debut: 'Je n’ai pas fait de feu depuis cent ans. Reculez un peu, au cas où. Et ne riez pas.',
+    touche: ['Ça chatouille, là, derrière les côtes. Je connais cette sensation.', 'Une flamme ! Toute petite, mais c’est la mienne !'],
+    fin: 'Elle est revenue ! À table, tout le monde. Et personne ne mange seul, ce soir.'
   }, {
     fond: 'nuit',
-    debut: 'Je vous préviens : je dors très mal. C’est mon seul talent.',
-    touche: ['Je ferme juste UN œil. Pour vérifier.', 'Les deux yeux. Mais c’est pour… AAAAH… réfléchir.'],
-    fin: 'Il me restait une chose à dire : merci, {n}. Je suis le gardien de l’Île Dodo. Et je… Zzz.'
+    debut: 'Je vous préviens, je n’ai pas dormi depuis cent ans. Je n’ai plus la technique.',
+    touche: ['Je ferme un œil. Juste un. L’autre surveille.', 'Vous êtes toujours là ? … Bon. Alors, je ferme l’autre.'],
+    fin: 'Merci, {n}. Réveille-moi si… Non. Ne me réveille pas.'
   }
 ];
 

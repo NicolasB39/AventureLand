@@ -1,1358 +1,1417 @@
 // L’histoire. [décor|à gauche|à droite|effets] légende ; g: et d: = bulles (~ pensée, ! cri, x voix off, 1 2 3 dans un groupe) ;
 // * bruit ; % lettre ; --- page ; ? question, > choix, < suite commune ; {14a?oui|non} = selon le choix a du chapitre 14
 const RECIT = `
-# Un crabe, un bateau, des ennuis
-[brume] Tout a commencé par un brouillard. Chaque nuit, il arrivait par la mer.
-[plage] Le premier matin, le boulanger avait oublié comment on fait le pain.
-[plage|||soir] Le deuxième, le gardien du phare ne savait plus à quoi sert un phare.
+# Une semaine de brouillard
+[brume] La première nuit, le boulanger a oublié sa recette de pain.
+[plage|||soir] La quatrième, le facteur a oublié où habitaient les gens.
+[large|||soir brouillard] La septième, Anselme a oublié d’allumer le phare.
 ---
-[plage|moi|pincette] Et ce matin…
-g: Le facteur m’a demandé qui il était, LUI. Il faut que quelqu’un trouve d’où vient ce brouillard !
-d: Quelqu’un, oui. Moi, je ne fais que passer.
-[jaune||pincette|zoom]
-d: Quoi ? Tu n’as jamais vu un crabe à casquette ?
-[plage|moi]
-g: Tu as un bateau ! Et toi, tu n’as rien oublié ?
+[plage|moi] Anselme m’apprend l’escrime depuis que j’ai six ans.
+g: D’après lui, ma garde est trop haute. Il me le répète à chaque leçon.
+[noir|moi||zoom] Ce matin, il m’a demandé comment je m’appelais.
 ---
-[violet||pincette]
-d: Je m’appelle Pincette. Le bateau s’appelle La Coquille. Le reste, ça ne te regarde pas.
-[plage] Accrochée au mât, une petite cloche sonne toute seule.
-* DING
-[cabine|moi] À bord, une lanterne. Huit vitres éteintes.
-g: Une épée, un tourbillon, une vague, un arbre, un éclair, une montagne, une flamme et une lune…
-g: Ce sont les huit îles du large !
+[plage|moi|pincette] Alors je suis allée voir le seul bateau que personne ne connaît.
+g: Vous êtes arrivé il y a une semaine. Le brouillard aussi.
+d: Les moules du quai aussi. Tu les as interrogées ?
+[violet|moi]
+g: Elles, elles n’ont pas l’air de cacher quelque chose.
+[plage||pincette]
+d: Pincette. Capitaine. Je ne cache rien, je n’ai rien. C’est différent.
 ---
-[mer|moi|pincette]
-d: Huit îles, huit gardiens. Quand ils veillaient, aucun brouillard ne passait.
-g: Et maintenant ?
-d: Ils ont tout oublié. Qui ils sont, et ce qu’ils gardent.
-[jaune|moi]
-g: Alors on va leur rendre la mémoire !
-[rouge||pincette]
-d: « ON » ? Qui a dit « on » ? Je n’ai pas dit « on ».
+[cabine|moi|pincette] Il ne m’a pas invitée à bord. Je suis montée quand même.
+g: Huit vitres, huit dessins. D’où vient cette lanterne ?
+d: Aucune idée. Je me suis réveillé un matin sur ce bateau, avec elle. Avant, il n’y a rien.
+[violet|moi]
+g: Rien ? Vous avez oublié, vous aussi ?
+[cabine||pincette]
+d: Oh, moi, c’est vieux. On s’habitue.
+---
+[cabine|moi|pincette]
+g: Épée, tornade, vague, arbre, éclair, montagne, flamme, lune. Anselme m’a raconté ça cent fois.
+g: Huit îles, un gardien sur chacune. Tant qu’ils veillent, le brouillard ne passe pas.
+d: Charmant. Et il est passé.
+[noir|moi||zoom]
+g: Oui. Donc il leur est arrivé quelque chose.
 ---
 [plage|moi|pincette]
-g: Il n’a ni moteur ni voile, ton bateau…
-d: Il n’avance que si quelqu’un BOUGE. Courir, danser, sauter, croiser le fer. Moi, je marche de côté : ça ne compte pas.
-[jaune|moi]
-g: Danser et croiser le fer ? C’est ton jour de chance.
-[violet||pincette|zoom]
-d~: Un jour de chance. Ça faisait longtemps.
+g: Emmenez-moi là-bas.
+d: Non. Et ce bateau n’avance que si quelqu’un bouge à bord. Moi, je ne bouge pas.
+g: Je fais de l’escrime, de la danse, et je déteste attendre.
+[violet||pincette]
+d~: Huit gardiens. L’un d’eux sait peut-être qui j’étais.
+[plage||pincette]
+d: Bon. Mais je te préviens, je suis de très mauvaise compagnie.
 ? Qui tient la barre ?
-> Moi, évidemment !
-[mer|moi|pincette] La Coquille prend le large.
-g: Cap sur la première île !
-d: C’est à gauche. Non. L’AUTRE gauche.
-> Pincette, à toi l’honneur
-[mer|moi|pincette] La Coquille prend le large. De travers.
-d: Je te préviens, je ne sais aller que sur le côté.
-g: Ça fait trois fois qu’on passe devant le phare…
+> {n}
+[mer|moi|pincette] Je danse, une main sur la barre. La Coquille avance.
+g: Pour quelqu’un qui n’a aucun souvenir, vous savez drôlement bien où aller.
+d: … C’est vrai. Ne me demande pas comment.
+> Pincette
+[mer|moi|pincette] Je danse, il barre. La Coquille avance. De côté.
+g: Pincette, l’île est devant nous.
+d: Je suis un crabe. Tu as lu les conditions avant de monter ?
 <
-[large|||soir brouillard] Derrière eux, la petite cloche tinte. Et le brouillard, tout doucement, se met à les suivre.
+[large|||soir brouillard] Derrière nous, la cloche du bateau a sonné. Il n’y avait pas de vent. J’aurais dû me poser la question.
 * DING
 
 # La plage qui pique
-[fleuret] Île Fleuret. Des centaines d’épées plantées dans le sable. Et pas un bruit.
+[fleuret] Île Fleuret. Mille épées, et personne pour les tenir.
 [fleuret|moi]
-g: Bonjour ? Il y a quelqu’un ?
+g: Charmant accueil.
 [rouge|piquoti1]
-g!: NE BOUGE PLUS !
+g!: Ne bouge plus ! Pas un cil !
 ---
 [fleuret|moi|piquoti1]
-d: Chut ! Quand Il regarde, personne ne bouge. C’est la loi.
-g: Qui ça, « Il » ?
-d: Sire Rouille, là-haut, dans le fort. Il attaque tout ce qui remue.
-[violet||pincette]
-d: Interdit de bouger ? Enfin une île qui me comprend.
-[fort||rouille|silhouette]
-d!: QUI A PARLÉ ?
+d: Il est à la fenêtre du fort. S’il te voit bouger, il descend.
+g: Qui ça ?
+d: Sire Rouille. Le plus grand escrimeur des huit îles. Mon maître.
+[jaune|moi]
+g: Et tu te caches de ton maître ?
+[fleuret||piquoti1]
+d: Depuis le brouillard, il ne sait plus qui je suis. Il croit que je viens le voler.
 ---
-[jaune|piquoti1]
-g: Depuis le brouillard, il ne reconnaît plus personne. Alors il se méfie de tout le monde.
-[rouge|piquoti1]
-g: Lundi, il a provoqué un rideau en duel.
-[violet|piquoti1]
-g: Mardi, c’était moi. Piquoti. Son propre écuyer.
-[fleuret||moi]
-d: Et toute l’île fait semblant d’être une statue ?
+[fleuret|piquoti1|moi]
+g: Je lui montais son petit déjeuner tous les matins. Un jour, il a pointé son épée sur moi.
+d: Et tu continues ?
+g: Je pose le plateau devant la porte, et je cours.
+[violet|moi]
+g~: Un plateau tous les matins. Moi, Anselme m’oublie une fois, et je prends la mer.
 ---
-[fleuret|moi|piquoti1]
-g: Chez moi, ça s’appelle « un, deux, trois, soleil ». Et je suis TRÈS forte.
-d: C’est un jeu ? Ici, personne n’a jamais atteint la porte.
-[jaune|moi||zoom] Un… Deux… Trois…
+[fleuret|piquoti1|pincette]
+g: Pour monter, il faut avancer quand il se retourne, et se figer quand il regarde.
+d: Magnifique. Une île entière gouvernée par « un, deux, trois, soleil ».
+[fort||rouille|silhouette] Dans le fort, quelqu’un a entendu.
+d: Qui va là ?
+[jaune||pincette]
 * SOLEIL !
-[fleuret||pincette] Personne ne bouge.
-d: J’ai une patte en l’air. Les neuf autres commencent à trembler.
-? Devant le fort, deux chemins. Lequel ?
-> La cour aux cent statues
-[fort|moi|pincette] Cent chevaliers de pierre. Cent un, avec Pincette.
-g: Ne respire plus…
-d: Cette statue vient de me faire un clin d’œil.
+d~: J’ai une patte en l’air. Je déteste cette île.
+? Pour entrer dans le fort, il y a deux chemins.
+> Par la cour des statues
+[fort|moi|pincette] Il y a cent chevaliers de pierre. On fait comme eux.
+g~: Le bouclier, là. Il porte huit emblèmes. Les mêmes que la lanterne.
+d~: Moi, je regarde surtout la statue qui transpire.
 [violet|casserolin1]
-g: Je ne suis pas une statue. Je suis Casserolin, le cuisinier.
-[fort|moi]
-g: Ce vieux bouclier… Il y a HUIT emblèmes dessus !
-> La cuisine aux mille casseroles
-[fort|moi|casserolin1] Il suffit de n’en toucher aucune.
-d: Je suis Casserolin, le cuisinier. Je n’ai pas fait un bruit depuis cent ans.
-g: Pincette. Surtout. Ne. Bouge. Pas.
+g: Ne le dites à personne. Je suis cuisinier, je me cache ici depuis des années.
+> Par la cuisine
+[fort|moi|casserolin1]
+g: Vous faites la cuisine dans le noir ?
+d: Il n’aime pas la lumière. Ni le bruit. Ni les gens. Avant, il aimait tout ça.
+[violet|moi]
+g: Cette recette, au mur… « Tarte pour huit gardiens ». Il y a mille ans de farine dessus !
 [rouge||pincette]
 * CLANG !
-d: Elle était déjà penchée.
-[fort|moi]
-g: Dessous, il y avait une recette : « Tarte pour HUIT gardiens » !
+d: … Elle était très mal rangée, cette casserole.
 <
-[fort|moi|casserolin1]
-d: Autrefois, les gardiens dînaient ici une fois par an. On riait jusqu’au matin.
-g: Et après ?
-d: Après le brouillard ? Plus personne ne s’est souvenu des autres.
-[violet||pincette|zoom]
-d~: Un grand dîner. Des rires. Pourquoi ça me serre la coquille ?
-[fort||rouille|silhouette] Au bout du couloir, une porte s’ouvre.
-d!: TROIS, SOLEIL ! JE T’AI VUE !
+[fort|casserolin1|moi]
+g: Avant, les gardiens dînaient ici chaque été. Ils riaient jusqu’au matin.
+d: Et puis ?
+g: Et puis, un été, personne n’est venu. Et personne ne s’en est étonné.
+[noir||pincette|zoom]
+d: Le pire, ce n’est pas d’oublier. C’est de ne pas s’en rendre compte.
+[fort||rouille|silhouette] La porte de la grande salle était déjà ouverte.
+d: Continuez. Vous parliez de moi, je crois.
 
-# Sire Rouille a oublié
+# Sire Rouille n’a confiance en personne
 [fort|moi|rouille]
-d: Toi ! Tu as bougé un sourcil. EN GARDE !
-g: Bonjour, Sire Rouille. Je viens vous rendre votre mémoire.
-d: Ma quoi ?
-[jaune||pincette]
-d: Ça commence très bien.
+d: Une gamine, un crabe et une casserole. On m’envoie de drôles d’assassins.
+g: On ne vous veut aucun mal.
+d: C’est exactement ce que dirait un assassin.
 [fort|piquoti1]
-g: Maître, c’est moi ! Je cire votre armure tous les dimanches !
----
-[violet||rouille|zoom]
-d: Je ne te connais pas. Je ne connais PERSONNE. C’est très grand, une tête vide. Ça résonne.
-[fort|moi]
-g~: Il n’est pas méchant. Il a peur.
----
-[jaune|moi]
-g: Comment s’appelle cette île ?
+g: Maître, c’est moi. Piquoti. Vous m’avez offert ma première épée.
 [violet||rouille]
-d: Heu… Jacqueline ?
-[jaune|moi]
-g: Et ça, au bout de votre bras ?
-[violet||rouille]
-d: Une fourchette. Pour géant.
+d: Alors décris-la.
 ---
-[fort|casserolin1] Casserolin apporte le goûter. Et il trébuche.
-g!: ATTENTION AUX COUTEAUX !
-[rouge||rouille|zoom] Douze couteaux à beurre. Douze parades parfaites.
-* TCHAC !
-[fort|moi|rouille]
-g: Comment vous avez fait ça ?!
-d: Je… je ne sais pas. C’est mon bras. Il a bougé tout seul.
+[fort|piquoti1|rouille]
+g: Elle est petite. Vous disiez : « On ne choisit pas une épée pour avoir l’air grand. »
+d: … C’est une jolie phrase. Quelqu’un a pu te la répéter.
+[noir||rouille|zoom]
+d: Vous comprenez ? Tout ce que vous direz, je pourrai en douter. Il ne me reste que ça.
 ---
-[violet|moi||zoom]
-g: J’ai compris ! Le brouillard a pris ce que sa TÊTE savait. Pas ce que ses PIEDS savent !
-[fort|moi|pincette]
-d: Traduction ?
-g: On n’oublie pas comment on nage, ni comment on danse. Le corps se souvient pour nous.
-d: Donc, pour lui réveiller la tête…
-g: … il faut lui réveiller les pieds !
----
-[fort|moi|rouille]
-g: Sire Rouille, je vous défie. Trois touches. Si je gagne, vous m’écoutez.
-d: Et si c’est MOI qui gagne ?
-g: Vous aurez passé un bon moment.
-[violet|piquoti1]
-g: Elle est folle.
-[jaune||casserolin1]
-d: Elle est géniale.
-? Juste avant le duel, {n}…
-> salue, la lame bien droite
-[fort|moi|rouille]
-g: Sire, à vous l’honneur.
-d: Ce salut… Un ami me saluait comme ça, autrefois. Un ami petit. Très petit.
-> lui parie un goûter
-[fort|moi|rouille]
-g: Le perdant prépare le goûter ?
-d: Un goûter… J’ai déjà perdu ce pari. Contre un ami petit. Très petit.
-<
-[violet||pincette]
-d: Pourquoi tout le monde me regarde ?
-[fort|moi|rouille] Dans le grand silence du fort, deux lames se lèvent.
-d!: EN GARDE !
-
-# Décoiffant !
-[fort|moi|rouille] « Je suis Sire Rouille, gardien de l’Île Fleuret ! »
-d: Merci, {n}. Et pardon à tous les rideaux.
-g: Vous vous souvenez du brouillard ?
-d: Non. Mais une phrase me revient. Le début d’une promesse : « Si l’un de nous se perd… »
 [violet|moi]
-g: Et la suite ?
-[cabine] Sur La Coquille, une vitre de la lanterne s’allume. Celle de l’épée.
+g~: Il n’est pas méchant. Il est tout seul dans sa tête, et il a fermé à clé.
+[fort|casserolin1] Casserolin a trébuché.
+g!: Attention ! Les couteaux !
+[rouge||rouille|zoom] Douze couteaux, douze parades. Il n’a même pas regardé.
+* TCHAC !
+---
+[fort|moi|rouille]
+g: Qui vous a appris ça ?
+d: Personne. Je ne sais pas. Mon bras est parti sans moi.
+[jaune|moi]
+g: Mon maître d’armes dit : « La tête apprend, le corps retient. »
+[fort||pincette]
+d: Donc le brouillard aurait vidé le grenier, mais pas la cave.
+---
+[fort|moi|rouille]
+g: Trois touches contre moi. Vos souvenirs mentent peut-être. Votre bras, non.
+d: Et si je gagne ?
+g: On s’en va, et vous pourrez douter tranquille.
+[violet|piquoti1|moi]
+g: Il n’a jamais perdu un assaut. Tu le sais ?
+d: Je ne suis pas venue gagner. Je suis venue le réveiller.
+? Avant de commencer…
+> Je le salue, l’épée haute
+[fort|moi|rouille]
+d: Votre garde est trop haute.
+g: On me l’a déjà dit. Quelqu’un que j’aime bien.
+d: Je le disais aussi à un ami. Un tout petit, qui trichait au goûter.
+> Je propose un pari
+[fort|moi|rouille]
+g: Le perdant sert le goûter à l’autre.
+d: J’ai déjà fait ce pari. Souvent. Avec quelqu’un de très petit, qui trichait.
+g: Et vous le laissiez tricher ?
+d: … Oui. Je crois que je l’aimais bien.
+<
+[violet||pincette] À côté de moi, Pincette s’est arrêté de râler.
+d~: Pourquoi j’ai mal au cœur, moi ?
+[fort|moi|rouille]
+d: Trois touches, mademoiselle. Ne me ménagez pas.
+g: Je n’en avais pas l’intention.
+
+# Les tornades du mardi
+[fort|piquoti1|rouille] Sire Rouille a posé son épée. Puis il a regardé Piquoti, très longtemps.
+d: Le plateau, devant la porte. C’était toi, tous les matins ?
+g: Vous ne mangiez jamais la confiture.
+d: Elle est à la prune. Je déteste la prune. Tu le sais très bien.
+[jaune|piquoti1]
+g: Oui. C’était pour vérifier.
+---
+[fort|moi|rouille]
+g: Le brouillard, vous savez d’où il vient ?
+d: Non. Mais les gardiens avaient une promesse, en huit morceaux. Un chacun.
+d: Le mien : « Si l’un de nous se perd… » La suite est chez les autres.
+[cabine] Cette nuit-là, la première vitre s’est allumée toute seule.
 * TING
 ---
-[tourbillon|moi|pincette] Île Tourbillon. Vent : beaucoup trop.
-g: Accroche-toi !
-d: À QUOI ? Tout ce que j’attrape s’envole !
+[tourbillon|moi|pincette] Île Tourbillon.
+g: Pourquoi il n’y a pas un seul toit, ici ?
+d: Je crois que je viens de les voir passer.
 [jaune|valsouris1]
-g: Attention ! La Numéro Quatre arrive par la droite !
+g!: Couchez-vous ! C’est Mireille !
 [rouge||pincette]
-d: Les tornades ont des NUMÉROS ?
+d: Vous donnez des prénoms aux tornades ?
 ---
 [tourbillon|valsouris1|moi]
-g: Je suis Valsouris. Avant, nos huit tornades dansaient ensemble. Maintenant, elles cassent tout !
-d: Elles sont en colère ?
-g: Elles sont devenues folles, voilà tout.
-[violet|moi]
-g~: Folles ? La Numéro Quatre refait toujours le même geste.
-[tourbillon] Un tour. Un petit saut. Elle s’arrête. Un tour. Un petit saut. Elle s’arrête.
-* FFFFF
-? Que fait {n} ?
-> Elle danse la même chose, juste en face
-[tourbillon|moi] Un tour. Un petit saut. Stop.
-g: Elle s’est arrêtée. Elle me… regarde ?
-[jaune||pincette]
-d: Une tornade n’a pas d’yeux. … Pourquoi elle me regarde AUSSI ?
-> Elle s’assoit, et elle compte
-[tourbillon|moi] Un tour. Un petit saut. Et un blanc.
-g: Il manque un temps. Comme dans une conversation !
-[jaune||pincette]
-d: Comme quand on pose une question et que personne ne répond ?
-<
+g: Avant, c’étaient nos danseuses. On sortait les chaises, et on les regardait jusqu’à minuit.
+d: Et maintenant ?
+g: Maintenant, on n’a plus de chaises.
+[violet|moi] Tout le monde leur criait dessus. Moi, je les ai regardées.
+g~: Un tour. Un saut. Et là, elle hésite. Toujours au même endroit.
+---
 [tourbillon|moi|valsouris1]
-g: Elles ne sont pas folles. Elles demandent : « Et après ? »
-d: Après quoi ?
-g: Un tour, un saut, et APRÈS ? Elles attendent la suite de la danse. Personne ne la leur donne.
-[violet|valsouris1||zoom]
-g: Oh non. Et nous, depuis tout ce temps, on leur crie dessus.
+g: Votre Mireille n’est pas en colère. Elle a un trou de mémoire.
+d: Une tornade ?
+g: Quand j’oublie la suite d’une danse, moi aussi, je recommence depuis le début. De plus en plus fort.
+? Il faut lui souffler la fin.
+> J’entre dans la tornade
+[tourbillon|moi|pincette]
+d: Tu ne vas pas entrer là-dedans ?
+g: En scène, on ne crie pas au danseur qu’il s’est trompé. On se met à côté de lui, et on continue.
+> Je danse devant elle, de loin
+[tourbillon|moi|pincette]
+g: Un tour, un saut… Regarde-moi, Mireille.
+d: Tu parles à du vent.
+g: Et il m’écoute. Contrairement à certains.
+<
+[tourbillon|moi] Un tour. Un saut. Et une longue glissade, bras ouverts.
+[tourbillon] Le vent est tombé d’un seul coup. On a entendu une chaise atterrir.
+* POC
+[jaune|valsouris1]
+g: Cent ans qu’on leur hurle dessus. Personne n’avait pensé à danser.
 ---
-[tourbillon|moi] Alors {n} invente la suite.
-g: Un tour, un saut… et une glissade !
-[jaune|valsouris1] La Quatre glisse. Puis la Deux. Puis toutes.
-g: Elles te suivent !
-[rouge||pincette]
-* WOUSH
-d!: ELLE M’A PRIS POUR CAVALIÈRE ! AU SECOURS, DEUX, TROIS !
----
-[tourbillon|moi|valsouris1|soir] Le soir, les tornades dorment, roulées en boule.
-d: C’est notre gardien qui leur donnait la suite. Maestro Bourrasque. Il a disparu.
-g: Demain, on le cherche.
-[grotte|||soir] Mais cette nuit-là, quelqu’un a volé toute la musique de l’île.
+[tourbillon|valsouris1|moi|soir]
+g: Le problème, c’est que ça tiendra jusqu’à demain. Il leur faut de la musique, et un chef.
+d: Votre gardien ?
+g: Maestro Bourrasque. Un matin, il est parti en disant : « Je reviens. »
+[grotte|||soir] Au réveil, il n’y avait plus une seule partition sur l’île.
 
 # Qui a volé la musique ?
-[tourbillon|moi|valsouris1] Au matin. Pas un son.
-d!: Nos partitions ! Nos tambours ! Tout a disparu !
-g: Personne ne touche à rien. J’ouvre une enquête.
+[tourbillon|valsouris1|moi]
+g: Les partitions, les tambours, le piano ! Qui vole un piano ?
+d: Quelqu’un de costaud. Ou de désespéré.
 [jaune||pincette]
-d: J’ai droit à un chapeau de détective ?
-[violet|moi]
-g: Tu as déjà une casquette.
+d: Ne me regardez pas. J’ai déjà du mal à porter ma casquette.
+[violet|moi] J’ai sorti mon carnet. J’ai toujours rêvé de faire ça.
 ---
 [papier]
-% LES INDICES
-% 1. Une plume grise, plus longue que mon bras.
-% 2. Des traces de pieds. Trois doigts.
-% 3. Un bruit entendu cette nuit : « POUËT ». Très grave.
-[tourbillon|moi]
-g: Trois indices. Et trois suspects.
+% Ce qu’on a trouvé
+% Une plume grise, plus longue que mon bras.
+% Des empreintes à trois doigts, très espacées.
+% Une voisine : « Vers minuit, j’ai entendu pleurer un éléphant. »
+[papier]
+% Ce qu’on n’a pas trouvé
+% Une seule vitre cassée.
+% Donc le voleur avait la clé, ou alors il est chez lui.
 ---
-[tourbillon|plumeau1] Suspect n° 1 : Plumeau
-g: Moi ? J’ai dormi ! Enfin, j’ai éternué. Toute la nuit. A… A… ATCHOUM !
-[grotte|valsouris1] Suspect n° 2 : Valsouris
-g: Voler MA musique ? Et regardez mes pieds : minuscules !
-[cabine||pincette] Suspect n° 3 : Pincette
-d: Je ne dormais pas. Je ne dors jamais. Je regardais la mer, c’est tout.
+[tourbillon|plumeau1] Plumeau
+g: Où j’étais ? Au lit, avec un rhume. Et je trouve votre question très vexante. ATCHOUM.
+[grotte|valsouris1] Valsouris
+g: Je dormais. Et on m’a pris mon triangle. Je n’en dors plus.
+[cabine||pincette] Pincette
+d: Sur le pont. Seul. Toute la nuit. Oui, je sais de quoi ça a l’air.
 ---
 [violet|moi||zoom]
-g~: Plumeau a des plumes, mais si petites… Valsouris n’en a pas du tout. Et Pincette…
-[jaune||pincette]
-d: Dix pattes pointues. Zéro doigt. Merci de vérifier.
-? Relis bien les indices. Qui a fait le coup ?
+g~: Trois suspects, zéro alibi. La réponse est dans le carnet, pas dans leurs têtes.
+? Relis les indices. Qui a pris la musique ?
 > Plumeau
 [tourbillon|moi|plumeau1]
-g: Plumeau ! Cette plume est à toi !
-d: Elle est plus grande que MOI, cette plume ! A… ATCHOUM !
-[jaune|moi]
-g: Pardon, Plumeau. Je me suis trompée. Un bon détective sait le dire.
+g: Tu es le seul à avoir des plumes.
+d: Violettes ! Et longues comme ton petit doigt ! Tu accuses toujours les gens au hasard ?
+g: … Non. D’habitude, je réfléchis avant. Pardon.
 > Pincette
 [cabine|moi|pincette]
-g: Pincette, où étais-tu, cette nuit ?
-d: Sur le pont. Je regarde la mer, quand je ne dors pas. Donc toujours.
+g: Toute la nuit dehors, sans dormir. Avouez que c’est louche.
+d: J’avoue que je suis fatigué. C’est tout ce que j’ai à avouer.
 [violet|moi]
-g: Pardon. Je me suis trompée. … Toujours ?
-> Quelqu’un d’autre
+g~: Il ne plaisantait pas. J’ai rangé ma question, et j’ai eu un peu honte.
+> Aucun des trois
 [tourbillon|moi|valsouris1]
-g: Une plume immense, trois doigts, un bruit grave… Aucun des trois !
-d: Alors il y a un QUATRIÈME suspect ?
-[jaune||pincette]
-d: Bravo. J’allais le dire. Dans une heure ou deux.
+g: Grande plume grise, trois doigts, et une clé. Il ressemble à quoi, votre Maestro ?
+d: C’est un héron. Un grand héron gris qui… Oh.
+g: Oui. Oh.
 <
-[tourbillon|moi] Il suffit de suivre les traces.
-g: Trois doigts, trois doigts, trois doigts…
-[grotte||valsouris1] Elles entrent dans la vieille grotte.
-d: Personne ne va là. Il y a un monstre.
-[grotte|||soir]
+[grotte|||soir] Les empreintes menaient à une grotte. L’éléphant y pleurait encore.
 * POUËËËT
-[violet||pincette]
-d: C’est un monstre qui prend des cours de tuba.
+[tourbillon||pincette|soir]
+d: Ce n’est pas un éléphant. C’est un tuba. Et ce n’est pas un voleur, c’est quelqu’un qui cherche.
 ---
-[grotte|moi|g_bourrasque] Au fond, sur une montagne de partitions…
-d: N’approchez pas ! Je cherche… je cherche…
-g: Quoi donc ?
-d: Un air. Il me manque la fin ! J’ai pris toutes les musiques, et ce n’est jamais la bonne.
-[violet|valsouris1||zoom]
-g: Maestro Bourrasque ?!
+[grotte|moi|g_bourrasque] Au milieu de dix mille feuilles.
+d: Pas dans celle-ci. Ni dans celle-là. Elle est forcément quelque part !
+g: Qu’est-ce que vous cherchez ?
+d: Une chanson. La seule que j’aie jamais réussie.
+[violet|valsouris1]
+g: Maestro… On vous a attendu cent ans. Vous étiez à dix minutes ?
 ---
-[grotte|moi|pincette]
-d: Affaire classée. On le gronde et on rentre ?
-g: On ne gronde pas quelqu’un qui cherche. On cherche avec lui.
-[grotte||g_bourrasque]
-d: Vous feriez ça ? Demain, il y avait… un grand bal. Je crois.
+[grotte||g_bourrasque|zoom]
+d: Et je serais revenu vous dire quoi ? Que j’ai oublié ? Un chef d’orchestre qui ne sait plus sa musique ?
+[grotte|valsouris1]
+g: Vous auriez pu dire ça, oui. On aurait préféré.
 
 # Le grand bal des tornades
 [noir]
 % CE SOIR
-% LE GRAND BAL DES TORNADES
-% Spectacle en trois actes
-% Prévoir une écharpe
-[tourbillon|moi|valsouris1] ACTE 1 : les répétitions.
-g: Les tornades sont prêtes. Il ne manque que le chef d’orchestre.
-d: Il s’est enfermé dans sa loge. Il a le trac.
+% Le Grand Bal des Tornades
+% Orchestre : à confirmer
+% Chef d’orchestre : à confirmer
+[grotte|moi|g_bourrasque]
+g: C’est affiché partout. Vous ne pouvez plus reculer.
+d: J’ai passé cent ans à reculer, mademoiselle. J’ai de l’entraînement.
 ---
-[grotte||g_bourrasque]
-d: Et si j’oublie devant tout le monde ? Et si on voit que j’ai oublié ?
+[grotte|valsouris1|moi|soir] Dix minutes avant le bal.
+g: Il s’est enfermé dans sa loge.
+d: On a une loge ?
+g: C’est un placard. Il insiste pour dire « loge ».
 [grotte|moi]
-g: Alors on oubliera ensemble. C’est beaucoup moins triste.
+g: Maestro ? Vous avez le trac ?
+[noir]
+x: J’ai peur qu’ils voient que je n’ai jamais eu de talent.
 ---
-[tourbillon|plumeau1|pincette] ACTE 2 : la catastrophe.
-g: Le rideau s’est envolé ! Et le triangle ! Et le public !
-d: LE PUBLIC ?
-g: On l’a rattrapé. Presque tout.
+[tourbillon|plumeau1|pincette] Dehors, les tornades s’impatientaient.
+g: Il faut que quelqu’un dirige, sinon elles emportent le buffet !
+d: Je n’y connais rien en musique.
+g: Vous avez des pinces. De loin, ça fait deux baguettes.
 [rouge|valsouris1]
-g: Les tornades s’énervent ! Il leur faut un chef, VITE !
-[violet||pincette] La baguette tombe… dans sa pince.
-d: Ah non. Non, non, non.
+g!: Maintenant !
+[violet||pincette|zoom]
+d~: Je lève une pince, et ils verront que je suis ridicule. Tant pis.
 ---
-[jaune||pincette]
-d: Je ne connais AUCUNE musique !
-[tourbillon] Alors sa pince se lève. Toute seule.
-* LA LA LAAA
+[tourbillon] Et une musique est venue. Lente, un peu triste. Personne ne la connaissait.
+* LA LA LA
 [tourbillon|moi|pincette]
-g: Pincette… C’est magnifique. Où as-tu appris ça ?
-d: Nulle part. C’est ma pince. Elle a bougé toute seule.
-g~: Comme le bras de Sire Rouille…
+g: Et vous disiez que vous n’y connaissiez rien ?
+d: Rien ! Demande à ma pince.
+[grotte|moi]
+g~: Le bras de Rouille. La pince de Pincette. Qui lui a appris cet air, à lui ?
 ---
-[grotte||g_bourrasque|zoom]
-d!: CET AIR ! C’est lui ! C’est l’air qui me manque !
-[tourbillon|moi|g_bourrasque] ACTE 3 : l’entrée du Maestro.
-d: Mademoiselle, j’ai des fourmis dans les pieds. Des fourmis musiciennes.
-g: Alors dansons. Trois danses, Maestro, et la fin reviendra.
-? Par quelle danse commencer ?
-> Une valse, tout en douceur
-[tourbillon|moi|g_bourrasque] Un, deux, trois. Huit tornades s’inclinent.
-g: Vous me marchez sur les pieds, Maestro.
-d: Je sais ! Je m’en SOUVIENS ! Je marchais toujours sur les pieds !
-> Du hip-hop, très fort
-[tourbillon|moi|g_bourrasque] Même les palmiers battent la mesure.
-g: Et maintenant, la toupie !
-d: J’étais le ROI de la toupie ! … Tiens ? Comment je sais ça ?
+[grotte||g_bourrasque|zoom] La porte du placard s’est ouverte.
+d: C’est elle. C’est ma chanson.
+[tourbillon|moi|g_bourrasque]
+g: Alors venez la finir.
+d: Et si je me trompe devant tout le monde ?
+g: Vous vous tromperez en musique. Trois danses. Je vous suis.
+? Par quoi on commence ?
+> Une valse
+[tourbillon|moi|g_bourrasque]
+g: Aïe. C’était mon pied.
+d: Pardon. Je me trompe toujours au même… Au même endroit ! Je m’en souviens !
+g: C’est la première fois qu’on me marche dessus avec autant de joie.
+> Du hip-hop
+[tourbillon|moi|g_bourrasque]
+d: C’est de la danse, ça ? On dirait que vous combattez une guêpe.
+g: Essayez, avant de critiquer.
+d: … Oh. Oh ! Mais c’est qu’elle est féroce, cette guêpe !
 <
-[cabine||pincette|soir zoom] Et dans les coulisses, un crabe regarde sa pince. Longtemps.
-d~: D’où est-ce que je connais cet air ?
+[tourbillon||g_bourrasque]
+d: Musique ! Et si quelqu’un voit que j’ai peur, qu’il ait la gentillesse d’applaudir !
 
 # La mer est partie
-[tourbillon|moi|g_bourrasque] Le lendemain du bal.
-d: Tout est revenu ! Et un bout de la promesse, aussi : « … sept lanternes sur la mer. »
-g: « Si l’un de nous se perd, sept lanternes sur la mer. » Un perdu et sept qui cherchent… Vous étiez HUIT !
-d: Huit ? Non, sept. … Je crois.
-[violet|moi||zoom]
-g~: Sept gardiens. Mais huit îles.
+[tourbillon|moi|g_bourrasque] À l’aube, il ne restait que nous deux, et des confettis.
+d: Vous vouliez mon morceau de la promesse ? « … sept lanternes sur la mer. »
+g: « Si l’un de nous se perd, sept lanternes sur la mer. » Donc les sept autres partent le chercher.
+[violet||g_bourrasque]
+d: C’est curieux. Sept qui cherchent, un de perdu. Ça fait huit. Je n’en connais que six autres.
+[cabine] Deuxième vitre.
+* TING
 ---
 [papier]
-% Journal de bord de {n}
-% Jour 1. On aperçoit l’Île Lagon. Il manque quelque chose.
-% Jour 2. On a trouvé quoi. C’est la mer.
+% Journal de bord de {n}, Île Lagon
+% Jour 1. Terre en vue ! Jour 2. Terre en vue, encore. Trop de terre.
+% La mer n’est plus là. Il y a du sable, des algues, et un silence énorme.
 [plage|moi|pincette|sable]
-d: Mon bateau. POSÉ sur le sable. Comme une vieille chaussure.
-g: On continue à pied !
+d: Mon bateau est couché sur le flanc. Il n’a jamais été aussi humilié.
+g: Une mer, ça ne disparaît pas. Ça va forcément quelque part.
 ---
 [papier]
-% Jour 3. Au fond de la mer, sans la mer, on trouve :
-% 14 ancres, 1 piano, 2 chaussures gauches.
-% Pincette a dit bonjour à un rocher. Il dit que non.
+% Jour 3. On marche au fond de l’océan.
+% J’ai trouvé quatorze ancres et un piano (encore un).
+% Et quelqu’un qui pleurait dans une flaque.
 [plage|plouffon1|moi|sable]
-g: Vous cherchez la mer ? Elle est partie. C’est ma grand-mère.
-d: Ta grand-mère, c’est… la MER ?
-g: Entre vagues, on est tous de la famille.
+g: C’est ma grand-mère que vous cherchez. Elle est partie sans se retourner.
+d: Ta grand-mère, c’est la mer ?
+g: Oui. Ça fait des Noëls assez humides.
 ---
 [plage|plouffon1||sable]
-g: Un matin, la Comtesse Hippolyte a regardé la mer. Et elle a crié : « QUI ÊTES-VOUS ? »
-[jaune|moi]
-g: Elles se connaissaient depuis longtemps ?
-[violet|plouffon1||zoom]
-g: Depuis TOUJOURS. Alors Mamie est partie. Sans faire de vagues.
+g: Elle était très amie avec la Comtesse Hippolyte. Deux vieilles pies, à rire tous les soirs.
+g: Un matin, la Comtesse l’a regardée, et elle a dit : « On se connaît ? »
+[noir|moi||zoom]
+g~: Je connais cette phrase. Je l’ai entendue il y a dix-neuf jours.
 ---
-[papier]
-% Jour 4. J’ai compris. La mer n’est pas fâchée.
-% Elle est triste. Se faire oublier par son amie,
-% c’est pire qu’une tempête.
-[plage|moi|pincette|soir sable]
-d: On s’habitue, tu sais.
-g: À quoi ?
-d: À être oublié. Partout où j’arrive, personne ne me connaît. Ça repose.
----
-[violet|moi||zoom]
-g: Moi, je te connais.
+[plage|moi|pincette|soir sable] Le soir, autour du feu.
+d: Tu n’as rien mangé. Et tu n’as rien dit d’insolent depuis midi.
+g: Anselme aussi m’a dit « On se connaît ? ». Le gardien du phare. C’est pour lui que je suis là.
+d: … Tu aurais pu en parler avant.
+[violet|moi]
+g: Et vous ? Vous dites tout, peut-être ?
 [plage||pincette|soir sable]
-d: … Il y a beaucoup de sable, ici. J’en ai plein les yeux.
-? Comment parler à la mer ?
+d: Tu peux me dire « tu ». Si on commence à se dire des choses.
+? Il faut expliquer à la mer.
 > Courir jusqu’à elle
-[lagon|moi|plouffon1|soir] Loin, très loin, une ligne qui brille.
-g: Madame la mer ! Elle ne l’a pas fait exprès !
-d: Elle ralentit ! Mamie t’écoute !
+[lagon|moi|plouffon1|soir] Trois heures de sable. Et enfin, une ligne d’argent.
+g: Madame ! Elle ne vous a pas rejetée ! On lui a volé tous ses souvenirs !
+d: Elle s’est arrêtée. D’habitude, Mamie ne s’arrête pour personne.
 > Lui écrire sur le sable
-[plage|moi|plouffon1|soir sable] Des lettres grandes comme des maisons.
-g: « ELLE NE L’A PAS FAIT EXPRÈS. »
-d: Mamie lit lentement. Mais elle lit tout !
+[plage|moi|plouffon1|soir] Des lettres de dix mètres, au cas où la mer lirait de loin.
+g: « Elle n’a pas choisi de vous oublier. »
+d: Mamie est en train de lire. Elle lit lentement, quand ça compte.
 <
 [papier]
-% Jour 5. La mer a répondu.
-% Une seule vague, toute petite, avec un mot dedans :
-% « Qu’elle vienne me le dire elle-même. »
+% Jour 5. Une vague a déposé un coquillage à mes pieds.
+% Dedans, il y avait un mot :
+% « Si c’est vrai, qu’elle vienne me le dire. »
 
 # Huit bras, huit messages
-[plage|moi|poulpito1|sable] Au palais de corail.
-g: On apporte un message pour la Comtesse. De la part de la mer.
-d: Poulpito, secrétaire ! J’ai huit bras, je vous fais HUIT copies !
+[plage|moi|poulpito1|sable] Devant le palais de la Comtesse.
+g: Un message de la mer. C’est urgent, et c’est fragile.
+d: Aucun souci ! Je suis le secrétaire. Je recopie tout en huit exemplaires, d’un seul coup.
 [violet||pincette]
-d: Que pourrait-il arriver de mal ?
+d: Et ils disent tous la même chose, tes huit exemplaires ?
 [jaune|poulpito1]
-g: Ma main gauche n’écoute jamais ma droite. Surtout la sixième.
+g: Dans l’ensemble.
 ---
-[papier] Le vrai message
-% « Je suis triste. Viens me parler. »
+[papier] L’original
+% « Si c’est vrai, qu’elle vienne me le dire. »
 [papier] Copie n° 3
-% « Je suis tarte. Viens me manger. »
-[papier] Copie n° 6
-% « Je suis triste. Viens me PARIER. »
+% « Si c’est vrai, qu’elle vienne se dédire. »
+[papier] Copie n° 5
+% « C’est vrai, elle n’a rien à me dire. »
 [papier] Copie n° 8
-% « Je suis trois huîtres. »
+% « Je n’ai vraiment rien à lui dire. »
 ---
-[plage|moi|g_hippolyte|sable] La Comtesse a reçu la copie n° 3.
-d: « Je suis TARTE » ? Cette grande flaque se moque de moi !
-g: Ce n’est pas exactement ce que…
-d: Répondez-lui : « Vous êtes trop salée, Madame, et vous parlez trop fort. »
-[rouge|poulpito1]
-g: Je note ! Je note ! Huit fois !
+[plage|moi|g_hippolyte|sable] Évidemment, elle a reçu la n° 8.
+d: « Rien à lui dire » ! Eh bien, moi non plus, figurez-vous !
+g: Ce n’est pas ce qu’elle a écrit. Il y a eu une erreur.
+d: On dit toujours ça, quand on a été blessant.
+[rouge||g_hippolyte]
+d: Poulpito, notez : « Madame, vous ne me manquez pas. »
+---
+[plage|poulpito1|moi|sable]
+g: C’est la première phrase qu’elle me dicte en pleurant.
+d: Tu lui as fait remarquer ?
+g: Je tiens à mes bras.
 [violet|moi]
-g~: Si la mer reçoit ça, elle ne reviendra jamais.
-? Quel message porter à la mer ?
-> Le vrai, même s’il est méchant
+g~: Si ce message part, c’est fini. Et si je ne le donne pas, je mens.
+? Qu’est-ce que je dis à la mer ?
+> La vérité, toute la vérité
+[plage|moi|plouffon1|sable]
+g: Elle a écrit : « Vous ne me manquez pas. » Et elle pleurait en l’écrivant.
+d: … Mamie demande lequel des deux il faut croire.
+g: Moi, je croirais les larmes.
+> Un mensonge qui arrange tout
 [plage|moi|plouffon1]
-g: Elle a dit : « trop salée, et vous parlez trop fort. »
-d: Ouh là.
-g: Mais elle a relu votre mot quatre fois. Et elle l’a gardé.
-[violet|plouffon1]
-g: Mamie dit : « Au moins, c’est bien elle. Toujours aussi aimable. »
-[lagon] Et la mer s’est rapprochée. Un tout petit peu.
-> Un plus gentil, que j’invente
-[plage|moi|plouffon1]
-g: Elle a dit : « Vous me manquez. »
-d: Mamie est ravie ! Elle arrive tout de suite !
-g: Tout… de suite ?
+g: Elle a dit : « Revenez, je vous attends. »
+d: C’est vrai ? Mamie est déjà en route !
 [rouge||g_hippolyte]
 * SPLASH
-d: Elle me manque, À MOI ? Qui a dit cette sottise ?
-[violet|moi]
-g: C’est moi. J’ai inventé. Je voulais bien faire, et j’ai tout mélangé.
+d: Je n’ai JAMAIS dit ça ! De quel droit parlez-vous à ma place ?
+[violet|moi] La mer est repartie.
+g: Je voulais aller vite. Ce n’était pas à moi de le dire.
 <
 [plage|moi|pincette|sable]
-d: Les messages, ça ne marche pas. Il y a toujours quelqu’un au milieu.
-g: Alors il ne faut plus personne au milieu. Elles doivent se parler. En vrai.
-[rouge||g_hippolyte|zoom]
-d: Moi, aller LÀ-BAS ? Au bord ? Hors de question !
+d: Résumons. Deux amies qui s’adorent, huit copies fausses, et toi au milieu.
+g: Il faut qu’elles se parlent en face.
+d: Bonne chance. Moi, ça fait trois semaines que j’évite une conversation.
+g: Laquelle ?
+d: Tu vois ? J’évite.
 ---
-[plage|poulpito1||soir sable] Le soir, Poulpito chuchote.
-g: Elle ne dit pas tout. Chaque nuit, elle regarde la mer, cachée derrière son rideau.
-[plage||g_hippolyte|soir zoom sable] C’était vrai.
+[plage|poulpito1||soir sable]
+g: Elle fait la fière. Mais la nuit, elle ouvre sa fenêtre, et elle écoute s’il y a des vagues.
+[plage||g_hippolyte|soir sable zoom] Cette nuit-là, il n’y en avait pas.
 
 # La Comtesse se jette à l’eau
-[plage|moi|g_hippolyte|sable] La baignoire est vide. La Comtesse est dedans.
-g: Vous prenez un bain… sans eau ?
-d: C’est beaucoup plus distingué. Et beaucoup moins mouillé.
-[violet|moi]
-g: Comtesse… Est-ce que vous avez peur ?
-[rouge||g_hippolyte]
-d: PEUR ? MOI ? … Fermez la porte.
+[plage|moi|g_hippolyte|sable] Une baignoire en or. Vide.
+g: Vous prenez votre bain sans eau ?
+d: L’eau, c’est vulgaire.
+g: Vous êtes un hippocampe.
+[violet||g_hippolyte|zoom]
+d: … Fermez la porte.
 ---
 [lagon||g_hippolyte|souvenir]
-d: Cette nuit-là, le brouillard est arrivé par la mer. J’ai entendu une petite cloche.
+d: La nuit du brouillard, je nageais au large. J’ai entendu une cloche. Une petite cloche de bateau.
 [noir|||brouillard]
 * DING
 [violet||g_hippolyte]
-d: Au matin, je ne savais plus mon nom. La mer, je ne sais pas qui c’est. Je sais seulement que c’est venu de là.
+d: Et j’ai oublié comment on nage. Au milieu de la mer. Vous imaginez ?
 ---
-[cabine|moi]
-g~: Une petite cloche… J’en connais une. Bah. Il y en a partout, des cloches.
+[cabine|moi|pincette] Il y a une petite cloche, sur La Coquille.
+g~: Je n’ai rien dit. Lui non plus. Mais il a regardé la cloche.
 [plage|moi|g_hippolyte|sable]
-g: Moi, avant un assaut d’escrime, j’ai toujours peur.
-d: Et que faites-vous ?
-g: Je l’emmène avec moi. Je lui dis : « Viens, mais c’est moi qui conduis. »
+g: Pourquoi vous ne l’avez dit à personne ?
+d: Une gardienne de la mer qui a peur de l’eau ? On aurait ri.
 ---
-[plage|moi|g_hippolyte] Au bord du sable mouillé.
-d: C’est mouillé. C’est froid. Et ça BOUGE.
-g: Juste un pied, Comtesse.
-d: Je suis un hippocampe. Je n’ai PAS de pied.
-[jaune|poulpito1]
-g: Je lui tiens la main ! Huit fois !
-[violet||pincette]
-d: Et moi, je garde les serviettes.
-? Comment entrer dans l’eau ?
-> Moi d’abord !
+[plage|moi|g_hippolyte|sable]
+g: Avant chaque assaut, j’ai les mains qui tremblent. J’ai cru que ça passerait en grandissant.
+d: Et c’est passé ?
+g: Non. Mais j’ai appris à tenir une épée avec les mains qui tremblent.
+[violet||g_hippolyte]
+d: C’est la chose la moins rassurante qu’on m’ait dite. Merci.
+---
+[plage|poulpito1|g_hippolyte] Au bord de l’eau.
+g: J’ai huit bras, Comtesse. Je vous en prête six.
+d: Et les deux autres ?
+g: C’est pour moi. J’ai peur aussi.
+? Comment on y va ?
+> J’y vais d’abord
 [lagon|moi|g_hippolyte]
 * PLOUF
-g: Elle est bonne ! Bon, elle est glacée. Mais elle est bonne !
-d: Cette enfant est folle. … Elle rit beaucoup, remarquez.
-> Ensemble, à trois
-[lagon|moi|g_hippolyte] Un… Deux…
-d: Et si je change d’avis à deux et demi ?
-g: On recommencera à compter. Autant de fois qu’il faut.
+g: Elle est glacée ! C’est affreux ! Venez !
+d: Vous vendez très mal les choses. … J’arrive.
+> On y va ensemble
+[lagon|moi|g_hippolyte] Un, deux…
+d: Attendez.
+g: On attend. Vous direz « deux » quand vous voudrez.
+d: … Personne ne m’avait jamais attendue.
 <
-[lagon|plouffon1|g_hippolyte]
-g: Comtesse, voici ma grand-mère. Mamie, voici la Comtesse.
-d: Madame… Je ne me souviens pas de vous. Et je le regrette.
-g: Elle dit que ce n’est pas grave. Elle se souvient pour deux.
-[jaune|moi]
-g: Trois longueurs, Comtesse ! Vos nageoires, elles, n’ont rien oublié !
----
-[lagon] Alors la mer est revenue, d’un seul coup, la prendre dans ses bras.
+[lagon||g_hippolyte|zoom] Alors elle a parlé à la mer, tout bas. J’ai entendu quand même.
+d: Je ne me souviens pas de vous. Mais chaque soir, à sept heures, je mets deux tasses. Est-ce que c’est vous ?
+[lagon] La mer n’a pas répondu avec des mots.
 * SPLAAASH
+[jaune|moi]
+g: Trois longueurs, Comtesse. Vos nageoires se rappellent. Laissez-les faire.
 
 # La forêt qui tourne en rond
-[lagon|moi|g_hippolyte] « Je nage DEBOUT ! Je suis la Comtesse du Lagon ! »
-d: Une phrase m’est revenue, sous l’eau : « Si l’un de nous a peur… »
-g: Et votre peur à vous, Comtesse ?
-d: Toujours là. Mais c’est moi qui conduis.
-[cabine|moi] Trois vitres allumées. Plus que cinq.
-g: Cap sur l’arbre !
+[lagon|moi|g_hippolyte]
+d: Elle raconte toujours les mêmes histoires. C’est merveilleux, je ne m’en souviens d’aucune.
+d: Et voici la mienne : « Si l’un de nous a peur… »
+g: Il manque la fin.
+d: Il manque toujours la fin, ma petite. C’est pour ça qu’on a des amis.
+[cabine] Troisième vitre.
+* TING
 ---
-[foret|moi|pincette|bolet] Île Racine. Des arbres, un sentier, et un drôle de champignon.
-g: Quel silence. On va tout droit ?
-d: Je ne SAIS PAS aller tout droit.
+[foret|moi|pincette|bolet] Île Racine. Des arbres. Un sentier. Un champignon.
+g: Un sentier, ça mène forcément quelque part.
+d: Voilà une phrase qu’on regrette toujours.
 ---
-[foret|moi|pincette|bolet] Île Racine. Des arbres, un sentier, et un drôle de champignon.
-g: On n’est pas déjà passés par ici ?
-d: Impossible. J’ai compté mes pas. Avec dix pattes, c’est du travail.
+[foret|moi|pincette|bolet] Île Racine. Des arbres. Un sentier. Un champignon.
+g: C’est moi, ou on est déjà passés ici ?
+d: Un arbre, c’est un arbre. Avance.
 ---
-[foret|moi|pincette|bolet boletd] Île Racine. Des arbres, un sentier, et un drôle de champignon.
-g: Attends. Retourne voir la page d’avant.
-d: Quelle page ? De quoi tu parles ?
-g: Le champignon ! Il a changé de côté !
+[foret|moi|pincette|bolet boletd] Île Racine. Des arbres. Un sentier. Un champignon.
+g: Il était à gauche.
+d: Qui ça ?
+g: Le champignon. Il était à gauche.
+[jaune|mousseron1]
+g: Ah ! Enfin ! Quarante ans que je change de côté, et personne ne dit rien !
 ---
-[jaune|mousseron1||zoom]
-g: Zut. Repéré.
-[foret|moi|mousseron1]
-g: C’est TOI qui nous fais tourner en rond ?
-d: Non, c’est le sentier. Il suit notre gardien. Et notre gardien est perdu.
-g: Perdu… dans sa propre forêt ?
+[foret|mousseron1|moi]
+g: Mousseron. J’essayais de vous prévenir discrètement : vous tournez en rond.
+d: Tu aurais pu le dire.
+g: J’ai dit « discrètement ».
+[foret||mousseron1]
+d: C’est le sentier. Il suit Papi Racine, notre gardien. Et Papi Racine cherche sa place.
 ---
-[foret|mousseron1]
-g: Papi Racine. Le seul arbre qui marche. Depuis le brouillard, il cherche sa place.
+[foret|mousseron1|pincette]
+g: C’est un arbre qui marche. Un matin, il n’a plus su où il était planté.
+d: Et il cherche encore ?
+g: Toutes les nuits. On entend ses racines.
 [violet||pincette]
-d: C’est pourtant simple, un arbre. On le plante, et on n’en parle plus.
-[foret|mousseron1||zoom]
-g: Et quand il ne sait plus où on l’a planté ?
-? Comment sortir de la boucle ?
-> Suivre les champignons
-[foret|moi|mousseron1] Un pas, un champignon. Un pas, un autre champignon.
-g: Tu es PARTOUT ?
-d: On est une famille nombreuse. Et on adore les farces.
-> Demander son chemin à la forêt
-[foret|moi]
-g: Excusez-moi, la forêt. On cherche Papi Racine. S’il vous plaît.
-[foret||mousseron1] Un sentier s’ouvre.
-d: Personne n’avait jamais pensé à demander poliment.
+d: Chercher un endroit où on ne sait même pas si on nous attend… Quelle idée.
+? Comment le rattraper ?
+> Écouter
+[foret|moi|mousseron1|soir]
+g: Tout le monde regarde le sentier. Et si on se taisait ?
+d: Là. Vous entendez ? Il traîne la patte gauche. Il est fatigué.
+> Quitter le sentier
+[foret|moi|mousseron1]
+g: S’il nous fait tourner, on coupe tout droit.
+d: Il y a des ronces.
+g: Tant mieux. Au moins, on saura qu’on n’est pas déjà passés.
 <
-[foret|moi|pincette|soir] La nuit tombe. Par terre, une empreinte grande comme un canapé.
-g: On y est presque !
-d: Je n’aime pas ce silence. Écoute. Il n’y a plus un seul oiseau.
-[foret|||soir brouillard] Entre les arbres, quelque chose de gris avance.
+[foret|moi|pincette|soir] Et puis, d’un coup, la forêt s’est tue.
+d: {n}. Les oiseaux.
+g: Quoi, les oiseaux ?
+d: Il n’y en a plus.
+[foret|||soir brouillard] Entre les troncs, quelque chose de blanc avançait.
 
-# Un câlin, ça pique
+# Seule
 [foret|moi|pincette|soir brouillard]
-g: Le brouillard ! Il est déjà là !
-d!: COURS ! Et ne me lâche pas !
-[violet|moi||brouillard] Une racine. Un faux pas. Et la main de {n} lâche la pince.
-g!: PINCETTE !
+d!: Ta main !
+g!: Je l’ai !
+[violet|moi||brouillard] J’ai trébuché.
+g!: Pincette !
+[noir] Une seconde. Il n’en faut pas plus.
 ---
 [foret|moi||brouillard]
-g: Pincette ? … Pincette ?
-[foret|||soir brouillard] Rien. Que du gris.
+g: Du calme. Je m’appelle {n}. Je fais de l’escrime. Je cherche un arbre.
+[foret|moi||soir brouillard]
+g: Je m’appelle {n}. Je fais de… Je cherche quelqu’un.
 [violet|moi||brouillard]
-g: Pas de panique. Je m’appelle {n}, j’ai un bateau, et je cherche…
-[noir|moi||brouillard]
-g: … je cherche…
+g: Je m’appelle…
 ---
-[noir|moi||zoom brouillard] Dans le brouillard, les mots s’en vont un par un.
-g: Je m’appelle… Je m’app… Je…
+[noir|moi||zoom brouillard]
+g: Il y avait un phare. Et quelqu’un, dans ce phare, qui me disait que ma…
+g: Que ma quoi ?
+---
+[noir] C’est très calme, d’oublier. C’est ça, le plus effrayant.
 ---
 [noir]
-x: Eh.
-x: Eh, toi. Tu es toute seule ?
+x: Tu marches sur mes racines.
 [foret||cactounet1|brouillard]
-d: Moi aussi. Personne ne s’approche, à cause de mes piquants.
+d: Je suis Cactounet. D’habitude, les gens crient avant de s’enfuir. Toi, tu ne cries pas.
 [noir|moi||brouillard]
-g: Qui… est-ce que je suis ?
+g: Je ne sais plus de quoi il faut avoir peur.
 ---
 [foret|moi|cactounet1|brouillard]
-d: Je ne sais pas. Mais tu trembles. Tu veux un câlin ? Je te préviens, ça pique.
-? Elle réfléchit. C’est difficile, avec une tête vide.
-> Un câlin. Un vrai.
+d: Moi, il vient me voir souvent, ce brouillard. J’ai oublié mon anniversaire. Personne n’a pu me dire la date.
+g: Tu vis tout seul ?
+d: J’ai des piquants. Ça simplifie les relations.
+[violet||cactounet1]
+d: Tu trembles. On peut essayer un truc. Mais ça va faire mal.
+? Il tend les bras.
+> Je le serre contre moi
 [jaune|moi|cactounet1]
 * AÏE !
-g!: AÏE ! Aïe aïe aïe ! {n} ! JE M’APPELLE {n} !
-d: Pardon ! Je t’ai fait mal ?
-g: Non ! Tu m’as RÉVEILLÉE !
-> Juste la main, alors
+g!: {n} ! Je m’appelle {n} ! Et ma garde est trop haute !
+d: Quoi ?
+g: Rien. Ne me lâche surtout pas.
+> Je lui prends la main
 [jaune|moi|cactounet1]
-* OUILLE !
-g!: Ouille ouille ouille ! {n} ! JE M’APPELLE {n} !
-d: Pardon ! Je t’ai fait mal ?
-g: Non ! Tu m’as RÉVEILLÉE !
+* AÏE !
+g!: {n} ! Je m’appelle {n} ! Et ma garde est trop haute !
+d: Ça veut dire quoi ?
+g: Que quelqu’un s’est donné du mal pour moi. Ne lâche pas.
 <
-[foret|moi|cactounet1] Autour d’eux, le brouillard recule.
-g: Il s’en va… parce qu’on est DEUX. Il n’attrape que les gens tout seuls !
-d: Alors il a dû m’attraper souvent.
-g: C’est fini. Maintenant, tu as une copine.
-[violet|cactounet1||zoom]
-g: Snif. C’est de la sève. Je ne pleure pas.
+[foret|moi|cactounet1] Autour de nous, le brouillard s’est écarté. Comme vexé.
+g: Il recule. Il n’a pas peur de tes piquants, il a peur qu’on soit deux.
+d: Alors, tous ces gens qui ont oublié…
+g: Ils étaient seuls quand il est passé. Anselme vit seul, dans son phare.
+[violet|cactounet1]
+g: C’est idiot. Il suffisait de demander à quelqu’un de rester.
 ---
 [foret|moi|pincette] À l’aube.
-d!: TE VOILÀ ! J’ai crié toute la nuit ! En crabe, en mouette et en huître !
-g: Tu étais tout seul ! Il ne t’a rien pris ?
-d: À moi ? Non. Il me tournait autour. Comme un vieux chien.
-[violet|moi]
-g~: Comme un chien… qui retrouve son maître ?
-[foret|mousseron1] Boum. Boum. Boum.
-g: Chut. Le sol tremble. C’est LUI.
+d: Neuf heures. Je t’ai cherchée pendant neuf heures. Ne refais jamais ça.
+g: Tu étais tout seul dedans ? Et tu te souviens de tout ?
+d: Il me tourne autour, mais il ne me touche pas. J’imagine que je n’ai plus rien à voler.
+[noir|moi||zoom]
+g~: J’ai voulu le croire.
 
-# Papi Racine prend racine
+# La place de Papi Racine
 [foret|moi|g_racine]
-d: Pardon. Excusez-moi. Je ne serais pas planté ici, par hasard ?
-g: Bonjour, Papi Racine. Vous marchez depuis longtemps ?
-d: Depuis l’automne. Mais lequel ?
-[jaune|mousseron1]
-g: Le centième, Papi.
+d: Pardon, mademoiselle. Je ne serais pas à vous, par hasard ?
+g: … Non. Désolée.
+d: Tant pis. Je demande à tout le monde. On ne sait jamais.
 [violet||pincette]
-d: Et moi qui me plains de mes pattes.
+d: Bon. Celui-là, on l’aide, et tout de suite.
 ---
-[lagon||g_racine] Trop mouillé.
-d: Non.
-[plage||g_racine] Trop salé.
-d: Non plus.
-[grotte||g_racine] Trop… grotte.
-d: Qui a éteint le soleil ?
-[foret|moi]
-g: Sa tête ne sait plus. Mais ses racines, si !
+[plage||g_racine]
+d: Trop de sel.
+[grotte||g_racine]
+d: Trop d’écho.
+[roche||g_racine|soir]
+d: Trop de vue. On ne s’entend plus penser.
+[foret|mousseron1]
+g: Il a essayé tous les endroits de l’île. Il y a une liste. Elle est très triste.
 ---
 [foret|moi|g_racine]
-g: Fermez les yeux, Papi. Et laissez vos pieds choisir.
-d: Mes pieds ? Voilà longtemps qu’on ne leur a pas demandé leur avis.
-[foret] Il marche. Tout droit. Sans hésiter.
-* BOUM BOUM
+g: À quoi ça ressemblait, votre place ?
+d: Je n’ai pas d’image. Juste une impression : j’étais au milieu, et je n’avais pas froid.
 [jaune|moi]
-g: Oh… Regardez !
+g: Alors arrêtez de chercher avec la tête. Fermez les yeux, et marchez.
+[foret||g_racine]
+d: Et si mes racines ne savent pas non plus ?
+g: On fera la liste des endroits où on se sera perdus à deux.
 ---
-[foret||g_racine|souvenir] Dans une clairière oubliée, huit petits arbres, plantés en rond.
-d: C’est moi qui les ai plantés. Un pour chaque ami.
-[foret|moi]
-g: Une épée gravée, une note de musique, une vague… Et le huitième, c’est qui ?
+[foret] Elles ont hésité. Et puis elles sont parties tout droit.
+* BOUM
+[foret||g_racine|souvenir] Au bout, il y avait huit petits arbres, plantés en cercle. Et rien au milieu.
+d: … Il n’y a pas de vent, ici. Voilà pourquoi je n’avais pas froid.
 ---
-[violet||g_racine|zoom]
-d: Je ne sais plus. Il n’y a pas de dessin. Juste deux petites marques dans l’écorce.
-[foret|cactounet1]
-g: On dirait un coup de ciseaux.
-[rouge||pincette]
-d: Pourquoi on me regarde ENCORE ? Plein de gens ont des pinces. Les homards. Les coiffeurs.
-? Que fait {n} ?
-> Elle compare les marques avec la pince
-[foret|moi|pincette]
-g: Pile la bonne taille.
-d: C’est une taille très courante. … Non ?
-> Elle fait semblant de rien
-[foret|moi|pincette]
-g: Tu as raison. C’est sûrement un coiffeur.
-d: Sûrement. … Il est beau, cet arbre. Il penche un peu. J’aime bien.
+[foret|moi|g_racine]
+g: Il y a un signe gravé sur chaque tronc. Une épée, une vague, une flamme…
+d: J’en ai planté un pour chacun de mes amis. Pour les avoir autour de moi, l’hiver.
+[violet|cactounet1]
+g: Et celui-là ? Il n’a pas de signe. Juste deux petites marques, comme un pincement.
+---
+[noir||pincette|zoom] Tout le monde a regardé ses pinces.
+[foret||pincette]
+d: Des crabes, il y en a des milliers.
+[foret|moi|g_racine]
+g: Vous vous souvenez de lui ? Du huitième ?
+d: Non. Mais regardez la terre autour. Je l’ai arrosé tous les jours, sans savoir pourquoi.
+? Pincette n’a pas bougé.
+> « Pose ta pince dessus. Juste pour voir. »
+[foret|moi|pincette] Les deux marques. La pince. Exactement la même taille.
+d: Coïncidence.
+g: Tu trembles.
+d: C’est une coïncidence qui fait froid.
+> Je ne dis rien
+[foret|moi|pincette] Je me suis juste mise à côté de lui.
+d: Tu ne fais aucun commentaire ?
+g: J’en ai douze. Je les garde pour plus tard.
+d: … Merci.
 <
-[foret|moi|g_racine] Au milieu du rond, il y a une grande place vide.
-d: C’est là. Je le SENS. Mais j’ai tant marché que je ne sais plus m’arrêter.
-g: Alors on marche ensemble. Trois tours. Et au dernier, vous vous posez.
+[foret|moi|g_racine] Il restait la place du milieu.
+d: J’ai marché si longtemps que je ne sais plus m’arrêter. C’est bête, non ?
+g: Non. On va marcher avec vous. Un tour, puis un tour plus lent, puis un dernier.
 [jaune|mousseron1]
-g: Toute la forêt vient avec toi, Papi.
+g: Et cette fois, si on tourne en rond, c’est exprès !
 
-# L’île qui fait boing
-[foret|moi|g_racine] « C’est ICI que je suis planté ! Quelle vue ! »
-d: Et la promesse a poussé là, sous mon écorce : « … sept épaules et un cœur. »
-g: « Si l’un de nous a peur, sept épaules et un cœur. » C’est beau.
-[cabine|moi] Quatre vitres allumées.
-g: La moitié ! Cap sur l’éclair !
+# L’éclair en pause
+[foret|moi|g_racine] Papi Racine s’est endormi debout, au milieu de ses arbres. Il a parlé en dormant.
+d: « … sept épaules et un cœur. »
+g~: « Si l’un de nous a peur, sept épaules et un cœur. »
+[cabine|moi|pincette] Quatrième vitre.
+d: On en est à la moitié. Et si le huitième gardien n’existait plus ?
+g: Quelqu’un a bien arrosé son arbre.
 ---
-[orage|moi|pincette] Île Ressort. Le sol est une immense toile tendue.
-g: Un trampoline grand comme une île ! Je saute ?
-d: Surtout pas. On ne sait pas jusqu’où ça mon…
+[orage|moi|pincette] Île Ressort. Le sol était bizarrement mou.
+d: Je n’aime pas ça. Surtout, ne…
+g: Ne quoi ?
 ---
-[orage] Attention. Ce qui suit dure exactement dix secondes.
+[orage]
 * BOIIIING !
 ---
-[orage|moi||vol] Dix.
-g!: JE VOLE !
-[orage||pincette|vol] Neuf.
-d!: MOI AUSSI ET JE N’AI RIEN DEMANDÉ !
+[orage||pincette|vol] Dix.
+d!: … NE SAUTE PAS !
+[orage|moi||vol] Neuf.
+g!: Finis tes phrases plus vite !
 [orage|boingrelot1||vol] Huit.
-g: Bonjouuur ! Moi, c’est Boingrelot ! Au revoiiir !
+g: Bonjour ! Boingrelot. Vous êtes là pour l’éclair ?
 [orage|moi||vol] Sept.
-g: Regarde l’éclair ! Il ne bouge pas !
+g: Quel éclair ?
 ---
 [orage|moi|boingrelot1|vol] Six.
-g: Pourquoi il est coincé ?
-d: C’est la Professeure Kangowatt ! Elle a ARRÊTÉ l’oraaage !
+d: Celui-là. Il est arrêté depuis cent ans.
+g: On ne peut pas arrêter un éclair.
 [jaune||boingrelot1|vol] Cinq.
-d: Elle a trop peur de la suiiite !
-? Vite ! Que faire en quatre secondes ?
-> Toucher l’éclair
+d: C’est ce que tout le monde disait à la Professeure Kangowatt. Elle déteste qu’on lui dise ça.
+? Il reste quatre secondes.
+> Je tends la main vers l’éclair
 [orage|moi||vol] Quatre.
 * BZZZT
-g!: Il est tout tiède ! Il vibre ! On dirait qu’il attend !
-> Rattraper Pincette
+g~: Il tremble. Comme quelqu’un qui retient sa respiration.
+> Je rattrape Pincette
 [orage|moi|pincette|vol] Quatre.
-g: Je te tiens !
-d: Ne me lâche pas. Enfin… si ça ne te dérange pas.
+d: Tu me tiens ?
+g: Je te tiens.
+d: Si on s’écrase, je veux que tu saches que c’était ton idée.
 <
 [orage|moi|pincette|vol] Trois.
-d: Au fait. Comment on atterrit ?
 g: Plie les genoux !
-[rouge||pincette|vol] Deux.
-d!: J’EN AI VINGT, DES GENOUX !
-[orage|boingrelot1||vol] Un.
-g: Au revoiiir !
+d: J’en ai vingt !
+[orage|boingrelot1||vol] Deux.
+g: Il fallait demander avant de sauter : on ne s’arrête pas tout de suite.
+[noir] Un.
 ---
-[jaune] Zéro… et ça recommence.
+[jaune] Quarante-trois rebonds.
 * BOIIIING !
----
-[orage|moi|boingrelot1] Quarante et un rebonds plus tard.
-d: Pour s’arrêter, il suffit de tomber sur les fesses. Je vous l’avais dit ?
-g: NON.
 [violet||pincette]
-d: Je déteste cette île. … On peut le refaire ?
+d: Ne me parle pas. Je compte mes pattes.
+[orage|boingrelot1|moi]
+g: Le laboratoire est là. Un conseil : n’y faites pas de bruit, pas de geste, et pas de projet.
 
-# Une idée par seconde
-[orage|moi|ampoulot1] Devant le laboratoire.
-d: J’ai une idée ! … Perdue. J’ai une idée ! … Perdue aussi.
-g: Et si tu les écrivais ?
-d: ÇA, c’est une idée ! … Quoi donc ?
+# Page 41
+[orage|ampoulot1|moi] Devant le laboratoire.
+g: Ampoulot, assistant. J’ai mille idées par jour, et je les oublie toutes. Bonjour !
+d: Bonjour.
+g: Ampoulot, assistant. On s’est déjà… ? C’est agaçant, hein ? Imaginez de l’intérieur.
 [violet||pincette]
-d: Elle clignote. C’est fatigant. Tout est fatigant.
+d: Et vous arrivez à travailler comme ça ?
+[orage|ampoulot1]
+g: La Professeure a trouvé une solution. Elle écrit tout.
 ---
 [papier]
 % Carnet de la Professeure Kangowatt
-% « J’oublie tout. Alors je note tout. »
-% Page 1 : je m’appelle Kangowatt.
-% Page 2 : voir page 1.
-[orage|ampoulot1]
-g: Elle étudie le brouillard depuis cent ans. Tout est là. Tourne la page !
+% Si tu lis ceci, c’est que tu as encore tout oublié. Respire.
+% Tu es la gardienne de l’orage, et tu étudies le brouillard.
+% Ne te décourage pas. Tu te décourages toujours page 3.
+[orage|moi|ampoulot1]
+g: Elle relit tout ça chaque matin ?
+d: Depuis cent ans. Elle avance d’une demi-page par an. C’est la personne la plus têtue du monde.
 ---
 [papier] Page 12
-% Il n’attrape que les gens tout seuls.
+% Il n’attaque que les gens seuls.
 [papier] Page 27
-% Il vole ce que sait la tête. Jamais ce que savent les pieds.
+% Il prend les souvenirs. Il ne sait pas prendre les gestes.
 [papier] Page 33
-% Il est fabriqué avec des… (tache de confiture) …chemars.
+% Il est fait de cauch (tache de confiture)
 [papier] Page 41
-% Il ne va pas n’importe où. IL SUIT QUELQU’UN.
+% Il ne se promène pas au hasard. Il suit quelqu’un.
 ---
 [orage|moi|ampoulot1]
-d: Et voilà le Brouillardomètre ! L’aiguille montre celui que le brouillard suit.
-g: Et elle montre qui ?
-[violet|moi||zoom] L’aiguille tourne. Ralentit. S’arrête.
-[orage||pincette]
-d: Quoi ? J’ai de la confiture sur la casquette ?
+g: Il suit qui ?
+d: Elle a construit un appareil pour le savoir. L’aiguille montre la personne. Vous voulez essayer ?
+[violet|moi]
+g~: L’aiguille a tourné. Elle m’a dépassée. Elle a ralenti.
+[noir||pincette|zoom]
+d: … Pourquoi elle me regarde, moi ?
 ---
-[orage|moi|pincette]
-d: Elle est cassée, ta boussole. Elle me montre, MOI.
-g: Sûrement. On va la faire réparer.
-[cabine|moi]
-g~: La cloche. Les marques sur l’arbre. La chanson. Et maintenant, ça.
-[noir||pincette|silhouette]
-x: Et si c’était lui ?
-? Que fait {n} de son secret ?
-> Elle en parle tout de suite à Pincette
+[orage|ampoulot1|pincette]
+g: Oh, elle est vieille, cette aiguille. Il lui arrive de se tromper.
+d: Souvent ?
+g: Jamais. Mais j’essayais d’être gentil.
+[cabine|moi||soir] La cloche. L’arbre pincé. Notre port.
+g~: J’avais tout sous les yeux depuis le début.
+? Pincette n’est pas là. J’ai deux solutions.
+> Aller lui parler
 [orage|moi|pincette|soir]
-g: Je crois que le brouillard te suit, toi.
-d: … Moi aussi, je le crois. Depuis un moment.
-g: On cherchera pourquoi. Ensemble.
-d: Ne le dis pas aux autres. Pas encore.
-> Elle le garde pour elle
+g: L’aiguille ne se trompe pas. Il te suit, hein ?
+d: Partout où je m’arrête, il finit par arriver. Alors je ne m’arrête jamais longtemps.
+g: Tu le savais, et tu ne m’as rien dit ?
+d: Tu serais descendue du bateau. Je m’étais habitué au bruit.
+> Me taire
 [orage|moi|pincette|soir]
-d: Tu ne dis rien, ce soir. D’habitude, tu ne t’arrêtes jamais.
-g: Je réfléchis.
-d: Ah. … Si c’est à cause de la confiture, je l’ai enlevée.
+d: Tu ne dis rien, ce soir.
+g: Je suis fatiguée.
+d: Ah. … D’habitude, quand tu es fatiguée, tu parles deux fois plus.
+g~: Il attendait que je pose la question. Je ne l’ai pas posée.
 <
-[mer|||soir brouillard] Cette nuit-là, la cloche de La Coquille a sonné. Il n’y avait pas de vent.
+[mer|||soir brouillard] Cette nuit-là, la cloche a sonné. Aucun de nous n’a demandé à l’autre s’il l’avait entendue.
 * DING
 
 # Les semelles de plomb
-[orage|moi|g_kangowatt] Dans le laboratoire, même la poussière est étiquetée.
-d: Ne touchez à RIEN ! Rien ne peut mal se passer tant que rien ne se passe !
-g: C’est vous qui avez arrêté l’orage ?
-d: Oui. Un éclair, ça tombe. Et on ne sait jamais où.
-[jaune|ampoulot1]
-g: Elle porte des semelles de plomb. Pour ne pas sauter par accident !
-[violet||pincette]
-d: Une kangourou qui refuse de sauter. Je l’aime bien.
+[orage|moi|g_kangowatt] Dans le laboratoire, tout est attaché avec de la ficelle. Même les chaises.
+d: N’avancez plus. Si rien ne bouge, rien ne tombe. Si rien ne tombe, rien ne casse.
+g: Et si rien ne bouge, il ne se passe rien.
+d: Exactement ! Vous avez compris le principe.
+[violet|ampoulot1]
+g: Avant, elle sautait du toit pour réfléchir. Regardez ses pieds. C’est du plomb.
 ---
+[orage|moi|g_kangowatt]
+g: L’éclair, c’est vous qui l’avez arrêté ?
+d: Il allait tomber. Quelque chose qui tombe, ça fait des dégâts. J’en ai assez fait.
 [violet||g_kangowatt|zoom]
-d: Avant, j’inventais cent choses par jour. Et puis une invention a raté. Je ne sais plus laquelle.
+d: Lisez la page 48. Moi, je n’arrive plus à la relire.
+---
 [papier] Page 48
-% BOCAL À CAUCHEMARS
-% Commande spéciale
-% Quantité : beaucoup, beaucoup trop.
-% Client : (la page est déchirée)
+% Commande spéciale : bocaux à cauchemars.
+% Le client en veut dix, puis cent, puis mille. Il dit que tout va bien.
+% Ils ont tous éclaté la même nuit. Le brouillard est sorti.
+% C’est ma faute.
+% Nom du client : (l’encre a coulé)
+[noir||pincette|zoom] Pincette a relu la page deux fois. Il n’a pas fait de blague.
 ---
 [orage|moi|g_kangowatt]
-d: Les bocaux ont cassé, je crois. Et le brouillard est venu. C’est ma faute. J’en suis sûre.
-g: Et s’ils n’étaient pas ratés ? S’ils étaient juste… trop pleins ?
-d: Trop pleins ? Alors quelqu’un aurait dû me prévenir.
-g~: Quelqu’un qui n’a pas osé.
----
-[orage|moi|g_kangowatt]
-g: Combien d’essais ratés, avant votre premier trampoline ?
-d: Deux cent douze. Le numéro 40 a traversé le toit. … C’était MERVEILLEUX.
-[jaune|boingrelot1]
-g: Le trou est toujours lààà ! Je passe par lààà !
+g: Mille bocaux ! Et vous n’avez pas trouvé ça bizarre ?
+d: Je lui ai demandé si ça allait. Il a répondu : « Très bien, merci. » Je n’ai pas insisté.
 [violet||g_kangowatt]
-d~: Rater. Rire. Recommencer. J’avais oublié l’ordre.
-? Comment l’aider à sauter ?
-> Défaire ses semelles, une par une
-[orage|moi|g_kangowatt] Clonk. … Clonk.
-g: Voilà. Comment vous sentez-vous ?
-d: Légère. C’est affreux. … C’est affreusement agréable.
-> Rater un saut exprès, devant elle
+d: J’y pense tous les jours. Enfin, je le relis tous les jours.
+---
+[orage|boingrelot1|moi]
+g: Le trou dans le toit, c’est elle. Essai n° 40 du trampoline.
+d: Et le bon, c’était lequel ?
+g: Le deux cent douzième. Le soir du quarantième, elle riait tellement qu’elle n’arrivait plus à écrire.
+[orage||g_kangowatt]
+d: Ce n’est pas dans le carnet, ça.
+g: Non. Je crois que tu ne notes que ce que tu rates.
+? Elle regarde ses semelles.
+> Je défais les lacets
+[orage|moi|g_kangowatt]
+g: Je n’enlève que la gauche. Si c’est terrible, je la remets.
+d: C’est… léger. J’avais oublié que j’étais légère.
+g: Je fais la droite ?
+d: Attendez. Laissez-moi en profiter.
+> Je saute et je me rate
 [orage|moi|g_kangowatt]
 * BADABOUM
-g: Raté ! Et regardez : je ris !
-d: Fascinant. Refaites-le. Pour la science.
+d!: Vous êtes blessée ?
+g: Vexée. C’est très différent.
+d: Vous avez sauté sur les talons. Personne ne saute sur les… Oh, poussez-vous, je vais vous montrer.
 <
 [orage|moi|g_kangowatt]
-d: Si je saute, l’orage repart. L’éclair va tomber.
-g: Oui. Et après, il y aura la pluie. Et après, le soleil. Vous n’avez pas envie de savoir la suite ?
+d: Et l’éclair ? Si je bouge, il va repartir.
+g: On a vérifié, il n’y a qu’un champ dessous. Et il attend depuis cent ans.
 [jaune||g_kangowatt|zoom]
-d: La suite… OH, SI. Tenez-moi mon crayon. Et reculez !
+d: Trois sauts. Et cette fois, Ampoulot, notez-le. Même si c’est réussi.
 
-# Ça monte, ça monte, ça monte
-[orage|moi|g_kangowatt] L’éclair est tombé dans un champ de fleurs. Rien de grave.
-d: Je note : « la suite était jolie ». Et j’ai trouvé ceci dans ma poche : « Si l’un de nous s’endort… »
-g: Le cinquième morceau de la promesse !
-[cabine||pincette] Cinq vitres allumées.
-d: S’endormir. Quelle drôle d’idée.
+# Dormir à la belle étoile
+[orage|moi|g_kangowatt] L’éclair est tombé dans le champ. Il y a un joli trou. Elle l’a mesuré en riant.
+d: J’ai retrouvé un papier dans ma blouse. De mon écriture : « Si l’un de nous s’endort… »
+g: C’est votre morceau. Merci.
+[violet||g_kangowatt]
+d: Dites-moi. Votre ami, le crabe. Il va bien ?
+[orage|moi]
+g: Il dit que oui.
 ---
-[roche|moi|pincette] Île Rocaille. Ça monte. Ça monte. Ça monte.
-d: Je t’ai déjà dit que j’avais dix pattes ?
-g: Quarante fois.
-d: Eh bien, elles ont mal CHACUNE.
+[roche|moi|pincette] Île Rocaille. Ça monte.
+d: Ça monte encore.
+g: Une montagne, ça finit par redescendre.
+d: Tu as aussi une phrase comme ça pour les sentiers, et regarde où ça nous a menés.
 [jaune|rocaillou1]
-g: Place ! Bolide en approche ! … J’arrive. … Bientôt.
+g: Chaud devant ! Je double !
 [roche|moi]
-g: Bonjour, Rocaillou ! Il est encore loin, le chemin qui descend ?
+g: Bonjour. Ne vous pressez pas.
 ---
-[roche|moi|rocaillou1]
-d: Qui « des-cend » ? Connais pas. Depuis que le Baron Granit a perdu le bas, on monte.
-g: Il a PERDU LE BAS ?
-d: Oui. Et moi qui étais champion de descente…
+[roche|rocaillou1|moi]
+g: Rocaillou, champion de descente. Enfin, ancien. Il n’y a plus de descentes.
+d: Comment ça, « plus de descentes » ?
+g: Le Baron Granit a oublié qu’on pouvait redescendre. Et la montagne fait tout ce qu’il dit.
 [violet||pincette]
-d: Donc on va monter pour toujours. Parfait. PARFAIT.
+d: Donc plus on avance, plus on est loin du bateau. Formidable. J’adore les îles.
 ---
-[nuit|||voielactee] La nuit les surprend sur une corniche grande comme un tapis.
-[nuit|moi||voielactee]
-g: On dort ici. Regarde toutes ces étoiles !
-[nuit||pincette|voielactee]
-d: Toi, dors. Moi, je monte la garde.
----
+[nuit|||voielactee] La nuit nous a surpris sur le chemin. On n’a pas allumé de feu. Ce n’était pas la peine.
 [nuit|moi|pincette|voielactee]
-g: Pincette… Je ne t’ai jamais vu dormir.
-d: C’est parce que je ne dors pas.
-g: JAMAIS ?
-d: Quand je ferme les yeux, j’ai l’impression d’oublier une chose très importante. Alors je les rouvre.
-[violet||pincette|zoom]
-d: Ne me regarde pas comme ça. Je suis un crabe. C’est solide, un crabe.
-? Que répond {n} ?
-> « Alors je veille avec toi »
-[nuit|moi|pincette|voielactee] Ils ont compté les étoiles. Jusqu’à mille deux.
-g: Celle-là, on dirait une casquette.
-d: C’est la plus belle, alors.
-> « Raconte-moi un souvenir »
-[nuit|moi|pincette|voielactee] Il a cherché très longtemps.
-d: J’en ai un. Une petite lumière, à une fenêtre. Quelqu’un m’attend. C’est tout.
-g: C’est un très beau souvenir.
+g: Tu ne t’allonges pas ?
+d: Je monte la garde.
+g: Tu montes la garde tous les soirs. Contre quoi ?
+---
+[nuit||pincette|voielactee zoom]
+d: Je ne dors pas, {n}. Jamais.
+d: Voilà. C’est la conversation que j’évitais.
+[nuit|moi||voielactee]
+g: Tout le monde dort.
+[violet||pincette]
+d: Dès que je ferme les yeux, j’ai l’impression d’avoir fait quelque chose de grave.
+? Les étoiles ne font aucun bruit.
+> « Alors, ce soir, on est deux à ne pas dormir. »
+[nuit|moi|pincette|voielactee] On a inventé des constellations.
+g: Celle-là, c’est le Crabe grognon.
+d: Et celle-ci, la Pipelette. Elle fait la moitié du ciel.
+g~: Il a ri. Je crois que c’était la première fois.
+> « Qu’est-ce qu’il te reste, d’avant ? »
+[nuit|moi|pincette|voielactee] Il a mis longtemps à répondre.
+d: Une lampe, à une fenêtre. C’est tout.
+g: Une lampe pour quoi ?
+d: Pour quelqu’un qui rentre tard, j’imagine. J’aimerais bien que ce soit moi.
 <
-[nuit||pincette|voielactee] Et quand {n} s’est endormie…
-d: Bonne nuit, petite.
-[roche|rocaillou1] À l’aube.
-g: Bolide en approche ! … Ah, vous êtes déjà debout ? J’ai fait douze mètres !
+[nuit||pincette|voielactee] J’ai fini par m’endormir. Il paraît que j’ai parlé.
+d~: « Ta garde est trop haute. » Même en dormant, elle s’entraîne, cette petite.
+[roche|rocaillou1] Au matin, Rocaillou nous avait presque rattrapés.
 
 # La course du siècle
-[roche||pincette] « Mesdames, messieurs, bonjour ! Ici Pincette, en direct du grand virage. »
-d!: Aujourd’hui, LA course ! Cent mètres ! Durée prévue : trois jours !
-[jaune|rocaillou1] Couloir 1
-g: Rocaillou, la tortue la plus rapide de l’univers.
-[rouge|foncargot1] Couloir 2
-g: Fonçargot, l’escargot TURBO. Regardez, ma bave fume !
+[roche||pincette] Rocaillou contre Fonçargot. Cent mètres. Durée prévue : trois jours.
+d: Mesdames, messieurs, bonjour. Ici Pincette, en direct d’une très mauvaise idée.
+[jaune|rocaillou1]
+g: Ma stratégie est simple : je pars lentement, et je ralentis.
+[rouge|foncargot1]
+g: Fonçargot. J’ai des roulettes et aucun regret.
 ---
 [roche|moi|pincette]
-g: Rappelle-moi pourquoi on fait ça ?
-d: Le gagnant nous montre le raccourci du château. Et puis, comme commentateur, je suis TRÈS doué.
-[jaune|moi] À vos marques… Prêts…
+g: Pourquoi on ne les laisse pas là ?
+d: Le gagnant connaît un raccourci pour le château. Et avoue que tu veux savoir qui gagne.
+g: … J’avoue.
+[jaune|moi]
 * PARTEZ !
 [violet||pincette] Une heure plus tard.
-d: Et ils sont… partis. Presque.
+d: Rocaillou mène de deux mètres. Je répète : deux mètres. La foule est en délire. La foule, c’est toi.
 ---
-[roche||pincette] Premier jour, dix heures.
-d!: Rocaillou DÉPASSE un caillou ! Le caillou n’a rien vu venir !
-[roche|foncargot1] Midi.
-g: Arrêt au stand ! Une feuille, vite, une feuille !
-[roche|rocaillou1] Quatre heures.
-g: Je vais si vite que je ne vois plus le paysage ! … Ah non. Je dormais.
-[roche||pincette|soir] Minuit.
-d: Quatorze mètres. Quel rythme INFERNAL. Je n’ai plus de v… oix.
+[roche|foncargot1] Premier jour, midi.
+g: Pause technique. J’ai une roulette qui pense à autre chose.
+[roche|rocaillou1] Premier jour, treize heures.
+g: Il s’arrête ? Je ne voudrais pas gagner malhonnêtement. Je m’arrête aussi.
+[roche||pincette|soir] Première nuit.
+d: Les deux champions dorment. Votre commentateur, lui, ne dort pas. C’est sa spécialité.
 ---
-[roche|moi|pincette|soir] Deuxième nuit. Pincette n’a pas quitté son micro.
-d: Et Fonçargot… accélère… mesdames et… messieurs…
-g: Pincette ? Tes yeux se ferment.
+[roche|moi|pincette|soir] Deuxième nuit.
+g: Assieds-toi cinq minutes. Je commente à ta place.
+d: Cinq minutes. Pas six.
 [violet||pincettedort|zoom]
-d: Je ne dors… pas. Je… Zzz…
-[roche|rocaillou1||soir]
-g: {n}… Viens voir ton ami. Vite.
+d: … et Rocaillou est… toujours… tou…
+[noir] J’étais contente pour lui. Pendant une minute.
 ---
-[roche||pincettedort|soir brouillard zoom] Il ronfle. Et à chaque ronflement, un petit nuage gris sort de sa coquille.
+[roche||pincettedort|soir brouillard zoom] À chaque respiration, du brouillard sortait de sa coquille.
 * RRRON
 ---
-[noir|moi||zoom]
-g: Le brouillard…
-[roche|moi|foncargot1|soir brouillard]
-d: C’est LUI qui fait le brouillard ?
-g: {14a?On savait que le brouillard le suivait. Pas qu’il sortait de lui.|Je m’en doutais. J’aurais dû lui en parler.}
-d: Tu vas le lui dire ?
-? C’est la première fois qu’elle le voit dormir.
-> Le réveiller, tout doucement
+[noir|moi||zoom] Ce n’est pas qu’il le suit. C’est qu’il vient de lui.
+g: Anselme. C’est lui qui a fait ça à Anselme.
+---
+[roche|foncargot1|moi|soir brouillard]
+g: Tu le savais ?
+d: {14a?Il m’avait dit que le brouillard le suivait. Pas qu’il venait de lui.|Je m’en doutais, et je n’ai pas osé lui demander.}
+g: Et lui, il le sait ?
+d: Il ne dort jamais. Il ne peut pas l’avoir vu.
+? J’étais en colère. Et il dormait enfin.
+> Je le réveille
 [roche|moi|pincette|soir]
-g: Pincette… Réveille-toi.
-d: Hein ? Quoi ? QUI EST PREMIER ?
-g: … Fonçargot. D’une antenne.
-> Le laisser dormir un peu
-[roche|moi|rocaillou1|soir brouillard]
-d: Mais le brouillard va tout recouvrir !
-g: Alors on reste ensemble, bien serrés. Il ne pourra rien nous prendre. Et lui, il aura dormi dix minutes.
+d: Hein ? J’ai dormi ? Combien de temps ?
+g: Six minutes.
+d: Il s’est passé quelque chose ?
+g: … Non. Rien.
+> Je le laisse dormir, et je reste
+[roche|rocaillou1|moi|soir brouillard]
+g: Tu ne le réveilles pas ?
+d: On est trois, le brouillard ne peut rien nous faire. Et il n’a pas dormi depuis cent ans.
+g: Tu as l’air fâchée.
+d: Je le suis. L’un n’empêche pas l’autre.
 <
-[roche|rocaillou1|foncargot1] Troisième jour. Photo-finish !
-g: Ex æquo ! À une bave près !
-d: On la refait ?
-[violet|moi||zoom]
-g~: Je lui dirai demain. Demain, c’est promis.
-
-# Le Baron a perdu le bas
-[roche|moi|g_granit] Au château, tout en haut de tout.
-d: Bienvenue en HAUT ! Ici, nous avons le haut, le très haut, et le encore plus haut.
-g: Et pour redescendre ?
-d: Re-quoi ?
-[jaune|rocaillou1]
-g: Le FIOUUU, Baron ! Le vent dans la carapace !
-[violet||g_granit]
-d: Le fiou… Ce mot me fait froid dans le dos. Et chaud au cœur.
----
-[roche|moi|g_granit]
-d: En haut, tout le monde m’admire. Mais si je bouge, si je tombe… et si on se MOQUE ?
-g: Alors vous tomberez. Et on vous aidera à vous relever.
-[roche||pincette]
-d: On ne se moquera pas. On ricanera. C’est plus discret.
-[violet|moi]
-g~: Il a peur de descendre. Et moi, j’ai peur de parler.
----
-[violet||g_granit|zoom]
-d: Vous, petite, vous gardez quelque chose de lourd. Là, dans la tête.
-[roche|moi|g_granit]
-g: Je dois dire une chose à un ami. J’ai peur de lui faire de la peine.
-d: Ah. Le plus dur, ce n’est jamais de grimper. C’est… l’autre mot. Celui qu’on n’ose pas dire.
----
-[roche|moi|pincette|soir] Alors, derrière le château, {n} l’a dit.
-g: Pincette… Quand tu dors, le brouillard sort de ta coquille.
-[noir||pincette|zoom] Un long silence.
+[roche|rocaillou1|foncargot1] Troisième jour. Ils ont passé la ligne ensemble. Exprès, je crois.
+g: Égalité. Tu roules bien.
+d: Toi aussi, tu… tu avances. Venez, le raccourci est par là.
 [violet||pincette]
-d: Sire Rouille. La Comtesse. Papi. C’est MOI qui leur ai fait ça ?
-? Que fait {n} ?
-> Elle lui prend la pince
+d: Quelle course ! Tu n’as rien commenté, sur la fin. Ça va ?
+[violet|moi]
+g: Très bien, merci.
+
+# Le Baron ne veut plus descendre
+[roche|moi|g_granit] Au sommet. Il y avait beaucoup de médailles, et une seule chaise.
+d: Bienvenue ! Personne n’est jamais monté aussi haut que moi !
+g: Et vous redescendez quand ?
+d: Je ne connais pas ce mot.
+[jaune|rocaillou1]
+g: Mais si, Baron ! La descente ! Vous aviez un casque avec des flammes dessus !
+---
+[violet||g_granit]
+d: … Il existe encore, ce casque ?
+[roche|g_granit|moi]
+g: En bas, ils disent que je suis le plus grand. Si je descends et que je tombe, que diront-ils ?
+d: Que vous êtes tombé.
+g: Vous êtes brutale, mademoiselle.
+d: Pardon. Ce n’est pas après vous que j’en ai.
+---
+[roche|moi|g_granit] Il a poussé sa chaise vers moi, et il s’est assis par terre.
+d: Après qui, alors ?
+g: Un ami a fait quelque chose de très grave. Il ne le sait pas. Et moi, je lui réponds que tout va bien.
+[violet||g_granit]
+d: Donc vous aussi, vous êtes coincée en haut.
+---
+[roche|moi|pincette|soir] Je suis allée le voir. J’avais préparé une phrase. J’en ai dit une autre.
+g: C’est toi, le brouillard.
+[noir||pincette|zoom]
+d: … Répète ?
+[roche|moi||soir]
+g: Quand tu dors, il sort de toi. Je l’ai vu. Anselme, Rouille, la Comtesse. C’est toi.
+---
 [roche|moi|pincette|soir]
-g: Tu ne l’as pas fait exprès.
-d: Ça ne change rien pour eux.
-g: Ça change tout pour moi.
-> Elle lui rappelle ce qu’ils ont réparé
+d: Tu l’as vu quand ?
+g: Il y a deux jours.
+d: Deux jours. Et hier, je t’ai demandé si ça allait.
+[violet|moi]
+g: Et moi, j’ai répondu « très bien, merci ». Je sais.
+? Il ne se défend même pas.
+> « Je t’en veux. »
 [roche|moi|pincette|soir]
-g: Cinq gardiens ont retrouvé la mémoire. Grâce à toi aussi.
-d: On n’applaudit pas celui qui éteint son propre incendie.
-g: Moi, si.
+g: Je t’en veux. Je sais que tu ne l’as pas fait exprès, et je t’en veux quand même.
+d: Tu as le droit.
+g: Mais je suis encore là. Ça aussi, il faut que tu l’entendes.
+> « On va réparer ça. »
+[roche|moi|pincette|soir]
+g: On a réveillé cinq gardiens. On réveillera les autres, et on trouvera comment l’arrêter.
+d: Tu dis « on ».
+g: Oui. Je suis furieuse, mais je dis « on ».
 <
-[roche|moi|g_granit] Le lendemain.
-d: Alors ? Vous l’avez dit ?
-g: Oui. C’était horrible. Et maintenant, je respire mieux.
-d: … Passez-moi ce casque. Nous allons DES-CEN-DRE.
+[roche|g_granit|moi] Le lendemain matin.
+g: Alors ? C’était haut ?
+d: Très. Et je suis mal tombée.
+g: Et pourtant, vous voilà. … Bon. Rocaillou ! Mon casque ! Celui avec les flammes !
 [jaune|foncargot1]
-g: Attention au départ ! Attenti… Atten…
+g: Trois descentes, Baron ! En cas de chute, on applaudit !
 [roche||pincette]
-d: Je tiens les freins. Si quelqu’un veut encore de moi.
+d: Je vais tenir les freins. Au moins, ça, ça ne fait de mal à personne.
 
 # Le volcan a le hoquet
-[roche|moi|g_granit] Le Baron est descendu. Il est tombé deux fois. Il a ri trois fois.
-* FIOUUUU
-d: Et tout en bas, j’ai retrouvé ceci : « … sept amis veillent dehors. »
+[roche|moi|g_granit]
+d: Je suis tombé deux fois ! Ils ont applaudi ! Pourquoi personne ne m’avait dit que c’était si drôle ?
+d: Tenez, mon morceau : « … sept amis veillent dehors. »
 g: « Si l’un de nous s’endort, sept amis veillent dehors. »
-[cabine||pincette] Six vitres allumées.
-d: Très jolie. Merci beaucoup.
+[cabine||pincette] Sixième vitre.
+d: Veiller sur quelqu’un qui dort. C’était une bonne idée. Avant.
+---
+[mer|moi|pincette] Trois jours de mer. Il ne râlait plus.
+g: La soupe est trop salée.
+d: Elle est très bien.
+g: J’ai rayé la coque.
+d: Ce n’est rien.
 [violet|moi]
-g~: « Merci beaucoup » ? Pincette ne dit JAMAIS merci beaucoup.
+g~: J’aurais préféré qu’il crie.
 ---
-[mer|moi|pincette] Depuis trois jours, Pincette est poli. C’est terrible.
-d: Après toi, je t’en prie.
-g: Tu ne veux pas râler un peu ? Même sur la météo ?
-d: La météo est charmante.
----
-[volcan|moi|pincette|gel] Île Braise.
+[volcan|moi|pincette|gel] Île Braise. En théorie, il y fait chaud.
 * HIC !
-g: Le volcan vient de cracher un GLAÇON ?
-d: Quelle délicate attention.
+g: Le volcan vient de cracher un glaçon.
+d: Il devrait cracher du feu. Je suis passé par là, manifestement.
 [jaune|braisette1]
-g: Au secours ! Mes tartines gèlent ! Ma queue s’éteint !
-[volcan|moi||gel]
-g: Un volcan gelé… Où est votre gardienne ?
+g: Bougez, si vous ne voulez pas geler ! Tartine ? Elle est surgelée.
 ---
-[volcan|braisette1|moi|gel]
-g: Cheffe Flambine ? À la cuisine. Depuis cent ans, sa soupe sort froide.
-d: Et le hoquet ?
-g: Le volcan a avalé la soupe de travers.
-? Comment faire passer le hoquet d’un volcan ?
-> En lui faisant très peur
 [volcan|moi|braisette1|gel]
-* BOUH !
-g: Il a sursauté !
-d: Oui ! SUR NOUS ! COUREZ !
-> En retenant son souffle, tous ensemble
-[volcan|moi|braisette1|gel] Toute l’île gonfle les joues.
-g: Mmmmh… Ça marche ! Il est guér…
-d: … Hic ! Oh non. Maintenant, c’est MOI !
+g: Il a le hoquet depuis longtemps ?
+d: Depuis que Cheffe Flambine s’est éteinte. Une dragonne sans flamme, un volcan sans feu : tout se tient.
+[violet|braisette1]
+g: Elle dit que ça va. Elle cuisine pour huit tous les soirs, et elle mange toute seule.
+? Comment on arrête le hoquet d’un volcan ?
+> On lui fait peur
+[volcan|moi|braisette1|gel]
+g!: BOUH !
+d: Tu as vraiment crié « bouh » à une montagne ?
+g: Et ça a marché. … Pourquoi ça tremble ?
+d: Parce que tu l’as vexé. Cours !
+> On retient notre souffle avec lui
+[volcan|moi|braisette1|gel]
+g: … … … Voilà. Il s’est calmé.
+d: C’est gentil, d’avoir fait semblant que ça servait. … Hic.
+g: Oh non.
 <
-[volcan|||gel] Un glaçon tombe sur un toit.
+[volcan|||gel] Le dernier glaçon est tombé sur un toit.
 * TOC
-[volcan|pimentin1||gel] Le toit glisse sur une marmite.
+[volcan|pimentin1||gel] La neige du toit est tombée sur une marmite.
 g!: MA SAUCE !
-[volcan|braisette1||gel] La marmite file comme une luge.
+[volcan|braisette1||gel] La marmite est partie dans la pente.
 g!: MES TARTINES !
-[volcan||pincette|gel] Et s’arrête pile devant Pincette.
-d: Ce n’est rien. Tout est ma faute, de toute façon.
+[volcan||pincette|gel] Et elle s’est arrêtée devant Pincette.
+d: Évidemment.
 ---
 [volcan|moi|pincette|soir gel]
-g: Un volcan qui a le hoquet, ce n’est PAS ta faute.
-d: Si. C’est le brouillard. Et le brouillard, c’est moi.
-g: Demain, on réveille Flambine, et on trouve une solution.
-d: Bien sûr. Demain. Bonne nuit, {n}. Tu es une très bonne capitaine.
-[violet|moi||zoom]
-g~: Capitaine. Pourquoi ça ressemble à un au revoir ?
+g: C’est une marmite. Tu ne vas pas t’excuser pour une marmite.
+d: Pour la marmite, non.
+g: Demain, on va voir Flambine. Et après, on cherche. Tous les deux.
+d: Oui. … {n} ? Pour quelqu’un d’aussi bruyant, tu as été une bonne compagnie.
+[noir|moi||zoom] J’étais fatiguée. Je n’ai pas remarqué qu’il parlait au passé.
 
 # La place vide
 [papier]
-% Chère {n},
-% Le brouillard me suit. Si je pars loin, il partira avec moi.
-% Tu réveilleras la septième gardienne sans moi.
-% Je te laisse La Coquille. Elle tire à gauche.
-% P.-S. : ne pleure pas sur le pont. Ça rouille.
-[noir|moi||zoom] Au matin.
-g: Non. Non, non, non.
+% {n},
+% Tu avais raison pour Anselme. J’ai relu la liste, elle est longue.
+% Si je suis loin de tout le monde, personne n’oubliera plus rien. C’est mathématique.
+% La Coquille est à toi. Elle tire un peu à gauche.
+% P.
+[noir|moi||zoom] Il avait plié sa couverture. Une couverture dont il ne s’est jamais servi.
 ---
 [volcan|moi||gel]
-g: Il a laissé le bateau. Donc il est encore sur l’île !
-[volcan|||gel] Dans la cendre, des traces. Dix pattes. De côté.
+g: C’est moi. Je lui ai dit « c’est toi, le brouillard », et il m’a crue.
+[volcan|pimentin1|moi|gel]
+g: Un crabe ? Oui. Il m’a demandé où trouver un endroit où il ne vient jamais personne.
+d: Et tu lui as répondu ?
+g: J’ai cru qu’il cherchait du calme ! Il avait l’air si poli !
 ---
-[volcan|moi|pimentin1|gel]
-g: Tu as vu passer un crabe ?
-d: Un crabe triste ? Il m’a pris une bouteille de sauce. Snif. Je pleure, mais c’est la sauce.
-g: Par où est-il parti ?
-d: Vers la pointe. Là où il n’y a jamais personne.
-[rouge|moi]
-g!: PERSONNE ? C’est justement là qu’il ne faut PAS aller !
----
-[volcan|moi||gel] Elle court.
-[volcan|moi||soir gel] Elle saute.
-[grotte|moi] Elle glisse.
+[volcan|moi||gel] J’ai couru.
+[grotte|moi]
 * ZIIIP
-[volcan|moi||brouillard gel] Elle s’arrête.
+[volcan|moi||soir gel] J’ai couru encore.
+[volcan|moi||brouillard gel] Et puis le brouillard est devenu épais, et j’ai su que c’était là.
 ---
-[volcan|moi|pincette|brouillard gel] Au bout de la pointe.
-d: Va-t’en. Il va te prendre tes souvenirs.
-g: Il n’attrape que les gens tout seuls.
-d: Justement. Je SUIS tout seul. C’est mieux pour tout le monde.
-[violet||pincette|zoom]
-d: Partout où je passe, on m’oublie. Eh bien, c’est mérité.
-? Que fait {n} ?
-> Elle s’assoit près de lui, sans rien dire
-[volcan|moi|pincette|brouillard gel] Cinq minutes. Dix minutes.
-d: Tu ne dis rien ?
-g: Non. Je suis là, c’est tout.
-d: … C’est agaçant. Reste.
-> Elle se fâche
 [volcan|moi|pincette|brouillard gel]
-g!: Tu n’as pas le droit de décider TOUT SEUL que je serais mieux sans toi !
-d: … Tu cries drôlement fort, pour une petite chose à deux pattes.
-g: J’ai appris avec le meilleur râleur du monde.
+d: Va-t’en. Tu vas oublier jusqu’à ton nom.
+g: On est deux. Il ne peut rien faire quand on est deux.
+d: Et quand je dormirai ? Et quand tu en auras assez ?
+[violet||pincette|zoom]
+d: À chaque île, tu te faisais un ami. Moi, je découvrais quelqu’un que j’avais abîmé.
+? Je n’ai pas de réponse toute faite.
+> Je m’assois
+[volcan|moi|pincette|brouillard gel] Je n’ai rien dit. Il y a des moments où parler, c’est pour soi.
+d: Tu vas prendre froid.
+g: Oui.
+d: … Tu es insupportable.
+g: Oui.
+> Je me fâche
+[volcan|moi|pincette|brouillard gel]
+g!: Tu m’as laissé un BATEAU ! Je t’ai demandé un bateau ?
+d: Je croyais que tu serais soulagée.
+g: J’étais en colère contre toi. Ça ne veut pas dire que je voulais que tu disparaisses !
 <
-[volcan|moi|pincette|gel] Et autour d’eux, sans un bruit, le brouillard s’écarte.
-g: Tu vois ? À deux, il ne peut rien.
-d: Et si on n’y arrive pas ?
-g: Alors on n’y arrivera pas ENSEMBLE.
-[jaune||pincette|zoom]
-d: C’est le pire encouragement que j’aie jamais entendu. … Allons-y.
+[volcan|moi|pincette|gel]
+g: Kangowatt a écrit que le client disait toujours que tout allait bien. Tu t’en souviens ?
+d: Oui.
+g: Alors arrête de lui ressembler. Ça ne va pas. Dis-le.
+[noir||pincette|zoom]
+d: … Ça ne va pas.
 ---
-[volcan|moi|pincette|gel] Sur le chemin du retour.
-g: Au fait, pourquoi la sauce piquante ?
-d: Pour avoir une bonne raison de pleurer.
-[jaune|pimentin1]
-g: Snif. Je le comprends TELLEMENT.
+[volcan|||gel] Le brouillard a reculé d’un pas. Un seul. Mais on l’a vu tous les deux.
+[volcan|moi|pincette|gel]
+g: Tu vois ?
+d: Un pas. À ce rythme-là, on en a pour mille ans.
+g: Alors on demandera de l’aide.
+d: De l’aide. … Je n’y avais jamais pensé.
+---
+[volcan|pimentin1|pincette|gel]
+g: Vous l’avez retrouvé ! Je pleure. Ce n’est pas la sauce, cette fois.
+d: Elle m’a rendu ma lettre. Avec des remarques dans la marge.
+[volcan|moi||gel]
+g: « Mathématique », ce n’est pas un argument. Et la couverture, tu t’en sers, maintenant.
 
-# Flamme, reviens !
-[volcan|moi|g_flambine|gel] Dans la cuisine gelée.
-d: Entrez ! Attention, le banc glisse. La soupe est froide. Comme toujours.
-g: Vous attendez du monde, Cheffe ?
-d: Non. Pourquoi ?
+# Huit assiettes
+[volcan|g_flambine|moi|gel] Chez Cheffe Flambine.
+g: Asseyez-vous, c’est prêt ! C’est froid, mais c’est prêt.
+d: Vous attendiez du monde ?
+g: Non. Pourquoi ?
 [jaune|moi]
-g: Il y a huit assiettes sur la table.
+g: Il y a huit assiettes.
 [violet||g_flambine]
-d: Ah, ça. Chaque soir, mes mains en mettent huit. Et chaque soir, personne ne vient.
+d: Il y en a toujours eu huit. J’ai essayé d’en mettre une seule. Je n’ai pas pu manger.
 ---
 [volcan|moi|g_flambine|gel]
-g: {2b?J’ai trouvé une recette, au fort de Sire Rouille : « Tarte pour huit gardiens ».|Au fort de Sire Rouille, il y avait un vieux bouclier. Huit emblèmes. Et une flamme.}
-d: {2b?Mais… c’est MON écriture ! Et cette tache, c’est MA confiture !|Une flamme ? C’était la MIENNE !}
-[volcan||pincette|gel] Devant la huitième assiette, un tabouret. Minuscule.
-d: Tiens. Il est… à ma taille.
+g: {2b?À l’Île Fleuret, il y a une recette au mur. « Tarte pour huit gardiens. »|À l’Île Fleuret, il y a un bouclier avec huit emblèmes. L’un d’eux est une flamme.}
+d: {2b?Avec trop de cannelle ? … C’est la mienne. Elle est de moi, cette recette.|Une flamme… Alors j’avais des amis. Je ne suis pas juste une vieille folle qui met trop d’assiettes.}
+[volcan||pincette|gel] La huitième chaise était un tabouret. Avec un coussin.
+d: Il est à ma taille.
 [violet|moi]
-g~: Huit îles. Huit arbres. Huit assiettes. Et si le huitième gardien, c’était…
+g~: Il l’a dit tout bas. Je n’ai fait aucun commentaire. Ça m’a coûté.
 ---
 [volcan|g_flambine|pincette|gel]
-g: Vous, là, le petit. On se connaît ?
-d: Non. Et ça vaut mieux. C’est moi qui ai éteint votre flamme.
-g: … Vous avez dîné ?
-d: Pardon ?
-[jaune|g_flambine]
-g: On se dispute mieux autour d’une table. ASSIS !
+g: Eh bien, assieds-toi, petit.
+d: Avant, il faut que je vous dise quelque chose. Votre flamme, c’est moi qui l’ai éteinte.
+[violet|g_flambine|pincette]
+g: … Toi ?
+d: Le brouillard sort de moi quand je dors. Je l’ai appris il y a une semaine. Je préfère que vous le sachiez avant la soupe.
 ---
-[violet|g_flambine]
-g: On m’a pris ma flamme. Je suis en colère. C’est vrai.
-[volcan|g_flambine||gel]
-g: Mais vous êtes venu me le dire en face. Et ça, ça réchauffe.
-[noir] Une étincelle.
+[noir||g_flambine|zoom] Elle n’a rien dit pendant longtemps. Elle regardait ses cernes.
+[volcan|g_flambine|pincette|gel]
+g: Quand tu dors. Et tu dors quand ?
+d: Jamais.
+g: Depuis combien de temps ?
+d: … Cent ans, à peu près.
+---
+[rouge|g_flambine|pincette]
+g: Et personne ne t’a dit d’aller te coucher ?!
+d: Je n’ai rien demandé à personne.
+g!: Cent ans ! Un petit bonhomme pareil ! Mais ça me met dans une COLÈRE…
+[noir]
 * PFFT
-[jaune||pincette]
-d: Heu… Vous avez une narine qui fume.
-? Comment rallumer une dragonne ?
-> Une course autour du cratère
-[volcan|moi|g_flambine|gel]
-g: Autrefois, qu’est-ce qui vous donnait chaud ?
-d: Courir ! Courir après les étincelles, en riant comme une bouilloire !
+[jaune|moi]
+g: Cheffe ? Votre nez. Il vient de faire une étincelle.
+? Il faut la réchauffer, vite.
+> Une course autour du volcan
+[volcan|g_flambine|moi|gel]
+g: Je n’ai pas couru depuis cent ans !
+d: Moi, je n’ai pas eu un vrai repas depuis trois semaines.
+g: Ah ! Le dernier arrivé fait la vaisselle !
 > Une bataille de boules de neige
 [volcan|moi|g_flambine|gel]
 * PAF
-g: Touchée !
-d: On ne lance pas de neige sur une DRAGONNE ! … Oh. J’ai chaud aux oreilles.
+g: Oups. Pardon, Cheffe.
+d: Tu viens d’attaquer une dragonne, ma petite.
+g: Et ça vous réchauffe ?
+d: Énormément. Cours.
 <
-[volcan|moi|g_flambine|gel]
-d: Trois courses ! Et après, un vrai dîner. CHAUD. Pour huit !
-g: Avec le petit tabouret ?
-d: SURTOUT avec le petit tabouret.
-[jaune|braisette1]
-g: À vos marques… Prêts… TOASTEZ !
+[volcan|braisette1|moi|gel]
+g: En trois manches ! Les tartines au vainqueur !
+d: Pincette, tu viens ?
 [violet||pincette]
-d~: Mon nom n’était nulle part. Mais il y avait ma chaise.
+d: J’arrive. Je mets la table. … Pour neuf.
 
-# Minuit, encore minuit
-[volcan|moi|g_flambine] Ce soir-là, la soupe était brûlante.
-d: La promesse ! Elle était collée au fond de la marmite : « Et si l’un ne dort pas… »
-g: Sept morceaux. Sept vitres. Il ne manque que la lune.
-[violet||pincette|zoom]
-d~: « Et si l’un ne dort pas… »
+# Cent ans de lampes
+[volcan|g_flambine|moi] Ce soir-là, la soupe était brûlante. Pincette en a repris trois fois.
+g: Mon morceau à moi : « Et si l’un ne dort pas… » Je n’ai pas la suite.
+d: La suite est chez le huitième.
+[noir||pincette|zoom] Tout le monde a évité de le regarder.
+d: Quoi ? J’ai de la soupe sur la casquette ?
 ---
-[nuit] Île Dodo. Il y fait toujours nuit. Et pourtant, à chaque fenêtre, une lampe est allumée.
+[nuit] Île Dodo. Il y fait toujours nuit. Et à chaque fenêtre, il y avait une lampe.
 ---
-[nuit|moi|pincette]
-g: Pourquoi personne ne dort ?
-d: Quelle drôle d’île. J’ai l’impression de… Non. Rien.
-[jaune|dodolune1]
-g: Je ne dors pas. Je m’entraîne. … Oh ! OH ! C’est… C’est LUI !
+[nuit||pincette|zoom] Il s’est arrêté au milieu du ponton.
+d: {16b?La lampe. À la fenêtre. C’est ici.|Je connais cet endroit.}
+[nuit|moi]
+g: Tu veux qu’on y aille ensemble ?
+[nuit||pincette]
+d: Oui. S’il te plaît.
+---
+[nuit|dodolune1]
+g: Je fais semblant de dormir, mais je vois une casquette. Est-ce que quelqu’un d’autre voit une casquette ?
 [nuit|chouettoile1]
-g!: RÉVEILLEZ TOUT LE MONDE ! … Ah, non. C’est vrai. Personne ne dort.
+g!: C’est lui ! Réveillez tout le monde ! Enfin, non. Personne ne dort !
+[violet||pincette]
+d: Vous savez qui je suis ?
 ---
 [nuit|dodolune1|pincette]
-g: Vous êtes revenu ! Cent ans qu’on vous attend !
-d: Vous devez confondre. Personne ne me connaît. C’est… mon truc.
-g: Pincette. Casquette blanche, dix pattes, mauvais caractère.
-[violet||pincette|zoom]
-d: … Vous connaissez mon NOM ?
+g: Pincette. Tu ronfles, tu râles, tu triches aux cartes. Ta maison est au bout, elle a un volet cassé.
+d: … Vous n’avez rien oublié ?
+g: Une nuit, tu as pris ton bateau, et tout le brouillard est parti avec toi. Il n’est jamais revenu.
 ---
-[nuit|moi|chouettoile1]
-g: Toutes les îles l’ont oublié. Pourquoi pas vous ?
-d: Le brouillard est né ici. Mais il est parti avec lui, la première nuit. Il n’a pas eu le temps de nous toucher.
-[nuit|dodolune1]
-g: Alors on s’est souvenus pour tout le monde. Et chaque soir, on a laissé une lampe à la fenêtre.
-[violet||pincette]
-d: {16b?La petite lumière, à la fenêtre… C’était ÇA, mon souvenir.|Des lampes ? Toutes ces lampes ? Pour… moi ?}
-? {n} regarde son ami.
-> « Pincette… Le huitième gardien, c’est toi »
+[nuit|chouettoile1|moi]
+g: On a écrit aux autres îles. Elles répondaient toutes : « Quel Pincette ? »
+d: Alors vous avez allumé les lampes.
+g: Tous les soirs, depuis cent ans. On ne savait pas quoi faire d’autre.
+[noir||pincettedort|zoom] Il a baissé sa casquette sur ses yeux. Longtemps.
+? Je crois qu’il a compris. Mais il n’ose pas le dire.
+> Je le dis pour lui
 [nuit|moi|pincette]
-d: Moi ? Je suis bien trop petit.
-g: Le tabouret aussi était petit. Et on le sortait tous les soirs.
-> Elle attend qu’il le dise lui-même
-[nuit|moi|pincette] Il a regardé les lampes. Une par une.
-d: La chanson. L’arbre. Le tabouret. … {n}, je crois que je suis chez moi.
-g: Moi aussi, je crois.
+g: Le huitième gardien, c’est toi.
+d: Un gardien, ça protège les gens. Tu as vu ce que j’ai fait ?
+g: J’ai vu la fin de l’histoire. Il nous manque le début. Viens.
+> Je lui laisse le temps
+[nuit|moi|pincette]
+d: L’arbre pincé. Le tabouret. La chanson. … Tu le sais depuis quand ?
+g: Depuis le tabouret.
+d: Et tu n’as rien dit ? Toi ?
+g: Il fallait que ça vienne de toi.
 <
-[nuit|chouettoile1|pincette]
-g: Venez. Votre maison est comme vous l’avez laissée. Personne n’a touché au désordre.
-d: … J’espère bien.
+[nuit|moi|chouettoile1] Avant d’entrer chez lui, j’ai pris Chouettoile à part.
+g: Tu sais voler loin ? J’ai sept lettres. C’est la même, sept fois. Et surtout, pas de copie !
+d: Qu’est-ce qu’elle dit ?
+g: Toute la vérité. Et à la fin, « venez ».
 
-# Le trône minuscule
-[nuit|moi|pincette] Une toute petite maison. Un trône minuscule. Et par terre…
-g: Des bocaux. Des centaines de bocaux cassés !
-d: Je me souviens… Donne-moi la main. Je vais te montrer.
+# Mille bocaux
+[nuit|moi|pincette] Un lit fait au carré. Un tout petit trône. Et du verre brisé partout.
+g: Les bocaux de Kangowatt.
+d: Dix, puis cent, puis mille. Le client, c’était moi. Ça revient. Tout revient.
 ---
-[nuit||pincette|souvenir] « Il y a cent ans, chaque nuit, je faisais le tour des huit îles avec un filet. »
-[brume|||souvenir] « J’attrapais les cauchemars. Et je les enfermais dans des bocaux. »
-[nuit||dodolune1|souvenir] « Et tout le monde dormait bien. »
-d: Zzz…
+[nuit||pincette|souvenir] « Chaque nuit, je faisais le tour des îles, avec un filet. »
+[brume|||souvenir] « J’attrapais les cauchemars avant qu’ils n’entrent chez les gens. »
+[nuit||dodolune1|souvenir] « Au matin, tout le monde disait : j’ai bien dormi. Personne ne savait pourquoi. »
 ---
-[fort||rouille|souvenir] « Le cauchemar de Sire Rouille : une épée en gelée. »
-[lagon||g_hippolyte|souvenir] « Celui de la Comtesse : la pluie, un jour de coiffeur. »
-[tourbillon||g_bourrasque|souvenir] « Celui du Maestro : cent flûtes à bec. »
-[nuit||pincette|souvenir] « Et les miens ? Personne ne les attrapait. Et je ne l’ai dit à personne. »
+[fort||rouille|souvenir] « Rouille rêvait qu’on le trahissait. »
+[lagon||g_hippolyte|souvenir] « Hippolyte, qu’elle se noyait. »
+[tourbillon||g_bourrasque|souvenir] « Bourrasque, qu’on découvrait qu’il n’avait aucun talent. »
+[foret||g_racine|souvenir] « Racine, que plus personne ne l’attendait. »
+---
+[noir|moi||zoom] Leurs peurs. Celles dans lesquelles on les a trouvés enfermés.
+[nuit|moi|pincette]
+g: Et les tiens, de cauchemars ? Qui les attrapait ?
+d: Personne. C’était toujours le même, d’ailleurs. Je rêvais que je n’y arrivais plus.
 ---
 [volcan|g_flambine|pincette|souvenir]
-g: Tu as l’air fatigué, Pincette. Tu dors, au moins ?
-d: Moi ? Comme un bébé ! Ha ha. Ha.
+g: Tu as une petite mine, Pincette. Tu es sûr que ça va ?
+d: Très bien, merci !
 [violet||pincette|zoom]
-d~: Si je dis que je n’y arrive plus, ils ne compteront plus sur moi.
+d: Ils me l’ont tous demandé, tu sais. Tous. J’ai répondu « très bien, merci » pendant des années.
 ---
-[nuit|||souvenir] « Une nuit, il y a eu un cauchemar de trop. »
+[nuit|||souvenir] « Et une nuit, je me suis endormi debout. »
 * CRAC
-[noir|||brouillard] « Tous les bocaux, d’un seul coup. Le brouillard, c’est ça : cent mille cauchemars mélangés. »
-[mer||pincette|brouillard] « Il fallait l’éloigner de mes amis. J’ai sonné ma cloche. Et il m’a suivi. »
+[noir|||brouillard] « Mille bocaux. Tous les cauchemars des huit îles, d’un seul coup. »
+[mer||pincette|brouillard] « J’en ai enfermé le plus possible dans ma coquille. Et je suis parti, le plus loin possible. »
 ---
-[papier]
-% Cher moi,
-% Le brouillard va tout te faire oublier.
-% Retiens seulement ceci : garde-le loin d’eux.
-% Et ne dors jamais. Il sortirait.
-% Signé : toi
+[papier] Sous l’oreiller, il y avait une lettre. C’était son écriture.
+% À moi-même,
+% Tu vas tout oublier. C’est le prix. Reste loin d’eux.
+% Et ne t’endors jamais : quand tu dors, il sort.
+% N’essaie pas de te rappeler pourquoi. Tu serais tenté de rentrer.
+---
+[nuit||pincette|zoom]
+d: J’ai emporté ce que je pouvais. Mais ça avait déjà commencé à les toucher. Tout ça pour rien.
+? Cent ans. Tout seul. Pour ne déranger personne.
+> « Ils auraient préféré que tu les déranges. »
 [nuit|moi|pincette]
-g: Tu n’as pas abandonné tes amis. Tu les as protégés. Pendant cent ans !
-d: Et ça n’a servi à rien. Il les a touchés quand même.
-g: Parce que tu étais tout seul.
-? Que dire à Pincette ?
-> « Tu aurais dû le dire »
+d: Je ne voulais pas les inquiéter.
+g: Flambine met huit assiettes. Racine arrose ton arbre. Ils ne savaient même plus pourquoi ils étaient inquiets.
+d: … Vu comme ça, c’est un échec total.
+g: Vu comme ça, ils t’aiment, idiot.
+> « Je suis pareille. »
 [nuit|moi|pincette]
-d: Je sais. Mais on me croyait solide. Et quand on est solide, on ne se plaint pas.
-g: Tu râles du matin au soir !
-d: Oui. Sur tout, sauf sur ça. C’était un indice.
-> « Moi non plus, je n’ose pas toujours »
-[nuit|moi|pincette]
-d: Toi ? Tu te bats contre des chevaliers !
-g: Les chevaliers, c’est facile. Dire « ça ne va pas », c’est bien plus dur.
-d: … Oui. C’est exactement ça.
+g: Quand Anselme m’a oubliée, je ne l’ai dit à personne. J’ai dit que j’allais me promener.
+d: Et tu as pris un bateau avec un inconnu.
+g: Je n’ai jamais prétendu que c’était une bonne méthode.
 <
 [nuit|chouettoile1||brouillard]
-g!: LE BROUILLARD ! TOUT le brouillard ! Il rentre à la maison !
-[nuit|||soir brouillard] Et cette fois, il est grand comme le ciel.
+g!: Dehors ! Venez voir ! Il arrive !
+[nuit|||soir brouillard] Cent ans de cauchemars. Ils rentraient à la maison, eux aussi.
 
-# Bonne nuit, Pincette
+# Très bien, merci
 [nuit|moi|pincette|brouillard]
-d: Prends La Coquille et sauve-toi. Je vais l’emmener loin. Encore une fois.
-g: Non.
-d: {n}…
-g: J’ai dit non. Regarde la mer.
+d: Prends le bateau. Je vais l’emmener au large, comme la dernière fois.
+g: La dernière fois, ça t’a pris cent ans, et ça n’a pas marché.
+d: Tu as mieux ?
+[jaune|moi]
+g: J’ai écrit une lettre. En sept exemplaires. Retourne-toi.
 ---
-[mer|rouille+g_bourrasque+g_hippolyte+g_racine+g_kangowatt+g_granit+g_flambine||soir lanternes] Sept lanternes sur la mer.
+[mer|rouille+g_bourrasque+g_hippolyte+g_racine+g_kangowatt+g_granit+g_flambine||soir lanternes] Si l’un de nous se perd, sept lanternes sur la mer.
 ---
 [violet||pincette|zoom]
-d: Vous êtes venus ? Mais… c’est à cause de moi que vous avez tout oublié !
-[nuit|rouille+g_flambine]
-1: Tu nous as protégés cent ans. Et moi, pendant ce temps, j’attaquais un rideau.
-2: Ta soupe refroidit.
+d: Ils sont venus. Mais… ils savent ce que j’ai fait ?
+[nuit|rouille|pincette]
+g: Tu trichais, au goûter. Voilà ce que tu as fait.
+d: Rouille, écoute, c’est moi qui…
+g: On sait. Elle nous l’a écrit. On est venus quand même. C’est fait pour ça, une promesse.
 ---
-[nuit||g_hippolyte]
-d: Je suis furieuse. Vous auriez pu ÉCRIRE.
 [nuit|g_racine]
-g: Ton arbre a bien poussé, petit. Il penche. Il te ressemble.
-[nuit||g_kangowatt]
-d: Donc, mes bocaux n’étaient PAS ratés ! Je le note !
-[nuit|g_bourrasque]
-g: C’est toi qui m’avais appris la chanson. Pas l’inverse.
+g: Ton arbre a pris deux mètres. Il est de travers. Il te ressemble.
+[nuit||g_hippolyte]
+d: Cent ans sans un mot. Même moi, je n’ai jamais boudé aussi longtemps.
+[nuit|g_kangowatt]
+g: Je t’avais demandé si ça allait. J’aurais dû demander deux fois.
+[nuit||g_bourrasque]
+d: La chanson, elle était de nous deux. Je l’avais oublié aussi. Pardon, mon vieux.
 ---
-[nuit|moi|pincette|brouillard] Le brouillard gronde. Il est tout près.
-g: Il manque la fin de la promesse. La huitième ligne. C’est la tienne.
-d: Je l’ai oubliée.
-g: Non. Tu n’as jamais osé la dire.
+[nuit|moi|pincette|brouillard] Le brouillard était sur le ponton.
+g: Il manque la fin de la promesse. C’est toi qui l’as.
+d: « Et si l’un ne dort pas… »
 [noir||pincette|zoom]
-d: « Et si l’un ne dort pas… il le dit. » … Je n’y arrive plus. J’ai besoin de vous.
+d: « … qu’il le dise. »
+[noir||pincettedort]
+d: Je suis fatigué. Ça fait très longtemps que je suis fatigué. Je n’y arrive plus tout seul.
 ---
 [nuit|rouille+g_bourrasque+g_hippolyte+g_racine+g_kangowatt+g_granit+g_flambine]
-x!: « ET ON EST LÀ ! »
+x: On est là.
 ---
-[nuit|moi|g_kangowatt|brouillard]
-d: Un cauchemar, ça se met en bocal. Cent mille, ça se PARTAGE !
-g: Chacun en prend un petit bout !
+[nuit|g_flambine|moi|brouillard]
+g: Bon ! Il y en a combien, de ces cauchemars ?
+d: Cent ans. Pour huit îles.
+g: Divisé par nous tous, ça fait une soirée. On se tient la main, et on avance !
 [violet|rouille]
-g: Une épée en GELÉE ? C’est tout ? C’était ÇA ? Ha !
+g: C’est ça, ma grande peur ? De près, elle a surtout l’air d’un vieux rideau.
 [jaune||g_granit]
-d: Le mien descend tout seul. FIOUUU !
+d: La mienne me ressemble ! En moins bien coiffé !
 ---
-[nuit] Partagé entre amis, le plus grand cauchemar du monde n’était plus qu’une petite brume du matin.
+[nuit] À la fin, il ne restait qu’un peu de rosée.
 [nuit|moi|pincette]
-d: Et maintenant ?
-g: Maintenant, tu dors.
-d: Je ne suis pas fati… AAAAH… gué. J’ai cent ans d’entraînement. Vous ne m’aurez pas comme ça.
-? Juste avant la berceuse, {n}…
-> lui fait un câlin
-[nuit|moi|pincette] Dix pattes d’un coup.
-g: Bonne nuit, vieux grognon.
-d: Lâche-moi. … Pas tout de suite.
-> lui raconte une histoire
-[nuit|moi|pincette] « Il était une fois un crabe… »
-g: … qui avait un bateau, et aucune envie de ramer.
-d: Je la connais. À la fin, il trouve une capitaine.
+g: C’est fini. Tu peux dormir.
+d: Et si je ne sais plus comment on fait ?
+g: La tête oublie, le corps retient. On va lui donner un coup de main.
+? Avant qu’il ferme les yeux…
+> Je le prends dans mes bras
+[nuit|moi|pincette]
+d: Attention, je pince.
+g: J’ai survécu à un cactus. Je m’en remettrai.
+d: … Tu seras là quand je me réveillerai ?
+g: Où veux-tu que j’aille ? C’est toi qui sais conduire.
+> « Pincette ? Ça va ? »
+[nuit|moi|pincette]
+d: Très bien, m… Non. Attends. Je recommence.
+d: Pas encore. Mais ça vient.
+g: Voilà. Tu vois que tu progresses.
 <
-[nuit|g_bourrasque]
-g: Berceuse en crabe mineur. Tout le monde en place. Et un, et deux…
+[nuit|g_bourrasque|pincette] Les sept se sont installés autour de lui.
+g: Trois berceuses. Doucement, tout le monde. Il a un siècle de retard.
+d: Vous n’allez quand même pas chanter…
+g: Dors, Pincette.
 
 # Le lendemain matin
-[nuit||pincettedort] Pincette a dormi trois jours et trois nuits.
+[nuit||pincettedort] Il a dormi trois jours et trois nuits.
 * RRRON
-[nuit|moi|dodolune1]
-g: Il ronfle toujours aussi fort.
-d: Oui. Mais regarde : plus un seul nuage.
----
-[plage|moi|pincette] À la maison, le boulanger fait du pain. Le phare éclaire la mer.
-d: Le facteur m’a dit bonjour. Par mon NOM. C’est très gênant.
-g: Il va falloir t’habituer.
-[cabine] Et dans la lanterne, la huitième vitre s’est allumée : la lune.
+[nuit|dodolune1|moi]
+g: Plus de brouillard. Mais les vitres tremblent.
+d: On a tous veillé. Même le Baron.
+[cabine] Et la huitième vitre s’est allumée : la lune.
 * TING
 ---
-[papier] La promesse des huit gardiens
+[papier] La promesse des huit
 % Si l’un de nous se perd, sept lanternes sur la mer.
 % Si l’un de nous a peur, sept épaules et un cœur.
 % Si l’un de nous s’endort, sept amis veillent dehors.
-% Et si l’un ne dort pas… il le dit. Et on est là.
+% Et si l’un ne dort pas, qu’il le dise. On est là.
+---
+[plage|moi|pincette] Puis je suis rentrée. Sur le port, je n’ai pas osé avancer.
+g: Et si ça n’avait pas marché, pour lui ?
+d: Tu veux qu’on y aille ensemble ?
+[large|||soir] Le phare était allumé.
+---
+[plage|moi] Il était sur la plage, avec les épées. Je l’ai salué. Il m’a regardée, longtemps.
+[noir]
+x: Ta garde est trop haute, {n}.
+[jaune|moi]
+g~: Je n’ai jamais été aussi contente de me faire gronder.
 ---
 [mer|moi|pincette]
-g: Huit îles, huit gardiens… Il faut bien que quelqu’un leur rende visite.
-d: La Coquille n’avance que si quelqu’un bouge, je te rappelle.
-g: Je sais. {1b?Tu prends la barre ?|Cap à gauche !}
-d: {1b?ENFIN. Attention, on va un peu tourner en rond.|L’AUTRE gauche, capitaine.}
+d: Flambine nous attend pour dîner. Neuf assiettes. Et elle a invité ton Anselme, ça fait dix.
+g: {1b?Tu tiens la barre ? Comme la première fois ?|Je tiens la barre ? Comme la première fois ?}
+d: {1b?Évidemment. On arrivera de côté, mais on arrivera.|Si tu veux. Mais tu danses aussi. Et je me réserve le droit de râler.}
 ---
-[large] Fin. (Enfin, jusqu’à la prochaine aventure.)
+[large] Fin. Enfin, jusqu’au prochain ennui.
 `;
 const CHAPITRES = RECIT.split(/^# /m).slice(1).map(t => {
   const [titre, ...lignes] = t.trim().split('\n'), suite = [];
