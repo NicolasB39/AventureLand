@@ -333,14 +333,26 @@ function defi(autre) {
     `<button class="btn sec" onclick="debute()?chemin():carte()">Pas maintenant</button><button class="btn sec" onclick="defi(1)">Un autre</button><button class="btn" onclick="gestes()">C’est parti !</button>`);
   criAmi(h);
 }
+const dure = e => e[3] ? e[2] * e[3] + (e[0] === 'v' ? .8 : 0) : e[2];
+const mmss = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+// Une jauge qui se vide, avec le temps qu'il reste
+const chrono = (id, nom, traits = '') => `<span class="tps"><b>${nom}</b><span class="jauge"><i id="${id}"></i>${traits}</span><b id="${id}t" class="f"></b></span>`;
+function reste(id, s, total) {
+  const e = $('#' + id + 't'), v = Math.min(total, Math.max(0, s)), t = mmss(Math.ceil(v));
+  if (!e) return;
+  $('#' + id).style.transform = `scaleX(${v / total})`;
+  if (e.textContent !== t) e.textContent = t;
+}
 function defiVa() {
   const { d, h } = X;
   const et = X.test >= 0 ? d.et : [...d.et, ...d.et];
-  Object.assign(X, { et, e: -1, fait: 0, pause: 0, total: et.reduce((s, e) => s + LIRE + (e[3] ? e[2] * e[3] : e[2]), 0) });
+  Object.assign(X, { et, e: -1, fait: 0, pause: 0, total: et.reduce((s, e) => s + LIRE + dure(e), 0) });
+  let fin = 0;
+  const traits = et.slice(0, -1).map((e, i) => `<u class="${i + 1 === d.et.length ? 'tour' : ''}" style="left:${100 - 100 * (fin += LIRE + dure(e)) / X.total}%"></u>`).join('');
   montrer(`<img class="abs" src="${decor(ileDe(d.type).fond)}" alt="" style="width:100%;height:100%;object-fit:cover"><div class="abs" style="inset:0;background:linear-gradient(#2B2140B0,#2B214000 45% 70%,#2B2140A0)"></div>
   <div class="scene"><span id="hero" class="perso" style="left:400px;top:330px;width:380px;height:380px">${dessinHote(h, 380)}</span><div id="modele" class="abs carte col" style="left:20px;top:176px;width:300px;padding:12px 14px 14px;gap:8px;align-items:center"></div>${X.boss ? `<div class="abs" style="right:10px;top:392px">${img(COMBAT.B.img, 250)}</div><div class="abs" style="right:52px;top:650px">${ecus()}</div>` : ''}</div>
   <div class="abs col" style="left:40px;right:40px;top:34px;align-items:center;gap:4px;text-align:center;z-index:5"><span id="tour" class="f titre" style="font-size:24px;--o:2.5px"></span><span id="consigne" class="f titre" role="status" style="font-size:46px"></span><span id="chiffre" class="f titre" style="font-size:112px;--o:6px"></span></div>
-  <div class="abs row" style="left:32px;right:32px;bottom:26px;gap:20px;z-index:5"><button class="btn sec" style="height:64px" onclick="parle('');${X.boss ? 'arene()' : X.test >= 0 ? `ambiance('');records()` : `carte('Une pause ? Bonne idée. Le défi t’attendra bien au chaud.')`}">J’arrête</button><div class="jauge" style="flex:1;height:26px"><i id="dj" style="transform-origin:0;transform:scaleX(0);transition:none"></i></div>${X.test >= 0 ? TESTS[X.test].chrono ? '<button class="btn" id="pied" style="height:110px" onclick="if(X.t>0)testFin()">Pied posé !</button>' : '' : '<button class="btn sec" id="dp" style="height:64px;width:150px;padding:0" onclick="defiPause()">Pause</button>'}</div>`);
+  <div class="abs row" style="left:32px;right:32px;bottom:26px;gap:20px;z-index:5"><button class="btn sec" style="height:64px" onclick="parle('');${X.boss ? 'arene()' : X.test >= 0 ? `ambiance('');records()` : `carte('Une pause ? Bonne idée. Le défi t’attendra bien au chaud.')`}">J’arrête</button>${X.test >= 0 && TESTS[X.test].chrono ? '<span style="flex:1"></span>' : `<div class="carte col" style="flex:1;padding:10px 18px;gap:7px">${X.test >= 0 ? '' : chrono('gj', 'Ce geste')}${chrono('dj', X.test >= 0 ? 'Temps restant' : 'Tout le défi', traits)}</div>`}${X.test >= 0 ? TESTS[X.test].chrono ? '<button class="btn" id="pied" style="height:110px" onclick="if(X.t>0)testFin()">Pied posé !</button>' : '' : '<button class="btn sec" id="dp" style="height:64px;width:150px;padding:0" onclick="defiPause()">Pause</button>'}</div>`);
   const t = scene(), moi = X;
   let av = performance.now();
   vivant($('#hero'), 'repos').then(v => { moi.p = v; });
@@ -378,7 +390,8 @@ function avance(dt, g, ox, oy) {
   const [k, txt, n, per, mouv] = X.et[X.e], c = $('#chiffre'), ecrit = v => { if (c.textContent !== String(v)) { c.textContent = v; if (!calme) c.animate([{ transform: 'scale(1.35)' }, { transform: 'none' }], 220); return 1; } };
   const avant = X.t;
   X.t += dt; X.fait += dt;
-  $('#dj').style.transform = `scaleX(${Math.min(1, X.fait / X.total)})`;
+  reste('dj', X.total - X.fait, X.total);
+  reste('gj', dure(X.et[X.e]) - Math.max(0, X.t), dure(X.et[X.e]));
   if (X.t < 0) { if (X.t > -2.1 && ecrit(Math.min(3, Math.ceil(-X.t / .7)))) note(440, 0, .12, .12); return; }
   if (avant < 0) { note(880, 0, .35, .16); bougeHote(mouv, per); }
   if (k === 'd') { const r = Math.ceil(n - X.t); if (r <= 0) return etape(); if (ecrit(r)) { if (r <= 3) note(660, 0, .1, .1); if (r === 10 && X.test >= 0) parle('Encore 10 secondes !'); } return; }

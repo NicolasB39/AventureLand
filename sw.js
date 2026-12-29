@@ -1,4 +1,4 @@
-const CACHE = 'iles-130';
+const CACHE = 'iles-131';
 const FILES = ["./", "index.html", "style.css", "data.js", "histoire.js", "fete.js", "prefere.js", "vie.js", "progres.js", "gestes.js", "chemin.js", "app.js", "manifest.webmanifest", "cartes/liste.js"];
 // Images et polices, avec leur empreinte : seules celles qui changent sont téléchargées à une mise à jour
 const IMAGES = {
