@@ -102,14 +102,14 @@ const VIE = {
 
 // Défis : points gagnés, et combien par jour en donnent
 const DEFI = 15, DEFIS_JOUR = 3, DUREE_DEFI = '2 min 30';
-// Blasons : heures à passer dans une activité ; les deux derniers sont secrets
+// Blasons : heures à passer dans une activité, et ce que gagne son île ; les deux derniers sont secrets
 const NIVEAUX = [
-  { nom: 'bois', h: 1, c: ['#C08A52', '#8A5A32', '#E0B27C'] },
-  { nom: 'bronze', h: 5, c: ['#D08A4E', '#8E4F22', '#F3C08E'] },
-  { nom: 'argent', h: 10, c: ['#C9D3DC', '#7E8C99', '#F7FBFF'] },
-  { nom: 'or', h: 20, c: ['#F2BF3F', '#B57A12', '#FFF0AE'] },
-  { nom: 'rubis', h: 40, c: ['#D8486A', '#8E1F3F', '#FFB3C4'] },
-  { nom: 'diamant', h: 80, c: ['#8FDDF0', '#4A8FC4', '#F2FCFF'] }
+  { nom: 'bois', h: 1, ile: 'un drapeau', c: ['#C08A52', '#8A5A32', '#E0B27C'] },
+  { nom: 'bronze', h: 5, ile: 'des lanternes', c: ['#D08A4E', '#8E4F22', '#F3C08E'] },
+  { nom: 'argent', h: 10, ile: 'une barque', c: ['#C9D3DC', '#7E8C99', '#F7FBFF'] },
+  { nom: 'or', h: 20, ile: 'sa statue', c: ['#F2BF3F', '#B57A12', '#FFF0AE'] },
+  { nom: 'rubis', h: 40, ile: 'un feu d’artifice, chaque soir', c: ['#D8486A', '#8E1F3F', '#FFB3C4'] },
+  { nom: 'diamant', h: 80, ile: 'une pluie d’or', c: ['#8FDDF0', '#4A8FC4', '#F2FCFF'] }
 ];
 const ESCALES = [[1, 'La toute première heure !'], [5, 'Une matinée entière d’aventures !'], [10, 'Aussi long qu’une journée de crabe au soleil !'], [24, 'Une journée entière d’aventures, nuit comprise !'], [48, 'Deux jours et deux nuits. Sans dormir !'], [72, 'Trois jours pleins. Le tour de l’archipel !'], [100, 'Cent heures. Pincette n’a pas assez de pattes pour compter !'], [168, 'Une semaine entière, jours et nuits !'], [250, 'Bien plus loin que la carte !'], [400, 'Le tour du monde, ou presque !']];
 const ANCRES = ['Semaine à l’ancre. Même le bateau a fait la sieste.', 'Semaine à l’ancre. Les mouettes ont gardé le bateau.', 'Semaine à l’ancre. La mer était toute plate.'];

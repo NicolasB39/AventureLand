@@ -1,6 +1,4 @@
 /* ---------- Les défis vivants : le décor réagit, le boss se bat ---------- */
-// Ce que fait chaque geste : attaquer, esquiver ou sauter ; les autres font avancer
-const FAIT = { fente: 'att', touche: 'att', drapeau: 'att', baisse: 'esq', penche: 'esq', virage: 'esq', saut: 'saut', pierres: 'saut', bonds: 'saut', etoile: 'saut', enjambe: 'saut', crepe: 'saut' };
 // Par île : ce qui vole dans l'air, couleurs, vitesse de chute, et le projectile du boss
 const AIR_ILE = {
   acier: ['feuille', ['#D9662E', '#F2A33A', '#B8452E'], 60, '#D9E0E8'], air: ['feuille', ['#E9D5FF', '#C9A8FF', '#FFFFFF'], 30, '#D8C4F5'], eau: ['rond', ['#BFF1F4', '#FFFFFF'], -60, '#58C4D8'], plante: ['feuille', ['#9CC46A', '#5E9A4A', '#FFE27A'], 50, '#7FB24E'],
@@ -19,7 +17,8 @@ Object.assign(MOUVS, {
   souffle: p => ({ ey: 1 + .07 * Math.sin(p * 7), a: -.05 }),
   vacille: p => ({ a: .13 * Math.sin(p * 2.4), b: .05, ey: .97 })
 });
-const HEROS = 590, SOL = 700, BOSS_X = 1030, BOSS_Y = 530;
+// Milieu du compagnon et du boss dans la scène
+const HEROS = 590, SOL = 700, BOSS_X = 1035, BOSS_Y = 529;
 const plusTard = (s, fin) => seme('rond', 0, 0, { s: 0, d: s, fin });
 const PIQUE = {
   debut: ['Deux minutes trente ? Je peux tenir deux ans.', 'Je t’attendais. J’ai même mis mon plus beau bouclier.', 'Commence. Je te regarde. De haut.'],
@@ -37,12 +36,12 @@ function bavarde(qui, t) {
   if (!e || e.dataset.t > performance.now()) return;
   e.dataset.t = performance.now() + 2600; e.dataset.de = qui === 'boss' ? '#boss img' : '#hero img';
   e.style.cssText = qui === 'boss' ? 'right:20px;bottom:436px;width:236px' : 'left:750px;bottom:430px;width:216px';
-  e.textContent = t; queues();
+  dire(t, e);
   if (!calme) e.animate([{ transform: 'scale(.6)', opacity: 0 }, { transform: 'none', opacity: 1 }], 220);
   clearTimeout(bavarde.t); bavarde.t = setTimeout(() => { if (e.isConnected) e.style.display = 'none'; }, 3000);
 }
-const bougeBoss = (m, per = 1) => { const b = X.b; if (b?.g && !calme) { Object.assign(b, { mouv: m, per, ph: 0 }); b.fin = performance.now() + per * 1000; } };
-function secoue(n = 5) {
+const bougeBoss = (m, per) => { const b = X.b; if (b?.g && !calme) { Object.assign(b, { mouv: m, per, ph: 0 }); b.fin = performance.now() + per * 1000; } };
+function secoue(n) {
   if (!calme) $('#fond')?.animate([{ transform: 'none' }, { transform: `translate(${n}px,${-n}px) scale(1.02)` }, { transform: `translate(${-n}px,${n / 2}px) scale(1.02)` }, { transform: 'none' }], 260);
 }
 // Le boss encaisse : étincelles, recul, et le bouclier se fend petit à petit
@@ -54,7 +53,7 @@ function encaisse() {
 // À chaque répétition : le décor suit le geste, et le boss aussi
 function reagit(geste, dernier) {
   if (X.test >= 0 || calme) return;
-  const f = FAIT[geste], b = X.b, [, coul, , balle] = AIR_ILE[X.d.type];
+  const f = G[geste].f, b = X.b, [, coul, , balle] = AIR_ILE[X.d.type];
   if (f === 'att') {
     plusTard(.55, () => {
       for (let i = 0; i < 9; i++) seme('etincelle', HEROS + 150, 505 + (Math.random() - .5) * 34, { vx: 700 + Math.random() * 500, vy: (Math.random() - .5) * 120, d: b ? .3 : .45, f: 1, s: 4, c: hasard(['#FFF6DE', '#FFDE6B', '#BFE9FF']) });
@@ -90,11 +89,11 @@ function vitDefi(dt) {
   for (const [i, s] of [[.5, 'moitie'], [.84, 'fin']]) if (u > i && !(X.dit_ ||= {})[s] && X.t > -4) { X.dit_[s] = 1; bavarde('ami', hasard(COURAGE[s])); if (X.p && !calme) criAmi(X.h); }
   if (!X.boss) return;
   const n = Math.min(4, Math.floor(u * 5));
-  if (n !== X.fente) { X.fente = n; const e = $('#defi-ecus svg:not(.casse):has(+ .casse), #defi-ecus svg:not(.casse):last-child'); if (e) fissure(e, n); if (n) note(900, 0, .08, .08, 300); }
+  if (n > (X.fente || 0)) { X.fente = n; fissure($(`#defi-ecus svg:nth-child(${3 - COMBAT.n})`), n); note(900, 0, .08, .08, 300); }
   if (!b) return;
   if (m > (b.fin || 0)) b.mouv = calme ? 'repos' : u > .8 ? 'vacille' : u > .5 ? 'souffle' : actif && type === 'd' ? 'nargue' : 'repos';
   if (u > .5 && !calme && Math.random() < dt * 3) seme('rond', BOSS_X + (Math.random() - .5) * 120, BOSS_Y - 70, { vx: (Math.random() - .5) * 90, vy: -90, g: 420, d: .7, s: 5, c: '#9FE3F2' });
   if ((X.parle_ = (X.parle_ ?? 3) - dt) < 0) { X.parle_ = 9 + Math.random() * 5; bavarde('boss', hasard(PIQUE[X.fait < 12 ? 'debut' : u > .8 ? 'fin' : u > .5 ? 'fatigue' : 'autre'])); }
 }
 const FENTES = ['M21 4l-4 10 6 6', 'M23 20l-7 8 4 5', 'M16 28l-8-3M23 20l10-4', 'M20 33l3 9M17 14l-10-3'];
-const fissure = (e, n) => { e.querySelector('.fend')?.remove(); if (n) e.insertAdjacentHTML('beforeend', `<path class="fend" d="${FENTES.slice(0, n).join('')}" fill="none" stroke="#3B2436" stroke-width="2.400" stroke-linejoin="round" stroke-linecap="round"/>`); };
+const fissure = (e, n) => { e.querySelector('.fend')?.remove(); e.insertAdjacentHTML('beforeend', `<path class="fend" d="${FENTES.slice(0, n).join('')}" fill="none" stroke="#3B2436" stroke-width="2.400" stroke-linejoin="round" stroke-linecap="round"/>`); };

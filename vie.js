@@ -165,14 +165,23 @@ function salue(el, id, st) {
   lance((r.left + r.width / 2 - a.left) / z - (app.offsetWidth - 1180) / 2, (r.top - a.top) / z - (app.offsetHeight - 820) / 2, 3, 'coeur');
   murmure(el.matches('.dodo') ? `Chut ! ${c.noms[st - 1]} dort.` : METEO_ILES[meteo()] && Math.random() < .6 ? `${c.noms[st - 1]} : ${METEO_ILES[meteo()][c.type]}` : `${c.noms[st - 1]} ! ${c.txt}`);
 }
+// Hasard toujours pareil pour un même nombre
+const al = n => { const x = Math.sin(n * 127.1) * 43758.5; return x - Math.floor(x); };
+// Dessine environ 30 fois par seconde, tant que l'élément est à l'écran
+function boucle(e, peint) {
+  let vu = 0;
+  requestAnimationFrame(function f(t) {
+    if (!e.isConnected) return;
+    if (t - vu > 30) { vu = t; peint(t / 1000); }
+    requestAnimationFrame(f);
+  });
+}
 const MER = [[60, 360], [310, 330], [300, 400], [560, 330], [650, 262], [705, 372], [900, 440], [860, 520], [40, 640], [235, 600], [530, 560], [590, 700], [860, 690], [930, 720], [1130, 470], [1150, 690], [330, 730], [640, 215], [250, 250], [80, 250]];
 function vieCarte() {
-  const c = $('#vie'), g = c.getContext('2d'), nuit = moment() === 'nuit', ciel = meteo();
-  FETES = Object.fromEntries(ILES.map(o => [o.type, taille_(o.type)]));
+  const c = $('#vie'), g = c.getContext('2d'), nuit = moment() === 'nuit', ciel = meteo(), tailles = Object.fromEntries(ILES.map(o => [o.type, taille_(o.type)]));
   // Mêmes dimensions que l'image de la carte, dessiné aux trois quarts pour rester fluide
   const W = 1713, H = 949, ox = 267, oy = 64, q = .75;
   c.width = W * q; c.height = H * q;
-  const al = n => { const x = Math.sin(n * 127.1) * 43758.5; return x - Math.floor(x); };
   const halo = (x, y, r, coul, a) => { const d = g.createRadialGradient(x, y, 0, x, y, r); d.addColorStop(0, coul); d.addColorStop(1, coul + '00'); g.globalAlpha = a; g.fillStyle = d; g.fillRect(x - r, y - r, 2 * r, 2 * r); };
   const rond = (x, y, r, coul, a) => { g.globalAlpha = a; g.fillStyle = coul; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
   const peint = t => {
@@ -194,7 +203,7 @@ function vieCarte() {
       [[178, 420, 90, 40], [395, 590, 110, 45], [1062, 212, 75, 34]].forEach(([x, y, rx, ry], j) => { for (let k = 0; k < 7; k++) halo(x + rx * Math.sin(t * .23 + k * 1.9 + j), y + ry * Math.sin(t * .31 + k * 2.7), 7, '#E9FF8A', .5 + .5 * Math.sin(t * 1.7 + k * 3)); });
       const f = t % 9; if (f < .9) { const x = 380 + 330 * al(Math.floor(t / 9)) + 260 * f, y = 150 + 60 * f; g.globalAlpha = 1 - f / .9; g.strokeStyle = '#FFF8DC'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 60, y - 14); g.stroke(); }
     }
-    fetesIles(g, t, al, rond);
+    fetesIles(g, t, rond, tailles);
     g.globalCompositeOperation = 'source-over';
     // Feuilles dans la tornade
     for (let k = 0; k < 11; k++) {
@@ -217,16 +226,10 @@ function vieCarte() {
       }
       [[110, 440, '#FF9BC4'], [330, 600, '#FFE27A'], [470, 262, '#C9A8FF']].forEach(([x, y, coul], k) => { const px = x + 34 * Math.sin(t * .5 + k * 2), py = y + 13 * Math.sin(t * 1.1 + k), b = 1 + 3.6 * Math.abs(Math.sin(t * 9 + k)); g.globalAlpha = 1; g.fillStyle = coul; g.beginPath(); g.ellipse(px - b, py, b, 3.8, .3, 0, 7); g.ellipse(px + b, py, b, 3.8, -.3, 0, 7); g.fill(); });
     }
-    if (ciel !== 'soleil') peintMeteo(g, t, al, nuit, ciel);
+    if (ciel !== 'soleil') peintMeteo(g, t, nuit, ciel);
     g.globalAlpha = 1;
   };
-  if (calme) return peint(3);
-  let vu = 0;
-  requestAnimationFrame(function f(t) {
-    if (!c.isConnected) return;
-    if (t - vu > 30) { vu = t; peint(t / 1000); }
-    requestAnimationFrame(f);
-  });
+  if (calme) peint(3); else boucle(c, peint);
 }
 
 /* ---------- Le compagnon vit sa vie ---------- */
@@ -324,7 +327,7 @@ Object.assign(MOUVS, {
 });
 let X;
 const defisJour = () => S.defis.filter(d => d.j === jour() && !d.b).length;
-const hote = () => { const st = stade(calcul().xp[S.ami]); return st ? { id: S.ami, st, nom: creature(S.ami).noms[st - 1] } : { nom: 'Pincette' }; };
+const hote = (id = S.ami, xp = calcul().xp) => { const st = stade(xp[id]); return st ? { id, st, nom: creature(id).noms[st - 1] } : { nom: 'Pincette' }; };
 const criAmi = (h = hote()) => h.id && cri(h.id, h.st);
 const dessinHote = (h, w) => h.id ? perso(h.id, h.st, w) : img('pincette', w);
 function defi(autre) {
@@ -354,7 +357,7 @@ function defiVa() {
   let fin = 0;
   const traits = et.slice(0, -1).map((e, i) => `<u class="${i + 1 === d.et.length ? 'tour' : ''}" style="left:${100 - 100 * (fin += LIRE + dure(e)) / X.total}%"></u>`).join('');
   montrer(`<img class="abs" id="fond" src="${decor(ileDe(d.type).fond)}" alt="" style="width:100%;height:100%;object-fit:cover"><div class="abs" style="inset:0;background:linear-gradient(#2B2140B0,#2B214000 45% 70%,#2B2140A0)"></div>
-  <div class="scene"><span id="hero" class="perso" style="left:400px;top:330px;width:380px;height:380px">${dessinHote(h, 380)}</span><div id="modele" class="abs carte col" style="left:20px;top:176px;width:300px;padding:12px 14px 14px;gap:8px;align-items:center"></div>${X.boss ? `<span id="boss" class="perso" style="position:absolute;right:20px;top:404px;width:250px;height:250px">${img(COMBAT.B.img, 250)}</span><div class="abs" id="defi-ecus" style="right:62px;top:664px">${ecus()}</div>` : ''}<div class="abs bulle" id="bavarde" style="display:none"></div></div>
+  <div class="scene"><span id="hero" class="perso" style="left:${HEROS - 190}px;top:330px;width:380px;height:380px">${dessinHote(h, 380)}</span><div id="modele" class="abs carte col" style="left:20px;top:176px;width:300px;padding:12px 14px 14px;gap:8px;align-items:center"></div>${X.boss ? `<span id="boss" class="perso" style="position:absolute;left:${BOSS_X - 125}px;top:${BOSS_Y - 125}px;width:250px;height:250px">${img(COMBAT.B.img, 250)}</span><div class="abs" id="defi-ecus" style="right:62px;top:664px">${ecus()}</div>` : ''}<div class="abs bulle" id="bavarde" style="display:none"></div></div>
   <div class="abs col" style="left:40px;right:40px;top:34px;align-items:center;gap:4px;text-align:center;z-index:5"><span id="tour" class="f titre" style="font-size:24px;--o:2.5px"></span><span id="consigne" class="f titre" role="status" style="font-size:46px"></span><span id="chiffre" class="f titre" style="font-size:112px;--o:6px"></span></div>
   <div class="abs row" style="left:32px;right:32px;bottom:26px;gap:20px;z-index:5"><button class="btn sec" style="height:64px" onclick="parle('');${X.boss ? 'arene()' : X.test >= 0 ? `ambiance('');records()` : `carte('Une pause ? Bonne idée. Le défi t’attendra bien au chaud.')`}">J’arrête</button>${X.test >= 0 && TESTS[X.test].chrono ? '<span style="flex:1"></span>' : `<div class="carte col" style="flex:1;padding:10px 18px;gap:7px">${X.test >= 0 ? '' : chrono('gj', 'Ce geste')}${chrono('dj', X.test >= 0 ? 'Temps restant' : 'Tout le défi', traits)}</div>`}${X.test >= 0 ? TESTS[X.test].chrono ? '<button class="btn" id="pied" style="height:110px" onclick="if(X.t>0)testFin()">Pied posé !</button>' : '' : '<button class="btn sec" id="dp" style="height:64px;width:150px;padding:0" onclick="defiPause()">Pause</button>'}</div>`);
   const t = scene(), moi = X;
@@ -373,7 +376,7 @@ function defiVa() {
     av = m;
     sourdine(!!(moi.pause || moi.gel));
     if (moi.p) moi.p.mouv = moi.pause ? 'repos' : moi.mouv;
-    if (!moi.pause) { avance(dt, g, ox, oy); if (!moi.fini && X === moi && $('#hero')) vitDefi(dt); }
+    if (!moi.pause) { avance(dt, g, ox, oy); if ($('#hero')) vitDefi(dt); }
   };
 }
 function defiPause() {
@@ -455,7 +458,7 @@ function defiFin() {
 const doublons = () => paquets().reduce((n, b) => n + b.d, 0) - PRIX * S.troc.length;
 // Huit cartes qui manquent, les mêmes jusqu'au prochain échange
 function etalage() {
-  const eu = eues(), h = k => [...k + S.troc.length].reduce((s, c) => Math.imul(s ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261);
+  const eu = eues(), h = k => graine(k + S.troc.length);
   const l = CARTES.filter(k => !eu.has(k.id) && !k.ultra && (!k.pref || PREF[k.id])).sort((a, b) => h(a.id) - h(b.id)), pref = l.filter(k => k.pref).slice(0, 4);
   return [...pref, ...l.filter(k => !k.pref).slice(0, 8 - pref.length)];
 }

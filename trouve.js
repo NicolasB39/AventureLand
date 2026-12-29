@@ -39,8 +39,9 @@ function trouvaille(k) {
     `<button class="btn" onclick="surprise()">${EV.length ? 'Et ce n’est pas tout !' : 'Sur l’étagère !'}</button>`);
   lance(590, 420, 16, 'etoile');
 }
+const motsLus = () => S.mots.filter(m => m.lu);
 function etagere() {
-  const { nom } = hote(), l = Object.keys(TROUVES), eus = l.filter(k => S.trouv.some(e => e.k === k)), mots = S.mots.filter(m => m.lu).reverse();
+  const { nom } = hote(), l = Object.keys(TROUVES), eus = l.filter(k => S.trouv.some(e => e.k === k)), mots = motsLus();
   montrer(`<div class="col" style="height:100%;background:linear-gradient(#24182ECC,#24182E99),url(${src('bg_cabine')}) center/cover;padding:24px 34px 26px;gap:16px"><div class="row" style="gap:18px;color:#FFF6DE">${retour('cabine()')}<h1 style="font-size:36px;flex:1">L’étagère de ${nom}</h1><b style="font-size:20px">${eus.length} sur ${l.length}</b>${mots.length ? `<button class="btn sec" style="height:58px;font-size:19px" onclick="mesMots()">Mes mots (${mots.length})</button>` : ''}</div>
   <div class="planches">${l.map(k => eus.includes(k) ? `<button onclick="raconte('${k}')" aria-label="${TROUVES[k][0]}">${dessinObjet(k, 92)}</button>` : '<span aria-hidden="true"></span>').join('')}</div>
   <div class="carte" id="conte" role="status">${eus.length ? 'Touche un objet, il a une histoire.' : `Rien pour l’instant. ${nom} ouvre l’œil quand vous bougez ensemble.`}</div></div>`);
@@ -51,7 +52,7 @@ function raconte(k) {
   $('#conte').innerHTML = `<p><b class="f">${TROUVES[k][0]}</b> ${TROUVES[k][1]} <small>Trouvé le ${d.getDate()}/${d.getMonth() + 1}.</small></p>`;
 }
 function mesMots() {
-  montrer(`<div class="col" style="height:100%;background:var(--fond);padding:24px 34px 0;gap:18px"><div class="row" style="gap:18px;color:#FFF6DE">${retour('etagere()')}<h1 style="font-size:36px">Mes mots</h1></div><div class="mots">${S.mots.filter(m => m.lu).reverse().map(m => papierMot(m, 480)).join('')}</div></div>`);
+  montrer(`<div class="col" style="height:100%;background:var(--fond);padding:24px 34px 0;gap:18px"><div class="row" style="gap:18px;color:#FFF6DE">${retour('etagere()')}<h1 style="font-size:36px">Mes mots</h1></div><div class="mots">${motsLus().reverse().map(m => papierMot(m, 480)).join('')}</div></div>`);
 }
 
 /* ---------- La BD animée ---------- */
@@ -77,17 +78,10 @@ function animeBD() {
     if (!a || c.matches('.gel')) return;
     const t = document.createElement('canvas'), W = c.clientWidth, H = c.clientHeight;
     t.className = 'air'; t.width = W; t.height = H; c.querySelector('.bs').before(t);
-    return { g: t.getContext('2d'), a, W, H, i, eclair: 2 + Math.random() * 4 };
+    return { g: t.getContext('2d'), a, W, H, i };
   }).filter(Boolean);
   if (!l.length) return;
-  const al = n => { const x = Math.sin(n * 127.1) * 43758.5; return x - Math.floor(x); };
-  let vu = 0;
-  requestAnimationFrame(function f(ms) {
-    if (!bd.isConnected) return;
-    requestAnimationFrame(f);
-    if (ms - vu < 32) return;
-    vu = ms;
-    const t = ms / 1000;
+  boucle(bd, t => {
     for (const { g, a: [forme, n, coul, vx, vy, s], W, H, i } of l) {
       g.clearRect(0, 0, W, H);
       const nb = Math.ceil(n * Math.min(1.5, W * H / 220000));

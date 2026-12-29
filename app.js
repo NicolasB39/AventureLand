@@ -3,9 +3,10 @@ const app = $('#app');
 // Image peinte (dossier img/) si elle existe, sinon l'ancien dessin (dossier bd/)
 const src = n => n.startsWith('p_') ? PREF[n] || 'img/c_dos.webp' : (n = n.replace(/^gard(?=\d)/, 'garde'), PEINTS.includes(n) ? `img/${n}.webp` : `bd/${n}.svg`);
 const img = (n, w, alt = '') => `<img src="${src(n)}" width="${w}" height="${w}" alt="${alt}">`;
-const hasard = t => t[Math.floor(Math.random() * t.length)];
+const hasard = (t, r = Math.random()) => t[Math.floor(r * t.length)];
 const jour = (dec = 0) => { const d = new Date(); d.setDate(d.getDate() + dec); return iso(d); };
 const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const estJour = j => /^\d{4}-\d\d-\d\d$/.test(j);
 const s_ = n => n > 1 ? 's' : '';
 
 /* ---------- Sauvegarde ---------- */
@@ -430,7 +431,7 @@ function carte(bulle) {
   const ami = S.ami in C.xp ? S.ami : '', g = GRADES.findLastIndex(x => C.ouverts >= x[0]), [g0, g1] = [GRADES[g][0], GRADES[g + 1]?.[0]];
   const nb = boostersPrets(C), rb = resteBooster(C.total), debut = debute();
   const outil = (dessin, nom, clic, label, plus = '') => `<button class="outil" onclick="${clic}" aria-label="${label}">${dessin}<span class="f">${nom}</span>${plus}</button>`;
-  montrer(`<div id="monde" class="abs"><img class="abs" src="${src(CIEL[moment()])}" alt="Carte des 8 îles" style="left:-267px;top:-64px;width:1713px;height:949px"><canvas id="vie" class="abs" aria-hidden="true"></canvas>${decorsIles()}${meteo() === 'neige' ? BONHOMME : ''}${iles}${habitants(C.xp)}${visite(C.xp)}${bouteille()}<div class="abs flotte" style="pointer-events:none;left:${quai[0] - 52}px;top:${quai[1] - 60}px"><div class="roulis">${img('bateau', 110)}</div></div>
+  montrer(`<div id="monde" class="abs"><img class="abs" src="${src(CIEL[moment()])}" alt="Carte des 8 îles" style="left:-267px;top:-64px;width:1713px;height:949px"><canvas id="vie" class="abs" aria-hidden="true"></canvas>${decorsIles(C.xp)}${meteo() === 'neige' ? BONHOMME : ''}${iles}${habitants(C.xp)}${visite(C.xp)}${bouteille()}<div class="abs flotte" style="pointer-events:none;left:${quai[0] - 52}px;top:${quai[1] - 60}px"><div class="roulis">${img('bateau', 110)}</div></div>
   ${cadeauPret(C) ? `<button class="abs roulis" style="left:1072px;top:304px" onclick="surprises([{cad:1}])" aria-label="Ouvrir le cadeau">${img('cadeau', 90)}</button>` : ''}</div>
   <button class="abs row" style="left:22px;top:18px;gap:12px;text-align:left" onclick="carnet()" aria-label="Mes progrès"><span class="anneau" style="--p:${g1 ? 100 * (C.ouverts - g0 + C.part) / (g1 - g0) : 100}%">${img('av' + S.av, 74)}</span><span class="ombre"><span class="f" style="font-size:28px;display:block">${esc(S.nom)}</span><b>${grade(C.ouverts)}</b><span class="mp f">Mes progrès</span></span></button>
   <button class="abs carte row ${pret ? 'or appel' : ''}" id="but" onclick="${aller}"><span class="col"><b style="font-size:18px">${txt}</b><span class="jauge"><i style="width:${pret || fini ? 100 : 100 * C.part}%"></i></span><span class="petit">${esc(S.cadeau)} : <b>${tresor}</b></span></span>${img('coffre', 76)}</button>
@@ -662,7 +663,7 @@ function surprise() {
   const c = e.id && creature(e.id), pas = EV.length ? 'Et ce n’est pas tout !' : 'Continuer';
   bip(e.id || e.bla >= 0 ? [523, 659, 784, 1047] : [392, 523, 659]);
   const [t, s, ph] = c ? e.neuf ? [`${c.noms[0]} te rejoint !`, S.ami === c.id ? 'C’est ton compagnon. Il grandit quand tu bouges.' : 'Une carte de plus dans ton album.'] : [`${c.noms[e.st - 2]} évolue !`, `Voici ${c.noms[e.st - 1]}.`]
-    : e.bla >= 0 ? [`Blason ${deN(e.n)} !`, `${ACTIVITES[e.bla].nom} : déjà ${duree(NIVEAUX[e.n].h * 60)} ! ${e.n > 3 ? 'Le voilà, le blason secret !' : 'Il est à toi, et pour toujours.'} ${ileDe(ACTIVITES[e.bla].type).nom} gagne ${GRANDIT[e.n]}.`] : e.tresor ? ['Un vrai trésor !', `Tu gagnes : ${esc(S.cadeau)}. Montre cet écran à un parent !`, 'coffre'] : e.grade ? [`Te voilà ${e.grade} !`, 'Pincette fait semblant de ne pas être impressionné.', 'pincette'] : [`Chapitre ${e.chap} ouvert !`, `« ${CHAPITRES[e.chap - 1].titre} »`, 'gard' + S.av];
+    : e.bla >= 0 ? [`Blason ${deN(e.n)} !`, `${ACTIVITES[e.bla].nom} : déjà ${duree(NIVEAUX[e.n].h * 60)} ! ${e.n > 3 ? 'Le voilà, le blason secret !' : 'Il est à toi, et pour toujours.'} ${ileDe(ACTIVITES[e.bla].type).nom} gagne ${NIVEAUX[e.n].ile}.`] : e.tresor ? ['Un vrai trésor !', `Tu gagnes : ${esc(S.cadeau)}. Montre cet écran à un parent !`, 'coffre'] : e.grade ? [`Te voilà ${e.grade} !`, 'Pincette fait semblant de ne pas être impressionné.', 'pincette'] : [`Chapitre ${e.chap} ouvert !`, `« ${CHAPITRES[e.chap - 1].titre} »`, 'gard' + S.av];
   montrer(`<div class="rayons col" style="--a:#54406F;--b:#6B5688;height:100%;align-items:center;justify-content:space-between;padding:52px 60px 48px;color:#FFF6DE;text-align:center;--o:50% 52%">
   <div class="col" style="gap:10px"><h1 style="font-size:52px">${t}</h1><p style="font-size:22px">${s}</p></div>
   <div class="pop">${c ? carteDe(c.id + e.st, 330) : e.bla >= 0 ? blason(ACTIVITES[e.bla].type, e.n, 330) : img(ph, 380)}</div>
@@ -942,12 +943,12 @@ function charger(t) {
   const o = JSON.parse(t);
   if (typeof o.nom !== 'string' || ![o.log, o.lus, o.duels, o.remis].every(Array.isArray)) throw 0;
   const log = o.log.map(e => ({ id: +e.id, j: String(e.j), a: +e.a, m: +e.m, r: +e.r, x: +e.x || 90, ami: creature(e.ami) ? e.ami : '', ...(e.p >= 0 && { p: +e.p }) }));
-  if (!log.every(e => e.id && /^\d{4}-\d\d-\d\d$/.test(e.j) && ACTIVITES[e.a] && e.m > 0 && (VISAGES[e.r] || e.r === -1))) throw 0;
+  if (!log.every(e => e.id && estJour(e.j) && ACTIVITES[e.a] && e.m > 0 && (VISAGES[e.r] || e.r === -1))) throw 0;
   const l = t => Array.isArray(t) ? t : [], lots = t => l(t).map(b => ({ t: +b.t || 1, c: l(b.c).filter(connue), x: Object.fromEntries(Object.entries(b.x || {}).filter(([id, x]) => creature(id) && x > 0).map(([id, x]) => [id, +x])), ...(b.d >= 0 && { d: +b.d }), ...(b.u && { u: 1 }) })), connue = k => Object.hasOwn(CARTE, k) || prefConnue(k), objets = l(o.objets).filter(x => Object.hasOwn(OBJETS, x));
   const boosters = lots(o.boosters), minis = lots(o.minis);
-  const defis = l(o.defis).filter(d => /^\d{4}-\d\d-\d\d$/.test(d?.j)).map(d => ({ j: d.j, id: creature(d.id) ? d.id : '', ...(d.b && { b: 1 }) })), troc = l(o.troc).filter(e => connue(e?.c)).map(e => ({ t: +e.t || 1, c: e.c }));
+  const defis = l(o.defis).filter(d => estJour(d?.j)).map(d => ({ j: d.j, id: creature(d.id) ? d.id : '', ...(d.b && { b: 1 }) })), troc = l(o.troc).filter(e => connue(e?.c)).map(e => ({ t: +e.t || 1, c: e.c }));
   const eu = new Set([...objets, ...recues({ boosters, minis, troc }).map(e => e.c)]), tenue = Object.fromEntries(['h', 'v', 'd'].map(k => [k, o.tenue?.[k]]).filter(([k, x]) => eu.has(x) && x[0] === k));
-  S = { ...neuf(), boosters, minis, trouv: l(o.trouv).filter(e => /^\d{4}-\d\d-\d\d$/.test(e?.j) && Object.hasOwn(TROUVES, e.k)).map(e => ({ j: e.j, k: e.k })), mots: l(o.mots).filter(m => typeof m?.m === 'string' && m.m).map(m => ({ t: +m.t || 1, m: m.m.slice(0, 220), de: String(m.de || '').slice(0, 24), ...(m.lu && { lu: String(m.lu).slice(0, 10) }) })), objets, tenue, defis, tests: l(o.tests).filter(e => /^\d{4}-\d\d-\d\d$/.test(e?.j) && TESTS[e.t] && e.n >= 0).map(e => ({ j: e.j, t: +e.t, n: +e.n })), troc, vues: Array.isArray(o.vues) ? o.vues.filter(k => typeof k === 'string') : null, muet: S.muet, brille: l(o.brille).filter(creature), nom: o.nom.slice(0, 12), av: [1, 2, 3, 4].includes(o.av) ? o.av : 1, code: S.code, log, lus: o.lus.map(c => String(c).replace(/[^a-z]/g, '')), duels: o.duels.map(Number), remis: o.remis.map(Number), ami: creature(o.ami) ? o.ami : '', max: +o.max || 300, pas: +o.pas || 150, avance: +o.avance || 0, boss: Math.min(NB_BOSS, Math.max(0, Math.floor(+o.boss) || 0)), v: +o.v || 1, cadeau: String(o.cadeau || VIDE.cadeau) };
+  S = { ...neuf(), boosters, minis, trouv: l(o.trouv).filter(e => estJour(e?.j) && Object.hasOwn(TROUVES, e.k)).map(e => ({ j: e.j, k: e.k })), mots: l(o.mots).filter(m => typeof m?.m === 'string' && m.m).map(m => ({ t: +m.t || 1, m: m.m.slice(0, LONG_MOT), de: String(m.de || '').slice(0, LONG_NOM), ...(m.lu && { lu: String(m.lu).slice(0, 10) }) })), objets, tenue, defis, tests: l(o.tests).filter(e => estJour(e?.j) && TESTS[e.t] && e.n >= 0).map(e => ({ j: e.j, t: +e.t, n: +e.n })), troc, vues: Array.isArray(o.vues) ? o.vues.filter(k => typeof k === 'string') : null, muet: S.muet, brille: l(o.brille).filter(creature), nom: o.nom.slice(0, 12), av: [1, 2, 3, 4].includes(o.av) ? o.av : 1, code: S.code, log, lus: o.lus.map(c => String(c).replace(/[^a-z]/g, '')), duels: o.duels.map(Number), remis: o.remis.map(Number), ami: creature(o.ami) ? o.ami : '', max: +o.max || 300, pas: +o.pas || 150, avance: +o.avance || 0, boss: Math.min(NB_BOSS, Math.max(0, Math.floor(+o.boss) || 0)), v: +o.v || 1, cadeau: String(o.cadeau || VIDE.cadeau) };
   reprendre();
   sauver();
 }

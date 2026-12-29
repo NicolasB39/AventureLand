@@ -1,22 +1,21 @@
 /* ---------- Les îles grandissent : un ajout par niveau de blason ---------- */
-const GRANDIT = ['un drapeau', 'des lanternes', 'une barque', 'sa statue', 'un feu d’artifice, chaque soir', 'une pluie d’or'];
-// Sur la carte : drapeau, guirlande (deux bouts), barque, statue, puis l'échelle ; f = hauteur du feu d'artifice
+// Sur la carte : drapeau, guirlande (gauche, droite, hauteur), barque, statue, puis l'échelle ; f = hauteur du feu d'artifice
 const PLACES = {
-  acier: { d: [40, 440], l: [92, 452, 262, 452], b: [-4, 506], s: [303, 440], k: 1, f: 170 }, air: { d: [312, 292], l: [352, 300, 480, 300], b: [586, 330], s: [528, 296], k: .8, f: 90 },
-  eau: { d: [498, 432], l: [560, 472, 690, 472], b: [806, 482], s: [745, 448], k: .85, f: 300 }, plante: { d: [258, 606], l: [300, 628, 450, 628], b: [226, 664], s: [540, 612], k: 1, f: 370 },
-  foudre: { d: [574, 682], l: [640, 722, 780, 722], b: [900, 742], s: [846, 690], k: 1, f: 440 }, roche: { d: [856, 545], l: [930, 584, 1064, 584], b: [1122, 640], s: [1136, 560], k: .95, f: 320 },
-  feu: { d: [702, 328], l: [752, 350, 884, 350], b: [980, 372], s: [936, 322], k: .85, f: 40 }, lune: { d: [978, 222], l: [1012, 246, 1112, 246], b: [962, 282], s: [1148, 222], k: .7, f: 50 }
+  acier: { d: [40, 440], l: [92, 262, 452], b: [-4, 506], s: [303, 440], k: 1, f: 170 }, air: { d: [312, 292], l: [352, 480, 300], b: [586, 330], s: [528, 296], k: .8, f: 90 },
+  eau: { d: [498, 432], l: [560, 690, 472], b: [806, 482], s: [745, 448], k: .85, f: 300 }, plante: { d: [258, 606], l: [300, 450, 628], b: [226, 664], s: [540, 612], k: 1, f: 370 },
+  foudre: { d: [574, 682], l: [640, 780, 722], b: [900, 742], s: [846, 690], k: 1, f: 440 }, roche: { d: [856, 545], l: [930, 1064, 584], b: [1122, 640], s: [1136, 560], k: .95, f: 320 },
+  feu: { d: [702, 328], l: [752, 884, 350], b: [980, 372], s: [936, 322], k: .85, f: 40 }, lune: { d: [978, 222], l: [1012, 1112, 246], b: [962, 282], s: [1148, 222], k: .7, f: 50 }
 };
 const TEINTES = { acier: '#C9503F', air: '#9A6FD0', eau: '#2F9FB5', plante: '#5E9A4A', foudre: '#E9A52E', roche: '#8A6A54', feu: '#E2622B', lune: '#5A5FB0' };
 const taille_ = type => niveau(temps(ACTIVITES.findIndex(a => a.type === type)));
-function decorsIles() {
-  const nuit = moment() !== 'jour', xp = calcul().xp;
+function decorsIles(xp) {
+  const nuit = moment() !== 'jour';
   return ILES.map(({ type, nom }) => {
     const n = taille_(type), { d, l, b, s, k } = PLACES[type];
     if (n < 0) return '';
-    const [x1, y1, x2, y2] = l, long = x2 - x1, bas = 12, haut = 34 * k, courbe = u => 4 * bas * u * (1 - u), id = CREATURES.find(c => c.type === type).id;
+    const [x1, x2, y1] = l, long = x2 - x1, bas = 12, haut = 34 * k, courbe = u => 4 * bas * u * (1 - u), id = CREATURES.find(c => c.type === type).id;
     const poteau = x => `<path d="M${x} ${y1}V${y1 - haut}" stroke="#3B2436" stroke-width="5"/><path d="M${x} ${y1}V${y1 - haut}" stroke="#A8703E" stroke-width="2.500"/>`;
-    const lampions = [1, 2, 3, 4, 5].map(i => { const u = i / 6, x = x1 + long * u, y = y1 - haut + courbe(u) + 6; return `${nuit ? `<circle class="lueur" cx="${x}" cy="${y}" r="15" fill="#FFD76A" opacity=".35"/>` : ''}<circle cx="${x}" cy="${y}" r="${5.5 * k + 1}" fill="${nuit ? '#FFE89A' : ['#F2BF3F', '#D9604A', '#7FC4B8'][i % 3]}" stroke="#3B2436" stroke-width="1.500"/>`; }).join('');
+    const lampions = [1, 2, 3, 4, 5].map(i => { const u = i / 6, x = x1 + long * u, y = y1 - haut + courbe(u) + 6; return `<circle cx="${x}" cy="${y}" r="${5.5 * k + 1}" fill="${nuit ? '#FFE89A' : ['#F2BF3F', '#D9604A', '#7FC4B8'][i % 3]}" stroke="#3B2436" stroke-width="1.500"/>`; }).join('');
     return `${n > 0 ? `<svg class="abs" style="left:0;top:0;width:1180px;height:820px;overflow:visible;pointer-events:none">${poteau(x1)}${poteau(x2)}<path d="M${[0, .2, .4, .6, .8, 1].map(u => `${x1 + long * u} ${y1 - haut + courbe(u)}`).join('L')}" fill="none" stroke="#3B2436" stroke-width="1.800"/>${lampions}</svg>` : ''}
     ${n > 1 ? `<div class="abs" style="left:${b[0] - 32 * k}px;top:${b[1] - 34 * k}px;width:${64 * k}px;pointer-events:none"><svg class="roulis" viewBox="0 0 64 44" style="display:block"><ellipse cx="32" cy="37" rx="30" ry="5" fill="#F4FBEF" opacity=".55"/><path d="M4 22Q10 38 22 38H44Q56 37 61 20Q34 28 4 22Z" fill="${TEINTES[type]}" stroke="#3B2436" stroke-width="3" stroke-linejoin="round"/><path d="M8 28Q32 34 57 27" fill="none" stroke="#FFF6DE" stroke-width="2.500"/><path d="M16 14L46 34" stroke="#3B2436" stroke-width="5" stroke-linecap="round"/><path d="M16 14L46 34" stroke="#D8A66A" stroke-width="2.500" stroke-linecap="round"/></svg></div>` : ''}
     ${n > 2 ? `<div class="abs statue" style="left:${s[0] - 24 * k}px;top:${s[1] - 58 * k}px;width:${48 * k}px"><img src="${src(id + Math.max(1, stade(xp[id] || 0)))}" alt="" width="${48 * k}" height="${48 * k}"><svg viewBox="0 0 48 16"><path d="M8 2H40L44 14H4Z" fill="#B9B3AC" stroke="#3B2436" stroke-width="2.500" stroke-linejoin="round"/></svg></div>` : ''}
@@ -26,12 +25,12 @@ function decorsIles() {
 function grandit(type) {
   const i = ACTIVITES.findIndex(a => a.type === type), n = taille_(type), nx = NIVEAUX[n + 1];
   bip([523, 784]);
-  murmure(`${ileDe(type).nom}. ${ACTIVITES[i].nom} : ${duree(temps(i))}. ${nx && n < 4 ? `À ${nx.h} h, ${GRANDIT[n + 1]} !` : 'On la voit de l’autre bout de la mer.'}`);
+  murmure(`${ileDe(type).nom}. ${ACTIVITES[i].nom} : ${duree(temps(i))}. ${n < 4 ? `À ${nx.h} h, ${nx.ile} !` : 'On la voit de l’autre bout de la mer.'}`);
 }
 // Feux d'artifice et pluie d'or, dessinés avec la carte
-function fetesIles(g, t, al, rond) {
+function fetesIles(g, t, rond, tailles) {
   ILES.forEach(({ type }, i) => {
-    const n = FETES[type], { d, s, f } = PLACES[type], cx = (d[0] + s[0]) / 2;
+    const n = tailles[type], { d, s, f } = PLACES[type], cx = (d[0] + s[0]) / 2;
     if (n > 4) for (let k = 0; k < 9; k++) { const u = (t * .16 + al(k + i * 11)) % 1; rond(d[0] + al(k * 3 + i) * (s[0] - d[0]), f + 40 + u * (s[1] - f - 40), 2.2, '#FFE27A', Math.sin(Math.PI * u) * (.5 + .5 * Math.sin(t * 6 + k))); }
     if (n < 4 || moment() === 'jour' || moment() === 'matin') return;
     const c = (t + i * 2.7) % 8, m = Math.floor((t + i * 2.7) / 8), x = cx + (al(m + i) - .5) * 80, y = f + al(m * 3 + i) * 30, coul = ['#FFDE6B', '#FF8E7B', '#8FE8F0', '#D0A8FF'][Math.floor(al(m * 7 + i) * 4)];
@@ -39,13 +38,12 @@ function fetesIles(g, t, al, rond) {
     else if (c < 2.4) { const u = (c - .8) / 1.6, r = 62 * (1 - (1 - u) ** 3); for (let k = 0; k < 26; k++) { const a = k * .2417, q = k % 2 ? 1 : .6; rond(x + Math.cos(a) * r * q, y + Math.sin(a) * r * q + 26 * u * u, 2.6 * (1 - u) + .7, k % 3 ? coul : '#FFF6DE', 1 - u); } }
   });
 }
-let FETES = {};
 
 /* ---------- La météo : elle change matin et après-midi ---------- */
 const graine = s => [...s].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261) / 4294967296;
 // Hasard qui suit la date : le même toute la demi-journée
-function meteo(d = new Date()) {
-  const m = d.getMonth(), r = graine(`${iso(d)}${d.getHours() < 13 ? 'matin' : 'soir'}meteo`), hiver = m === 11 || m < 2;
+function meteo() {
+  const d = new Date(), m = d.getMonth(), r = graine(`${iso(d)}${d.getHours() < 13 ? 'matin' : 'soir'}meteo`), hiver = m === 11 || m < 2;
   const temps = hiver ? [['neige', .3], ['pluie', .1], ['brume', .12], ['vent', .1]] : [['pluie', .13], ['arc', .14], ['brume', .08], ['vent', .13]];
   let s = 0;
   return temps.find(([, p]) => r < (s += p))?.[0] || 'soleil';
@@ -62,8 +60,8 @@ const METEO_ILES = {
   neige: { acier: 'J’ai froid au métal.', air: 'Une valse avec un flocon. Il ne mène pas très bien.', eau: 'Je deviens un glaçon. Avec beaucoup de dignité.', plante: 'Mes racines grelottent. Tu entends ?', feu: 'Je fais fondre le quartier. Service gratuit.', foudre: 'Boule de neige électrique. J’invente, là.', roche: 'J’ai un chapeau blanc. Très chic.', lune: 'Tout est blanc et silencieux. Mon chef-d’œuvre.' },
   vent: { acier: 'Ça siffle dans mon armure. C’est presque un air.', air: 'Mon jour préféré !', eau: 'Des vagues ! Des vraies !', plante: 'Je plie, mais je râle.', feu: 'Qui a ouvert la fenêtre ?', foudre: 'Je rebondis de travers.', roche: 'Du vent ? Quel vent ?', lune: 'Ma couverture ! Elle s’envole !' }
 };
-function peintMeteo(g, t, al, nuit, q) {
-  const m = q || meteo(), W = 1713, H = 949, X = x => ((x % W) + W) % W - 267, Y = y => ((y % H) + H) % H - 64;
+function peintMeteo(g, t, nuit, m) {
+  const W = 1713, H = 949, X = x => ((x % W) + W) % W - 267, Y = y => ((y % H) + H) % H - 64;
   if (m === 'pluie' || m === 'brume') { g.globalAlpha = 1; g.fillStyle = m === 'pluie' ? '#23305A40' : '#DDE4EE24'; g.fillRect(-267, -64, W, H); }
   if (m === 'pluie' || m === 'arc') {
     const n = m === 'pluie' ? 110 : 34;
@@ -117,38 +115,36 @@ const SCENES = [
 function rendezVous(xp) {
   const ids = Object.keys(xp).filter(id => id !== S.ami).sort();
   if (ids.length < 2 || auLit()) return;
-  const d = new Date(), g = `${iso(d)}${Math.floor(d.getHours() / 6)}`, l = SCENES.filter(s => !s[0] || ids.includes(s[0]) && ids.includes(s[1])), poids = l.flatMap(s => s[0] ? [s, s, s] : [s]), s = poids[Math.floor(graine(g + 'scene') * poids.length)];
-  const a = s[0] || ids[Math.floor(graine(g + 'a') * ids.length)], reste = ids.filter(x => x !== a), b = s[1] || reste[Math.floor(graine(g + 'b') * reste.length)];
+  const d = new Date(), g = `${iso(d)}${Math.floor(d.getHours() / 6)}`, l = SCENES.filter(s => !s[0] || ids.includes(s[0]) && ids.includes(s[1])), poids = l.flatMap(s => s[0] ? [s, s, s] : [s]), s = hasard(poids, graine(g + 'scene'));
+  const a = s[0] || hasard(ids, graine(g + 'a')), reste = ids.filter(x => x !== a), b = s[1] || hasard(reste, graine(g + 'b'));
   return { a, b, l: s.slice(2) };
 }
 function visite(xp) {
   const r = rendezVous(xp);
   if (!r) return '';
-  const [x, y] = ileDe(creature(r.b).type).sol, st = id => stade(xp[id]), w = id => 50 + 6 * st(id), la = w(r.a) + w(r.b) - 6;
-  return `<button class="abs rdv" style="left:${x - la / 2}px;top:${y - w(r.b)}px;width:${la}px;height:${w(r.b)}px" onclick="rencontre()" aria-label="${creature(r.a).noms[st(r.a) - 1]} rend visite à ${creature(r.b).noms[st(r.b) - 1]}"><span class="papote" aria-hidden="true"><i></i><i></i><i></i></span><span class="abs" style="left:0;bottom:0">${perso(r.a, st(r.a), w(r.a), {})}</span><span class="abs" style="right:0;bottom:0;transform:scaleX(-1)">${perso(r.b, st(r.b), w(r.b), {})}</span></button>`;
+  const [x, y] = ileDe(creature(r.b).type).sol, a = hote(r.a, xp), b = hote(r.b, xp), la = 50 + 6 * a.st, lb = 50 + 6 * b.st, l = la + lb - 6;
+  return `<button class="abs rdv" style="left:${x - l / 2}px;top:${y - lb}px;width:${l}px;height:${lb}px" onclick="rencontre()" aria-label="${a.nom} rend visite à ${b.nom}"><span class="papote" aria-hidden="true"><i></i><i></i><i></i></span><span class="abs" style="left:0;bottom:0">${dessinHote(a, la)}</span><span class="abs" style="right:0;bottom:0;transform:scaleX(-1)">${dessinHote(b, lb)}</span></button>`;
 }
-function rencontre(n = 0) {
-  const xp = calcul().xp, r = RDV || rendezVous(xp);
+function rencontre(n = 0, r = rendezVous(calcul().xp)) {
   if (!r) return carte();
-  RDV = r;
-  const nom = id => creature(id).noms[stade(xp[id]) - 1], qui = n % 2 ? 'b' : 'a', fin = n === r.l.length - 1, dit = nomme(r.l[n].replace('{a}', nom(r.a)).replace('{b}', nom(r.b)));
+  const a = hote(r.a), b = hote(r.b), qui = n % 2 ? 'b' : 'a', h = n % 2 ? b : a, fin = n === r.l.length - 1;
   if (!n) {
-    montrer(`<img class="abs" src="${decor(ileDe(creature(r.b).type).fond)}" alt="" style="width:100%;height:100%;object-fit:cover"><div class="abs" style="inset:0;background:linear-gradient(#2B2140A0,#2B214000 40% 70%,#2B2140A0)"></div>
-    <div class="abs row" style="left:28px;top:24px;gap:16px;color:#FFF6DE">${retour('RDV=null;carte()')}<h1 class="f titre" style="font-size:34px;--o:3px">${nom(r.a)} rend visite à ${nom(r.b)}</h1></div>
-    <div class="scene" style="pointer-events:none"><div class="abs" id="ra" style="left:170px;bottom:96px">${perso(r.a, stade(xp[r.a]), 330, {})}</div><div class="abs" id="rb" style="right:170px;bottom:96px">${perso(r.b, stade(xp[r.b]), 330, {})}</div><div class="abs bulle" id="cause" role="status" style="width:max-content;max-width:430px;font-size:21px"></div></div>
+    montrer(`<img class="abs" src="${decor(ileDe(creature(b.id).type).fond)}" alt="" style="width:100%;height:100%;object-fit:cover"><div class="abs" style="inset:0;background:linear-gradient(#2B2140A0,#2B214000 40% 70%,#2B2140A0)"></div>
+    <div class="abs row" style="left:28px;top:24px;gap:16px;color:#FFF6DE">${retour()}<h1 class="f titre" style="font-size:34px;--o:3px">${a.nom} rend visite à ${b.nom}</h1></div>
+    <div class="scene" style="pointer-events:none"><div class="abs" id="ra" style="left:170px;bottom:96px">${dessinHote(a, 330)}</div><div class="abs" id="rb" style="right:170px;bottom:96px">${dessinHote(b, 330)}</div><div class="abs bulle" id="cause" role="status" style="width:max-content;max-width:430px;font-size:21px"></div></div>
     <div class="abs row" style="left:0;right:0;bottom:26px;justify-content:center"><button class="btn" id="suivre"></button></div>`);
-    ambiance(creature(r.b).type);
+    ambiance(creature(b.id).type);
   }
   const c = $('#cause'), e = $('#r' + qui);
-  c.dataset.de = `#r${qui} img[src*=${creature(r[qui]).id}]`; c.style.cssText += `;left:${qui === 'a' ? '330px' : 'auto'};right:${qui === 'a' ? 'auto' : '330px'};bottom:${96 + 330 * (1 - POSE[r[qui]][stade(xp[r[qui]]) - 1][1] / 240) + 44}px`;
-  c.textContent = dit; queues();
+  c.dataset.de = `#r${qui} img[src*=${h.id}]`; c.style.cssText += `;left:${n % 2 ? 'auto' : '330px'};right:${n % 2 ? '330px' : 'auto'};bottom:${96 + 330 * (1 - POSE[h.id][h.st - 1][1] / 240) + 44}px`;
+  dire(nomme(r.l[n].replace('{b}', b.nom)), c);
   if (!calme) { c.animate([{ transform: 'scale(.7)', opacity: 0 }, { transform: 'none', opacity: 1 }], 200); e.animate([{ transform: 'none' }, { transform: 'translateY(-22px)' }, { transform: 'none' }], 320); }
-  cri(r[qui], stade(xp[r[qui]]));
-  Object.assign($('#suivre'), { textContent: fin ? 'Les laisser tranquilles' : 'Et ensuite ?', onclick: () => fin ? (RDV = null, carte()) : rencontre(n + 1) });
+  criAmi(h);
+  Object.assign($('#suivre'), { textContent: fin ? 'Les laisser tranquilles' : 'Et ensuite ?', onclick: () => fin ? carte() : rencontre(n + 1, r) });
 }
-let RDV;
 
 /* ---------- La bouteille à la mer : un mot écrit dans l'espace parent ---------- */
+const LONG_MOT = 220, LONG_NOM = 24;
 const motNeuf = () => S.mots.find(m => !m.lu);
 const BOUTEILLE = `<svg viewBox="0 0 70 60" width="74" height="64" aria-hidden="true"><ellipse cx="35" cy="50" rx="31" ry="6" fill="#F4FBEF" opacity=".6"/><g transform="rotate(-24 35 32)"><path d="M12 20H42Q48 20 51 25H60V37H51Q48 42 42 42H12Q5 42 5 31T12 20Z" fill="#A9E2D2CC" stroke="#3B2436" stroke-width="3" stroke-linejoin="round"/><path d="M60 26h7v10h-7Z" fill="#B9814E" stroke="#3B2436" stroke-width="2.500" stroke-linejoin="round"/><path d="M14 25H37V37H14Z" fill="#FFF3D2" stroke="#8A5A32" stroke-width="2"/><path d="M18 29H33M18 33H28" stroke="#8A5A32" stroke-width="1.600"/><path d="M11 25Q9 29 10 33" fill="none" stroke="#FFFFFF" stroke-width="2.500" stroke-linecap="round"/></g></svg>`;
 const bouteille = () => motNeuf() ? `<button class="abs bouteille roulis" style="left:436px;top:352px" onclick="ouvreMot()" aria-label="Une bouteille à la mer">${BOUTEILLE}</button>` : '';
@@ -162,13 +158,13 @@ function ouvreMot() {
   lance(590, 420, 14, 'etoile');
 }
 function envoieMot() {
-  const m = $('#mot').value.trim().slice(0, 220), de = $('#motde').value.trim().slice(0, 24);
+  const m = $('#mot').value.trim().slice(0, LONG_MOT), de = $('#motde').value.trim().slice(0, LONG_NOM);
   if (!m) return $('#mot').focus();
   S.mots.push({ t: Date.now(), m, de }); sauver(); parent('La bouteille est à la mer');
 }
 const retireMot = t => { S.mots = S.mots.filter(m => m.t !== t); sauver(); parent('Mot retiré'); };
 function formulaireMot() {
   const att = S.mots.filter(m => !m.lu), lus = S.mots.length - att.length;
-  return `<div class="col" style="gap:10px"><h2>Une bouteille à la mer</h2><label for="mot">Un mot pour elle. Elle le trouvera sur la carte.</label><textarea id="mot" maxlength="220" rows="3"></textarea><div class="row" style="gap:10px"><input id="motde" maxlength="24" placeholder="Signature" aria-label="Signature" value="${esc(S.mots.at(-1)?.de || '')}" style="flex:1;min-width:0"><button class="b n" onclick="envoieMot()">Envoyer</button></div>
+  return `<div class="col" style="gap:10px"><h2>Une bouteille à la mer</h2><label for="mot">Un mot pour elle. Elle le trouvera sur la carte.</label><textarea id="mot" maxlength="${LONG_MOT}" rows="3"></textarea><div class="row" style="gap:10px"><input id="motde" maxlength="${LONG_NOM}" placeholder="Signature" aria-label="Signature" value="${esc(S.mots.at(-1)?.de || '')}" style="flex:1;min-width:0"><button class="b n" onclick="envoieMot()">Envoyer</button></div>
   ${att.map(m => `<div class="row" style="gap:10px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">En mer : ${esc(m.m)}</span><button class="lien" onclick="retireMot(${m.t})">Retirer</button></div>`).join('')}${lus ? `<span>${lus} mot${s_(lus)} déjà lu${s_(lus)}.</span>` : ''}</div>`;
 }

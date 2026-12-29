@@ -8,23 +8,23 @@ function squelette(g, P) {
   const f = g.v === 'f', W = K.W[+f], H = f ? 7 : 2, h = [0, 0], e = os(h, 180 - P.l, K.dos), n = os(e, 180 - P.l * (f ? 1 : K.plie) + P.k * -2.2, K.cou);
   const bout = (a, o, b, l) => { const u = os(o, a, l); return [o, u, os(u, b, l)]; };
   const A = bout(P.a[0], [e[0] + W, e[1] + 3], P.a[1], 25), B = bout(P.a[2], [e[0] - W, e[1] + 3], P.a[3], 25), C = bout(P.c[0], [H, 0], P.c[1], 31), D = bout(P.c[2], [-H, 0], P.c[3], 31);
-  const pied = (l, b, k, c) => { const plat = Math.abs(b) < 72 ? (f ? c * 38 : 90) + (f ? -c * 30 : -62) * k : b; return { v: l[2], a: plat, z: os(l[2], plat, 11) }; };
+  const pied = (l, b, k, c) => { const plat = Math.abs(b) < 72 ? (f ? c * 38 : 90) + (f ? -c * 30 : -62) * k : b; return { a: plat, z: os(l[2], plat, 11) }; };
   const pc = pied(C, P.c[1], P.p, 1), pd = pied(D, P.c[3], P.q, -1), bas = Math.max(...[C[1], C[2], D[1], D[2], pc.z, pd.z, A[2], B[2]].map(q => q[1]));
-  const s = P.m < 0 ? Math.min(P.m, -.45) : Math.max(P.m, .45), ox = (g.e && !f ? 66 : 100) + P.x + (P.dx || 0), oy = 180 - bas - P.h;
+  const s = P.m < 0 ? Math.min(P.m, -.45) : Math.max(P.m, .45), ox = (g.e && !f ? 66 : 100) + P.x + P.dx, oy = 180 - bas - P.h;
   return { f, P, s, ox, oy, h, e, n, A, B, C, D, pc, pd, inc: (P.l * (f ? .8 : K.tete) + P.k * 1.6), monde: q => [ox + q[0] * s, oy + q[1]], local: q => [(q[0] - ox) / s, q[1] - oy] };
 }
 // Les 0,4 dernières secondes : de quoi faire traîner cheveux, écharpe et épée sans rien mémoriser d'une image à l'autre
-const histoire = (g, t) => { const d = g.t * g.p.length, min = g.p.some(p => p.s) ? Math.floor(t / d) * d : -1e9; return Array.from({ length: 9 }, (_, i) => squelette(g, poseVive(g, Math.max(min, t - i * .045)))); };
+const histoire = (g, t) => { const d = g.t * g.p.length, min = g.p.some(p => p.s) ? Math.floor(t / d) * d : -1e9; return Array.from({ length: 6 }, (_, i) => squelette(g, poseVive(g, Math.max(min, t - i * .045)))); };
 
 // Calculé une fois par geste : qui lève le pied, qui reste planté
 const piedX = (p, j) => p.x + 31 * (Math.sin(p.c[j] * R) + Math.sin(p.c[j + 1] * R)), portee = (p, j) => Math.cos(p.c[j] * R) + Math.cos(p.c[j + 1] * R);
-for (const k of ['ours', 'genoux', 'lune', 'sioux', 'fil']) G[k].r = 1; // ces gestes avancent : c'est le sol qui défile
 function preparer(g) {
   if (g.pas) return g.pas;
   const l = g.p, n = l.length;
+  g.coupe = l.some(p => p.s);
   g.tenue = l.some((p, i) => JSON.stringify(p) === JSON.stringify(l[(i + 1) % n]));
   g.pas = l.map((a, i) => {
-    const b = l[(i + 1) % n], d = [0, 2].map(j => piedX(b, j) - piedX(a, j)), leve = Math.abs(d[0]) + (d[0] > 0 ? 5 : 0) >= Math.abs(d[1]) + (d[1] > 0 ? 5 : 0) ? 0 : 2, vol = a.h > 5 || b.h > 5 || a.s;
+    const b = l[(i + 1) % n], d = [0, 2].map(j => piedX(b, j) - piedX(a, j)), leve = (g.r ? d[0] >= d[1] : Math.abs(d[0]) + (d[0] > 0 ? 5 : 0) >= Math.abs(d[1]) + (d[1] > 0 ? 5 : 0)) ? 0 : 2, vol = a.h > 5 || b.h > 5 || a.s;
     return { d, leve, vol, sol: !vol && [a, b].every(p => Math.abs(portee(p, 0) - portee(p, 2)) < .45) };
   });
   const derive = m => g.pas.reduce((s, r, i) => s - (r.vol ? 0 : r.d[m >> i & 1 ? r.leve / 2 : 1 - r.leve / 2]), 0);
@@ -44,7 +44,9 @@ function poseVive(g, t) {
     const [i, v] = pos(r), a = q(l[i]), b = q(l[(i + 1) % n]);
     if (l[i].s) return a;
     if (g.tenue) return a + (b - a) * elan(v, f);
-    const w = v * v, x = w * v, ma = (b - q(l[(i + n - 1) % n])) / 2, mb = (q(l[(i + 2) % n]) - a) / 2;
+    // Un geste qui se coupe ne dépasse jamais ses poses : pas de glissade au départ ni à l'arrivée
+    const net = m => g.coupe ? borne(m, Math.min(0, 3 * (b - a)), Math.max(0, 3 * (b - a))) : m;
+    const w = v * v, x = w * v, ma = net((b - q(l[(i + n - 1) % n])) / 2), mb = net((q(l[(i + 2) % n]) - a) / 2);
     return a * (2 * x - 3 * w + 1) + ma * (x - 2 * w + v) + b * (3 * w - 2 * x) + mb * (x - w);
   };
   const [i, v] = pos(0), a = l[i], b = l[(i + 1) % n], q = pas[i], r1 = Math.min(.07, T * .12), r2 = Math.min(.13, T * .22), souffle = g.tenue ? Math.sin(t * 2.6) : 0;
@@ -59,11 +61,18 @@ function poseVive(g, t) {
     if (q.sol) { const k = bosse(v / (g.tenue ? .62 : 1)) * Math.min(1, Math.abs(q.d) / 34), c = g.v === 'f' ? Math.sign(P.c[q.leve]) * .6 : 1; P.c[q.leve] += 15 * k * c; P.c[q.leve + 1] -= 30 * k * c; }
   }
   // Ça danse : un petit rebond des genoux à chaque temps
-  if (g.v === 'f' && !g.tenue && !q.vol && T >= .3 && T < .6) { const k = 15 * bosse(v); P.c[0] += k; P.c[1] -= k; P.c[2] -= k; P.c[3] += k; }
+  if (g.b && !q.vol) { const k = 15 * bosse(v); P.c[0] += k; P.c[1] -= k; P.c[2] -= k; P.c[3] += k; }
   if (g.r) { P.sol = P.dx + Math.floor(t / T / n) * g.derive; P.dx = 0; } else P.dx -= g.derive * (i + v) / n;
-  if (l.some(p => p.s)) P.dx = 0; // ce geste règle lui-même ses pas
-  // Le dernier contact avec le sol : âge et force
-  const choc = (j, k) => { const z = l[j], y = l[(j + 1) % n], p = pas[j]; return z.h - y.h > 5 ? [(v + k - .78) * T, 1, 1] : !p.vol && !g.r && Math.abs(p.d) > 24 ? [(v + k - (g.tenue ? .6 : .95)) * T, .5, 0, p.leve] : [-1]; };
+  if (g.coupe) P.dx = 0; // ce geste règle lui-même ses pas
+  // Le dernier contact avec le sol : âge, force, saut ou non, pieds posés
+  const choc = (j, k) => {
+    const z = l[j], y = l[(j + 1) % n], p = pas[j], autre = 2 - p.leve, auSol = p => portee(y, p) >= portee(y, 2 - p) - .3;
+    if (z.h - y.h > 5) return [(v + k - .78) * T, 1, 1, [0, 2].filter(auSol)];
+    if (p.vol || g.r || Math.abs(p.d) <= 24) return [-1];
+    // Le pied qui se pose : celui qui a bougé, sinon l'autre s'il redescend
+    const pied = auSol(p.leve) ? p.leve : portee(z, autre) < portee(z, p.leve) - .3 ? autre : -1;
+    return pied < 0 ? [-1] : [(v + k - (g.tenue ? .6 : .95)) * T, .5, 0, [pied]];
+  };
   const c0 = choc(i, 0), c = c0[0] >= 0 ? c0 : choc((i + n - 1) % n, 1);
   P.choc = c[0] >= 0 && c[0] < .5 ? c : null;
   return P;
@@ -71,7 +80,7 @@ function poseVive(g, t) {
 // Une chaîne souple (mèche, natte, bout d'écharpe) : chaque maillon vise où était l'attache juste avant
 function chaine(H, attache, dirs, l, t, traine = 1.1, vent = 0) {
   const S = H[0], g = Math.sign(S.s), p = i => S.local(H[i].monde(attache(H[i]))), c = [p(0)];
-  dirs.forEach((a, i) => { const b = (a + vent * Math.sin(t * 5 - i * .9)) * R, q = p(Math.min(i + 1, 8)), x = l * Math.sin(b) + (q[0] - c[0][0]) * traine * .6, y = l * Math.cos(b) + (q[1] - c[0][1]) * traine * .6, d = Math.hypot(x, y) || 1, o = c[i]; c.push([o[0] + x / d * l, Math.min(o[1] + y / d * l, 184 - S.oy)]); });
+  dirs.forEach((a, i) => { const b = (a + vent * Math.sin(t * 5 - i * .9)) * R, q = p(Math.min(i + 1, 5)), x = l * Math.sin(b) + (q[0] - c[0][0]) * traine * .6, y = l * Math.cos(b) + (q[1] - c[0][1]) * traine * .6, d = Math.hypot(x, y) || 1, o = c[i]; c.push([o[0] + x / d * l, Math.min(o[1] + y / d * l, 184 - S.oy)]); });
   return c;
 }
 const tombe = (P, d) => d.map(a => a * (1 - .8 * borne((P.l - 20) / 70, 0, 1))); // buste penché : l'écharpe pend
@@ -97,27 +106,27 @@ function ecrase(H) {
   const x = H[0].ox;
   return Math.abs(s) < .002 ? '' : `transform="translate(${n1(x)} 186) scale(${(1 - s * .8).toFixed(3)} ${(1 + s).toFixed(3)}) translate(${n1(-x)} -186)"`;
 }
-function poussiere(H, c = '#C9A878') {
+function poussiere(H) {
   const S = H[0], q = S.P.choc;
   if (!q) return '';
-  const k = q[0] / .5, pieds = q[2] ? [S.C[2], S.D[2]] : [S[q[3] ? 'D' : 'C'][2]], o = (1 - k) * .9, r = 4 + 7 * k;
-  return `<g fill="${c}" opacity="${o.toFixed(2)}">${pieds.map((p, j) => { const [x] = S.monde(p), v = q[2] ? [j ? -1 : 1] : [1, -1]; return v.map(s => { const u = q[2] ? Math.sign(x - S.ox) || s : s; return [[16, 0, 1], [27, 3, .7], [9, 7, .6]].map(([a, b, z]) => `<circle cx="${n1(x + u * (6 + a * Math.sqrt(k) * (.5 + q[1])))}" cy="${n1(184 - b * k * 1.5)}" r="${n1(r * z * (.5 + q[1] * .5))}"/>`).join(''); }).join(''); }).join('')}</g>`;
+  const k = q[0] / .5, pieds = q[3].map(j => S[j ? 'D' : 'C'][2]), o = (1 - k) * .9, r = 4 + 7 * k;
+  return `<g fill="#C9A878" opacity="${o.toFixed(2)}">${pieds.map((p, j) => { const [x] = S.monde(p), v = q[2] ? [j ? -1 : 1] : [1, -1]; return v.map(s => { const u = q[2] ? Math.sign(x - S.ox) || s : s; return [[16, 0, 1], [27, 3, .7], [9, 7, .6]].map(([a, b, z]) => `<circle cx="${n1(x + u * (6 + a * Math.sqrt(k) * (.5 + q[1])))}" cy="${n1(184 - b * k * 1.5)}" r="${n1(r * z * (.5 + q[1] * .5))}"/>`).join(''); }).join(''); }).join('')}</g>`;
 }
-const pointe = (S, P = S.P) => os(S.A[2], P.e ?? P.a[1], 50);
+const lameA = P => P.e ?? P.a[1], pointe = (S, l = 50) => os(S.A[2], lameA(S.P), l);
 function trainee(g, H) {
   if (g.e !== 1) return '';
   const p = [0, 1, 2, 3, 4].map(i => H[i].monde(pointe(H[i])));
-  const d = [Math.sin((H[0].P.e ?? H[0].P.a[1]) * R), Math.cos((H[0].P.e ?? H[0].P.a[1]) * R)], fauche = Math.abs((p[0][0] - p[3][0]) * d[1] - (p[0][1] - p[3][1]) * d[0]);
+  const a0 = lameA(H[0].P) * R, d = [Math.sin(a0), Math.cos(a0)], fauche = Math.abs((p[0][0] - p[3][0]) * d[1] - (p[0][1] - p[3][1]) * d[0]);
   let s = '';
   if (fauche > 14) {
-    const m = [0, 1, 2, 3, 4].map(i => H[i].monde(os(H[i].A[2], H[i].P.e ?? H[i].P.a[1], 26)));
+    const m = [0, 1, 2, 3, 4].map(i => H[i].monde(pointe(H[i], 26)));
     s = plein(Z([...lisse(p), ...lisse(m).reverse()]), '#8FC7E8', 'opacity=".38"') + trait(M(lisse(p)), '#FFFFFF', 3, 'opacity=".9"') + trait(M(lisse(p)), '#5AA3CC', 1.2);
   }
   // Le coup porté : trois traits de vitesse et un éclat à la pointe
   const a = H[0].P.x - H[2].P.x;
   if (a > 3) { const q = H[0].monde(H[0].e); s += [[-16, 30], [4, 40], [24, 26]].map(([y, l]) => trait(`M${n1(q[0] - 20)} ${n1(q[1] + y)}h${n1(-Math.min(l, a * 3))}`, '#5AA3CC', 3, 'opacity=".7"')).join(''); }
   const c = H[0].P.choc;
-  if (c && c[3] === 0 && H[0].P.x > 20 && c[0] < .16) { const r = 5 + 9 * bosse(.25 + c[0] * 3.4), z = p[0]; s += `<path d="${Z([...Array(16)].map((_, i) => os(z, i * 22.5, i % 2 ? r * .42 : r * (i % 4 ? .75 : 1.2))))}" fill="#FFDE8E" stroke="${ENCRE}" stroke-width="2"/>`; }
+  if (c && !c[2] && !c[3][0] && H[0].P.x > 20 && c[0] < .16) { const r = 5 + 9 * bosse(.25 + c[0] * 3.4), z = p[0]; s += `<path d="${Z([...Array(16)].map((_, i) => os(z, i * 22.5, i % 2 ? r * .42 : r * (i % 4 ? .75 : 1.2))))}" fill="#FFDE8E" stroke="${ENCRE}" stroke-width="2"/>`; }
   return s;
 }
 // Pour les gestes qui avancent : le sol défile à la vitesse exacte du pied posé
@@ -149,7 +158,7 @@ function visage(f, look, mood, t, regard) {
 }
 const humeur = (g, P) => P.h > 9 ? 'joie' : g.e === 1 ? P.c[0] > 60 || P.a[1] < 95 && P.a[0] > 70 ? 'feroce' : 'concentre' : P.l > 85 ? 'blasee' : g.v === 'f' && g.t < .5 ? (P.a[0] > 105 ? 'joie' : 'sourire') : P.c[0] > 70 ? 'concentre' : 'sourire';
 function figure(g, H, look, t) {
-  const S = H[0], { f, P, s, h, e } = S, [peau, ombre, , poil, reflet, tissu, tissu2] = ALLURE[look], dosVu = f && s < 0, loin = 'opacity=".3"';
+  const S = H[0], { f, P, s, h, e } = S, [peau, , , poil, reflet, tissu, tissu2] = ALLURE[look], dosVu = f && s < 0;
   const BLEU = '#4A58A0', NUIT = '#36407C', OR = '#D9A650', CREME = '#C9AE8C', CUIR = '#7E4A2A', CUIR2 = '#5E3520';
   // Buste : une colonne souple, une taille et des épaules
   const mil = [(h[0] + e[0]) / 2 - P.k * Math.cos(P.l * R), (h[1] + e[1]) / 2 - P.k * Math.sin(P.l * R)], dos = [0, 1, 2, 3, 4, 5, 6].map(i => i / 6).map(k => [0, 1].map(j => (1 - k) ** 2 * h[j] + 2 * k * (1 - k) * mil[j] + k * k * e[j]));
@@ -157,14 +166,12 @@ function figure(g, H, look, t) {
   const larg = f ? [12, 12.5, 14.5, 10] : [10, 11, 11.5, 8.5];
   // Jambe : culotte bouffante, revers de laine, botte, semelle
   const jambe = (l, p, fond) => {
-    const [a, b, c] = l, m = k => [0, 1].map(j => b[j] + (c[j] - b[j]) * k), d = p.a, bout = os(c, d, f ? 5 : 11), sol = f ? 90 : d;
-    const semelle = f && Math.abs(P.c[1]) < 72 ? Z([...arc(bout, 8, -95, 95, 8)].map(q => [q[0], q[1]])) : '';
+    const [a, b, c] = l, m = k => [0, 1].map(j => b[j] + (c[j] - b[j]) * k), d = p.a, tibia = P.c[l === S.C ? 1 : 3];
     const pied = f ? capsule(c, os(c, d, 7), 6.4, 7) : Z([os(os(c, d, -6.5), d + 90, 3), os(os(c, d, -7), d - 90, 6), os(os(c, d, 14), d - 90, 6), os(os(c, d, 15.5), d - 90, 2), os(os(c, d, 12), d + 90, 2.2), os(os(c, d, 5), d + 90, 4.5)]);
     const talon = f ? '' : trait(M([os(os(c, d, -6.5), d - 90, 5.6), os(os(c, d, 14), d - 90, 5.6)]), '#3A2016', 3);
-    return forme(pied, fond ? CUIR2 : CUIR) + talon + forme(capsule(m(.35), c, 6.3, 5.8), fond ? CUIR2 : CUIR) + forme(capsule(a, b, 8.6, 8) + capsule(b, m(.22), 8, 7), fond ? '#553A2E' : '#6F4C39') + forme(capsule(os(m(.38), P.c[1] + 90, 4.5), os(m(.38), P.c[1] - 90, 4.5), 3.6), fond ? '#A98C6C' : '#E3C8A2', 4.2)
+    return forme(pied, fond ? CUIR2 : CUIR) + talon + forme(capsule(m(.35), c, 6.3, 5.8), fond ? CUIR2 : CUIR) + forme(capsule(a, b, 8.6, 8) + capsule(b, m(.22), 8, 7), fond ? '#553A2E' : '#6F4C39') + forme(capsule(os(m(.38), tibia + 90, 4.5), os(m(.38), tibia - 90, 4.5), 3.6), fond ? '#A98C6C' : '#E3C8A2', 4.2)
       + (fond ? '' : trait(M([os(m(.62), 90, 5), os(m(.62), -90, 5)]), OR, 2.2));
   };
-  const jC = l => l === S.C ? [P.c[0], P.c[1]] : [P.c[2], P.c[3]];
   // Pan de manteau : il suit la cuisse avec un peu de retard
   const pan = (j, o, fond) => {
     const retard = borne((H[2].P.c[j] - P.c[j]) * .35 + (H[2].ox - S.ox) * .6 / s, -24, 24) + borne((S.P.h - H[2].P.h) * -.8, -14, 14) * (o < 0 ? -1 : 1), a = P.c[j] * .92 + (f ? o * 6 : o < 0 ? -9 : 5) + retard * .6, z = [h[0] + o * (f ? 7 : 3), h[1] - 3], L = 29, w = 13;
@@ -198,7 +205,7 @@ function figure(g, H, look, t) {
     + trait(M([au(5, f ? -11 : -8), au(1, f ? 11 : 9)]), CUIR, 3.6) + trait(M([au(1, -larg[0] + .5), au(1, larg[0] - .5)]), ENCRE, 9) + trait(M([au(1, -larg[0] + 1), au(1, larg[0] - 1)]), CUIR, 5.6) + (dosVu ? '' : (([x, y]) => `<rect x="${n1(x - 3.6)}" y="${n1(y - 3.6)}" width="7.200" height="7.200" rx="1.500" fill="${CUIR2}" stroke="${OR}" stroke-width="2.400"/>`)(au(1, f ? 0 : 5.5)));
   let lame = '';
   if (g.e) {
-    const m = S.A[2], a = P.e ?? P.a[1], q = (u, v) => os(os(m, a, u), a + 90, v), z = q(34, 0);
+    const m = S.A[2], a = lameA(P), q = (u, v) => os(os(m, a, u), a + 90, v), z = q(34, 0);
     lame = g.e === 2 ? trait(M([q(-18, 0), z]), ENCRE, 7) + trait(M([q(-18, 0), z]), '#8A5A32', 4) + forme(Z(lisse([z, [z[0] + 14, z[1] + 3 + 2 * Math.sin(t * 7)], [z[0] + 28, z[1] + 3 + 3 * Math.sin(t * 7 - 1)], [z[0] + 28, z[1] + 19 + 3 * Math.sin(t * 7 - 1)], [z[0] + 14, z[1] + 18 + 2 * Math.sin(t * 7)], [z[0], z[1] + 17]])), '#E9A84E')
       : forme(Z([q(6, -2.6), q(44, -1.6), q(51, 0), q(44, 1.6), q(6, 2.6)]), '#DCE5EC', 4) + trait(M([q(8, .6), q(46, .4)]), '#fff', 1.3) + forme(capsule(q(-6, 0), q(-4, 0), 2.8), OR, 3.6) + forme(Z(lisse([q(3, -8), q(7, -8.5), q(9.5, 0), q(7, 8.5), q(3, 8), q(4.5, 0), q(3, -8)])), OR, 4);
   }
@@ -211,23 +218,27 @@ function figure(g, H, look, t) {
 
 // Repères tirés des poses : marchent pour les 42 gestes sans rien écrire
 function reperes(g, t) {
-  const l = g.p, n = l.length, u = t / g.t % n, i = Math.floor(u), v = u - i, b = l[(i + 1) % n];
+  const l = g.p, n = l.length, u = t / g.t % n, i = Math.floor(u), v = u - i;
   const tient = []; l.forEach((p, j) => j && JSON.stringify(p) === JSON.stringify(l[j - 1]) ? tient[tient.length - 1][1]++ : tient.push([j, 1]));
   const L = Math.min(150, n * 26), k = L / n, x0 = 116 - L / 2;
   const temps = tient.map(([j, m]) => { const x = x0 + j * k + 2, w = m * k - 4, on = u + .3 >= j && u + .3 < j + m || (j === 0 && u > n - .3); return `<rect x="${n1(x)}" y="194" width="${n1(w)}" height="8" rx="4" fill="${on ? '#FFC94A' : '#FFF8E6'}" stroke="${ENCRE}" stroke-width="2"/>`; }).join('') + `<circle cx="${n1(x0 + (u + .3) % n * k)}" cy="198" r="5" fill="#C9503F" stroke="${ENCRE}" stroke-width="2"/>`;
-  const a = l[i], f = (x, y, r, o) => o <= 0 ? '' : `<path transform="translate(${n1(x)} ${n1(y)}) rotate(${r})" opacity="${Math.min(1, o).toFixed(2)}" d="M-15-5L1-5L1-13L17 0L1 13L1 5L-15 5Z" fill="#FFC94A" stroke="${ENCRE}" stroke-width="3" stroke-linejoin="round"/>`;
+  const f = (x, y, r, o) => o <= 0 ? '' : `<path transform="translate(${n1(x)} ${n1(y)}) rotate(${r})" opacity="${Math.min(1, o).toFixed(2)}" d="M-15-5L1-5L1-13L17 0L1 13L1 5L-15 5Z" fill="#FFC94A" stroke="${ENCRE}" stroke-width="3" stroke-linejoin="round"/>`;
   if (g.r) return temps + f(206 + 5 * Math.sin(t * 5), 62, 0, 1);
+  // Le sens de chaque mouvement ; plusieurs petits pas du même côté comptent ensemble
+  const pose = j => l[(j + n) % n], dx = j => pose(j).s ? 0 : pose(j + 1).x - pose(j).x;
+  const trajet = j => { const s = Math.sign(dx(j)); let d = dx(j); for (const c of [1, -1]) for (let k = j + c; s && Math.abs(k - j) < n && Math.sign(dx((k + n) % n)) === s; k += c) d += dx((k + n) % n); return d; };
+  const sens = j => { const p = pose(j), q = pose(j + 1); return p.s ? '' : q.h - p.h > 5 ? 'haut' : Math.abs(trajet(j)) >= 12 ? Math.sign(dx(j)) : g.v === 'f' && Math.abs(q.l - p.l) >= 10 ? q.l > p.l ? 'droite' : 'gauche' : ''; };
+  const fleche = (s, o) => s === 'haut' ? f(210, 90 - 16 * o, -90, o * 1.4) : s === 'droite' ? f(196 + 8 * o, 24, 25, o * 1.4) : s === 'gauche' ? f(24 - 8 * o, 24, 155, o * 1.4) : s ? f(116 + s * 12 * o, -30, s > 0 ? 0 : 180, o * 1.4) : '';
   // La flèche apparaît un peu avant le mouvement
-  const vers = (p, q, o) => p.s ? '' : q.h - p.h > 5 ? f(210, 90 - 16 * o, -90, o * 1.4) : Math.abs(q.x - p.x) >= 12 ? f(116 + Math.sign(q.x - p.x) * 12 * o, -30, q.x > p.x ? 0 : 180, o * 1.4) : g.v === 'f' && Math.abs(q.l - p.l) >= 10 ? f(q.l > p.l ? 196 + 8 * o : 24 - 8 * o, 24, q.l > p.l ? 25 : 155, o * 1.4) : '';
-  const c = l[(i + 2) % n];
-  return temps + (v > .6 && vers(b, c, 1) ? vers(b, c, (v - .6) / .4) : vers(a, b, 1 - v * 1.6));
+  const x = sens(i), y = sens((i + 1) % n);
+  return temps + (x && x === y ? fleche(x, 1) : v > .6 && y ? fleche(y, (v - .6) / .4) : fleche(x, 1 - v * 1.6));
 }
 
 // Le geste k au temps t ; sans animation, une pose après l'autre
 return (k, t) => {
   const g = G[k], n = g.p.length;
   if (calme) t = Math.floor(t / g.t) * g.t;
-  const H = calme ? Array(9).fill(squelette(g, { ...g.p[Math.round(t / g.t) % n], sol: 0 })) : histoire(g, t), P = H[0].P;
-  return `<g fill="none" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(12 0)"><ellipse cx="${n1(H[0].ox)}" cy="186" rx="${n1(46 - P.h * .5)}" ry="6" fill="${ENCRE}" opacity=".16"/>${calme ? '' : cailloux(g, P) + poussiere(H)}<g ${calme ? '' : ecrase(H)}>${DECO[g.d] || ''}${figure(g, H, (S.av || 1) - 1, t)}</g>${calme ? '' : trainee(g, H)}</g>${reperes(g, calme ? t + g.t * .001 : t)}</g>`;
+  const H = calme ? Array(6).fill(squelette(g, { ...g.p[Math.round(t / g.t) % n], dx: 0 })) : histoire(g, t), P = H[0].P;
+  return `<g fill="none" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(12 0)"><ellipse cx="${n1(H[0].ox)}" cy="186" rx="${n1(46 - P.h * .5)}" ry="6" fill="${ENCRE}" opacity=".16"/>${calme ? '' : cailloux(g, P)}${poussiere(H)}<g ${ecrase(H)}>${DECO[g.d] || ''}${figure(g, H, (S.av || 1) - 1, t)}</g>${trainee(g, H)}</g>${reperes(g, calme ? t + g.t * .001 : t)}</g>`;
 };
 })();
