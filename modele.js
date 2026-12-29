@@ -1,6 +1,6 @@
 /* ---------- Le modèle : l'héroïne choisie, dessinée et animée à partir des poses de gestes.js ---------- */
 const dessinGeste = (() => {
-const R = Math.PI / 180, ENCRE = '#3B2436', n1 = v => +v.toFixed(1), borne = (v, a, b) => Math.max(a, Math.min(b, v));
+const R = Math.PI / 180, ENCRE = '#3B2436', n1 = v => Math.round(v * 10) / 10, borne = (v, a, b) => Math.max(a, Math.min(b, v));
 const os = (o, a, l) => [o[0] + l * Math.sin(a * R), o[1] + l * Math.cos(a * R)], bosse = v => v <= 0 || v >= 1 ? 0 : Math.sin(Math.PI * v) ** 2, doux = v => v * v * (3 - 2 * v);
 const K = { dos: 47, cou: 28, plie: .6, W: [2, 13], tete: .35 };
 // La pose devient une liste de points
@@ -85,9 +85,22 @@ function chaine(H, attache, dirs, l, t, traine = 1.1, vent = 0) {
 }
 const tombe = (P, d) => d.map(a => a * (1 - .8 * borne((P.l - 20) / 70, 0, 1))); // buste penché : l'écharpe pend
 // Tout est tracé en petits segments : Safari n'a jamais de courbe plate à effacer
-const lisse = (p, k = 3) => { const r = [], q = i => p[borne(i, 0, p.length - 1)]; for (let i = 0; i < p.length - 1; i++) for (let j = 0; j < k; j++) { const t = j / k, a = q(i - 1), b = q(i), c = q(i + 1), d = q(i + 2); r.push([0, 1].map(x => b[x] + .5 * t * (c[x] - a[x] + t * (2 * a[x] - 5 * b[x] + 4 * c[x] - d[x] + t * (3 * (b[x] - c[x]) + d[x] - a[x]))))); } r.push(p[p.length - 1]); return r; };
-const M = p => 'M' + p.map(q => n1(q[0]) + ' ' + n1(q[1])).join('L'), Z = p => M(p) + 'Z';
-const arc = (o, r, a, b, k = 6) => Array.from({ length: k + 1 }, (_, i) => os(o, a + (b - a) * i / k, r));
+const lisse = (p, k = 3) => {
+  const r = [], n = p.length - 1;
+  for (let i = 0; i < n; i++) {
+    const b = p[i], c = p[i + 1], a = p[i ? i - 1 : 0], d = p[i + 2 > n ? n : i + 2];
+    r.push(b);
+    for (let j = 1; j < k; j++) { const t = j / k, f = x => b[x] + .5 * t * (c[x] - a[x] + t * (2 * a[x] - 5 * b[x] + 4 * c[x] - d[x] + t * (3 * (b[x] - c[x]) + d[x] - a[x]))); r.push([f(0), f(1)]); }
+  }
+  r.push(p[n]);
+  return r;
+};
+const M = p => { let s = 'M' + n1(p[0][0]) + ' ' + n1(p[0][1]); for (let i = 1; i < p.length; i++) s += 'L' + n1(p[i][0]) + ' ' + n1(p[i][1]); return s; }, Z = p => M(p) + 'Z';
+const arc = (o, r, a, b, k = 6) => { // un seul calcul d'angle, puis on tourne
+  const u = (b - a) / k * R, cu = Math.cos(u), su = Math.sin(u), l = []; let x = r * Math.sin(a * R), y = r * Math.cos(a * R);
+  for (let i = 0; i <= k; i++) { l.push([o[0] + x, o[1] + y]); const z = x * cu + y * su; y = y * cu - x * su; x = z; }
+  return l;
+};
 const capsule = (a, b, r, s = r) => { const d = Math.atan2(b[0] - a[0], b[1] - a[1]) / R; return Z([...arc(a, r, d + 90, d + 270), ...arc(b, s, d - 90, d + 90)]); };
 function ruban(c, larg, rond = 1) {
   const n = c.length - 1, l = i => { const x = i / n * (larg.length - 1), k = Math.min(Math.floor(x), larg.length - 2); return larg[k] + (larg[k + 1] - larg[k]) * (x - k); };
@@ -98,12 +111,13 @@ function ruban(c, larg, rond = 1) {
 const plein = (d, c, x = '') => `<path d="${d}" fill="${c}" ${x}/>`, trait = (d, c, w, x = '') => `<path d="${d}" stroke="${c}" stroke-width="${w}" ${x}/>`;
 const forme = (d, c, w = 5) => `<path d="${d}" fill="${c}" stroke="${ENCRE}" stroke-width="${w}" paint-order="stroke"/>`; // le contour passe dessous : pas de trait à l'intérieur des plis
 
-// Le dessin détaillé (geste « fin ») : lumière en haut et devant, ombre dessous
+// Les volumes : lumière en haut et devant, ombre dessous
 const FIN = [['#5E2A18', '#F08A5E', '#FFE3C8'], ['#1E0F12', '#F9D36B', '#CF8B62'], ['#A86E1E', '#B57AD2', '#FFE8CE'], ['#1C131B', '#8ADCDD', '#FFDDBB']]; // cheveux sombres, écharpe claire, peau claire
 const vise = (a, b) => Math.atan2(b[0] - a[0], b[1] - a[1]) / R;
 const volume = (a, b, r, sombre, clair) => { const n = vise(a, b) + 90, k = borne((Math.sin(n * R) * .6 - Math.cos(n * R)) * 3, -1, 1), l = (v, c, w, x) => trait(M([os(a, n, v * k), os(b, n, v * k)]), c, w, x); return l(-r * .52, sombre, r * .82) + l(r * .56, clair, r * .26, 'opacity=".85"'); };
-const decale = (c, v) => c.map((q, i) => os(q, vise(c[Math.max(0, i - 1)], c[Math.min(c.length - 1, i + 1)]) + 90, typeof v === 'function' ? v(i / (c.length - 1)) : v));
+const decale = (c, v) => { const n = c.length - 1; return c.map((q, i) => { const a = c[i ? i - 1 : 0], b = c[i < n ? i + 1 : n], x = b[0] - a[0], y = b[1] - a[1], k = (typeof v === 'function' ? v(i / n) : v) / (Math.hypot(x, y) || 1); return [q[0] + y * k, q[1] - x * k]; }); };
 const feuille = (o, a, l) => Z(lisse([o, os(os(o, a, l * .45), a + 90, l * .3), os(o, a, l), os(os(o, a, l * .45), a - 90, l * .3), o], 2));
+const points = (l, r, c, x) => trait(l.map(p => `M${n1(p[0])} ${n1(p[1])}h.1`).join(''), c, 2 * r, x); // plusieurs points en un seul tracé
 const rond = (p, r, c, x = '') => `<circle cx="${n1(p[0])}" cy="${n1(p[1])}" r="${r}" fill="${c}" ${x}/>`;
 
 // Les effets : écrasement, poussière, traînée, regard
@@ -151,29 +165,15 @@ const DEVANT = [
   ['M-19 14C-25-8-15-25 3-24C16-24 22-12 19-1C14-7 9-11 6-16C2-8-5-4-9 3C-10 9-11 14-13 17C-16 18-18 17-19 14Z', 'M-20 15C-25-8-14-25 0-24C14-25 25-8 20 15C18 17 15 15 15 8C14 0 10-9 6-15C0-7-9-4-14 1C-14 7-15 13-16 16C-18 18-20 18-20 15Z']
 ];
 const NUAGE = Z([...Array(60)].map((_, i) => os([0, 0], i * 6, .94 + .16 * Math.abs(Math.sin(i * 6 * 3.5 * R)))));
-function visage(f, look, mood, t, regard, fin) {
-  if (fin) return visageFin(f, look, mood, t, regard);
-  const [peau, ombre, joue, poil, reflet, , , iris] = ALLURE[look], yeux = f ? [[-7.5, 2], [7.5, 2]] : [[3, 2], [13, 2]], ferme = mood === 'joie' || cligne(t);
-  const oeil = ([x, y], j) => { const k = !f && j ? .82 : 1, w = 3.9 * k; return ferme ? trait(mood === 'joie' ? `M${n1(x - w)} ${y + 1.5}Q${x} ${y - 5} ${n1(x + w)} ${y + 1.5}` : `M${n1(x - w)} ${y}Q${x} ${y + 3} ${n1(x + w)} ${y}`, ENCRE, 2.2)
-    : `<ellipse cx="${x}" cy="${y}" rx="${n1(w)}" ry="4.800" fill="#FFFDF6"/><ellipse cx="${n1(x + regard[0] * 1.5)}" cy="${n1(y + .4 + regard[1])}" rx="${n1(2.9 * k)}" ry="3.500" fill="${iris}"/><circle cx="${n1(x + regard[0] * 1.5)}" cy="${n1(y + .5 + regard[1])}" r="1.700" fill="#20121C"/><circle cx="${n1(x + regard[0] * 1.5 + 1)}" cy="${n1(y - 1 + regard[1])}" r="1.100" fill="#fff"/>${mood === 'blasee' ? plein(`M${n1(x - w - .6)} ${y + .6}Q${x} ${y - 9} ${n1(x + w + .6)} ${y + .6}Z`, peau) + trait(`M${n1(x - w - .3)} ${y + .5}h${n1(2 * w + .6)}`, ENCRE, 1.8) : trait(`M${n1(x - w - .4)} ${y - 1.5}Q${x} ${y - 6.6} ${n1(x + w + .4)} ${y - 1.5}`, ENCRE, 2)}`; };
-  const sourcil = ([x, y], j) => { const c = f ? (j ? -1 : 1) : 1, p = { feroce: 2.4, joie: -1.6, blasee: 0 }[mood] ?? -.8, h = { feroce: -6.6, joie: -10, blasee: j ? -7 : -9.5 }[mood] ?? -8.6; return trait(`M${x - 3.6} ${n1(y + h - p * c)}L${x + 3.6} ${n1(y + h + p * c)}`, look === 2 ? '#A56F22' : poil, 2.2); };
-  const bx = f ? 0 : 9, b = { joie: `<path d="M${bx - 5.5} 9Q${bx} 11 ${bx + 5.5} 9Q${bx + 4} 17 ${bx} 17Q${bx - 4} 17 ${bx - 5.5} 9Z" fill="#8E2F3A" stroke="${ENCRE}" stroke-width="1.700"/><path d="M${bx - 4} 10.300Q${bx} 11.800 ${bx + 4} 10.300L${bx + 3} 12.300Q${bx} 13.200 ${bx - 3} 12.300Z" fill="#fff"/>`, feroce: `<path d="M${bx - 5} 10Q${bx + 1} 13 ${bx + 5.5} 8.500Q${bx + 4} 14.500 ${bx} 14.500Q${bx - 4} 14 ${bx - 5} 10Z" fill="#fff" stroke="${ENCRE}" stroke-width="1.700"/>`, blasee: trait(`M${bx - 4} 12L${bx + 4} 11`, ENCRE, 2), concentre: trait(`M${bx - 3} 11.500Q${bx + 1} 12.500 ${bx + 4} 10`, ENCRE, 2) }[mood] || trait(`M${bx - 5} 10.500Q${bx + 1} 14.500 ${bx + 5} 9.500`, ENCRE, 2);
-  const peauD = f ? 'M-18-3C-18 11-9 20 0 20C9 20 18 11 18-3C18-15 10-20 0-20C-10-20-18-15-18-3Z' : 'M-15-4C-16 10-6 20 5 20C14 20 19 11 19 1C19-14 10-20 0-20C-10-20-15-14-15-4Z';
-  const oreilles = f ? `<circle cx="-18" cy="4" r="4.500" fill="${peau}" stroke="${ENCRE}" stroke-width="2.400"/><circle cx="18" cy="4" r="4.500" fill="${peau}" stroke="${ENCRE}" stroke-width="2.400"/>` : '';
-  const milieu = look === 1 ? trait(f ? 'M0-22L0-15' : 'M4-22L7-14.500', ENCRE, 1.4) : '';
-  return `${oreilles}${forme(peauD, peau, 4.6)}${f ? '' : `<ellipse cx="-10" cy="5" rx="4" ry="5" fill="${peau}" stroke="${ENCRE}" stroke-width="2.200"/>` + trait('M-11.500 4Q-9 4-9.500 7', ombre, 1.5)}<ellipse cx="${f ? -11.5 : 0}" cy="9" rx="3.800" ry="2.400" fill="${joue}" opacity=".45"/><ellipse cx="${f ? 11.5 : 15.5}" cy="9" rx="${f ? 3.8 : 2.4}" ry="2.400" fill="${joue}" opacity=".45"/>
-  ${yeux.map(oeil).join('')}${yeux.map(sourcil).join('')}${trait(f ? 'M-1.500 6.500Q0 8 1.500 6.500' : 'M9 4.500Q12 6.500 9.500 7', ombre, 1.8)}${b}
-  <path d="${DEVANT[look][+f]}" fill="${poil}" stroke="${ENCRE}" stroke-width="2.600"/>${trait(f ? 'M-13-10Q-9-19 0-20' : 'M-13-8Q-10-18-1-20', reflet, 2.6)}${look === 1 ? '' : trait(f ? 'M5-19Q12-17 15-9' : 'M4-20Q11-19 14.500-13', reflet, 1.8)}${milieu}${look === 3 ? `<g transform="translate(${f ? 13 : 9} -18)">${[0, 1, 2, 3, 4].map(i => { const p = os([0, 0], i * 72, 3.6); return `<circle cx="${n1(p[0])}" cy="${n1(p[1])}" r="3" fill="#7FD3F0" stroke="${ENCRE}" stroke-width="1.300"/>`; }).join('')}<circle r="2.200" fill="#FFDE8E"/></g>` : ''}`;
-}
-// Le visage détaillé : ombres portées, grands yeux, mèches
+// Le visage : ombres portées, grands yeux, mèches
 const MECHES = [
   ['M-14 3Q-17-8-9-18M-11 1Q-12-6-6-13M-2-22Q-9-19-12-12M3-21Q8-19 10-15M7-22Q15-18 17-9', 'M-15 1Q-18-9-10-19M-4-22Q-10-17-10-10M3-22Q9-19 11-14M9-21Q17-15 17-5'],
   ['M-13 2Q-14-8-6-14M-9-2Q-9-10 0-15M4-22Q-6-20-12-12M9-21Q15-15 16-8M6-16Q12-14 16-9', 'M-15 0Q-15-10-6-16M-4-22Q-12-18-15-10M4-22Q12-18 15-10M15 0Q15-10 6-16'],
   ['M-15 7Q-18-8-9-18M-11 5Q-13-6-5-13M1-22Q-8-18-11-9M6-22Q14-18 17-7M4-20Q10-17 12-13', 'M-16 7Q-20-8-10-19M-3-22Q-11-16-13-7M5-22Q13-17 15-7M16 7Q20-8 10-19'],
   ['M-15 12Q-20-8-9-19M-12 9Q-13-5-3-14M0-22Q-10-18-14-6M7-21Q14-17 16-7M5-20Q9-15 14-11', 'M-17 12Q-21-8-10-20M-2-22Q-12-16-15-4M7-22Q14-16 16-4M17 12Q21-8 11-19']
 ];
-function visageFin(f, look, mood, t, regard) {
-  const [peau, ombre, joue, poil, reflet, , , iris] = ALLURE[look], [poil2, , clair] = FIN[look], yeux = f ? [[-7.6, 2], [7.6, 2]] : [[2.4, 2.4], [13.6, 2.4]], ferme = mood === 'joie' || cligne(t), sourc = look === 2 ? '#A56F22' : look === 1 ? '#1E0F12' : poil;
+function visage(f, look, mood, ferme, regard) {
+  const [peau, ombre, joue, poil, reflet, , , iris] = ALLURE[look], [poil2, , clair] = FIN[look], yeux = f ? [[-7.6, 2], [7.6, 2]] : [[2.4, 2.4], [13.6, 2.4]], sourc = look === 2 ? '#A56F22' : look === 1 ? '#1E0F12' : poil;
   const oeil = ([x, y], j) => {
     const k = !f && j ? .8 : 1, w = 3.9 * k, gx = x + regard[0] * 1.4, gy = y + .3 + regard[1], cil = f && !j ? -1 : 1, plisse = mood === 'feroce' ? 1.4 : mood === 'concentre' ? .8 : 0;
     if (ferme) return trait(mood === 'joie' ? `M${n1(x - w)} ${y + 1.8}Q${x} ${y - 5.5} ${n1(x + w)} ${y + 1.8}` : `M${n1(x - w)} ${y}Q${x} ${y + 3.4} ${n1(x + w)} ${y}`, ENCRE, 2.4) + trait(`M${n1(x + cil * w)} ${mood === 'joie' ? y + 1.8 : y}l${cil * 2} ${mood === 'joie' ? 1 : -1.2}`, ENCRE, 1.5);
@@ -185,16 +185,19 @@ function visageFin(f, look, mood, t, regard) {
   const peauD = f ? 'M-18-3C-18 11-9 20 0 20C9 20 18 11 18-3C18-15 10-20 0-20C-10-20-18-15-18-3Z' : 'M-15-4C-16 10-6 20 5 20C14 20 19 11 19 1C19-14 10-20 0-20C-10-20-15-14-15-4Z';
   const bas = f ? 'M-17.500 1C-16 12-8 19.500 0 19.500C8 19.500 16 12 17.500 1C15 9 8 15.500 0 15.500C-8 15.500-15 9-17.500 1Z' : 'M-14.500-4C-15.500 9-6 19.500 5 19.500C10.500 19.500 14 17.500 16 14C11 16.500 2 16-3 10C-6 6-6-1-6-8Z';
   const oreille = f ? [-18, 18].map(x => `<circle cx="${x}" cy="4" r="4.500" fill="${peau}" stroke="${ENCRE}" stroke-width="2.200"/><path d="M${x - 1.5} 3Q${x} 1.500 ${x + 1.5} 3.500" stroke="${ombre}" stroke-width="1.300"/>`).join('') : '';
-  const taches = look ? '' : (f ? [[-9, 7.500], [-6, 8.500], [6, 8.500], [9, 7.500]] : [[.500, 8.500], [3.500, 7.800], [13.500, 7.800]]).map(p => rond(p, .6, '#B9683F', 'opacity=".8"')).join('');
+  const taches = look ? '' : points(f ? [[-9, 7.500], [-6, 8.500], [6, 8.500], [9, 7.500]] : [[.500, 8.500], [3.500, 7.800], [13.500, 7.800]], .6, '#B9683F', 'opacity=".8"');
   return `${oreille}${forme(peauD, peau, 4.4)}${plein(bas, ombre, 'opacity=".55"')}<path d="${DEVANT[look][+f]}" transform="translate(${f ? 0 : 1.5} 3.200) scale(${f ? .92 : .86} .96)" fill="${ombre}" opacity=".7"/>${f ? '' : `<ellipse cx="-10" cy="5" rx="4" ry="5.200" fill="${peau}" stroke="${ENCRE}" stroke-width="2"/>` + trait('M-12 3.500Q-9.500 1.500-8.500 4Q-10.500 5-9.500 7.500', ombre, 1.4) + rond([-10.200, 11.400], 1.3, '#F0C36A', `stroke="${ENCRE}" stroke-width=".8"`)}
   ${[[f ? -11.5 : -.5, 1], [f ? 11.5 : 15.6, f ? 1 : .6]].map(([x, k]) => `<ellipse cx="${x}" cy="9.500" rx="${n1(4.6 * k)}" ry="2.900" fill="${joue}" opacity=".3"/><ellipse cx="${x}" cy="9.700" rx="${n1(2.8 * k)}" ry="1.700" fill="${joue}" opacity=".4"/>`).join('')}${taches}
   ${yeux.map(oeil).join('')}${yeux.map(sourcil).join('')}${trait(f ? 'M-1.800 6.800Q0 8.600 1.800 6.800' : 'M9.500 6.800Q11.500 8 12.400 6', ombre, 1.7)}${rond(f ? [.4, 5] : [11, 5], .9, clair)}${b}${mood === 'joie' || mood === 'feroce' ? '' : trait(`M${bx - 1.5} 15.500Q${bx + .5} 16.300 ${bx + 2.5} 15.200`, ombre, 1.2)}
   <path d="${DEVANT[look][+f]}" fill="${poil}" stroke="${ENCRE}" stroke-width="2.600"/>${trait(MECHES[look][+f], poil2, 1.2, 'opacity=".85"')}${trait(f ? 'M-13-10Q-9-19 0-20' : 'M-13-9Q-10-18-1-20', reflet, 2.6)}${trait(f ? 'M5-19.500Q12-17 14.500-10' : 'M4.500-20Q11-19 14.500-13.500', reflet, 1.8)}${trait(f ? 'M-8-10Q-6-15-1-17' : 'M-9-7Q-7-14-1-16.500', reflet, 1.1, 'opacity=".8"')}${look === 1 ? trait(f ? 'M0-22L0-15' : 'M4-22L7-14.500', ENCRE, 1.4) : ''}
-  ${look === 3 ? `<g transform="translate(${f ? 13 : 9} -18)">${[0, 1, 2, 3, 4].map(i => { const p = os([0, 0], i * 72, 3.8); return `<circle cx="${n1(p[0])}" cy="${n1(p[1])}" r="3.200" fill="#7FD3F0" stroke="${ENCRE}" stroke-width="1.300"/>` + rond(os([0, 0], i * 72, 4.4), 1.1, '#C8F0FC'); }).join('')}<circle r="2.300" fill="#FFDE8E" stroke="#C48A2E" stroke-width=".8"/></g>` : ''}`;
+  ${look === 3 ? `<g transform="translate(${f ? 13 : 9} -18)">${[[3.8, 3.9, ENCRE], [3.8, 3.2, '#7FD3F0'], [4.4, 1.1, '#C8F0FC']].map(([d, r, c]) => points([0, 1, 2, 3, 4].map(i => os([0, 0], i * 72, d)), r, c)).join('')}<circle r="2.300" fill="#FFDE8E" stroke="#C48A2E" stroke-width=".8"/></g>` : ''}`;
 }
+// Le visage change peu : chaque expression n'est calculée qu'une fois
+const VISAGE = {};
+const tetes = (f, look, mood, ferme, [x, y]) => { x = Math.round(x * 4) / 4; return VISAGE[[f, look, mood, ferme, x, y]] ??= visage(f, look, mood, ferme, [x, y]); };
 const humeur = (g, P) => P.h > 9 ? 'joie' : g.e === 1 ? P.c[0] > 60 || P.a[1] < 95 && P.a[0] > 70 ? 'feroce' : 'concentre' : P.l > 85 ? 'blasee' : g.v === 'f' && g.t < .5 ? (P.a[0] > 105 ? 'joie' : 'sourire') : P.c[0] > 70 ? 'concentre' : 'sourire';
 function figure(g, H, look, t) {
-  const S = H[0], { f, P, s, h, e } = S, [peau, ombre, , poil, reflet, tissu, tissu2] = ALLURE[look], dosVu = f && s < 0, fin = g.fin, [poil2, tissu1] = FIN[look];
+  const S = H[0], { f, P, s, h, e } = S, [peau, ombre, , poil, reflet, tissu, tissu2] = ALLURE[look], dosVu = f && s < 0, [poil2, tissu1] = FIN[look];
   const BLEU = '#4A58A0', NUIT = '#36407C', OR = '#D9A650', CREME = '#C9AE8C', CUIR = '#7E4A2A', CUIR2 = '#5E3520';
   // Buste : une colonne souple, une taille et des épaules
   const mil = [(h[0] + e[0]) / 2 - P.k * Math.cos(P.l * R), (h[1] + e[1]) / 2 - P.k * Math.sin(P.l * R)], dos = [0, 1, 2, 3, 4, 5, 6].map(i => i / 6).map(k => [0, 1].map(j => (1 - k) ** 2 * h[j] + 2 * k * (1 - k) * mil[j] + k * k * e[j]));
@@ -206,45 +209,45 @@ function figure(g, H, look, t) {
     const pied = f ? capsule(c, os(c, d, 7), 6.4, 7) : Z([os(os(c, d, -6.5), d + 90, 3), os(os(c, d, -7), d - 90, 6), os(os(c, d, 14), d - 90, 6), os(os(c, d, 15.5), d - 90, 2), os(os(c, d, 12), d + 90, 2.2), os(os(c, d, 5), d + 90, 4.5)]);
     const talon = f ? '' : trait(M([os(os(c, d, -6.5), d - 90, 5.6), os(os(c, d, 14), d - 90, 5.6)]), '#3A2016', 3);
     return forme(pied, fond ? CUIR2 : CUIR) + talon + forme(capsule(m(.35), c, 6.3, 5.8), fond ? CUIR2 : CUIR) + forme(capsule(a, b, 8.6, 8) + capsule(b, m(.22), 8, 7), fond ? '#553A2E' : '#6F4C39') + forme(capsule(os(m(.38), tibia + 90, 4.5), os(m(.38), tibia - 90, 4.5), 3.6), fond ? '#A98C6C' : '#E3C8A2', 4.2)
-      + (fond ? '' : trait(M([os(m(.62), 90, 5), os(m(.62), -90, 5)]), OR, 2.2)) + (fin ? jambeFine(a, b, c, m, d, tibia, fond) : '');
+      + jambeFine(a, b, c, m, d, tibia, fond);
   };
   const jambeFine = (a, b, c, m, d, tib, fond) => {
-    const [o, l] = fond ? ['#3F2A21', '#6F4C39'] : ['#543628', '#93694C'], [o2, l2] = fond ? ['#43240F', '#7E4A2A'] : [CUIR2, '#B4733F'], cu = vise(a, b), pli = (o, x, y, z) => trait(M(lisse([os(os(o, cu, x), cu + 90, 6.5), os(os(o, cu, x + z), cu + 90, 1), os(os(o, cu, x + z * .4), cu + 90, -y)])), o === a ? '#543628' : ENCRE, 1.3, 'opacity=".6"');
-    const lacet = k => trait(M([os(m(k), tib + 90, .6), os(m(k + .08), tib + 90, 5.4)]), '#EBD3A6', 1.3) + trait(M([os(m(k + .08), tib + 90, .6), os(m(k), tib + 90, 5.4)]), '#EBD3A6', 1.3);
-    return volume(a, b, 8.4, o, l) + volume(b, m(.16), 7.4, o, l) + pli(b, -9, 2, 3) + pli(b, -4, 3, 4)
+    const [o, l] = fond ? ['#3F2A21', '#6F4C39'] : ['#543628', '#93694C'], [o2, l2] = fond ? ['#43240F', '#7E4A2A'] : [CUIR2, '#B4733F'], cu = vise(a, b), pli = (x, y, z) => M(lisse([os(os(b, cu, x), cu + 90, 6.5), os(os(b, cu, x + z), cu + 90, 1), os(os(b, cu, x + z * .4), cu + 90, -y)]));
+    const lacet = k => M([os(m(k), tib + 90, .6), os(m(k + .08), tib + 90, 5.4)]) + M([os(m(k + .08), tib + 90, .6), os(m(k), tib + 90, 5.4)]);
+    return volume(a, b, 8.4, o, l) + volume(b, m(.16), 7.4, o, l) + trait(pli(-9, 2, 3) + pli(-4, 3, 4), ENCRE, 1.3, 'opacity=".6"')
       + volume(m(.52), m(.95), 6, o2, l2) + trait(M([os(os(c, d, 5), d - 90, -2.5), os(os(c, d, 13), d - 90, 1.5)]), l2, 1.8) + (f ? '' : trait(M([os(os(c, d, 9), d + 90, 3), os(os(c, d, 8), d - 90, 4)]), o2, 1.3))
-      + [.72, .84].map(lacet).join('') + (fond ? '' : trait(M([os(m(.6), tib + 90, 6), os(m(.6), tib - 90, 6)]), CUIR2, 3.4) + (([x, y]) => `<rect x="${n1(x - 2.2)}" y="${n1(y - 2.2)}" width="4.400" height="4.400" rx="1" fill="${CUIR2}" stroke="${OR}" stroke-width="1.500"/>`)(os(m(.6), tib + 90, 2.5)))
-      + [-5, -1.7, 1.7, 5].map((v, i) => rond(os(m(i % 2 ? .4 : .36), tib + 90, v), 2.6, fond ? '#BFA283' : '#F6E6C9')).join('') + trait(M([os(m(.47), tib + 90, 5), os(m(.47), tib - 90, 5)]), fond ? '#7F674C' : '#BE9D74', 1.4);
+      + (dosVu ? '' : trait(lacet(.72) + lacet(.84), '#EBD3A6', 1.3)) + (fond || dosVu ? '' : trait(M([os(m(.6), tib + 90, 6), os(m(.6), tib - 90, 6)]), CUIR2, 3.4) + (([x, y]) => `<rect x="${n1(x - 2.2)}" y="${n1(y - 2.2)}" width="4.400" height="4.400" rx="1" fill="${CUIR2}" stroke="${OR}" stroke-width="1.500"/>`)(os(m(.6), tib + 90, 2.5)))
+      + points([-5, -1.7, 1.7, 5].map((v, i) => os(m(i % 2 ? .4 : .36), tib + 90, v)), 2.6, fond ? '#BFA283' : '#F6E6C9') + trait(M([os(m(.47), tib + 90, 5), os(m(.47), tib - 90, 5)]), fond ? '#7F674C' : '#BE9D74', 1.4);
   };
   // Pan de manteau : il suit la cuisse avec un peu de retard
   const pan = (j, o, fond) => {
     const retard = borne((H[2].P.c[j] - P.c[j]) * .35 + (H[2].ox - S.ox) * .6 / s, -24, 24) + borne((S.P.h - H[2].P.h) * -.8, -14, 14) * (o < 0 ? -1 : 1), a = P.c[j] * .92 + (f ? o * 6 : o < 0 ? -9 : 5) + retard * .6, z = [h[0] + o * (f ? 7 : 3), h[1] - 3], L = 29, w = 13;
     const q = (u, v) => os(os(z, a, u), a + 90, v), d = Z(lisse([q(-8, 0), q(-3, -8), q(12, -10.5), q(L, -w), q(L + 2.5, 0), q(L, w), q(12, 10.5), q(-3, 8), q(-8, 0)]));
-    return forme(d, fond ? NUIT : BLEU) + trait(M(lisse([q(L - 4, -w + 2), q(L - 1.8, 0), q(L - 4, w - 2)])), OR, 2.6) + (fin ? panFin(q, L, w, a, fond) : trait(M(lisse([q(L - 9, -3), q(L - 14, 1), q(L - 9, 5)])), OR, 1.6));
+    return forme(d, fond ? NUIT : BLEU) + trait(M(lisse([q(L - 4, -w + 2), q(L - 1.8, 0), q(L - 4, w - 2)])), OR, 2.6) + panFin(q, L, w, a, fond);
   };
   const panFin = (q, L, w, a, fond) => {
     const or = fond ? '#A47E42' : '#F0C36A', tige = lisse([q(L - 5, 6), q(L - 10, 1), q(L - 17, 2), q(L - 22, 6)]);
     return plein(Z(lisse([q(-2, -7), q(12, -9.5), q(L - 4, -w + 2.5), q(L - 4, -w + 7), q(13, -5), q(-2, -7)])), fond ? '#262B57' : NUIT, 'opacity=".85"') + trait(M(lisse([q(2, 1), q(12, -2), q(L - 5, -3)])), fond ? '#262B57' : NUIT, 1.8) + trait(M(lisse([q(-2, 6), q(11, 8.6), q(L - 6, w - 2.8)])), fond ? '#4A58A0' : '#7484CC', 1.8)
-      + trait(M(tige), or, 1.2) + [[8, 5, 60], [11, 1.5, -40], [14, 1, 50], [18, 2.500, -35], [21, 5.500, 30]].map(([u, v, r]) => plein(feuille(q(L - u, v), a + 180 + r, 5.6), or)).join('') + rond(q(L - 7, -6), 1.3, or) + rond(q(L - 11, -7), 1, or);
+      + trait(M(tige), or, 1.2) + plein([[8, 5, 60], [11, 1.5, -40], [14, 1, 50], [18, 2.5, -35], [21, 5.5, 30]].map(([u, v, r]) => feuille(q(L - u, v), a + 180 + r, 5.6)).join(''), or) + points([q(L - 7, -6), q(L - 11, -7)], 1.2, or);
   };
   const fond = (() => { const a = [P.c[0], P.c[2]].map(x => x * .9), g1 = Math.max(...a) + 6, g0 = Math.min(...a) - 12; return g1 - g0 < 150 ? forme(Z([h, ...arc([h[0], h[1] - 2], 28, g0, g1, 6)]), '#262B57') : ''; })();
   // Bras : manche, parement, main
   const bras = (l, c, a, arme, bout) => {
     const [o, u, v] = l, m = k => [0, 1].map(j => u[j] + (v[j] - u[j]) * k), pouce = os(v, a + (f ? (v[0] < 0 ? 62 : -62) : 75), 7);
-    return forme(capsule(v, os(v, a, 4), 5.2, 4.6) + (arme ? '' : capsule(v, pouce, 2.8, 2.2)), peau, 4.6) + forme((bout ? '' : capsule(o, u, 6.6, 6.2)) + capsule(u, m(.6), 6.2, 6.4), c) + forme(Z([os(m(.5), a + 90, 6.4), os(m(.74), a + 90, 7.6), os(m(.74), a - 90, 7.6), os(m(.5), a - 90, 6.4)]), CREME, 4.4) + trait(M([os(m(.52), a + 90, 5.6), os(m(.52), a - 90, 5.6)]), OR, 1.8) + (fin ? brasFin(o, u, v, m, a, c, arme, bout) : '');
+    return forme(capsule(v, os(v, a, 4), 5.2, 4.6) + (arme ? '' : capsule(v, pouce, 2.8, 2.2)), peau, 4.6) + forme((bout ? '' : capsule(o, u, 6.6, 6.2)) + capsule(u, m(.6), 6.2, 6.4), c) + forme(Z([os(m(.5), a + 90, 6.4), os(m(.74), a + 90, 7.6), os(m(.74), a - 90, 7.6), os(m(.5), a - 90, 6.4)]), CREME, 4.4) + trait(M([os(m(.52), a + 90, 5.6), os(m(.52), a - 90, 5.6)]), OR, 1.8) + brasFin(o, u, v, m, a, c, arme, bout);
   };
   const brasFin = (o, u, v, m, a, c, arme, bout) => {
-    const [so, cl] = c === BLEU ? [NUIT, '#7383CB'] : ['#272E5E', '#4F5DA6'], pli = (x, y) => trait(M(lisse([os(os(u, a, x), a + 90, 4.6), os(os(u, a, x + 2), a + 90, 0), os(os(u, a, x - y), a + 90, -4.4)])), so, 1.5);
-    return (bout ? '' : volume(o, u, 6.4, so, cl)) + volume(u, m(.44), 6, so, cl) + pli(1, 2) + pli(5, 1) + trait(M([os(m(.68), a + 90, 6.6), os(m(.68), a - 90, 6.6)]), '#F0DDBD', 1.6) + [-3.6, 3.6].map(y => rond(os(m(.6), a + 90, y), 1.1, '#8A6A3C')).join('')
-      + (arme ? [0, 2.7, 5.4].map(x => trait(M(lisse([os(os(v, a, x - 1.2), a + 90, 3.4), os(os(v, a, x), a + 90, 0), os(os(v, a, x - 1), a - 90, 3.6)])), ombre, 1.2)).join('') : trait(M(lisse([os(os(v, a, 5), a + 90, 1.6), os(os(v, a, 2.5), a + 90, .4), os(os(v, a, 0), a + 90, 1)])), ombre, 1.3) + trait(M([os(os(v, a, 6.500), a - 90, 1.4), os(os(v, a, 3), a - 90, 1.6)]), ombre, 1.2));
+    const [so, cl] = c === BLEU ? [NUIT, '#7383CB'] : ['#272E5E', '#4F5DA6'], pli = (x, y) => M(lisse([os(os(u, a, x), a + 90, 4.6), os(os(u, a, x + 2), a + 90, 0), os(os(u, a, x - y), a + 90, -4.4)]));
+    return (bout ? '' : volume(o, u, 6.4, so, cl)) + volume(u, m(.44), 6, so, cl) + trait(pli(1, 2) + pli(5, 1), so, 1.5) + trait(M([os(m(.68), a + 90, 6.6), os(m(.68), a - 90, 6.6)]), '#F0DDBD', 1.6) + points([-3.6, 3.6].map(y => os(m(.6), a + 90, y)), 1.1, '#8A6A3C')
+      + (arme ? trait([0, 2.7, 5.4].map(x => M(lisse([os(os(v, a, x - 1.2), a + 90, 3.4), os(os(v, a, x), a + 90, 0), os(os(v, a, x - 1), a - 90, 3.6)]))).join(''), ombre, 1.2) : trait(M(lisse([os(os(v, a, 5), a + 90, 1.6), os(os(v, a, 2.5), a + 90, .4), os(os(v, a, 0), a + 90, 1)])), ombre, 1.3) + trait(M([os(os(v, a, 6.500), a - 90, 1.4), os(os(v, a, 3), a - 90, 1.6)]), ombre, 1.2));
   };
   const tour = (x, y) => T => { const a = T.inc * R; return [T.n[0] + x * Math.cos(a) - y * Math.sin(a), T.n[1] + x * Math.sin(a) + y * Math.cos(a)]; };
-  const meche = (x, y, d, l, w, v = 2) => { const c = lisse(chaine(H, tour(x, y), d, l, t, f && look > 1 ? .4 : 1.1, v)); return (fin ? pointes(c, w) : '') + forme(ruban(c, w), poil, 4.6) + (fin ? mecheFine(c, w) : trait(M(c.slice(2, -3)), reflet, 2, 'opacity=".8"')); };
+  const meche = (x, y, d, l, w, v = 2) => { const c = lisse(chaine(H, tour(x, y), d, l, t, f && look > 1 ? .4 : 1.1, v)); return pointes(c, w) + forme(ruban(c, w), poil, 4.6) + mecheFine(c, w); };
   // Des pointes qui s'échappent de la mèche, pour une silhouette moins lisse
   const pointes = (c, w) => { const n = c.length - 1, W = Math.max(...w); return [[-1, .45, 13], [1, .6, 12], [-1, .72, 10]].map(([k, d, l]) => { const j = Math.round(n * d), a = vise(c[j - 1], c[j + 1]), o = os(c[j], a + 90, k * W * .45), z = [o, os(o, a + k * 24, l * .55), os(os(o, a + k * 24, l * .55), a + k * 4, l * .55)]; return forme(ruban(lisse(z), [4.5, 3.4, .8]), poil, 4.4); }).join(''); };
-  const mecheFine = (c, w) => { const n = c.length, W = Math.max(...w), v = k => x => k * W * Math.sin(Math.PI * Math.min(1, .15 + x * .8)); return trait(M(decale(c, v(-.62)).slice(1, n - 2)), poil2, W * .5, 'opacity=".75"') + trait(M(decale(c, v(-.15)).slice(1, n - 2)), poil2, 1.2) + trait(M(decale(c, v(.62)).slice(2, n - 4)), poil2, 1.1) + trait(M(decale(c, v(.35)).slice(2, n - 3)), reflet, 2.4) + trait(M(decale(c, v(.1)).slice(4, n - 4)), reflet, 1.1, 'opacity=".8"'); };
-  const natte = (x, y, d) => { const c = lisse(chaine(H, tour(x, y), d, 8.5, t, f ? .4 : 1.1), 1), k = c.length - 1; c.push(os(c[k], Math.atan2(c[k][0] - c[k - 1][0], c[k][1] - c[k - 1][1]) / R, 6), os(c[k], Math.atan2(c[k][0] - c[k - 1][0], c[k][1] - c[k - 1][1]) / R, 11)); return forme(ruban(c.slice(k), [3, 5.5, 2]), poil, 4.4) + lisse(c.slice(0, k + 1), 2).slice(0, -1).map((q, i, z) => { const b = z[i + 1] || c[k], a = Math.atan2(b[0] - q[0], b[1] - q[1]) / R + (i % 2 ? 42 : -42), o = os(q, a - (i % 2 ? 42 : -42) + (i % 2 ? -90 : 90), 1.8); return forme(capsule(o, os(o, a, 3.4), 3.7, 3.2), i % 2 ? poil : reflet, 3.8) + (fin ? trait(M([os(o, a + 90, 1.4), os(os(o, a, 3.6), a + 90, 1.2)]), i % 2 ? reflet : '#FFF0B8', 1.2) + trait(M([os(o, a - 90, 1.6), os(os(o, a, 3.6), a - 90, 1.4)]), poil2, 1.1) : ''); }).join('') + `<circle cx="${n1(c[k][0])}" cy="${n1(c[k][1])}" r="3.400" fill="${tissu}" stroke="${ENCRE}" stroke-width="2"/>`; };
-  const houppe = (x, y, r, i) => { const a = tour(x, y), p = S.local(S.monde(a(S))), q = S.local(H[i].monde(a(H[i]))), k = [0, 1].map(j => p[j] + borne((q[j] - p[j]) * .28, -7, 7)); return `<g transform="translate(${n1(k[0])} ${n1(k[1])}) scale(${r})"><path d="${NUAGE}" fill="${poil}" stroke="${ENCRE}" stroke-width="${(2.8 / r).toFixed(3)}"/><path d="M-.6-.1Q-.5-.6 0-.7M-.1.1Q.1-.3 .5-.3M-.4.5Q-.1.3 .1.5" stroke="${reflet}" stroke-width="${(1.8 / r).toFixed(3)}"/>${fin ? `<path d="M-.75.3A.24.24 0 1 1-.45.55M.15.65A.22.22 0 1 1 .55.45M.45.05A.22.22 0 1 1 .8-.15M-.25-.2A.2.2 0 1 1 .02 0M.1-.75A.2.2 0 1 1 .45-.6" stroke="${poil2}" stroke-width="${(1.7 / r).toFixed(3)}"/><path d="M-.7-.35A.2.2 0 0 1-.4-.55M.3-.35A.2.2 0 0 1 .6-.4M-.3.3A.2.2 0 0 1 0 .2" stroke="${reflet}" stroke-width="${(1.5 / r).toFixed(3)}"/>` : ''}</g>`; };
+  const mecheFine = (c, w) => { const n = c.length, W = Math.max(...w), v = k => x => k * W * Math.sin(Math.PI * Math.min(1, .15 + x * .8)); return trait(M(decale(c, v(-.62)).slice(1, n - 2)), poil2, W * .5, 'opacity=".75"') + trait(M(decale(c, v(-.15)).slice(1, n - 2)) + M(decale(c, v(.62)).slice(2, n - 4)), poil2, 1.2) + trait(M(decale(c, v(.35)).slice(2, n - 3)), reflet, 2.4) + trait(M(decale(c, v(.1)).slice(4, n - 4)), reflet, 1.1, 'opacity=".8"'); };
+  const natte = (x, y, d) => { const c = lisse(chaine(H, tour(x, y), d, 8.5, t, f ? .4 : 1.1), 1), k = c.length - 1; c.push(os(c[k], Math.atan2(c[k][0] - c[k - 1][0], c[k][1] - c[k - 1][1]) / R, 6), os(c[k], Math.atan2(c[k][0] - c[k - 1][0], c[k][1] - c[k - 1][1]) / R, 11)); const clairs = ['', ''], creux = []; return forme(ruban(c.slice(k), [3, 5.5, 2]), poil, 4.4) + lisse(c.slice(0, k + 1), 2).slice(0, -1).map((q, i, z) => { const b = z[i + 1] || c[k], a = vise(q, b) + (i % 2 ? 42 : -42), o = os(q, a - (i % 2 ? 42 : -42) + (i % 2 ? -90 : 90), 1.8), z2 = os(o, a, 3.6); clairs[i % 2] += M([os(o, a + 90, 1.4), os(z2, a + 90, 1.2)]); creux.push(M([os(o, a - 90, 1.6), os(z2, a - 90, 1.4)])); return forme(capsule(o, os(o, a, 3.4), 3.7, 3.2), i % 2 ? poil : reflet, 3.8); }).join('') + trait(clairs[0], '#FFF0B8', 1.2) + trait(clairs[1], reflet, 1.2) + trait(creux.join(''), poil2, 1.1) + `<circle cx="${n1(c[k][0])}" cy="${n1(c[k][1])}" r="3.400" fill="${tissu}" stroke="${ENCRE}" stroke-width="2"/>`; };
+  const houppe = (x, y, r, i) => { const a = tour(x, y), p = S.local(S.monde(a(S))), q = S.local(H[i].monde(a(H[i]))), k = [0, 1].map(j => p[j] + borne((q[j] - p[j]) * .28, -7, 7)); return `<g transform="translate(${n1(k[0])} ${n1(k[1])}) scale(${r})"><path d="${NUAGE}" fill="${poil}" stroke="${ENCRE}" stroke-width="${(2.8 / r).toFixed(3)}"/><path d="M-.6-.1Q-.5-.6 0-.7M-.1.1Q.1-.3 .5-.3M-.4.5Q-.1.3 .1.5" stroke="${reflet}" stroke-width="${(1.8 / r).toFixed(3)}"/><path d="M-.75.3A.24.24 0 1 1-.45.55M.15.65A.22.22 0 1 1 .55.45M.45.05A.22.22 0 1 1 .8-.15M-.25-.2A.2.2 0 1 1 .02 0M.1-.75A.2.2 0 1 1 .45-.6" stroke="${poil2}" stroke-width="${(1.7 / r).toFixed(3)}"/><path d="M-.7-.35A.2.2 0 0 1-.4-.55M.3-.35A.2.2 0 0 1 .6-.4M-.3.3A.2.2 0 0 1 0 .2" stroke="${reflet}" stroke-width="${(1.5 / r).toFixed(3)}"/></g>`; };
   const elastique = (x, y) => { const p = tour(x, y)(S); return `<circle cx="${n1(p[0])}" cy="${n1(p[1])}" r="4" fill="${tissu}" stroke="${ENCRE}" stroke-width="2.200"/>`; };
   const derriere = [
     () => f ? meche(14, -16, [115, 50, 12, -4, -10], 8, [5, 9, 9.5, 7, 2]) + elastique(13, -17) : meche(-15, -13, [-105, -58, -22, 0, 14], 8.5, [5, 9.5, 10.5, 8, 2]) + elastique(-15, -13),
@@ -255,27 +258,30 @@ function figure(g, H, look, t) {
   const dessus = look !== 2 ? '' : f ? natte(-15, 13, [-14, -4, 2, 4]) + natte(15, 13, [14, 4, -2, -4]) : natte(-11, 13, [-16, -6, 2, 4]);
   const cou = T => os(T.e, 180 - T.P.l * .85, 3), bouts = [[-98, -78, -84, -66], [-62, -50, -62, -44]].map((d, i) => {
     const c = lisse(chaine(H, T => { const q = cou(T); return [q[0] - 5, q[1] + i * 2]; }, tombe(P, d), 12 - i * 2, t, 1.1, 9)), n = c.length - 1, a = Math.atan2(c[n][0] - c[n - 2][0], c[n][1] - c[n - 2][1]) / R;
-    return [-5, -1.7, 1.7, 5].map(v => { const p = os(c[n], a + 90, v); return trait(M([p, os(p, a, 5.5)]), ENCRE, 4.6) + trait(M([p, os(p, a, 5)]), tissu2, 2.4); }).join('') + forme(ruban(c, [4, 5.5, 6.5, 7], 0), i ? tissu2 : tissu, 4.8) + (fin ? trait(M(decale(c, -3.4).slice(1, -1)), i ? '#2B2140' : tissu2, 3.4, `opacity="${i ? .25 : .7}"`) + trait(M(decale(c, 3.6).slice(3, -1)), i ? tissu : tissu1, 1.6) + (i ? '' : trait(M(decale(c, .4).slice(2, -2)), tissu2, 1.1)) + [4, 6.500].map(k => { const j = Math.round(n - k * .55), b = vise(c[j - 1], c[j]); return trait(M([os(c[j], b + 90, 5.4), os(c[j], b - 90, 5.4)]), i ? tissu : tissu1, 1.5); }).join('') : i ? '' : trait(M(c.slice(3, -1)), tissu2, 1.6, 'opacity=".7"'));
+    const frange = l => [-5, -1.7, 1.7, 5].map(v => { const p = os(c[n], a + 90, v); return M([p, os(p, a, l)]); }).join('');
+    const rayures = [4, 6.5].map(k => { const j = Math.round(n - k * .55), b = vise(c[j - 1], c[j]); return M([os(c[j], b + 90, 5.4), os(c[j], b - 90, 5.4)]); }).join('');
+    return trait(frange(5.5), ENCRE, 4.6) + trait(frange(5), tissu2, 2.4) + forme(ruban(c, [4, 5.5, 6.5, 7], 0), i ? tissu2 : tissu, 4.8) + trait(M(decale(c, -3.4).slice(1, -1)), i ? '#2B2140' : tissu2, 3.4, `opacity="${i ? .25 : .7}"`)
+      + trait(M(decale(c, 3.6).slice(3, -1)) + rayures, i ? tissu : tissu1, 1.6) + (i ? '' : trait(M(decale(c, .4).slice(2, -2)), tissu2, 1.1));
   }).reverse().join('');
-  const cc = cou(S), lc = f ? 10 : 7, col = forme(capsule(os(cc, 90 - P.l * .9, lc), os(cc, -90 - P.l * .9, lc), 5.6), tissu) + trait(M(lisse([os(cc, 90 - P.l, lc), os(cc, -P.l, 3), os(cc, -90 - P.l, lc)])), tissu2, 1.8) + (fin ? trait(M(lisse([os(cc, 96 - P.l, lc + 3), os(cc, -P.l, 5.4), os(cc, -96 - P.l, lc + 3)].map(q => os(q, 0, .4)))), tissu2, 2) + trait(M(lisse([os(cc, 110 - P.l, lc), os(cc, 180 - P.l, .6), os(cc, -110 - P.l, lc)])), tissu1, 1.8) : '');
+  const cc = cou(S), lc = f ? 10 : 7, col = forme(capsule(os(cc, 90 - P.l * .9, lc), os(cc, -90 - P.l * .9, lc), 5.6), tissu) + trait(M(lisse([os(cc, 90 - P.l, lc), os(cc, -P.l, 3), os(cc, -90 - P.l, lc)])), tissu2, 1.8) + trait(M(lisse([os(cc, 96 - P.l, lc + 3), os(cc, -P.l, 5.4), os(cc, -96 - P.l, lc + 3)].map(q => os(q, 0, .4)))), tissu2, 2) + trait(M(lisse([os(cc, 110 - P.l, lc), os(cc, 180 - P.l, .6), os(cc, -110 - P.l, lc)])), tissu1, 1.8);
   const busteFin = () => {
     if (dosVu) return '';
     const b = -larg[0], cx = (f ? 0 : 6.6), col = v => f ? v : v * .8 + 3, bord = [au(6, col(-6)), au(5, col(-7.5)), au(4, col(-2.5)), au(6, col(-1))], bord2 = [au(6, col(6)), au(5, col(7.5)), au(4, col(4)), au(6, col(2))];
     const sac = look % 3 ? '' : (() => { const z = au(0, -larg[0] + 1), r = borne((H[2].ox - S.ox) * .9, -22, 22) - P.l * .3; return `<g transform="translate(${n1(z[0])} ${n1(z[1] + 1)}) rotate(${n1(r)})"><rect x="-8" y="0" width="16" height="13" rx="3" fill="${CUIR}" stroke="${ENCRE}" stroke-width="2.200"/><path d="M-8 3V2.500Q-8 0-5 0H5Q8 0 8 2.500V6Q0 10-8 6Z" fill="#9A5F35" stroke="${ENCRE}" stroke-width="1.500"/><path d="M-6 2H6" stroke="#C98B55" stroke-width="1.300"/><rect x="-1.700" y="5.500" width="3.400" height="4" rx=".8" fill="${OR}" stroke="${ENCRE}" stroke-width=".9"/></g>`; })();
     return trait(M([2, 3, 4, 5].map(i => au(i, b + 3))), NUIT, 4.6) + trait(M([au(2, b + 7.5), au(3, b + 9), au(4, b + 7)]), NUIT, 1.4) + (f ? '' : trait(M([au(5, -1), au(4, .6), au(3, .4)]), '#7383CB', 1.8))
-      + [2.1, 3, 3.9].map(i => rond(au(Math.round(i), cx + (f ? 0 : .6)), 1, '#B99B6B')).join('') + trait(M([au(2, cx - 2.5), au(3, cx - 1.6)]), '#CDB48C', 1.2)
-      + [bord, bord2].map(p => plein(Z(p), '#5B69B2', `stroke="${OR}" stroke-width="1.300"`)).join('') + trait(M([au(5, f ? -10 : -7), au(1, f ? 10.500 : 8.5)].map(q => os(q, 180, .9))), '#A9683C', 1) + trait(M([au(1, -larg[0] + 2), au(1, larg[0] - 2)].map(q => os(q, 180, 1.6))), '#A9683C', 1.2) + sac;
+      + points([2, 3, 4].map(i => au(i, cx + (f ? 0 : .6))), 1, '#B99B6B') + trait(M([au(2, cx - 2.5), au(3, cx - 1.6)]), '#CDB48C', 1.2)
+      + plein(Z(bord) + Z(bord2), '#5B69B2', `stroke="${OR}" stroke-width="1.3"`) + trait(M([au(5, f ? -10 : -7), au(1, f ? 10.5 : 8.5)].map(q => os(q, 180, .9))) + M([au(1, -larg[0] + 2), au(1, larg[0] - 2)].map(q => os(q, 180, 1.6))), '#A9683C', 1.1) + sac;
   };
   const ch = f ? [-5.5, 5.5] : [3, 10], buste = forme(ruban(dos.slice(1), larg, 2), BLEU) + (dosVu ? trait(M(dos.slice(1, 6)), NUIT, 2.4) : plein(Z([au(1, ch[0]), au(2, ch[0]), au(4, ch[0] + (f ? -1 : 1)), au(6, ch[0] + 1), au(6, ch[1] - (f ? 1 : 2)), au(4, ch[1] + (f ? 1 : .5)), au(2, ch[1]), au(1, ch[1])]), '#F3E2C4') + trait(M([au(1, ch[0]), au(2, ch[0]), au(4, ch[0] + (f ? -1 : 1)), au(6, ch[0] + 1)]), OR, 2.2) + (f ? trait(M([au(1, ch[1]), au(2, ch[1]), au(4, ch[1] + 1), au(6, ch[1] - 1)]), OR, 2.2) : ''))
-    + trait(M([au(5, f ? -11 : -8), au(1, f ? 11 : 9)]), CUIR, 3.6) + trait(M([au(1, -larg[0] + .5), au(1, larg[0] - .5)]), ENCRE, 9) + trait(M([au(1, -larg[0] + 1), au(1, larg[0] - 1)]), CUIR, 5.6) + (dosVu ? '' : (([x, y]) => `<rect x="${n1(x - 3.6)}" y="${n1(y - 3.6)}" width="7.200" height="7.200" rx="1.500" fill="${CUIR2}" stroke="${OR}" stroke-width="2.400"/>`)(au(1, f ? 0 : 5.5))) + (fin ? busteFin() : '');
+    + trait(M([au(5, f ? -11 : -8), au(1, f ? 11 : 9)]), CUIR, 3.6) + trait(M([au(1, -larg[0] + .5), au(1, larg[0] - .5)]), ENCRE, 9) + trait(M([au(1, -larg[0] + 1), au(1, larg[0] - 1)]), CUIR, 5.6) + (dosVu ? '' : (([x, y]) => `<rect x="${n1(x - 3.6)}" y="${n1(y - 3.6)}" width="7.200" height="7.200" rx="1.500" fill="${CUIR2}" stroke="${OR}" stroke-width="2.400"/>`)(au(1, f ? 0 : 5.5))) + busteFin();
   let lame = '';
   if (g.e) {
     const m = S.A[2], a = lameA(P), q = (u, v) => os(os(m, a, u), a + 90, v), z = q(34, 0);
     lame = g.e === 2 ? trait(M([q(-18, 0), z]), ENCRE, 7) + trait(M([q(-18, 0), z]), '#8A5A32', 4) + forme(Z(lisse([z, [z[0] + 14, z[1] + 3 + 2 * Math.sin(t * 7)], [z[0] + 28, z[1] + 3 + 3 * Math.sin(t * 7 - 1)], [z[0] + 28, z[1] + 19 + 3 * Math.sin(t * 7 - 1)], [z[0] + 14, z[1] + 18 + 2 * Math.sin(t * 7)], [z[0], z[1] + 17]])), '#E9A84E')
-      : forme(Z([q(6, -2.6), q(44, -1.6), q(51, 0), q(44, 1.6), q(6, 2.6)]), '#DCE5EC', 4) + (fin ? trait(M([q(9, 1.2), q(44, .8)]), '#9FB3C4', 1.4) : '') + trait(M([q(8, fin ? -.8 : .6), q(46, fin ? -.4 : .4)]), '#fff', 1.3) + forme(capsule(q(-6, 0), q(-4, 0), 2.8), OR, 3.6) + forme(Z(lisse([q(3, -8), q(7, -8.5), q(9.5, 0), q(7, 8.5), q(3, 8), q(4.5, 0), q(3, -8)])), OR, 4) + (fin ? trait(M(lisse([q(5, -6.4), q(7.6, -5), q(8.3, -1)])), '#FFE9A8', 1.5) + trait(M(lisse([q(8, 2), q(7.2, 5), q(5, 6.6)])), '#9A6B2C', 1.5) + rond(q(-6.4, .8), 1, '#FFE9A8') : '');
+      : forme(Z([q(6, -2.6), q(44, -1.6), q(51, 0), q(44, 1.6), q(6, 2.6)]), '#DCE5EC', 4) + trait(M([q(9, 1.2), q(44, .8)]), '#9FB3C4', 1.4) + trait(M([q(8, -.8), q(46, -.4)]), '#fff', 1.3) + forme(capsule(q(-6, 0), q(-4, 0), 2.8), OR, 3.6) + forme(Z(lisse([q(3, -8), q(7, -8.5), q(9.5, 0), q(7, 8.5), q(3, 8), q(4.5, 0), q(3, -8)])), OR, 4) + trait(M(lisse([q(5, -6.4), q(7.6, -5), q(8.3, -1)])), '#FFE9A8', 1.5) + trait(M(lisse([q(8, 2), q(7.2, 5), q(5, 6.6)])), '#9A6B2C', 1.5) + rond(q(-6.4, .8), 1, '#FFE9A8');
   }
   const mood = humeur(g, P), vx = borne((S.ox + S.n[0] * s - H[3].ox - H[3].n[0] * s) / 9, -1, 1), regard = mood === 'blasee' ? [Math.sin(t * .9) > 0 ? -.9 : 1, -.2] : [f ? vx : .7, P.h > 1 ? -1 : 0];
-  const tete = `<g transform="translate(${n1(S.n[0])} ${n1(S.n[1])}) rotate(${n1(S.inc)})">${dosVu ? forme('M-19-3C-19 12-10 20 0 20C10 20 19 12 19-3C19-17 11-23 0-23C-11-23-19-17-19-3Z', poil, 5) + trait('M-9-15Q0-21 9-15', reflet, 2.4) : visage(f, look, mood, t, regard, fin)}</g>`;
+  const tete = `<g transform="translate(${n1(S.n[0])} ${n1(S.n[1])}) rotate(${n1(S.inc)})">${dosVu ? forme('M-19-3C-19 12-10 20 0 20C10 20 19 12 19-3C19-17 11-23 0-23C-11-23-19-17-19-3Z', poil, 5) + trait('M-9-15Q0-21 9-15', reflet, 2.4) : tetes(f, look, mood, mood === 'joie' || cligne(t), regard)}</g>`;
   const brasB = bras(S.B, f ? BLEU : NUIT, P.a[3]), brasA = bras(S.A, BLEU, P.a[1], g.e);
   const hauts = f ? (P.a[2] < -120 ? bras(S.B, BLEU, P.a[3], 0, 1) : '') + (P.a[0] > 120 ? lame + bras(S.A, BLEU, P.a[1], g.e, 1) : '') : ''; // bras levés : l'avant-bras passe devant la tête
   return `<g transform="translate(${n1(S.ox)} ${n1(S.oy)}) scale(${s.toFixed(2)} 1)">${bouts}${dosVu ? '' : derriere}${f ? '' : brasB}${fond}${jambe(S.D, S.pd, !f)}${pan(2, -1, !f)}${jambe(S.C, S.pc)}${pan(0, 1)}${f ? brasB + lame + brasA : ''}${buste}${tete}${col}${dosVu ? derriere : ''}${dessus}${f ? hauts : lame + brasA}</g>`;
