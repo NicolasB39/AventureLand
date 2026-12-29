@@ -1,14 +1,14 @@
 /* ---------- Les gestes : un petit modèle montre chaque position ---------- */
 // Pose : buste, puis angles « bras, avant-bras » devant et derrière, « cuisse, jambe » devant et derrière
 // 0 = vers le bas, 90 = vers l'avant (ou la droite), 180 = vers le haut
-// h : saut, x : déplacement, m : miroir, k : dos courbé, p et q : pied devant et derrière sur la pointe, e : épée
+// h : saut, x : déplacement, m : miroir, k : dos courbé, p et q : pied devant et derrière sur la pointe, e : épée, s : revient au début d'un coup, sans glisser
 const posture = (l, a, c, o) => ({ l, a: a.split(' ').map(Number), c: c.split(' ').map(Number), h: 0, x: 0, m: 1, k: 0, p: 0, q: 0, ...o });
 const GARDE = posture(0, '35 100 -70 -165', '42 -2 -42 2'), FENTE = posture(4, '90 90 -62 -62', '78 0 -54 -54', { x: 30 });
 const DEBOUT = posture(0, '8 14 -6 4', '3 0 -3 0'), FACE = posture(0, '14 8 -14 -8', '5 1 -5 -1'), ACCROUPIE = posture(28, '70 80 60 70', '105 -35 95 -40'), PRET = posture(18, '-30 -20 -40 -30', '48 -30 44 -34');
 const foulee = (g, d, o) => [posture(g, d, '34 4 -26 -40', o), posture(g, d.split(' ').slice(2).concat(d.split(' ').slice(0, 2)).join(' '), '-26 -40 34 4', o)];
 const G = {
   avance: { e: 1, p: [GARDE, { ...GARDE, c: [56, 10, -46, -2], x: 5, p: 0 }, { ...GARDE, x: 16 }, { ...GARDE, x: 16 }, { ...GARDE, c: [46, 2, -56, -10], x: 11 }, GARDE], t: .5, dit: 'Plie les genoux, épée devant. Fais des petits pas en avant, puis en arrière.' },
-  avanceV: { e: 1, p: [GARDE, { ...GARDE, c: [56, 10, -46, -2], x: 5 }, { ...GARDE, x: 16 }], t: .28, dit: 'Plie les genoux, épée devant. Des petits pas rapides en avant, puis en arrière.' },
+  avanceV: { e: 1, p: [GARDE, { ...GARDE, c: [56, 10, -46, -2], x: 5 }, { ...GARDE, x: 16 }, { ...GARDE, c: [46, 2, -56, -10], x: 11 }], t: .28, dit: 'Plie les genoux, épée devant. Des petits pas rapides en avant, puis en arrière.' },
   garde: { e: 1, p: [GARDE, { ...GARDE, c: [46, -6, -46, 6] }], t: 1, dit: 'Un pied devant, un pied derrière. Plie les genoux, dos droit, épée devant toi.' },
   petitspas: { e: 1, p: [{ ...GARDE, c: [58, -14, -42, 2] }, { ...GARDE, c: [42, -2, -58, 14] }], t: .3, dit: 'Plie les genoux, épée devant. Soulève un pied, puis l’autre, sans bouger de place.' },
   fente: { e: 1, p: [GARDE, { ...GARDE, a: [90, 90, -70, -165] }, FENTE, FENTE], t: .6, dit: 'Tends le bras et fais un grand pas en avant. Puis reviens. Change de jambe quand tu veux.' },
@@ -33,7 +33,7 @@ const G = {
   poulpe: { v: 'f', p: [posture(5, '60 120 -110 -60', '18 -4 -18 4'), posture(0, '110 60 -60 -120', '18 -4 -18 4'), posture(-5, '140 90 -80 -140', '18 -4 -18 4'), posture(0, '80 140 -140 -90', '18 -4 -18 4')], t: .35, dit: 'Fais des vagues avec tes deux bras. Tout est mou.' },
   crabe: { v: 'f', p: [posture(0, '70 150 -70 -150', '46 -16 -46 16', { x: -18 }), posture(0, '70 150 -70 -150', '60 6 -40 10', { x: -6 }), posture(0, '70 150 -70 -150', '46 -16 -46 16', { x: 18 }), posture(0, '70 150 -70 -150', '40 -10 -60 -6', { x: 6 })], t: .4, dit: 'Genoux pliés, marche sur le côté : trois pas à droite, trois pas à gauche.' },
   genoux: { p: [posture(0, '40 110 -40 20', '92 0 -2 -2'), posture(0, '-40 20 40 110', '-2 -2 92 0')], t: .45, dit: 'Marche en levant les genoux aussi haut que ton ventre.' },
-  enjambe: { d: 'racine', p: [posture(0, '30 60 -30 -10', '3 0 -3 0', { x: -34 }), posture(-3, '70 80 -50 -40', '96 10 -4 -4', { x: -30 }), posture(6, '50 60 -50 -30', '44 4 -36 -50', { x: 2 }), posture(3, '40 60 -40 -10', '0 0 80 -40', { x: 26 }), posture(0, '30 60 -30 -10', '3 0 -3 0', { x: 34 })], t: .42, dit: 'Lève haut un genou et passe la jambe par-dessus. Puis l’autre.' },
+  enjambe: { d: 'racine', p: [posture(0, '30 60 -30 -10', '3 0 -3 0', { x: -34 }), posture(-3, '70 80 -50 -40', '96 10 -4 -4', { x: -30 }), posture(6, '50 60 -50 -30', '44 4 -36 -50', { x: 2 }), posture(3, '40 60 -40 -10', '0 0 80 -40', { x: 26 }), posture(0, '30 60 -30 -10', '3 0 -3 0', { x: 34, s: 1 })], t: .42, dit: 'Lève haut un genou et passe la jambe par-dessus. Puis l’autre.' },
   attrape: { v: 'f', p: [FACE, posture(5, '172 176 -30 -15', '4 0 -4 0', { p: 1, q: 1 }), posture(5, '172 176 -30 -15', '4 0 -4 0', { p: 1, q: 1 }), FACE, posture(-5, '30 15 -172 -176', '4 0 -4 0', { p: 1, q: 1 }), posture(-5, '30 15 -172 -176', '4 0 -4 0', { p: 1, q: 1 })], t: .45, dit: 'Monte sur la pointe des pieds et tends un bras, le plus haut possible. Puis l’autre.' },
   ours: { p: [posture(104, '20 4 -14 -20', '34 10 -6 -40'), posture(104, '-14 -20 20 4', '-6 -40 34 10')], t: .6, dit: 'Les mains et les pieds par terre, les fesses en l’air. Avance doucement.' },
   penche: { v: 'f', p: [posture(24, '165 172 -165 -172', '14 6 -14 -6'), posture(0, '172 178 -172 -178', '14 6 -14 -6'), posture(-24, '165 172 -165 -172', '14 6 -14 -6'), posture(0, '172 178 -172 -178', '14 6 -14 -6')], b: 1, t: .6, dit: 'Bras levés, penche-toi d’un côté, puis de l’autre.' },
@@ -65,17 +65,17 @@ function dessinGeste(g, P) {
   const bas = Math.max(...[C[1], C[2], D[1], D[2], pc[1], pd[1], A[2], B[2]].map(q => q[1])), ox = (g.e ? 80 : 100) + P.x, oy = 180 - bas - P.h, xy = q => `${(ox + q[0] * S).toFixed(1)} ${(oy + q[1]).toFixed(1)}`;
   const trace = (l, c, w = 11) => { const d = 'M' + l.map(xy).join('L'); return `<path d="${d}" stroke="#3B2436" stroke-width="${w + 6}"/><path d="${d}" stroke="${c}" stroke-width="${w}"/>`; };
   const jambe = (l, p, c, s) => trace(p, s, 9) + trace(l, c, 12), bras = (l, c) => trace([l[1], l[2]], '#F2C9A0', 8) + trace([l[0], l[1]], c, 10);
-  const mil = [(h[0] + e[0]) / 2 - P.k * Math.cos(P.l * r), (h[1] + e[1]) / 2 - P.k * Math.sin(P.l * r)], dos = `M${xy(h)}Q${xy(mil)} ${xy(e)}`, w = f ? 27 : 21;
+  const mil = [(h[0] + e[0]) / 2 - P.k * Math.cos(P.l * r), (h[1] + e[1]) / 2 - P.k * Math.sin(P.l * r)], dos = [0, 1, 2, 3, 4, 5, 6].map(i => i / 6).map(t => [0, 1].map(j => (1 - t) ** 2 * h[j] + 2 * t * (1 - t) * mil[j] + t * t * e[j])), w = f ? 27 : 21; // en segments : Safari efface une courbe toute droite
   let lame = '';
   if (g.e) { const m = A[2], a = P.e ?? P.a[1], z = os(m, a, g.e === 2 ? 34 : 50); lame = g.e === 2 ? `<path d="M${xy(os(m, a + 180, 18))}L${xy(z)}" stroke="#8A5A32" stroke-width="5"/><path d="M${xy(z)}l26 8l-26 9z" fill="#E9A84E" stroke="#3B2436" stroke-width="2.500" stroke-linejoin="round"/>` : `<path d="M${xy(m)}L${xy(z)}" stroke="#3B2436" stroke-width="6"/><path d="M${xy(m)}L${xy(z)}" stroke="#E8EEF4" stroke-width="2.600"/><path d="M${xy(os(os(m, a, 5), a - 90, 7))}L${xy(os(os(m, a, 5), a + 90, 7))}" stroke="#E9A84E" stroke-width="5"/>`; }
   const t = xy(n).split(' ').map(Number), av = f ? 0 : S, inc = (P.l * (f ? 1 : .8) + P.k * 2) * (S < 0 ? -1 : 1);
   const tete = `<g transform="translate(${t}) rotate(${inc.toFixed(1)})"><path d="${f ? 'M-13 2q-6 12-1 20M13 2q6 12 1 20' : `M${-12 * S} -2q${-13 * S} 6 ${-9 * S} 22`}" stroke="#3B2436" stroke-width="11"/><path d="${f ? 'M-13 2q-6 12-1 20M13 2q6 12 1 20' : `M${-12 * S} -2q${-13 * S} 6 ${-9 * S} 22`}" stroke="#7A4428" stroke-width="6"/><circle r="15" fill="${f && S < 0 ? '#7A4428' : '#F2C9A0'}" stroke="#3B2436" stroke-width="3"/><path d="M-15 1A15 15 0 0 1 15 1Q${6 * S} -9 0 -7T-15 1Z" fill="#7A4428" stroke="#3B2436" stroke-width="2.500" stroke-linejoin="round"/>${f && S < 0 ? '' : f ? '<circle cx="-5" cy="3" r="1.900" fill="#3B2436"/><circle cx="5" cy="3" r="1.900" fill="#3B2436"/><path d="M-4 8q4 3.500 8 0" stroke="#3B2436" stroke-width="2"/>' : `<circle cx="${7 * av}" cy="2" r="1.900" fill="#3B2436"/><path d="M${5 * av} 8q${3 * av} 2 ${6 * av} 0" stroke="#3B2436" stroke-width="2"/>`}</g>`;
   const ombre = `<ellipse cx="${ox.toFixed(1)}" cy="186" rx="${(46 - P.h * .5).toFixed(1)}" ry="6" fill="#3B2436" opacity=".16"/>`;
-  return `${ombre}<g fill="none" stroke-linecap="round" stroke-linejoin="round">${DECO[g.d] || ''}${bras(B, '#A8432F')}${jambe(D, pd, '#345C78', '#6B3F26')}${jambe(C, pc, '#4B82A6', '#8A5A32')}<path d="${dos}" stroke="#3B2436" stroke-width="${w + 6}"/><path d="${dos}" stroke="#D8644F" stroke-width="${w}"/>${tete}${lame}${bras(A, '#D8644F')}</g>`;
+  return `${ombre}<g fill="none" stroke-linecap="round" stroke-linejoin="round">${DECO[g.d] || ''}${bras(B, '#A8432F')}${jambe(D, pd, '#345C78', '#6B3F26')}${jambe(C, pc, '#4B82A6', '#8A5A32')}${trace(dos, '#D8644F', w)}${tete}${lame}${bras(A, '#D8644F')}</g>`;
 }
 // Position au temps t : on glisse d'une pose à la suivante
 function poseA(g, t) {
-  const l = g.p, u = t / g.t % l.length, i = Math.floor(u), a = l[i], b = l[(i + 1) % l.length], v = calme ? 0 : Math.min(1, (u - i) / .75), k = v * v * (3 - 2 * v), m = (x, y) => x + (y - x) * k;
+  const l = g.p, u = t / g.t % l.length, i = Math.floor(u), a = l[i], b = l[(i + 1) % l.length], v = calme || a.s ? 0 : Math.min(1, (u - i) / .75), k = v * v * (3 - 2 * v), m = (x, y) => x + (y - x) * k;
   const o = { a: a.a.map((x, j) => m(x, b.a[j])), c: a.c.map((x, j) => m(x, b.c[j])) };
   for (const q of ['l', 'h', 'x', 'm', 'k', 'p', 'q']) o[q] = m(a[q], b[q]);
   if (a.e !== undefined || b.e !== undefined) o.e = m(a.e ?? a.a[1], b.e ?? b.a[1]);
