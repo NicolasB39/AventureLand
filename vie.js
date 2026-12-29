@@ -151,11 +151,11 @@ const ZZZ = '<span class="zzz" aria-hidden="true"><i>z</i><i>z</i><i>Z</i></span
 /* ---------- La carte vivante ---------- */
 const ileDe = t => ILES.find(o => o.type === t);
 function habitants(xp) {
-  const dodo = auLit();
-  return Object.keys(xp).filter(id => id !== S.ami).map(id => {
+  const dodo = auLit(), r = rendezVous(xp), pluie = meteo() === 'pluie' && !dodo;
+  return Object.keys(xp).filter(id => id !== S.ami && id !== r?.a && id !== r?.b).map(id => {
     const c = creature(id), [x, y, d] = ileDe(c.type).sol, k = CREATURES.filter(o => o.type === c.type).indexOf(c), st = stade(xp[id]), w = 54 + 6 * st;
     const px = x + (k ? 1 : -1) * d * (dodo || c.type === 'foudre' ? 1 : .35);
-    return `<button class="abs hab ${dodo ? 'dodo' : c.type === 'foudre' ? 'ressort' : 'marche'}" style="left:${px - w / 2}px;top:${y - w - k * 7}px;width:${w}px;height:${w}px;--d:${d * .65}px;animation-delay:-${k * 4 + x % 5}s" onclick="salue(this,'${id}',${st})" aria-label="${c.noms[st - 1]}">${perso(id, st, w, {}, dodo)}</button>`;
+    return `<button class="abs hab ${dodo ? 'dodo' : c.type === 'foudre' ? 'ressort' : 'marche'}" style="left:${px - w / 2}px;top:${y - w - k * 7}px;width:${w}px;height:${w}px;--d:${d * .65}px;animation-delay:-${k * 4 + x % 5}s" onclick="salue(this,'${id}',${st})" aria-label="${c.noms[st - 1]}">${perso(id, st, w, {}, dodo)}${pluie && c.type !== 'eau' ? PARAPLUIE : ''}</button>`;
   }).join('');
 }
 function salue(el, id, st) {
@@ -163,11 +163,12 @@ function salue(el, id, st) {
   cri(id, st);
   if (!calme) el.firstChild.animate([{ transform: 'none' }, { transform: 'translateY(-26px) scale(.95,1.08)' }, { transform: 'scale(1.1,.88)' }, { transform: 'none' }], 480);
   lance((r.left + r.width / 2 - a.left) / z - (app.offsetWidth - 1180) / 2, (r.top - a.top) / z - (app.offsetHeight - 820) / 2, 3, 'coeur');
-  murmure(el.matches('.dodo') ? `Chut ! ${c.noms[st - 1]} dort.` : `${c.noms[st - 1]} ! ${c.txt}`);
+  murmure(el.matches('.dodo') ? `Chut ! ${c.noms[st - 1]} dort.` : METEO_ILES[meteo()] && Math.random() < .6 ? `${c.noms[st - 1]} : ${METEO_ILES[meteo()][c.type]}` : `${c.noms[st - 1]} ! ${c.txt}`);
 }
 const MER = [[60, 360], [310, 330], [300, 400], [560, 330], [650, 262], [705, 372], [900, 440], [860, 520], [40, 640], [235, 600], [530, 560], [590, 700], [860, 690], [930, 720], [1130, 470], [1150, 690], [330, 730], [640, 215], [250, 250], [80, 250]];
 function vieCarte() {
-  const c = $('#vie'), g = c.getContext('2d'), nuit = moment() === 'nuit';
+  const c = $('#vie'), g = c.getContext('2d'), nuit = moment() === 'nuit', ciel = meteo();
+  FETES = Object.fromEntries(ILES.map(o => [o.type, taille_(o.type)]));
   // Mêmes dimensions que l'image de la carte, dessiné aux trois quarts pour rester fluide
   const W = 1713, H = 949, ox = 267, oy = 64, q = .75;
   c.width = W * q; c.height = H * q;
@@ -193,6 +194,7 @@ function vieCarte() {
       [[178, 420, 90, 40], [395, 590, 110, 45], [1062, 212, 75, 34]].forEach(([x, y, rx, ry], j) => { for (let k = 0; k < 7; k++) halo(x + rx * Math.sin(t * .23 + k * 1.9 + j), y + ry * Math.sin(t * .31 + k * 2.7), 7, '#E9FF8A', .5 + .5 * Math.sin(t * 1.7 + k * 3)); });
       const f = t % 9; if (f < .9) { const x = 380 + 330 * al(Math.floor(t / 9)) + 260 * f, y = 150 + 60 * f; g.globalAlpha = 1 - f / .9; g.strokeStyle = '#FFF8DC'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 60, y - 14); g.stroke(); }
     }
+    fetesIles(g, t, al, rond);
     g.globalCompositeOperation = 'source-over';
     // Feuilles dans la tornade
     for (let k = 0; k < 11; k++) {
@@ -208,13 +210,15 @@ function vieCarte() {
     }
     [[0, fx - 34], [1.1, fx + 34]].forEach(([d, x]) => { const u = (p - d) / .8; if (u > 0 && u < 1) { g.globalAlpha = 1 - u; g.strokeStyle = '#F4FBEF'; g.lineWidth = 2; g.beginPath(); g.ellipse(x, fy, 4 + 16 * u, 2 + 5 * u, 0, 0, 7); g.stroke(); } });
     // Mouettes et papillons
-    if (!nuit) {
+    if (!nuit && ciel !== 'pluie' && ciel !== 'neige') {
       for (let k = 0; k < 4; k++) {
         const v = 26 + 9 * k, x = (t * v + k * 420) % (W + 200) - ox - 100, y = [205, 385, 150, 545][k] + 16 * Math.sin(t * .5 + k * 2), e = 9 + k % 2 * 3, b = Math.sin(t * 5 + k * 2) * (Math.sin(t * .7 + k) > -.3 ? 1 : .15);
         for (const [l, s] of [[4.5, '#3B2436'], [2.6, '#FFFFFF']]) { g.globalAlpha = l > 4 ? .45 : 1; g.strokeStyle = s; g.lineWidth = l; g.lineCap = 'round'; g.beginPath(); g.moveTo(x - e, y - e * .55 * b); g.quadraticCurveTo(x - e * .45, y - e * .5, x, y); g.quadraticCurveTo(x + e * .45, y - e * .5, x + e, y - e * .55 * b); g.stroke(); }
       }
       [[110, 440, '#FF9BC4'], [330, 600, '#FFE27A'], [470, 262, '#C9A8FF']].forEach(([x, y, coul], k) => { const px = x + 34 * Math.sin(t * .5 + k * 2), py = y + 13 * Math.sin(t * 1.1 + k), b = 1 + 3.6 * Math.abs(Math.sin(t * 9 + k)); g.globalAlpha = 1; g.fillStyle = coul; g.beginPath(); g.ellipse(px - b, py, b, 3.8, .3, 0, 7); g.ellipse(px + b, py, b, 3.8, -.3, 0, 7); g.fill(); });
     }
+    if (ciel !== 'soleil') peintMeteo(g, t, al, nuit, ciel);
+    g.globalAlpha = 1;
   };
   if (calme) return peint(3);
   let vu = 0;
