@@ -54,7 +54,23 @@ const DECO = {
   racine: '<path d="M96 186q14-30 34 0z" fill="#8A5A32" stroke="#3B2436" stroke-width="3" stroke-linejoin="round"/>',
   marmite: '<path d="M142 146h54l-6 34q-21 10-42 0z" fill="#5B5563" stroke="#3B2436" stroke-width="3" stroke-linejoin="round"/>'
 };
+// Le modèle prend l'allure de l'héroïne choisie : peau, cheveux, écharpe
+const LOOKS = [['#F2C9A0', '#A8532E', '#D9542E'], ['#A96B43', '#3A2328', '#E9A52E'], ['#F7D3A8', '#E0A63A', '#8E55B8'], ['#EFC096', '#3D2B38', '#3F9FA8']];
+function coiffure(i, f, S) {
+  const c = LOOKS[i][1], fil = (d, l, c1 = c) => `<path d="${d}" stroke="#3B2436" stroke-width="${l + 5}"/><path d="${d}" stroke="${c1}" stroke-width="${l}"/>`, boule = (x, y, r = 9.5) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="#3B2436" stroke-width="2.500"/>`;
+  const derriere = [
+    f ? fil('M7-13Q24-16 21 8', 8) : fil(`M${-11 * S}-6Q${-29 * S}-10 ${-25 * S} 16`, 9),
+    f ? boule(-15, -11) + boule(15, -11) : boule(-3 * S, -17) + boule(-15 * S, -8),
+    f ? [[15, 6, 6.5], [16, 16, 6], [14, 26, 5]].map(([x, y, r]) => boule(-x, y, r) + boule(x, y, r)).join('') : boule(-12 * S, 6, 7) + boule(-14 * S, 16, 6.5) + boule(-12 * S, 26, 5.5),
+    f ? fil('M-12 0Q-18 16-14 34M12 0Q18 16 14 34', 11) : fil(`M${-8 * S} 0Q${-19 * S} 14 ${-13 * S} 36`, 15)
+  ][i];
+  return derriere + (f ? fil('M-8 18Q-18 20-22 30', 6, LOOKS[i][2]) + fil('M-8 17Q0 22 8 17', 7, LOOKS[i][2]) : fil(`M${-6 * S} 18Q${-18 * S} 14 ${-25 * S} 23`, 6, LOOKS[i][2]) + fil(`M${-5 * S} 17Q${1 * S} 21 ${7 * S} 17`, 7, LOOKS[i][2]));
+}
 function dessinGeste(g, P) {
+  const av = (S.av || 1) - 1, [peau, poil] = LOOKS[av];
+  return figure(g, P, av, peau, poil);
+}
+function figure(g, P, look, peau, poil) {
   const f = g.v === 'f', S = P.m, W = f ? 12 : 3, H = f ? 7 : 2, r = Math.PI / 180;
   const os = (o, a, l) => [o[0] + l * Math.sin(a * r), o[1] + l * Math.cos(a * r)];
   const h = [0, 0], e = os(h, 180 - P.l, 50), n = os(e, 180 - P.l * (f ? 1 : .85) + P.k * -2.2, 21), bout = (a, o, b, l) => { const u = os(o, a, l); return [o, u, os(u, b, l)]; };
@@ -64,14 +80,14 @@ function dessinGeste(g, P) {
   const pc = pied(C, P.c[1], P.p, 1), pd = pied(D, P.c[3], P.q, -1);
   const bas = Math.max(...[C[1], C[2], D[1], D[2], pc[1], pd[1], A[2], B[2]].map(q => q[1])), ox = (g.e ? 80 : 100) + P.x, oy = 180 - bas - P.h, xy = q => `${(ox + q[0] * S).toFixed(1)} ${(oy + q[1]).toFixed(1)}`;
   const trace = (l, c, w = 11) => { const d = 'M' + l.map(xy).join('L'); return `<path d="${d}" stroke="#3B2436" stroke-width="${w + 6}"/><path d="${d}" stroke="${c}" stroke-width="${w}"/>`; };
-  const jambe = (l, p, c, s) => trace(p, s, 9) + trace(l, c, 12), bras = (l, c) => trace([l[1], l[2]], '#F2C9A0', 8) + trace([l[0], l[1]], c, 10);
+  const jambe = (l, p, c, s) => trace(p, s, 9) + trace(l, c, 12), bras = (l, c) => trace([l[1], l[2]], peau, 8) + trace([l[0], l[1]], c, 10);
   const mil = [(h[0] + e[0]) / 2 - P.k * Math.cos(P.l * r), (h[1] + e[1]) / 2 - P.k * Math.sin(P.l * r)], dos = [0, 1, 2, 3, 4, 5, 6].map(i => i / 6).map(t => [0, 1].map(j => (1 - t) ** 2 * h[j] + 2 * t * (1 - t) * mil[j] + t * t * e[j])), w = f ? 27 : 21; // en segments : Safari efface une courbe toute droite
   let lame = '';
   if (g.e) { const m = A[2], a = P.e ?? P.a[1], z = os(m, a, g.e === 2 ? 34 : 50); lame = g.e === 2 ? `<path d="M${xy(os(m, a + 180, 18))}L${xy(z)}" stroke="#8A5A32" stroke-width="5"/><path d="M${xy(z)}l26 8l-26 9z" fill="#E9A84E" stroke="#3B2436" stroke-width="2.500" stroke-linejoin="round"/>` : `<path d="M${xy(m)}L${xy(z)}" stroke="#3B2436" stroke-width="6"/><path d="M${xy(m)}L${xy(z)}" stroke="#E8EEF4" stroke-width="2.600"/><path d="M${xy(os(os(m, a, 5), a - 90, 7))}L${xy(os(os(m, a, 5), a + 90, 7))}" stroke="#E9A84E" stroke-width="5"/>`; }
   const t = xy(n).split(' ').map(Number), av = f ? 0 : S, inc = (P.l * (f ? 1 : .8) + P.k * 2) * (S < 0 ? -1 : 1);
-  const tete = `<g transform="translate(${t}) rotate(${inc.toFixed(1)})"><path d="${f ? 'M-13 2q-6 12-1 20M13 2q6 12 1 20' : `M${-12 * S} -2q${-13 * S} 6 ${-9 * S} 22`}" stroke="#3B2436" stroke-width="11"/><path d="${f ? 'M-13 2q-6 12-1 20M13 2q6 12 1 20' : `M${-12 * S} -2q${-13 * S} 6 ${-9 * S} 22`}" stroke="#7A4428" stroke-width="6"/><circle r="15" fill="${f && S < 0 ? '#7A4428' : '#F2C9A0'}" stroke="#3B2436" stroke-width="3"/><path d="M-15 1A15 15 0 0 1 15 1Q${6 * S} -9 0 -7T-15 1Z" fill="#7A4428" stroke="#3B2436" stroke-width="2.500" stroke-linejoin="round"/>${f && S < 0 ? '' : f ? '<circle cx="-5" cy="3" r="1.900" fill="#3B2436"/><circle cx="5" cy="3" r="1.900" fill="#3B2436"/><path d="M-4 8q4 3.500 8 0" stroke="#3B2436" stroke-width="2"/>' : `<circle cx="${7 * av}" cy="2" r="1.900" fill="#3B2436"/><path d="M${5 * av} 8q${3 * av} 2 ${6 * av} 0" stroke="#3B2436" stroke-width="2"/>`}</g>`;
+  const tete = `<g transform="translate(${t}) rotate(${inc.toFixed(1)})">${coiffure(look, f, S)}<circle r="15" fill="${f && S < 0 ? poil : peau}" stroke="#3B2436" stroke-width="3"/><path d="M-15 1A15 15 0 0 1 15 1Q${6 * S} -9 0 -7T-15 1Z" fill="${poil}" stroke="#3B2436" stroke-width="2.500" stroke-linejoin="round"/>${look === 3 ? `<circle cx="${f ? 9 * S : 1}" cy="-12" r="4" fill="#8FD8EE" stroke="#3B2436" stroke-width="2"/>` : ''}${f && S < 0 ? '' : f ? '<circle cx="-5" cy="3" r="1.900" fill="#3B2436"/><circle cx="5" cy="3" r="1.900" fill="#3B2436"/><path d="M-4 8q4 3.500 8 0" stroke="#3B2436" stroke-width="2"/>' : `<circle cx="${7 * av}" cy="2" r="1.900" fill="#3B2436"/><path d="M${5 * av} 8q${3 * av} 2 ${6 * av} 0" stroke="#3B2436" stroke-width="2"/>`}</g>`;
   const ombre = `<ellipse cx="${ox.toFixed(1)}" cy="186" rx="${(46 - P.h * .5).toFixed(1)}" ry="6" fill="#3B2436" opacity=".16"/>`;
-  return `${ombre}<g fill="none" stroke-linecap="round" stroke-linejoin="round">${DECO[g.d] || ''}${bras(B, '#A8432F')}${jambe(D, pd, '#345C78', '#6B3F26')}${jambe(C, pc, '#4B82A6', '#8A5A32')}${trace(dos, '#D8644F', w)}${tete}${lame}${bras(A, '#D8644F')}</g>`;
+  return `${ombre}<g fill="none" stroke-linecap="round" stroke-linejoin="round">${DECO[g.d] || ''}${bras(B, '#414E86')}${jambe(D, pd, '#6B4A36', '#4F3222')}${jambe(C, pc, '#93694A', '#6B4327')}${trace(dos, '#6274B5', w)}${tete}${lame}${bras(A, '#6274B5')}</g>`;
 }
 // Position au temps t : on glisse d'une pose à la suivante
 function poseA(g, t) {

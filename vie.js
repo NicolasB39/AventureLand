@@ -62,7 +62,7 @@ function lanceAmb() {
       if (k % mesure === 0) joue(midi(basse[k / mesure]), t, pas * mesure * .9, vol * 1.1, 'triangle');
       if (fort && k % 4 === 0) joue(120, t, .16, .22, 'sine', 45);
       if (fort && k % 4 === 2) joue(2600, t, .04, .02, 'square');
-      t += pas; i++;
+      t += pas * (amb.vite || 1); i++;
       if (!fort && i % (mel.length * 2) === 0) t += 12 + Math.random() * 10;
     }
   }, 120);
@@ -349,13 +349,14 @@ function defiVa() {
   Object.assign(X, { et, e: -1, fait: 0, pause: 0, total: et.reduce((s, e) => s + LIRE + dure(e), 0) });
   let fin = 0;
   const traits = et.slice(0, -1).map((e, i) => `<u class="${i + 1 === d.et.length ? 'tour' : ''}" style="left:${100 - 100 * (fin += LIRE + dure(e)) / X.total}%"></u>`).join('');
-  montrer(`<img class="abs" src="${decor(ileDe(d.type).fond)}" alt="" style="width:100%;height:100%;object-fit:cover"><div class="abs" style="inset:0;background:linear-gradient(#2B2140B0,#2B214000 45% 70%,#2B2140A0)"></div>
-  <div class="scene"><span id="hero" class="perso" style="left:400px;top:330px;width:380px;height:380px">${dessinHote(h, 380)}</span><div id="modele" class="abs carte col" style="left:20px;top:176px;width:300px;padding:12px 14px 14px;gap:8px;align-items:center"></div>${X.boss ? `<div class="abs" style="right:10px;top:392px">${img(COMBAT.B.img, 250)}</div><div class="abs" style="right:52px;top:650px">${ecus()}</div>` : ''}</div>
+  montrer(`<img class="abs" id="fond" src="${decor(ileDe(d.type).fond)}" alt="" style="width:100%;height:100%;object-fit:cover"><div class="abs" style="inset:0;background:linear-gradient(#2B2140B0,#2B214000 45% 70%,#2B2140A0)"></div>
+  <div class="scene"><span id="hero" class="perso" style="left:400px;top:330px;width:380px;height:380px">${dessinHote(h, 380)}</span><div id="modele" class="abs carte col" style="left:20px;top:176px;width:300px;padding:12px 14px 14px;gap:8px;align-items:center"></div>${X.boss ? `<span id="boss" class="perso" style="position:absolute;right:20px;top:404px;width:250px;height:250px">${img(COMBAT.B.img, 250)}</span><div class="abs" id="defi-ecus" style="right:62px;top:664px">${ecus()}</div>` : ''}<div class="abs bulle" id="bavarde" style="display:none"></div></div>
   <div class="abs col" style="left:40px;right:40px;top:34px;align-items:center;gap:4px;text-align:center;z-index:5"><span id="tour" class="f titre" style="font-size:24px;--o:2.5px"></span><span id="consigne" class="f titre" role="status" style="font-size:46px"></span><span id="chiffre" class="f titre" style="font-size:112px;--o:6px"></span></div>
   <div class="abs row" style="left:32px;right:32px;bottom:26px;gap:20px;z-index:5"><button class="btn sec" style="height:64px" onclick="parle('');${X.boss ? 'arene()' : X.test >= 0 ? `ambiance('');records()` : `carte('Une pause ? Bonne idée. Le défi t’attendra bien au chaud.')`}">J’arrête</button>${X.test >= 0 && TESTS[X.test].chrono ? '<span style="flex:1"></span>' : `<div class="carte col" style="flex:1;padding:10px 18px;gap:7px">${X.test >= 0 ? '' : chrono('gj', 'Ce geste')}${chrono('dj', X.test >= 0 ? 'Temps restant' : 'Tout le défi', traits)}</div>`}${X.test >= 0 ? TESTS[X.test].chrono ? '<button class="btn" id="pied" style="height:110px" onclick="if(X.t>0)testFin()">Pied posé !</button>' : '' : '<button class="btn sec" id="dp" style="height:64px;width:150px;padding:0" onclick="defiPause()">Pause</button>'}</div>`);
   const t = scene(), moi = X;
   let av = performance.now();
   vivant($('#hero'), 'repos').then(v => { moi.p = v; });
+  if (X.boss) vivant($('#boss'), 'repos').then(v => { moi.b = v; });
   ambiance(d.type, 1);
   // L'écran reste allumé pendant le défi ; à redemander quand elle revient dans l'appli
   const allume = () => { if (!document.hidden) navigator.wakeLock?.request('screen').then(w => { if (moi.fini) w.release(); else moi.ecran = w; }).catch(() => {}); };
@@ -368,7 +369,7 @@ function defiVa() {
     av = m;
     sourdine(!!(moi.pause || moi.gel));
     if (moi.p) moi.p.mouv = moi.pause ? 'repos' : moi.mouv;
-    if (!moi.pause) avance(dt, g, ox, oy);
+    if (!moi.pause) { avance(dt, g, ox, oy); if (!moi.fini && X === moi && $('#hero')) vitDefi(dt); }
   };
 }
 function defiPause() {
@@ -418,7 +419,7 @@ function avance(dt, g, ox, oy) {
       g.restore();
     }
     const saute = Math.floor((X.t + .32) / per);
-    if (saute > X.n) { X.n = saute; if (saute <= n) { bougeHote('bond', 99); note(330, 0, .25, .16, 880); ecrit(saute); if (saute < n) parle(saute % 5 ? 'Hop !' : `${saute} !`); } }
+    if (saute > X.n) { X.n = saute; if (saute <= n) { bougeHote('bond', 99); note(330, 0, .25, .16, 880); ecrit(saute); reagit('saut', saute === n); if (saute < n) parle(saute % 5 ? 'Hop !' : `${saute} !`); } }
     if (X.t > n * per + .8) etape();
     return;
   }
@@ -427,9 +428,9 @@ function avance(dt, g, ox, oy) {
   if (i !== X.n && k === 'o') {
     X.n = i; ecrit(i); note(587, 0, .14, .14);
     X.ordre = hasard(ORDRES.filter(o => o !== X.ordre));
-    $('#consigne').textContent = X.ordre[0]; bougeHote(X.ordre[1], per); montreGeste(X.ordre[2]); parle(X.ordre[0]);
+    $('#consigne').textContent = X.ordre[0]; bougeHote(X.ordre[1], per); montreGeste(X.ordre[2]); parle(X.ordre[0]); reagit(X.ordre[2], i === n);
   }
-  if (i !== X.n) { X.n = i; ecrit(i); note(i === n ? 1047 : 587, 0, .14, .14); if (X.p && mouv !== 'penche') X.p.ph = 0; if (per >= 1.5) parle(i === n ? `${i}, dernier !` : String(i)); }
+  if (i !== X.n) { X.n = i; ecrit(i); reagit(X.et[X.e][5], i === n); note(i === n ? 1047 : 587, 0, .14, .14); if (X.p && mouv !== 'penche') X.p.ph = 0; if (per >= 1.5) parle(i === n ? `${i}, dernier !` : String(i)); }
 }
 function defiFin() {
   if (X.boss) return touche();
