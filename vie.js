@@ -319,7 +319,7 @@ Object.assign(MOUVS, {
   statue: () => ({})
 });
 let X;
-const defisJour = () => S.defis.filter(d => d.j === jour()).length;
+const defisJour = () => S.defis.filter(d => d.j === jour() && !d.b).length;
 const hote = () => { const st = stade(calcul().xp[S.ami]); return st ? { id: S.ami, st, nom: creature(S.ami).noms[st - 1] } : { nom: 'Pincette' }; };
 const criAmi = (h = hote()) => h.id && cri(h.id, h.st);
 const dessinHote = (h, w) => h.id ? perso(h.id, h.st, w) : img('pincette', w);
@@ -337,9 +337,9 @@ function defiVa() {
   const { d, h } = X;
   Object.assign(X, { e: -1, fait: 0, pause: 0, total: d.et.reduce((s, e) => s + 3.4 + (e[3] ? e[2] * e[3] : e[2]), 0) });
   montrer(`<img class="abs" src="${decor(ileDe(d.type).fond)}" alt="" style="width:100%;height:100%;object-fit:cover"><div class="abs" style="inset:0;background:linear-gradient(#2B2140B0,#2B214000 45% 70%,#2B2140A0)"></div>
-  <div class="scene"><span id="hero" class="perso" style="left:400px;top:330px;width:380px;height:380px">${dessinHote(h, 380)}</span></div>
+  <div class="scene"><span id="hero" class="perso" style="left:400px;top:330px;width:380px;height:380px">${dessinHote(h, 380)}</span>${X.boss ? `<div class="abs" style="right:10px;top:392px">${img(COMBAT.B.img, 250)}</div><div class="abs" style="right:52px;top:650px">${ecus()}</div>` : ''}</div>
   <div class="abs col" style="left:40px;right:40px;top:34px;align-items:center;gap:8px;text-align:center;z-index:5"><span id="consigne" class="f titre" role="status" style="font-size:46px"></span><span id="chiffre" class="f titre" style="font-size:112px;--o:6px"></span></div>
-  <div class="abs row" style="left:32px;right:32px;bottom:26px;gap:20px;z-index:5"><button class="btn sec" style="height:64px" onclick="parle('');${X.test >= 0 ? `ambiance('');records()` : `carte('Une pause ? Bonne idée. Le défi t’attendra bien au chaud.')`}">J’arrête</button><div class="jauge" style="flex:1;height:26px"><i id="dj" style="transform-origin:0;transform:scaleX(0);transition:none"></i></div>${X.test >= 0 ? TESTS[X.test].chrono ? '<button class="btn" id="pied" style="height:110px" onclick="if(X.t>0)testFin()">Pied posé !</button>' : '' : '<button class="btn sec" id="dp" style="height:64px;width:150px;padding:0" onclick="defiPause()">Pause</button>'}</div>`);
+  <div class="abs row" style="left:32px;right:32px;bottom:26px;gap:20px;z-index:5"><button class="btn sec" style="height:64px" onclick="parle('');${X.boss ? 'arene()' : X.test >= 0 ? `ambiance('');records()` : `carte('Une pause ? Bonne idée. Le défi t’attendra bien au chaud.')`}">J’arrête</button><div class="jauge" style="flex:1;height:26px"><i id="dj" style="transform-origin:0;transform:scaleX(0);transition:none"></i></div>${X.test >= 0 ? TESTS[X.test].chrono ? '<button class="btn" id="pied" style="height:110px" onclick="if(X.t>0)testFin()">Pied posé !</button>' : '' : '<button class="btn sec" id="dp" style="height:64px;width:150px;padding:0" onclick="defiPause()">Pause</button>'}</div>`);
   const t = scene(), moi = X;
   let av = performance.now();
   vivant($('#hero'), 'repos').then(v => { moi.p = v; });
@@ -416,6 +416,7 @@ function avance(dt, g, ox, oy) {
   if (i !== X.n) { X.n = i; ecrit(i); note(i === n ? 1047 : 587, 0, .14, .14); if (X.p && mouv !== 'penche') X.p.ph = 0; if (per >= 1.5) parle(i === n ? `${i}, dernier !` : String(i)); }
 }
 function defiFin() {
+  if (X.boss) return touche();
   const gagne = defisJour() < DEFIS_JOUR, av = calcul(), h = X.h;
   if (gagne) { S.defis.push({ j: jour(), id: h.id || '' }); sauver(); }
   EV = suites(av, calcul());

@@ -177,9 +177,6 @@ button:disabled { cursor: default; }
 .dos3 { position: absolute; inset: 0; overflow: hidden; border-radius: var(--ra); transform: rotateY(180deg) translateZ(3px); } .dos3 > div { position: absolute; inset: 0; border: 10px solid #D9A650; border-radius: var(--ra); background: url(img/c_dos.webp) center/100% 100%; }
 .dos3 > .couche { inset: auto; left: 50%; top: 50%; width: 66.67%; aspect-ratio: 2/3; transform: translate(-50%, -50%) rotate(90deg); }
 
-.piste { position: relative; height: 60px; border: 3px solid var(--k); border-radius: 20px; background: #8D7C8C; overflow: hidden; }
-.piste .zone { position: absolute; top: 0; bottom: 0; background: #9CC46A; }
-.piste .cur { position: absolute; top: 0; bottom: 0; width: 10px; margin-left: -5px; background: #fff; border-radius: 5px; }
 
 .par { font: 500 15px/1.4 Mali; height: 100%; }
 .par h2 { font-size: 21px; }
@@ -200,6 +197,18 @@ button:disabled { cursor: default; }
 #tourne { display: none; position: fixed; inset: 0; background: var(--papier); flex-direction: column; align-items: center; justify-content: center; font-size: 22px; text-align: center; }
 #tourne img { width: 220px; } #tourne b { font: 400 38px 'Chelsea Market'; }
 @media (orientation: portrait) { #tourne { display: flex; } }
+/* Le chemin et ses boss */
+#lieu { position: absolute; left: 50%; bottom: 0; width: 1180px; height: 820px; margin-left: -590px; transform-origin: 50% 100%; } #lieu > * { position: absolute; max-width: none; } #lieu > svg { inset: 0; width: 1180px; height: 820px; overflow: visible; pointer-events: none; }
+.chose { transform: translate(-50%, -100%); } #lieu #moi, #lieu #ami { transform-origin: 50% 100%; pointer-events: none; } .chose img { display: block; }
+.va #moi img, .va #ami .perso { animation: marche2 .42s ease-in-out infinite; transform-origin: 50% 100%; } @keyframes marche2 { 0%, 100% { transform: rotate(-4deg); } 25%, 75% { transform: translateY(-7%); } 50% { transform: rotate(4deg); } }
+.pk { display: block; position: relative; filter: drop-shadow(0 4px 5px #2B214080); } .halo { position: absolute; left: 50%; top: 50%; width: 330%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(closest-side, #FFFBE6, #FFE27AC0 40%, #FFDE8E00); opacity: 0; }
+.pret { animation: hop 1.1s ease-in-out infinite; } .pret .halo { opacity: 1; } @keyframes hop { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(-14%) rotate(-5deg); } 45% { transform: rotate(4deg); } }
+.plaque { position: absolute; left: 50%; top: 100%; transform: translate(-50%, -4px); white-space: nowrap; padding: 2px 12px 3px; border: 2.5px solid var(--k); border-radius: 11px 9px 12px 9px; background: var(--r); color: #FFF6DE; font: 400 16px 'Chelsea Market'; } .vaincu .plaque { background: #4F7A3C; }
+.garde img { animation: souffle 2.6s ease-in-out infinite; transform-origin: 50% 100%; } @keyframes souffle { 50% { transform: scale(1.025, .975); } }
+.ecus { display: flex; gap: 6px; } .ecus .casse { transform: translateY(8px) rotate(24deg) scale(.75); opacity: .3; }
+.rang { width: 38px; height: 38px; border-radius: 50%; border: 3px solid var(--k); display: grid; place-items: center; font-size: 18px; font-style: normal; background: #F3E0B8; } .rang.fait { background: #9CC46A; } .rang.la { background: var(--j); box-shadow: 0 0 0 4px #FFDE8E80; }
+.choc { animation: choc .6s; } @keyframes choc { 20% { transform: translate(26px, -8px) rotate(7deg); filter: brightness(1.7); } 45% { transform: translate(-12px) rotate(-5deg); } 70% { transform: translate(8px) rotate(3deg); } }
+@media (prefers-reduced-motion: reduce) { .pret, .garde img, .choc { animation: none; } }
 @media (prefers-reduced-motion: reduce) { .bob, .pop, .appel, .roulis, .secoue, .tremble, #corps, .m-or::after, .m-arc::after, .br { animation: none; } }
 
 .jr { flex: 1; min-width: 0; height: 104px; padding: 8px 2px; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 16px; }

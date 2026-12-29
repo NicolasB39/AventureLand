@@ -10,7 +10,7 @@ const s_ = n => n > 1 ? 's' : '';
 
 /* ---------- Sauvegarde ---------- */
 const CLE = 'gardiens8iles';
-const VIDE = { nom: '', av: 1, code: '', log: [], lus: [], duels: [], remis: [], ami: '', boosters: [], brille: [], objets: [], tenue: {}, defis: [], tests: [], troc: [], vues: null, oups: null, muet: false, max: 450, v: 5, pas: 2 * SEMAINE, avance: 0, cadeau: 'Un vrai booster', maj: 0 };
+const VIDE = { nom: '', av: 1, code: '', log: [], lus: [], duels: [], remis: [], ami: '', boosters: [], brille: [], objets: [], tenue: {}, defis: [], tests: [], troc: [], vues: null, oups: null, muet: false, max: 450, v: 6, pas: 2 * SEMAINE, avance: 0, boss: 0, cadeau: 'Un vrai booster', maj: 0 };
 const neuf = () => structuredClone(VIDE);
 let S = neuf(), GH = { depot: '', cle: '', etat: '' };
 try {
@@ -48,13 +48,26 @@ function calcul(log = S.log) {
   // Défis réussis : des points en plus, hors du maximum du jour
   for (const d of S.defis) { total += DEFI; if (d.id in xp) xp[d.id] += DEFI; }
   const voyage = Math.max(0, total + S.avance);
-  return { parJour, total, xp, voyage, ouverts: 1 + Math.floor(voyage / S.pas) };
+  // pos : étape atteinte, arrêtée par le boss ; part : avancée dans le chapitre
+  const n = etapes(), c = Math.floor(S.boss / 2), m = mur(), bloque = voyage / BOOSTER >= m, pos = Math.max(c * n, Math.min(voyage / BOOSTER, m));
+  return { parJour, total, xp, voyage, ouverts: 1 + c, pos, bloque, retenus: bloque ? Math.floor(voyage / BOOSTER) - m + 1 : 0, part: Math.min(1, pos / n - c) };
 }
-// Change la durée d'un chapitre sans refermer ceux qui sont ouverts
+// Change la durée d'un chapitre : elle garde sa place entre les boss, et ses points en réserve
 function rythme(pas) {
-  const C = calcul(), faits = Math.max(C.ouverts, S.lus.length) - 1;
-  S.avance = faits * pas + Math.floor(C.voyage % S.pas / S.pas * pas) - C.total;
+  if (S.boss >= NB_BOSS) { S.pas = pas; return; }
+  const C = calcul(), n0 = etapes(), n = pas / BOOSTER, c = Math.floor(S.boss / 2), fait = Math.floor(C.pos) - c * n0, reserve = Math.floor(C.voyage / BOOSTER) - Math.floor(C.pos), m = milieu(n), vers = Math.round(fait * n / n0);
+  const e = C.bloque ? S.boss % 2 ? n : m : S.boss % 2 ? Math.max(m, Math.min(n - 1, vers)) : Math.min(m - 1, vers);
   S.pas = pas;
+  S.avance = (c * n + e + reserve) * BOOSTER + C.voyage % BOOSTER - C.total;
+}
+// Partie d'avant les chemins : les chapitres déjà ouverts le restent, leurs boss sont battus
+function tracer() {
+  const C = calcul(), faits = Math.min(CHAPITRES.length, Math.max(1 + Math.floor(C.voyage / S.pas), S.lus.length) - 1), part = C.voyage % S.pas / S.pas;
+  S.pas = S.v < 3 ? VIDE.pas : [1, 2, 3, 4].map(k => k * SEMAINE).find(p => p >= S.pas) || VIDE.pas;
+  S.avance = Math.ceil(Math.round((faits + part) * S.pas - C.total) / BOOSTER) * BOOSTER;
+  const n = etapes(), e = Math.floor((C.total + S.avance) / BOOSTER);
+  S.boss = Math.min(NB_BOSS, 2 * Math.floor(e / n) + (e % n >= milieu(n)));
+  S.duels = [...ILES.keys()].filter(i => S.duels.includes(i) || S.boss >= 6 * (i + 1));
 }
 const PLAFONDS = [120, 240, 360, 450];
 // Ancien barème (.75, 1 et 4/3 par minute) : tout passe à ×1,5, et les points déjà gagnés sont figés dans p
@@ -72,13 +85,13 @@ function reprendre() {
   const vus = new Set();
   for (const b of S.boosters) { b.d ??= b.c.filter(k => vus.has(k)).length; b.c.forEach(k => vus.add(k)); }
   S.vues ??= [...eues()];
-  if (S.v >= 5) return;
-  convertir();
+  if (S.v >= 6) return;
+  if (S.v < 5) convertir();
   if (S.cadeau === 'Un paquet de cartes Pokémon') S.cadeau = VIDE.cadeau;
   if (S.v < 2) S.max = 450;
   S.max = PLAFONDS.find(m => m >= S.max) || 450;
-  if (S.v < 4) rythme(S.v < 3 ? VIDE.pas : S.pas);
-  S.v = 5;
+  tracer();
+  S.v = 6;
 }
 const stade = x => EVOLUTIONS.filter(e => x >= e).length;
 const creature = id => CREATURES.find(c => c.id === id);
@@ -87,7 +100,8 @@ const im = (id, st) => id + st + (S.brille.includes(id) ? 'b' : '');
 const recues = (s = S) => [...s.boosters.flatMap(b => b.c.map(c => ({ c, t: b.t }))), ...s.troc];
 // Toutes les cartes gagnées : boosters, cadeaux, créatures arrivées et leurs évolutions
 const eues = (xp = calcul().xp) => new Set([...recues().map(e => e.c), ...S.objets, ...Object.entries(xp).flatMap(([id, x]) => [1, 2, 3].slice(0, stade(x)).map(k => id + k))]);
-const boostersPrets = total => Math.max(0, 1 + Math.floor(total / BOOSTER) - S.boosters.length);
+// Ceux qui sont derrière un boss attendent qu'il soit battu
+const boostersPrets = C => Math.max(0, 1 + Math.floor(C.total / BOOSTER) - S.boosters.length - C.retenus);
 // Points qui manquent avant le prochain booster
 const resteBooster = total => Math.max(0, S.boosters.length * BOOSTER - total);
 const partBooster = total => Math.max(0, 1 - resteBooster(total) / BOOSTER);
@@ -115,12 +129,10 @@ const resteObjets = (eu = eues()) => Object.keys(OBJETS).filter(o => !eu.has(o))
 const cadeaux = C => Math.min(resteObjets().length, Object.values(C.parJour).filter(p => p > 0).length - S.objets.length);
 const cadeauPret = C => cadeaux(C) > 0;
 const grade = t => GRADES.filter(g => t >= g[0]).pop()[1];
-const ileFinie = i => S.lus.length >= (i + 1) * 3 && (!ILES[i].gardien || S.duels.includes(i));
-const duelPret = () => { const i = S.lus.length / 3 - 1; return Number.isInteger(i) && i >= 0 && ILES[i].gardien && !S.duels.includes(i) ? i : -1; };
-// Un vrai cadeau tous les 2 chapitres terminés, duel compris
-const finis = () => S.lus.length - (duelPret() >= 0);
+// Un vrai cadeau tous les 2 chapitres lus
+const finis = () => S.lus.length;
 const dus = () => Array.from({ length: Math.floor(finis() / 2) }, (_, k) => k).filter(k => !S.remis.includes(k));
-const suite = C => duelPret() < 0 && S.lus.length < Math.min(C.ouverts, CHAPITRES.length) ? S.lus.length : -1;
+const suite = C => S.lus.length < Math.min(C.ouverts, CHAPITRES.length) ? S.lus.length : -1;
 
 /* ---------- Affichage ---------- */
 const ecran = document.documentElement, installee = navigator.standalone || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
@@ -152,7 +164,7 @@ document.addEventListener('visibilitychange', mesurer);
 window.visualViewport?.addEventListener('resize', mesurer);
 const plein = ecran.requestFullscreen || ecran.webkitRequestFullscreen;
 const pleinPossible = () => plein && !installee && (document.fullscreenEnabled || document.webkitFullscreenEnabled) && !(document.fullscreenElement || document.webkitFullscreenElement);
-const montrer = h => { cancelAnimationFrame(duel.raf); tais(); app.innerHTML = h; queues(); };
+const montrer = h => { tais(); app.innerHTML = h; queues(); };
 
 // Queue des bulles : de la bulle vers la bouche de celui qui parle (data-de)
 const lieuBouche = nom => {
@@ -328,34 +340,36 @@ const LIVRE = `<svg width="84" height="67" viewBox="0 0 100 80" stroke="#3B2436"
 const EVENTAIL = `<span class="eventail">${['c_feu', 'c_eau', 'c_dos'].map(n => `<img src="${src(n)}" alt="">`).join('')}</span>`;
 // La mer et ses îles remplissent l'écran, un peu réduites pour tout voir
 function cadrer() {
-  const m = $('#monde');
+  const m = $('#monde'), l = $('#lieu');
+  if (l) l.style.transform = `scale(${Math.max(1, app.offsetWidth / 1200, app.offsetHeight / 915)})`;
   if (!m) return;
   const W = app.offsetWidth, H = app.offsetHeight, k = Math.max(.9, H / 940, W / 1690);
   m.style.transform = `translate(${W / 2 - 590 * k}px,${64 * k - .8 * (949 * k - H)}px) scale(${k})`;
 }
 const murmure = t => dire(t, $('.bulle[role=status]'));
 function carte(bulle) {
-  const C = calcul(), lus = S.lus.length, d = duelPret(), n = suite(C), fini = C.ouverts >= CHAPITRES.length;
-  const ici = d >= 0 ? d : Math.floor(lus / 3), quai = ILES[Math.min(7, ici)].b;
-  const pret = d >= 0 ? `${ILES[d].gardien} t’attend en duel !` : n >= 0 ? `Le chapitre ${n + 1} est prêt à lire !` : '';
-  const aller = d >= 0 ? `duel(${d})` : n >= 0 ? `chapitre(${n})` : 'histoire()', nv = nouvelles(eues(C.xp)).length;
-  const reste = S.pas - C.voyage % S.pas, chap = 2 - finis() % 2;
+  const C = calcul(), n = suite(C), fini = S.boss >= NB_BOSS, b = C.bloque && boss(), chapitres = Math.min(CHAPITRES.length - 1, C.ouverts - 1);
+  PAS_VU ??= C.pos;
+  const ici = Math.floor(chapitres / 3), quai = ILES[ici].b;
+  const pret = n >= 0 ? `Le chapitre ${n + 1} est prêt à lire !` : b ? `${b.nom} te barre la route !` : '';
+  const aller = n >= 0 ? `chapitre(${n})` : 'chemin()', nv = nouvelles(eues(C.xp)).length;
+  const reste = Math.ceil(C.ouverts * S.pas - C.voyage), chap = 2 - finis() % 2;
   const txt = pret || (fini ? 'Les 8 îles sont libres !' : `Encore ${reste} point${s_(reste)} avant le chapitre ${C.ouverts + 1}`);
-  const tresor = dus().length ? 'gagné ! À réclamer' : d >= 0 && lus % 2 === 0 ? 'gagne le duel !' : finis() === CHAPITRES.length ? 'tous gagnés, bravo !' : `dans ${chap} chapitre${s_(chap)}`;
+  const tresor = dus().length ? 'gagné ! À réclamer' : finis() === CHAPITRES.length ? 'tous gagnés, bravo !' : `dans ${chap} chapitre${s_(chap)}`;
   const iles = ILES.map((o, i) => {
-    const pos = `left:${o.x}px;top:${o.y}px`, lu = lus - i * 3;
-    if (i === ici) return `<button class="abs nom ici" style="${pos}" onclick="${aller}" aria-label="${o.nom}, ${lu} chapitre${s_(lu)} lu${s_(lu)} sur 3">${img('t_' + o.type, 44)}<span><span class="f" style="font-size:21px;display:block">${o.nom}</span>${d === i ? 'Duel !' : `<span class="pas">${[0, 1, 2].map(k => `<i class="${k < lu ? 'lu' : ''}"></i>`).join('')}</span>`}</span></button>`;
+    const pos = `left:${o.x}px;top:${o.y}px`, lu = fini ? 3 : chapitres - i * 3;
+    if (i === ici) return `<button class="abs nom ici" style="${pos}" onclick="${aller}" aria-label="${o.nom}, ${lu} chapitre${s_(lu)} lu${s_(lu)} sur 3">${img('t_' + o.type, 44)}<span><span class="f" style="font-size:21px;display:block">${o.nom}</span><span class="pas">${[0, 1, 2].map(k => `<i class="${k < lu ? 'lu' : ''}"></i>`).join('')}</span></span></button>`;
     if (i < ici) return `<div class="abs nom ok" style="${pos}">${img('t_' + o.type, 30)}${o.nom}</div>`;
     return `<button class="abs jeton" style="${pos}" onclick="murmure('${o.nom} ? Elle s’ouvre au chapitre ${i * 3 + 1}. Je n’ai rien dit.')" aria-label="${o.nom}, pas encore ouverte">${img('t_' + o.type, 38)}<span>${CADENAS}</span></button>`;
   }).join('');
   const ami = S.ami in C.xp ? S.ami : '', g = GRADES.findLastIndex(x => C.ouverts >= x[0]), [g0, g1] = [GRADES[g][0], GRADES[g + 1]?.[0]];
-  const nb = boostersPrets(C.total), rb = resteBooster(C.total);
+  const nb = boostersPrets(C), rb = resteBooster(C.total);
   const outil = (dessin, nom, clic, label, plus = '') => `<button class="outil" onclick="${clic}" aria-label="${label}">${dessin}<span class="f">${nom}</span>${plus}</button>`;
   montrer(`<div id="monde" class="abs"><img class="abs" src="${src(CIEL[moment()])}" alt="Carte des 8 îles" style="left:-267px;top:-64px;width:1713px"><canvas id="vie" class="abs" aria-hidden="true"></canvas>${iles}${habitants(C.xp)}<div class="abs flotte" style="pointer-events:none;left:${quai[0] - 52}px;top:${quai[1] - 60}px"><div class="roulis">${img('bateau', 110)}</div></div>
   ${cadeauPret(C) ? `<button class="abs roulis" style="left:1072px;top:304px" onclick="surprises([{cad:1}])" aria-label="Ouvrir le cadeau">${img('cadeau', 90)}</button>` : ''}</div>
-  <button class="abs row" style="left:22px;top:18px;gap:12px;text-align:left" onclick="carnet()" aria-label="Mes progrès"><span class="anneau" style="--p:${g1 ? 100 * (C.ouverts - g0 + C.voyage % S.pas / S.pas) / (g1 - g0) : 100}%">${img('av' + S.av, 74)}</span><span class="ombre"><span class="f" style="font-size:28px;display:block">${esc(S.nom)}</span><b>${grade(C.ouverts)}</b><span class="mp f">Mes progrès</span></span></button>
-  <button class="abs carte row ${pret ? 'or appel' : ''}" id="but" onclick="${pret ? aller : `murmure('Bouge un peu, et la suite s’ouvrira. Moi, je garde le trésor.')`}"><span class="col"><b style="font-size:18px">${txt}</b><span class="jauge"><i style="width:${pret || fini ? 100 : 100 - 100 * reste / S.pas}%"></i></span><span class="petit">${esc(S.cadeau)} : <b>${tresor}</b></span></span>${img('coffre', 76)}</button>
-  <button class="abs ${nb ? 'secoue' : ''}" style="right:96px;top:18px" onclick="${nb ? 'surprises([{boo:1}])' : `murmure('Encore ${rb} point${s_(rb)} et je te donne un booster. Je n’ai pas regardé dedans. Presque pas.')`}" aria-label="Booster${nb ? `, ${nb} à ouvrir` : ''}">${paquet(58)}${nb ? `<span class="pastille f">${nb}</span>` : `<span class="jauge" style="display:block;width:66px;height:14px;border-width:2px;margin:5px 0 0 -4px"><i style="width:${100 * partBooster(C.total)}%"></i></span>`}</button>
+  <button class="abs row" style="left:22px;top:18px;gap:12px;text-align:left" onclick="carnet()" aria-label="Mes progrès"><span class="anneau" style="--p:${g1 ? 100 * (C.ouverts - g0 + C.part) / (g1 - g0) : 100}%">${img('av' + S.av, 74)}</span><span class="ombre"><span class="f" style="font-size:28px;display:block">${esc(S.nom)}</span><b>${grade(C.ouverts)}</b><span class="mp f">Mes progrès</span></span></button>
+  <button class="abs carte row ${pret ? 'or appel' : ''}" id="but" onclick="${aller}"><span class="col"><b style="font-size:18px">${txt}</b><span class="jauge"><i style="width:${pret || fini ? 100 : 100 * C.part}%"></i></span><span class="petit">${esc(S.cadeau)} : <b>${tresor}</b></span></span>${img('coffre', 76)}</button>
+  <button class="abs ${nb ? 'secoue' : ''}" style="right:96px;top:18px" onclick="${nb ? 'surprises([{boo:1}])' : b ? `murmure('Tes boosters sont derrière ${b.nom}. Trois défis, et on passe !')` : `murmure('Encore ${rb} point${s_(rb)} et je te donne un booster. Je n’ai pas regardé dedans. Presque pas.')`}" aria-label="Booster${nb ? `, ${nb} à ouvrir` : ''}">${paquet(58)}${nb ? `<span class="pastille f">${nb}</span>` : `<span class="jauge" style="display:block;width:66px;height:14px;border-width:2px;margin:5px 0 0 -4px"><i style="width:${100 * partBooster(C.total)}%"></i></span>`}</button>
   <button class="abs rond" style="right:22px;top:18px" onclick="$('#menu').hidden=!$('#menu').hidden" aria-label="Menu"><svg width="24" height="24" viewBox="0 0 26 26" fill="none" stroke="#3B2436" stroke-width="3.4" stroke-linecap="round"><path d="M4 6h18M4 13h18M4 20h18"/></svg></button>
   <div class="abs carte col" id="menu" hidden>${boutonSon()}${pleinPossible() ? `<button class="ligne" onclick="plein.call(ecran).then?.(() => carte())" aria-label="Plein écran"><svg width="24" height="22" viewBox="0 0 22 22"><path d="M2 8V2h6M14 2h6v6M20 14v6h-6M8 20H2v-6" fill="none" stroke="#3B2436" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Plein écran</button>` : ''}<button class="ligne" onclick="codeParent()" aria-label="Espace parent"><span style="width:24px;display:grid;place-items:center">${CADENAS}</span>Espace parent</button></div>
   <button class="abs" style="left:14px;bottom:122px" onclick="murmure(hasard(PINCETTE))" aria-label="Pincette">${img('pincette', 126)}</button>
@@ -369,7 +383,7 @@ function carte(bulle) {
   </div>`);
   cadrer();
   vieCarte();
-  ambiance(ILES[Math.min(7, ici)].type);
+  ambiance(ILES[ici].type);
 }
 
 /* ---------- Déclarer ---------- */
@@ -407,7 +421,7 @@ function habitudes() {
 }
 function rapide(a, m) { Object.assign(D, { a, m, r: -1 }); valider(); }
 // Annuler la dernière déclaration, tant que rien n'a été ouvert depuis
-const marque = () => [S.boosters, S.objets, S.lus, S.duels, S.troc].map(l => l.length).join();
+const marque = () => [S.boosters, S.objets, S.lus, S.troc, S.defis].map(l => l.length).join();
 const derniere = () => S.oups?.j === jour() && S.oups.m === marque() ? S.log.filter(e => S.oups.l.includes(e.id)) : [];
 function oups() {
   const l = derniere();
@@ -421,11 +435,11 @@ function oups() {
 const MANQUE = ['Choisis une activité', 'Choisis une durée', 'Touche tes jours', 'Et tu te sens ?'];
 function declarer(dit) {
   D.sem ||= [];
-  const C = calcul(), sem = D.hier === 2, l = enCours(), max = l.reduce((s, e) => s + gagne(e.a, e.m), 0), pts = calcul([...S.log, ...l]).total - C.total;
-  const nb = boostersPrets(C.total + pts), rb = resteBooster(C.total + pts), fait = derniere(), hab = sem ? [] : habitudes();
+  const C = calcul(), sem = D.hier === 2, l = enCours(), max = l.reduce((s, e) => s + gagne(e.a, e.m), 0), C2 = calcul([...S.log, ...l]), pts = C2.total - C.total;
+  const nb = boostersPrets(C2), rb = resteBooster(C.total + pts), fait = derniere(), hab = sem ? [] : habitudes();
   // Ce qu'il reste à remplir
   const manque = sem && D.sem.length ? D.r < 0 ? 3 : -1 : D.a < 0 ? 0 : !D.m ? 1 : sem ? 2 : D.r < 0 ? 3 : -1, cible = i => i === manque ? 'cible' : '';
-  const but = nb ? `${nb} booster${s_(nb)} à ouvrir !` : `Encore ${rb} point${s_(rb)} avant le prochain booster`;
+  const but = nb ? `${nb} booster${s_(nb)} à ouvrir !` : C2.bloque ? `${boss().nom} te barre la route !` : `Encore ${rb} point${s_(rb)} avant le prochain booster`;
   const mot = dit || (D.r === 2 ? 'Fatiguée ? Repose-toi bien. Même les crabes font la sieste. Surtout les crabes.' : sem && !D.sem.length ? 'Toute la semaine d’un coup ? Attends, je prends mes lunettes.' : D.a < 0 ? 'Alors, raconte. Je fais semblant de m’intéresser.' : ACTIVITES[D.a].mot);
   const t = (k, v, h, st) => `<button class="tuile" style="${st}" aria-pressed="${D[k] === v}" onclick="choisir('${k}',${v})">${h}</button>`;
   montrer(`<div class="row" style="height:100%;align-items:stretch">
@@ -458,7 +472,6 @@ function arrivees(av, ap) {
 function suites(av, ap) {
   const ev = arrivees(av, ap);
   for (let i = cadeaux(ap); i > 0; i--) ev.push({ cad: 1 });
-  for (let i = 0; i < boostersPrets(ap.total); i++) ev.push({ boo: 1 });
   if (grade(ap.ouverts) !== grade(av.ouverts)) ev.push({ grade: grade(ap.ouverts) });
   if (ap.ouverts > av.ouverts && ap.ouverts <= CHAPITRES.length) ev.push({ chap: ap.ouverts });
   return ev;
@@ -467,6 +480,7 @@ function valider() {
   const av = calcul(), neuves = enCours(), bravo = exploits(S.log, neuves);
   S.oups = { l: neuves.map(e => e.id), j: jour(), m: marque(), ami: S.ami };
   S.log.push(...neuves);
+  PAS_VU = av.pos;
   const ap = calcul(), pts = ap.total - av.total, ev = [...blasonsGagnes(S.log.slice(0, -neuves.length), S.log), ...suites(av, ap)];
   sauver();
   const f = { av, ap, pts, ev, bravo, neuves };
@@ -563,7 +577,7 @@ function cadeau(o, mis) {
 function surprises(ev, pts = null) { EV = ev; PTS = pts; surprise(); }
 function surprise() {
   const e = EV.shift();
-  if (!e) return carte(typeof PTS === 'string' ? PTS : PTS === null ? '' : PTS ? `+${PTS} points. Pas mal. Mais je ne l’ai pas dit.` : 'La jauge du jour est pleine ! Demain, on repart.');
+  if (!e) return (PTS === null ? carte : chemin)(typeof PTS === 'string' ? PTS : PTS === null ? '' : PTS ? `+${PTS} points. Pas mal. Mais je ne l’ai pas dit.` : 'La jauge du jour est pleine ! Demain, on repart.');
   if (e.boo) return booster();
   if (e.cad) return cadeau();
   if (e.tresor) lance(590, 420, 60);
@@ -580,12 +594,12 @@ function surprise() {
 
 /* ---------- Histoire ---------- */
 function histoire() {
-  const C = calcul(), d = duelPret(), n = suite(C);
+  const C = calcul(), n = suite(C);
   const ligne = (t, im, etat, or, clic, ferme) => `<button class="carte row ${or ? 'or' : ''}" ${ferme ? 'disabled' : ''} style="flex:none;gap:22px;padding:0 28px 0 18px;height:88px;text-align:left" onclick="${clic}">${img(im, 58)}<span class="f" style="font-size:23px;flex:1">${t}</span><span style="font:700 18px Mali">${etat}</span></button>`;
-  const li = CHAPITRES.slice(0, S.lus.length + 3).flatMap((c, i) => {
-    const lu = i < S.lus.length, pret = i === n, k = Math.floor(i / 3), duo = c.duel && (d === k || S.duels.includes(k));
-    const etat = lu ? 'Relire' : pret ? 'À lire !' : i < C.ouverts ? 'Lis d’abord la suite' : `Encore ${S.pas * i - C.voyage} points`;
-    return [ligne(`${i + 1}. ${lu || pret ? c.titre : '???'}`, 't_' + ILES[k].type, etat, pret, `chapitre(${i})`, !lu && !pret), ...(duo ? [ligne(`Duel contre ${ILES[k].gardien}`, ILES[k].img, d === k ? 'En garde !' : 'Rejouer', d === k, `duel(${k})`)] : [])];
+  const li = CHAPITRES.slice(0, S.lus.length + 3).map((c, i) => {
+    const lu = i < S.lus.length, pret = i === n, k = Math.floor(i / 3);
+    const etat = lu ? 'Relire' : pret ? 'À lire !' : i === C.ouverts ? 'Au bout du chemin' : 'Plus tard';
+    return ligne(`${i + 1}. ${lu || pret ? c.titre : '???'}`, 't_' + ILES[k].type, etat, pret, `chapitre(${i})`, !lu && !pret);
   });
   montrer(`<div class="col" style="height:100%;background:var(--fond);padding:28px 120px 0 32px;gap:18px"><div class="row" style="gap:18px;color:#FFF6DE">${retour()}<h1>Mon histoire</h1></div>
   <div id="liste" class="col" style="gap:12px;margin-left:58px;padding:4px 12px 24px;flex:1;min-height:0;overflow-y:auto">${li.join('')}<p style="color:#fff;font-size:20px;padding:4px 0 0 8px">${finis() === CHAPITRES.length ? 'Fin ! Les 8 îles te disent merci.' : `${CHAPITRES.length} chapitres en tout. Pincette a promis de ne rien raconter.`}</p></div></div>`);
@@ -613,7 +627,7 @@ function chapitre(i, page = 0, choix = -1) {
   ambiance(ILES[Math.floor(i / 3)].type);
   const suivant = i >= S.lus.length;
   let bas;
-  if (fin) bas = `<div class="row" style="justify-content:flex-end"><button class="btn" onclick="finir(${i},${choix})">${c.duel && suivant ? 'En garde !' : 'Fin du chapitre'}</button></div>`;
+  if (fin) bas = `<div class="row" style="justify-content:flex-end"><button class="btn" onclick="finir(${i},${choix})">${suivant ? 'En route !' : 'Fin du chapitre'}</button></div>`;
   else if (page < c.pages.length - 1) bas = `<div class="row" style="justify-content:flex-end"><button class="btn" onclick="chapitre(${i},${page + 1})">Tourner la page</button></div>`;
   else bas = `<h2 style="margin-bottom:8px">${nomme(c.question)}</h2><div class="row" style="gap:14px">${c.choix.map((o, k) => `<button class="btn sec" style="flex:1;height:64px;padding:0 10px" onclick="chapitre(${i},${page + 1},${k})">${o.t}</button>`).join('')}</div>`;
   montrer(`<div class="col" style="height:100%;padding:18px 32px 22px;gap:14px"><div class="row" style="gap:18px;flex:none">${retour(page && !fin ? `chapitre(${i},${page - 1})` : 'carte()')}<h1 style="font-size:31px">${c.titre}</h1>${'speechSynthesis' in window ? `<button class="btn sec" id="lire" aria-pressed="false" onclick="LIT?tais():lire()">${HP}<span>Écouter</span></button>` : ''}<span class="carte row" style="flex:none;gap:8px;height:48px;padding:0 16px 0 8px;font-weight:700">${img('t_' + ILES[Math.floor(i / 3)].type, 32)}Chapitre ${i + 1}</span></div>
@@ -623,65 +637,11 @@ function chapitre(i, page = 0, choix = -1) {
 function finir(i, choix) {
   const neuf = i >= S.lus.length;
   if (neuf) { S.lus.push(choix); sauver(); bip([523, 659, 784]); }
-  if (neuf && CHAPITRES[i].duel) return duel(Math.floor(i / 3));
-  if (neuf && i === 0) return surprises(boostersPrets(calcul().total) ? [{ boo: 1 }] : [], 'Pour avancer, il faut bouger. Dès que tu as fait une activité, dis-le-moi !');
+  if (neuf && i === 0) return surprises(boostersPrets(calcul()) ? [{ boo: 1 }] : [], 'Pour avancer, il faut bouger. Dès que tu as fait une activité, dis-le-moi !');
   if (neuf && finis() % 2 === 0) return surprises([{ tresor: 1 }], TRESOR);
-  carte();
+  if (neuf) chemin(); else histoire();
 }
 const TRESOR = 'Un vrai trésor ! Et moi, on me félicite quand ?';
-
-/* ---------- Duel ---------- */
-let Q, gel = 0;
-app.addEventListener('click', e => { if (e.timeStamp < gel && e.detail) e.stopPropagation(); }, true);
-function duel(ile) {
-  ambiance('');
-  const xp = calcul().xp;
-  const eq = Object.keys(xp).sort((a, b) => xp[b] - xp[a]).map(id => ({ id, im: im(id, stade(xp[id])), nom: creature(id).noms[stade(xp[id]) - 1], st: stade(xp[id]) }));
-  eq.push({ im: 'av' + S.av, nom: S.nom, st: 1 }, { im: 'pincette', nom: 'Pincette', st: 1 }, { im: 'piquoti1', nom: 'Piquoti', st: 1 }, { im: 'valsouris1', nom: 'Valsouris', st: 1 });
-  const vus = new Set();
-  Q = { ile, eq: eq.filter(e => e.nom !== ILES[ile].gardien && !vus.has(e.nom) && vus.add(e.nom)).slice(0, 3), pris: [], qui: -1, dit: DUELS[ile].debut };
-  arene();
-}
-function arene() {
-  const n = Q.pris.length, g = ILES[Q.ile], u = DUELS[Q.ile], fini = n === 3;
-  let bas;
-  if (fini) bas = `<div class="row" style="flex:1;justify-content:space-between;gap:30px"><div class="col" style="gap:8px"><h1>${g.nom} libérée !</h1><p style="font-size:21px">${g.gardien} a retrouvé la mémoire, et l’île ses couleurs.</p></div><button class="btn" style="flex:none" onclick="${Q.gain ? 'surprises([{tresor:1}],TRESOR)' : `carte('Libérée ! Et moi, on me félicite quand ?')`}">${Q.gain ? 'Et ce n’est pas tout !' : 'Voir la carte'}</button></div>`;
-  else if (Q.qui >= 0) bas = `<h2>${u.but}</h2><div class="piste"><div class="zone"></div><div class="cur"></div></div><button class="btn" onpointerdown="touche(event)" onclick="event.detail||touche()">${u.bouton}</button>`;
-  else bas = `<h2>Qui envoies-tu ?</h2><div class="row" style="gap:16px">${Q.eq.map((e, i) => `<button class="tuile row" ${Q.pris.includes(i) ? 'disabled' : ''} style="flex:1;height:140px;padding:8px 14px;gap:12px;text-align:left" onclick="Q.qui=${i};arene()">${e.id ? perso(e.id, e.st, 118) : img(e.im, 118)}<span><span class="f" style="font-size:20px;display:block">${esc(e.nom)}</span><span style="font:600 16px Mali">${Q.pris.includes(i) ? 'Se repose' : ['En forme', 'En pleine forme', 'Imbattable'][e.st - 1]}</span></span></button>`).join('')}</div>`;
-  montrer(`<img class="abs" src="${decor(u.fond)}" alt="" style="width:100%;height:calc(100% - 138px);object-fit:cover">
-  <div class="abs row" style="left:28px;top:26px;gap:20px;color:#fff">${retour()}<h1 class="pan" style="font-size:32px">${g.gardien}</h1><div class="carte row" style="gap:8px;padding:6px 16px;color:var(--k)">${u.vie} ${[0, 1, 2].map(i => `<svg width="35" height="40" viewBox="0 0 42 48"><path d="M21 3L39 9v14c0 12-8 19-18 22C11 42 3 35 3 23V9Z" fill="${i < 3 - n ? '#C9503F' : '#E3C99A'}" stroke="#3B2436" stroke-width="4" stroke-linejoin="round"/></svg>`).join('')}</div></div>
-  <div id="gardien" class="abs ${fini ? '' : 'bob'}" style="right:70px;bottom:264px">${img(g.img, 470)}</div>
-  <div class="abs bulle" data-de="#gardien img" role="status" style="right:500px;top:calc(100% - 690px);width:310px;font-size:18px">${nomme(Q.dit)}</div>
-  <div class="abs" style="left:60px;bottom:264px">${Q.qui < 0 || fini ? img('garde' + S.av, 300) : Q.eq[Q.qui].id ? perso(Q.eq[Q.qui].id, Q.eq[Q.qui].st, 300) : img(Q.eq[Q.qui].im.replace('av', 'garde'), 300)}</div>
-  <div class="abs col" style="left:0;right:0;bottom:0;height:262px;padding:22px 32px 26px;background:var(--papier);border-top:4px solid var(--k);gap:16px">${bas}</div>`);
-  if (Q.qui >= 0 && !fini) viser();
-}
-function viser() {
-  const l = 20 + 6 * Q.eq[Q.qui].st, x0 = 25 + Math.random() * (60 - l), vit = 1700 - 250 * Q.pris.length, t0 = performance.now();
-  Object.assign($('.zone').style, { left: x0 + '%', width: l + '%' });
-  Q.zone = [x0, x0 + l];
-  const pas = t => {
-    const p = Math.max(0, t - t0) % (2 * vit) / vit;
-    Q.x = 100 * (p < 1 ? p : 2 - p);
-    $('.cur').style.left = Q.x + '%';
-    duel.raf = requestAnimationFrame(pas);
-  };
-  pas(t0);
-}
-function touche(e) {
-  e?.preventDefault();
-  if (Q.qui < 0) return;
-  gel = performance.now() + 400;
-  if (Q.x >= Q.zone[0] - 1 && Q.x <= Q.zone[1] + 1) {
-    Q.pris.push(Q.qui);
-    const fini = Q.pris.length === 3;
-    Q.dit = fini ? DUELS[Q.ile].fin : DUELS[Q.ile].touche[Q.pris.length - 1];
-    bip(fini ? [523, 659, 784, 1047, 1319] : [880, 1175]);
-    if (fini && !S.duels.includes(Q.ile)) { S.duels.push(Q.ile); sauver(); Q.gain = finis() % 2 === 0; }
-    Q.qui = -1;
-  } else { Q.dit = hasard(DUELS[Q.ile].rate.filter(r => r !== Q.dit)); bip([220, 175]); }
-  arene();
-}
 
 /* ---------- Album ---------- */
 let VU;
@@ -872,9 +832,9 @@ function charger(t) {
   if (!log.every(e => e.id && /^\d{4}-\d\d-\d\d$/.test(e.j) && ACTIVITES[e.a] && e.m > 0 && (VISAGES[e.r] || e.r === -1))) throw 0;
   const l = t => Array.isArray(t) ? t : [], connue = k => Object.hasOwn(CARTE, k) || prefConnue(k), objets = l(o.objets).filter(x => Object.hasOwn(OBJETS, x));
   const boosters = l(o.boosters).map(b => ({ t: +b.t || 1, c: l(b.c).filter(connue), x: Object.fromEntries(Object.entries(b.x || {}).filter(([id, x]) => creature(id) && x > 0).map(([id, x]) => [id, +x])), ...(b.d >= 0 && { d: +b.d }) }));
-  const defis = l(o.defis).filter(d => /^\d{4}-\d\d-\d\d$/.test(d?.j)).map(d => ({ j: d.j, id: creature(d.id) ? d.id : '' })), troc = l(o.troc).filter(e => connue(e?.c)).map(e => ({ t: +e.t || 1, c: e.c }));
+  const defis = l(o.defis).filter(d => /^\d{4}-\d\d-\d\d$/.test(d?.j)).map(d => ({ j: d.j, id: creature(d.id) ? d.id : '', ...(d.b && { b: 1 }) })), troc = l(o.troc).filter(e => connue(e?.c)).map(e => ({ t: +e.t || 1, c: e.c }));
   const eu = new Set([...objets, ...recues({ boosters, troc }).map(e => e.c)]), tenue = Object.fromEntries(['h', 'v', 'd'].map(k => [k, o.tenue?.[k]]).filter(([k, x]) => eu.has(x) && x[0] === k));
-  S = { ...neuf(), boosters, objets, tenue, defis, tests: l(o.tests).filter(e => /^\d{4}-\d\d-\d\d$/.test(e?.j) && TESTS[e.t] && e.n >= 0).map(e => ({ j: e.j, t: +e.t, n: +e.n })), troc, vues: Array.isArray(o.vues) ? o.vues.filter(k => typeof k === 'string') : null, muet: S.muet, brille: l(o.brille).filter(creature), nom: o.nom.slice(0, 12), av: [1, 2, 3, 4].includes(o.av) ? o.av : 1, code: S.code, log, lus: o.lus.map(Number), duels: o.duels.map(Number), remis: o.remis.map(Number), ami: creature(o.ami) ? o.ami : '', max: +o.max || 300, pas: +o.pas || 150, avance: +o.avance || 0, v: +o.v || 1, cadeau: String(o.cadeau || VIDE.cadeau) };
+  S = { ...neuf(), boosters, objets, tenue, defis, tests: l(o.tests).filter(e => /^\d{4}-\d\d-\d\d$/.test(e?.j) && TESTS[e.t] && e.n >= 0).map(e => ({ j: e.j, t: +e.t, n: +e.n })), troc, vues: Array.isArray(o.vues) ? o.vues.filter(k => typeof k === 'string') : null, muet: S.muet, brille: l(o.brille).filter(creature), nom: o.nom.slice(0, 12), av: [1, 2, 3, 4].includes(o.av) ? o.av : 1, code: S.code, log, lus: o.lus.map(Number), duels: o.duels.map(Number), remis: o.remis.map(Number), ami: creature(o.ami) ? o.ami : '', max: +o.max || 300, pas: +o.pas || 150, avance: +o.avance || 0, boss: Math.min(NB_BOSS, Math.max(0, Math.floor(+o.boss) || 0)), v: +o.v || 1, cadeau: String(o.cadeau || VIDE.cadeau) };
   reprendre();
   sauver();
 }

@@ -510,55 +510,47 @@ chap('Bonne nuit, Pincette', true, [
 'lui fait un câlin', vig('nuit', 'Dix pattes d’un coup.', 'moi', 'pincette', 'g:Pour te porter chance, vieux grognon.', 'd:Lâche-moi. … Pas tout de suite.'),
 'lui raconte une histoire', vig('nuit', '« Il était une fois un crabe… »', 'moi', 'pincette', 'g:… qui avait un bateau et aucune envie de ramer.', 'd:Je la connais. Le crabe est très beau, dedans.'));
 
-// Un duel par île, dans l'ordre des îles
+// Le gardien de chaque île, boss de son dernier chapitre
 const DUELS = [
   {
-    fond: 'fort', vie: 'Armure', but: 'Touche quand la lame blanche passe dans le vert !', bouton: 'Touche !',
+    fond: 'fort',
     debut: 'Halte ! Nul ne passe… Aïe, mon genou grince.',
     touche: ['Aïe ! Ça pique ! C’est de la triche !', 'Encore ?! Mon armure n’a plus un boulon !'],
-    rate: ['Ha ! Raté. J’ai même eu le temps de bâiller.', 'À côté ! Vise le gardien, pas le rideau.', 'Presque ! J’ai senti un petit courant d’air.'],
     fin: 'Je me souviens de TOUT ! Je suis le gardien ! Et j’ai laissé le four allumé !'
   }, {
-    fond: 'tourbillon', vie: 'Oubli', but: 'Fais ton pas de danse quand le trait passe dans le vert !', bouton: 'Danse !',
+    fond: 'tourbillon',
     debut: 'Musique ! Heu… Quelle musique, déjà ?',
     touche: ['Ce pas chassé… Je l’ai inventé un mardi !', 'Mes pieds s’en souviennent ! Et ma tête arrive !'],
-    rate: ['Aïe ! C’était mon pied. Le gauche.', 'Hors rythme ! Même le vent a toussé.', 'On reprend. Et en souriant, s’il vous plaît.'],
     fin: 'Ma baguette ! Mes tornades ! Et ce brouillard qui ronflait, la nuit où j’ai tout oublié !'
   }, {
-    fond: 'lagon', vie: 'Oubli', but: 'Plonge quand le trait passe dans le vert !', bouton: 'Plonge !',
+    fond: 'lagon',
     debut: 'Pas de vague, je vous prie. Je sors du coiffeur.',
     touche: ['C’est froid ! C’est humide ! C’est… délicieux ?', 'Regardez ! Je flotte avec élégance !'],
-    rate: ['Un plat. Comme c’est vulgaire.', 'Vous m’avez éclaboussé le monocle !', 'Raté. Mais quel joli bruit.'],
     fin: 'Je nage ! Je suis la Comtesse du Lagon ! Mer, ma chérie, tu peux rentrer !'
   }, {
-    fond: 'foret', vie: 'Oubli', but: 'Fais un pas de géant quand le trait passe dans le vert !', bouton: 'Marche !',
+    fond: 'foret',
     debut: 'Un tour, deux tours… J’en suis à combien, moi ?',
     touche: ['Ah, cette souche ! Ma cousine Germaine !', 'Encore un pas… Ça sent la maison !'],
-    rate: ['Tout doux. J’ai un nid sur la tête.', 'Par là ? Non, par là. Non, par là.', 'Crac. C’était une branche, ou mon dos ?'],
     fin: 'C’est ICI que je suis planté ! Quelle vue ! Bon. Je vais enfin m’asseoir.'
   }, {
-    fond: 'orage', vie: 'Oubli', but: 'Saute quand le trait passe dans le vert !', bouton: 'Saute !',
+    fond: 'orage',
     debut: 'D’après mes calculs, ceci est une très mauvaise idée.',
     touche: ['Je décolle ! C’est contraire à tous mes calculs !', 'Plus haut ! PLUS HAUT ! Où est mon crayon ?'],
-    rate: ['Mauvais angle. Je note : « ouille ».', 'Erreur de trois degrés. Et d’un pied.', 'Le trampoline n’est pas là. Il est LÀ.'],
     fin: 'EURÊKA ! Je suis la gardienne de l’orage ! Note : le brouillard vient d’un BATEAU !'
   }, {
-    fond: 'roche', vie: 'Oubli', but: 'Fonce quand le trait passe dans le vert !', bouton: 'Fonce !',
+    fond: 'roche',
     debut: 'Haut. Très haut. Je ne connais que haut.',
     touche: ['Oh ! Le sol penche… dans le BON sens !', 'Fiou ! J’ai dit « fiou » ! Tout seul !'],
-    rate: ['On remonte. Ça, je maîtrise.', 'Le frein ! LE FREIN ! Ah, il n’y en a pas.', 'C’était un mouton. Pardon, monsieur le mouton.'],
     fin: 'EN BAS ! Voilà le mot ! Je suis le Baron des descentes ! FIOUUUU !'
   }, {
-    fond: 'volcan', vie: 'Oubli', but: 'Sprinte quand le trait passe dans le vert !', bouton: 'Sprinte !',
+    fond: 'volcan',
     debut: 'Atch… Pardon. Un glaçon.',
     touche: ['Ça fume ! Mes narines fument !', 'Une étincelle ! Reculez les rideaux !'],
-    rate: ['Glagla. On recommence.', 'Tu as glissé sur ma soupe. Elle est gelée.', 'Trop tôt ! Rien n’est cuit !'],
     fin: 'FWOOOSH ! Je suis la gardienne du feu ! Et tout le monde reprend une tartine !'
   }, {
-    fond: 'nuit', vie: 'Pas fatigué', but: 'Berce-le quand le trait passe dans le vert !', bouton: 'Berce !',
+    fond: 'nuit',
     debut: 'Je vous préviens : je dors très mal. C’est mon seul talent.',
     touche: ['Je ferme juste UN œil. Pour vérifier.', 'Les deux yeux. Mais c’est pour… AAAAH… réfléchir.'],
-    rate: ['Trop fort ! On dirait le tuba de l’autre.', 'Raté. Je suis en pleine forme. Regarde mes cernes.', 'Tu m’as bercé de côté. C’est MON truc, ça.'],
     fin: 'Je me souviens de tout. Je suis le gardien de l’Île Dodo. Merci, {n}. Bonne nu… Zzz.'
   }
 ];
@@ -608,3 +600,26 @@ const CARTES = [
   ...Object.entries(ULTRAS).map(([id, [nom, coup, txt]]) => ({ id, page: 'ultra', fond: 'lune', rare: true, ultra: true, nom, coup, txt }))
 ];
 const CARTE = Object.fromEntries(CARTES.map(c => [c.id, c]));
+
+// Les autres boss, dans l'ordre : [créature, stade, ce qu'il dit]
+const BOSS = {
+  acier: [['casserolin', 1, 'Je suis petit, mais je suis en fonte.'], ['piquoti', 2, 'Salut réglementaire d’abord. Bagarre ensuite.'], ['casserolin', 2, 'Qui a soulevé mon couvercle ? QUI ?'], ['piquoti', 3, 'J’ai ciré tout le chemin. Attention, ça glisse.'], ['casserolin', 3, 'On ne passe pas ! Mon couvercle a dit non.']],
+  air: [['plumeau', 1, 'Atch… Halte ! Atchoum. Halte.'], ['valsouris', 2, 'On ne marche pas, ici. On valse.'], ['plumeau', 2, 'Pas un pas de plus, tu vas me décoiffer.'], ['valsouris', 3, 'Tu danses ? Moi, je vole. Presque.'], ['plumeau', 3, 'On n’entre pas sans faire la révérence.']],
+  eau: [['poulpito', 1, 'Câlin d’abord, péage ensuite.'], ['plouffon', 2, 'Je monte. Je descends. Mais je ne pars pas.'], ['poulpito', 2, 'J’ai huit bras. Choisis celui qui dit non.'], ['plouffon', 3, 'Plouf. C’est un avertissement.'], ['poulpito', 3, 'Personne n’échappe à mes câlins. PERSONNE.']],
+  plante: [['cactounet', 1, 'Un câlin contre le passage ? Non ? Dommage.'], ['mousseron', 2, 'Je ne suis pas fâché. C’est toujours ma tête.'], ['cactounet', 2, 'Attention, je pique. Au sens propre.'], ['mousseron', 3, 'Cent ans que je garde ce sentier. J’ai des fourmis.'], ['cactounet', 3, 'Salue l’empereur ! Enfin… pas de trop près.']],
+  foudre: [['ampoulot', 1, 'J’ai une idée ! On dirait que la route est fermée.'], ['boingrelot', 2, 'Boing. Halte. Boing.'], ['ampoulot', 2, 'Eurêka ! Un péage !'], ['boingrelot', 3, 'Essaie de passer dessous. Je plaisante : BOING !'], ['ampoulot', 3, 'Ma centième idée du jour : te barrer la route.']],
+  roche: [['foncargot', 1, 'Stop ! Contrôle de vitesse. Moi, j’en ai trop.'], ['rocaillou', 2, 'Je ne bloque pas la route. Je SUIS la route.'], ['foncargot', 2, 'Tu me vois ? Non ? C’est que je vais très vite.'], ['rocaillou', 3, 'Une montagne, ça ne se pousse pas. Ça se mérite.'], ['foncargot', 3, 'Le mur du son ? C’est moi qui l’ai garé là.']],
+  feu: [['pimentin', 1, 'Je ne pique pas. Demande à tout le monde.'], ['braisette', 2, 'Tu veux passer ? Tu as du beurre, pour les tartines ?'], ['pimentin', 2, 'Recule, je vais parler. Voilà. C’était chaud ?'], ['braisette', 3, 'Ma queue est allumée. La route, elle, est barrée.'], ['pimentin', 3, 'Un pas de plus, et j’éternue des flammes.']],
+  lune: [['chouettoile', 1, 'Chut. Gérard dort. C’est une étoile.'], ['dodolune', 2, 'Je garde le chemin. Zzz. Je garde, j’ai dit.'], ['chouettoile', 2, 'J’en étais à mille étoiles. Ou à douze. Zut.'], ['dodolune', 3, 'On me réveille pour ça ? Alors, ça va bouger.'], ['chouettoile', 3, 'La nuit, c’est moi qui décide. Et je décide : défi !']]
+};
+const AIE = ['Aïe ! Enfin, non. Même pas mal.', 'Hé ! Qui t’a appris ça ?', 'Un bouclier en moins. J’en avais trop, de toute façon.', 'Ouille. C’était très élégant.', 'Attends, je n’étais pas prêt !', 'Oh ! Tu peux refaire ? Au ralenti ?', 'Mon bouclier ! Il était tout neuf.', 'Bon. Celui-là, il compte à moitié.'];
+const BRAVO = ['D’accord, d’accord ! Passe. Et prends ce booster, il me gênait.', 'Tu es trop forte. Je vais m’asseoir. Longtemps.', 'Bravo ! Je raconterai que vous étiez douze.', 'J’abandonne. Mais avec beaucoup de classe.', 'Passe, championne. Je n’ai rien vu.', 'Trois défis ! Moi, j’ai mal rien qu’en regardant.'];
+
+// Le chemin : départ, puis 14 points jusqu'au bout ; loin : hauteur où tout paraît petit ; route : bord, sol, reflet
+const CHEMIN = [[70, 782], [220, 776], [395, 752], [570, 768], [745, 748], [885, 690], [735, 652], [550, 670], [360, 662], [215, 612], [360, 574], [505, 594], [630, 572], [725, 540], [835, 520]];
+const ROUTES = {
+  acier: { route: ['#8A5A32', '#D9AE72', '#F0D09A'], loin: 268, pts: [[70, 778], [215, 772], [385, 752], [560, 764], [735, 745], [872, 676], [722, 640], [540, 652], [350, 655], [215, 598], [375, 566], [520, 536], [607, 462], [735, 372], [905, 272]] },
+  air: { route: ['#7A4A86', '#D9A9D0', '#F2D2E6'] },
+  eau: { route: ['#A9713A', '#F2CE8E', '#FFE9BC'], loin: 340, pts: [[70, 782], [220, 776], [395, 752], [570, 768], [745, 748], [885, 690], [735, 654], [550, 672], [360, 664], [225, 612], [385, 578], [555, 572], [690, 502], [790, 426], [915, 345]] },
+  plante: { route: ['#5E5A2C', '#C9B87A', '#E8DCA2'] }, foudre: { route: ['#5B4A3E', '#C2A070', '#E2C894'] }, roche: { route: ['#7A4E42', '#D3A17C', '#EFC9A2'] }, feu: { route: ['#5E2A26', '#C07A4E', '#E8A66E'] }, lune: { route: ['#3E3566', '#9C8CC4', '#C6BAE4'] }
+};

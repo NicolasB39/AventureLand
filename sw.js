@@ -1,4 +1,4 @@
-const CACHE = 'iles-89';
+const CACHE = 'iles-91';
 const FILES = [
   "./",
   "index.html",
@@ -8,6 +8,7 @@ const FILES = [
   "prefere.js",
   "vie.js",
   "progres.js",
+  "chemin.js",
   "app.js",
   "manifest.webmanifest",
   "cartes/liste.js",
