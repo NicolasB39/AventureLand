@@ -50,7 +50,8 @@ const OBJETS = {
 
 // Où poser les objets, pour chaque stade : tête, yeux, dos (x, y, taille)
 // Bouche des autres personnages, en part de l'image ; celle des créatures se déduit de leurs yeux
-const BOUCHES = { garde1: [.61, .22], garde2: [.59, .295], garde3: [.565, .25], garde4: [.575, .225], pincette: [.585, .61], rouille: [.51, .36] };
+const BOUCHES = { garde1: [.61, .22], garde2: [.59, .295], garde3: [.565, .25], garde4: [.575, .225], pincette: [.585, .61], rouille: [.51, .36],
+  g_bourrasque: [.66, .18], g_hippolyte: [.62, .27], g_racine: [.63, .38], g_kangowatt: [.65, .28], g_granit: [.58, .24], g_flambine: [.59, .27] };
 const POSE = {
   piquoti: [[122, 93, .62, 121, 115, .5, 120, 190, .72], [115, 72, .6, 118, 103, .5, 110, 165, .85], [115, 73, .5, 120, 94, .42, 115, 160, .9]],
   valsouris: [[124, 94, .55, 129, 122, .5, 124, 158, .62], [122, 84, .58, 131, 103, .52, 120, 149, .8], [133, 64, .5, 138, 82, .46, 139, 130, .9]],

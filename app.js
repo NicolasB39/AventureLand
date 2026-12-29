@@ -171,11 +171,13 @@ const montrer = h => { tais(); app.innerHTML = h; queues(); };
 // Queue des bulles : de la bulle vers la bouche de celui qui parle (data-de)
 const lieuBouche = nom => {
   const n = nom.replace(/^gard(?=\d)/, 'garde'), [, id, st] = n.match(/^([a-z]+)(\d)b?$/) || [], p = POSE[id]?.[st - 1];
-  return p ? [p[3] / 240, (p[4] + 32 * p[5]) / 240] : BOUCHES[n] || (n.startsWith('g_') ? [.5, .35] : null);
+  return p ? [p[3] / 240, (p[4] + 32 * p[5]) / 240] : BOUCHES[n];
 };
+// Les gardiens placés à droite sont retournés vers l'héroïne (même règle dans style.css)
+const MIROIR = '.p.d[src*="/g_"], #gardien img[src*="/g_"]';
 function bouche(im) {
   const l = lieuBouche(im.src.match(/(\w+)\.\w+$/)[1]), r = im.getBoundingClientRect();
-  return l && [r.left + r.width * l[0], r.bottom - r.width * (1 - l[1])];
+  return l && [r.left + r.width * (im.matches(MIROIR) ? 1 - l[0] : l[0]), r.bottom - r.width * (1 - l[1])];
 }
 function queues() {
   for (const b of document.querySelectorAll('.bulle[data-de]')) {
