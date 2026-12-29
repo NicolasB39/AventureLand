@@ -101,7 +101,7 @@ const VIE = {
 };
 
 // Défis : points gagnés, et combien par jour en donnent
-const DEFI = 15, DEFIS_JOUR = 3, DUREE_DEFI = '2 min 30';
+const DEFI = 15, DEFIS_JOUR = 3, DUREE_DEFI = '2 min 30';
 // Blasons : heures à passer dans une activité ; les deux derniers sont secrets
 const NIVEAUX = [
   { nom: 'bois', h: 1, c: ['#C08A52', '#8A5A32', '#E0B27C'] },

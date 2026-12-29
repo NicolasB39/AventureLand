@@ -1,6 +1,6 @@
 # Ajoute des illustrations : python3 cartes.py dossier
 # Fichiers : planche-feu.png (découpée toute seule), booster.png, ou une image seule comme piquoti1.png
-import glob, json, os, re, sys
+import base64, glob, hashlib, io, json, os, re, sys
 from PIL import Image, ImageOps, ImageStat
 
 PLANCHES = {
@@ -63,12 +63,21 @@ for f in glob.glob(sys.argv[1] + '/*') if len(sys.argv) > 1 else []:
 
 noms = sorted(os.path.basename(f)[:-5] for f in glob.glob('cartes/*.webp'))
 peints = sorted(os.path.basename(f)[:-5] for f in glob.glob('img/*.webp'))
-open('cartes/liste.js', 'w').write(f'const ILLUS = {json.dumps(noms)};\nconst PEINTS = {json.dumps(peints)};\n')
+def flou(n):
+    o = io.BytesIO(); Image.open(f'img/{n}.webp').convert('RGB').resize((28, 20)).save(o, 'WEBP', quality=45)
+    return 'data:image/webp;base64,' + base64.b64encode(o.getvalue()).decode()
+
+
+flous = {n: flou(n) for n in peints if n.startswith(('bg_', 'carte'))}
+open('cartes/liste.js', 'w').write(f'const ILLUS = {json.dumps(noms)};\nconst PEINTS = {json.dumps(peints)};\nconst FLOUS = {json.dumps(flous)};\n')
 
 fixes = ['./', 'index.html', 'style.css', 'data.js', 'histoire.js', 'fete.js', 'prefere.js', 'vie.js', 'progres.js', 'gestes.js', 'chemin.js', 'app.js', 'manifest.webmanifest', 'cartes/liste.js']
-fichiers = fixes + sorted(glob.glob('fonts/*.woff2') + [f for f in glob.glob('bd/*') if os.path.basename(f)[:-4] not in peints] + glob.glob('img/*') + glob.glob('cartes/*.webp'))
+images = sorted(glob.glob('fonts/*.woff2') + [f for f in glob.glob('bd/*') if os.path.basename(f)[:-4] not in peints] + glob.glob('img/*') + glob.glob('cartes/*.webp'))
 sw = open('sw.js').read()
 sw = re.sub(r"iles-(\d+)", lambda m: f'iles-{int(m[1]) + 1}', sw, count=1)
-sw = re.sub(r'FILES = \[.*?\];', lambda m: 'FILES = ' + json.dumps(fichiers, indent=2) + ';', sw, flags=re.S)
+images = [f for f in images if not (f.endswith('.svg') and os.path.basename(f)[:-4] in noms)]
+marque = {f: hashlib.md5(open(f, 'rb').read()).hexdigest()[:8] for f in images}
+sw = re.sub(r'FILES = \[.*?\];', lambda m: 'FILES = ' + json.dumps(fixes) + ';', sw, flags=re.S)
+sw = re.sub(r'IMAGES = \{.*?\};', lambda m: 'IMAGES = ' + json.dumps(marque, indent=1) + ';', sw, flags=re.S)
 open('sw.js', 'w').write(sw)
 print(len(noms), 'illustrations')

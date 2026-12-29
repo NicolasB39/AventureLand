@@ -166,7 +166,12 @@ document.addEventListener('visibilitychange', mesurer);
 window.visualViewport?.addEventListener('resize', mesurer);
 const plein = ecran.requestFullscreen || ecran.webkitRequestFullscreen;
 const pleinPossible = () => plein && !installee && (document.fullscreenEnabled || document.webkitFullscreenEnabled) && !(document.fullscreenElement || document.webkitFullscreenElement);
-const montrer = h => { tais(); app.innerHTML = h; queues(); };
+// Grandes images : un aperçu flou tout de suite, en attendant la vraie
+const flou = u => `url(${FLOUS[u.slice(4, -5)] || ''})`;
+const montrer = h => {
+  tais(); app.innerHTML = h; queues();
+  for (const i of app.querySelectorAll('img[src^="img/bg_"],img[src^="img/carte"]')) { i.decoding = 'sync'; i.style.background = `${flou(i.getAttribute('src'))} center/cover`; }
+};
 
 // Queue des bulles : de la bulle vers la bouche de celui qui parle (data-de)
 const lieuBouche = nom => {
@@ -418,7 +423,7 @@ function carte(bulle) {
   const ami = S.ami in C.xp ? S.ami : '', g = GRADES.findLastIndex(x => C.ouverts >= x[0]), [g0, g1] = [GRADES[g][0], GRADES[g + 1]?.[0]];
   const nb = boostersPrets(C), rb = resteBooster(C.total), debut = debute();
   const outil = (dessin, nom, clic, label, plus = '') => `<button class="outil" onclick="${clic}" aria-label="${label}">${dessin}<span class="f">${nom}</span>${plus}</button>`;
-  montrer(`<div id="monde" class="abs"><img class="abs" src="${src(CIEL[moment()])}" alt="Carte des 8 îles" style="left:-267px;top:-64px;width:1713px"><canvas id="vie" class="abs" aria-hidden="true"></canvas>${iles}${habitants(C.xp)}<div class="abs flotte" style="pointer-events:none;left:${quai[0] - 52}px;top:${quai[1] - 60}px"><div class="roulis">${img('bateau', 110)}</div></div>
+  montrer(`<div id="monde" class="abs"><img class="abs" src="${src(CIEL[moment()])}" alt="Carte des 8 îles" style="left:-267px;top:-64px;width:1713px;height:949px"><canvas id="vie" class="abs" aria-hidden="true"></canvas>${iles}${habitants(C.xp)}<div class="abs flotte" style="pointer-events:none;left:${quai[0] - 52}px;top:${quai[1] - 60}px"><div class="roulis">${img('bateau', 110)}</div></div>
   ${cadeauPret(C) ? `<button class="abs roulis" style="left:1072px;top:304px" onclick="surprises([{cad:1}])" aria-label="Ouvrir le cadeau">${img('cadeau', 90)}</button>` : ''}</div>
   <button class="abs row" style="left:22px;top:18px;gap:12px;text-align:left" onclick="carnet()" aria-label="Mes progrès"><span class="anneau" style="--p:${g1 ? 100 * (C.ouverts - g0 + C.part) / (g1 - g0) : 100}%">${img('av' + S.av, 74)}</span><span class="ombre"><span class="f" style="font-size:28px;display:block">${esc(S.nom)}</span><b>${grade(C.ouverts)}</b><span class="mp f">Mes progrès</span></span></button>
   <button class="abs carte row ${pret ? 'or appel' : ''}" id="but" onclick="${aller}"><span class="col"><b style="font-size:18px">${txt}</b><span class="jauge"><i style="width:${pret || fini ? 100 : 100 * C.part}%"></i></span><span class="petit">${esc(S.cadeau)} : <b>${tresor}</b></span></span>${img('coffre', 76)}</button>
@@ -497,7 +502,7 @@ function declarer(dit) {
   const mot = dit || (D.r === 2 ? 'Fatiguée ? Repose-toi bien. Même les crabes font la sieste. Surtout les crabes.' : sem && !D.sem.length ? 'Toute la semaine d’un coup ? Attends, je prends mes lunettes.' : D.a < 0 ? 'Alors, raconte. Je fais semblant de m’intéresser.' : ACTIVITES[D.a].mot);
   const t = (k, v, h, st) => `<button class="tuile" style="${st}" aria-pressed="${D[k] === v}" onclick="choisir('${k}',${v})">${h}</button>`;
   montrer(`<div class="row" style="height:100%;align-items:stretch">
-  <div class="col" style="position:relative;overflow:hidden;width:370px;flex:none;padding:28px;background:linear-gradient(#2B2140C0 30%, #2B214000 46%),url(${src('bg_plage')}) 42% 0/auto 100%;border-right:4px solid var(--k);gap:14px;color:#FFF6DE"><img class="abs" src="${src('garde' + S.av)}" alt="" style="left:-10px;top:300px;width:390px">
+  <div class="col" style="position:relative;overflow:hidden;width:370px;flex:none;padding:28px;background:linear-gradient(#2B2140C0 30%, #2B214000 46%),url(${src('bg_plage')}) 42% 0/auto 100%,${flou(src('bg_plage'))} 42% 0/auto 100%;border-right:4px solid var(--k);gap:14px;color:#FFF6DE"><img class="abs" src="${src('garde' + S.av)}" alt="" style="left:-10px;top:300px;width:390px">
     <div class="row" style="gap:12px;color:var(--k)">${retour()}${fait.length ? `<button class="btn sec" style="height:54px;padding:0 16px;font-size:17px" onclick="oups()">Corriger ${fait.length > 1 ? 'ma semaine' : `: ${ACTIVITES[fait[0].a].nom}`}</button>` : ''}</div>
     <div><div class="f titre" style="font-size:84px;line-height:1">+${pts}</div><div class="f titre" style="font-size:24px;--o:2.5px">points d’énergie</div></div>
     <div class="col" style="gap:8px"><div class="jauge" style="height:26px"><i class="rouge" style="width:${100 * partBooster(C.total + pts)}%"></i></div><b>${but}</b>${max > pts ? `<b>Tu as fait le plein pour ${sem ? 'une' : 'cette'} journée !</b>` : ''}</div>
@@ -700,7 +705,7 @@ function caseBD(p, taille, place = '') {
   };
   const gens = foule ? `<div class="foule">${p.g.split('+').map((q, i) => `<img class="p p${i + 1}" src="${src(nom(q))}" alt="">`).join('')}</div>` : qui('g') + qui('d');
   const voix = k => k === 'x' ? '' : foule ? p.g.split('+')[k - 1] : p[k];
-  return `<div class="case ${taille} ${p.cap ? 'cc' : ''} ${u ? 'rayons' : ''} ${p.effets}" style="${place};${u ? `--a:${u[0]};--b:${u[1]}` : p.bg === 'noir' || p.bg === 'papier' ? '' : `background-image:url(${decor(p.bg)})`}" data-bg="${p.bg}">${gens}${p.bruit ? `<b class="bruit ${p.g && p.d || p.b.length > 1 ? 'mi' : p.g ? 'dr' : p.d ? 'ga' : ''}">${nomme(p.bruit)}</b>` : ''}
+  return `<div class="case ${taille} ${p.cap ? 'cc' : ''} ${u ? 'rayons' : ''} ${p.effets}" style="${place};${u ? `--a:${u[0]};--b:${u[1]}` : p.bg === 'noir' || p.bg === 'papier' ? '' : `background-image:url(${decor(p.bg)}),${flou(decor(p.bg))}`}" data-bg="${p.bg}">${gens}${p.bruit ? `<b class="bruit ${p.g && p.d || p.b.length > 1 ? 'mi' : p.g ? 'dr' : p.d ? 'ga' : ''}">${nomme(p.bruit)}</b>` : ''}
   ${p.lettre ? `<div class="lettre">${p.lettre.map(l => `<p>${recit(l)}</p>`).join('')}</div>` : ''}<div class="bs">${p.b.map(([k, t, e]) => `<div class="bulle b${{ g: 'g', d: 'd', x: 'x' }[k] || (k > 1 ? 'd' : 'g')}1 ${{ '~': 'pense', '!': 'cri' }[e] || ''}" ${k === 'x' ? '' : `data-de=".p.${foule ? 'p' + k : k}"`} data-v="${voix(k) || ''}">${recit(t)}</div>`).join('')}</div>${p.cap ? `<div class="cap">${recit(p.cap)}</div>` : ''}</div>`;
 }
 // Pages lues avec ces choix ('ac' = a puis c), et la question qui vient ensuite
@@ -791,7 +796,7 @@ function cabine(eq) {
   const { nom } = hote(), dort = auLit();
   H = { n: 0, boude: 0, tour: H.tour + 1, dort };
   const agir = (k, t) => `<button class="btn sec" style="flex:1;height:64px;padding:0;font-size:20px" onclick="agir('${k}')">${t}</button>`;
-  montrer(`<div class="row" style="height:100%;align-items:stretch;background:#7A4E34"><div style="position:relative;flex:1;border-right:4px solid var(--k);background:url(${src('bg_cabine')}) center/auto 100% no-repeat">
+  montrer(`<div class="row" style="height:100%;align-items:stretch;background:#7A4E34"><div style="position:relative;flex:1;border-right:4px solid var(--k);background:url(${src('bg_cabine')}) center/auto 100% no-repeat,${flou(src('bg_cabine'))} center/auto 100% no-repeat">
   ${moment() === 'nuit' ? '<div class="abs" style="inset:0;background:#1D1642;opacity:.42"></div><div class="abs hublot"></div>' : ''}<div class="abs row" style="left:28px;top:28px;gap:16px">${retour()}<h1 class="pan" style="font-size:32px">${nom}</h1></div>${boutonSon('abs rond')}
   <div class="abs bulle" id="dit" data-de="#corps img" role="status" style="bottom:calc(16.3% + 398px);text-align:center;font-size:19px;width:fit-content;max-width:600px;left:50%;transform:translateX(-50%)">${dort ? RONFLE : bonjour()}</div>
   <button class="abs" id="ami" style="left:calc(50% - 160px);bottom:16.3%;width:320px;height:320px" onclick="agir('poke')" aria-label="Toucher ${nom}"><span id="corps" class="${dort ? 'dodo' : 'respire'}" style="display:block">${corps()}</span></button>
@@ -1030,8 +1035,17 @@ async function ghLire() {
 recues().forEach(e => prefConnue(e.c));
 reprendre();
 S.nom ? debute() ? depart() : carte() : accueil();
-const PRE = CREATURES.flatMap(c => [1, 2, 3].map(k => c.id + k)).concat('rouille', 'pincette', 'c_dos', 'couronne', ['plage', 'mer', 'brume', 'fleuret', 'fort', 'tourbillon', 'grotte'].map(n => 'bg_' + n), CIEL[moment()], 'gard' + S.av, 'garde' + S.av, Object.keys(TYPES).map(t => 'c_' + t), 'nuage', 'bateau', 'balise', 'bg_large', 'bg_cabine', 'cadeau', Object.keys(OBJETS)).map(n => Object.assign(new Image(), { src: src(n) }));
+// Images préparées d'avance, trois à la fois, après l'écran de départ : les plus utiles d'abord
+const PRE = [], AVANT = [CIEL[moment()], ...['bg_plage', 'bg_brume', 'bg_mer', 'bg_' + ILES[Math.min(7, Math.floor(calcul().ouverts / 3))].fond, 'bg_cabine', 'garde' + S.av, 'pincette', 'booster', 'c_dos', 'bateau', 'cadeau', 'coffre', 'rouille', 'balise', 'bg_large', 'bg_grotte', 'bg_fort'], ...Object.keys(TYPES).map(t => 'c_' + t), ...CREATURES.flatMap(c => [1, 2, 3].map(k => c.id + k)), ...Object.keys(OBJETS)];
+async function preparer() {
+  while (AVANT.length) await new Promise(f => { const i = new Image(); i.onload = i.onerror = f; i.src = src(AVANT.shift()); PRE.push(i); });
+}
 navigator.storage?.persist?.().catch(() => {});
-navigator.serviceWorker?.register('sw.js').catch(() => {});
+addEventListener('load', async () => {
+  const sw = () => navigator.serviceWorker?.register('sw.js').catch(() => {});
+  if (navigator.serviceWorker?.controller) sw();
+  await Promise.all([preparer(), preparer(), preparer()]);
+  if (!navigator.serviceWorker?.controller) sw();
+});
 prefOuvrir().then(() => { if ($('.a-pref')) album(VU); return prefSync(); });
 ghAuto();

@@ -129,7 +129,7 @@ let F;
 function fete(f) {
   F = f;
   const n = F.force = f.pts >= 240 ? 4 : f.pts >= 120 ? 3 : f.pts >= 60 ? 2 : 1, types = [...new Set(f.neuves.map(e => ACTIVITES[e.a].type))].map(t => { const i = new Image(); i.src = src('t_' + t); return i; });
-  montrer(`<div id="pont" class="abs" style="background-image:url(${src('bg_mer')})"></div><div id="nuit" class="abs"></div><div id="sc" class="scene">
+  montrer(`<div id="pont" class="abs" style="background-image:url(${src('bg_mer')}),${flou(src('bg_mer'))}"></div><div id="nuit" class="abs"></div><div id="sc" class="scene">
   <span id="aura" class="abs"></span><span id="halo" class="abs"></span>
   <span id="hero" class="abs perso" style="left:400px;top:318px;width:380px;height:380px">${img('garde' + S.av, 380)}</span>
   <div id="tit" class="abs col"><span class="f titre">Garde le doigt appuyé !</span></div>
