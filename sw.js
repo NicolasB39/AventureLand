@@ -1,4 +1,4 @@
-const CACHE = 'iles-120';
+const CACHE = 'iles-123';
 const FILES = [
   "./",
   "index.html",
@@ -67,6 +67,10 @@ const FILES = [
   "cartes/ile_lune.webp",
   "cartes/ile_plante.webp",
   "cartes/ile_roche.webp",
+  "cartes/u_acier.webp",
+  "cartes/u_air.webp",
+  "cartes/u_eau.webp",
+  "cartes/u_plante.webp",
   "fonts/chelsea.woff2",
   "fonts/mali500.woff2",
   "fonts/mali600.woff2",
