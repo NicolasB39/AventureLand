@@ -6,13 +6,13 @@ const posture = (l, a, c, o) => ({ l, a: a.split(' ').map(Number), c: c.split(' 
 const GARDE = posture(0, '35 100 -70 -165', '42 -2 -42 2'), FENTE = posture(4, '90 90 -62 -62', '78 0 -54 -54', { x: 30 });
 const DEBOUT = posture(0, '8 14 -6 4', '3 0 -3 0'), FACE = posture(0, '14 8 -14 -8', '5 1 -5 -1'), ACCROUPIE = posture(28, '70 80 60 70', '105 -35 95 -40'), PRET = posture(18, '-30 -20 -40 -30', '48 -30 44 -34');
 const foulee = (g, d, o) => [posture(g, d, '34 4 -26 -40', o), posture(g, d.split(' ').slice(2).concat(d.split(' ').slice(0, 2)).join(' '), '-26 -40 34 4', o)];
-// Geste : v : de face, e : épée ou drapeau, d : objet au sol, r : elle avance et le sol défile, b : rebond en rythme, f : effet pendant le défi (attaquer, esquiver, sauter)
+// Geste : v : de face, e : épée ou drapeau, d : objet au sol, r : elle avance et le sol défile, b : rebond en rythme, f : effet pendant le défi (attaquer, esquiver, sauter), fin : dessin détaillé
 const G = {
   avance: { e: 1, p: [GARDE, { ...GARDE, c: [56, 10, -46, -2], x: 5, p: 0 }, { ...GARDE, x: 16 }, { ...GARDE, x: 16 }, { ...GARDE, c: [46, 2, -56, -10], x: 11 }, GARDE], t: .5, dit: 'Plie les genoux, épée devant. Fais des petits pas en avant, puis en arrière.' },
   avanceV: { e: 1, p: [GARDE, { ...GARDE, c: [56, 10, -46, -2], x: 5 }, { ...GARDE, x: 16 }, { ...GARDE, c: [46, 2, -56, -10], x: 11 }], t: .28, dit: 'Plie les genoux, épée devant. Des petits pas rapides en avant, puis en arrière.' },
   garde: { e: 1, p: [GARDE, { ...GARDE, c: [46, -6, -46, 6] }], t: 1, dit: 'Un pied devant, un pied derrière. Plie les genoux, dos droit, épée devant toi.' },
   petitspas: { e: 1, p: [{ ...GARDE, c: [58, -14, -42, 2] }, { ...GARDE, c: [42, -2, -58, 14] }], t: .3, dit: 'Plie les genoux, épée devant. Soulève un pied, puis l’autre, sans bouger de place.' },
-  fente: { f: 'att', e: 1, p: [GARDE, { ...GARDE, a: [90, 90, -70, -165] }, FENTE, FENTE], t: .6, dit: 'Tends le bras et fais un grand pas en avant. Puis reviens. Change de jambe quand tu veux.' },
+  fente: { fin: 1, f: 'att', e: 1, p: [GARDE, { ...GARDE, a: [90, 90, -70, -165] }, FENTE, FENTE], t: .6, dit: 'Tends le bras et fais un grand pas en avant. Puis reviens. Change de jambe quand tu veux.' },
   salut: { e: 1, p: [{ ...DEBOUT, a: [8, 20, -6, -4], e: 60 }, { ...DEBOUT, a: [30, 165, -6, -4], e: 180 }, { ...DEBOUT, a: [30, 165, -6, -4], e: 180 }, { ...DEBOUT, a: [40, 45, -6, -4], e: 50 }], t: .8, dit: 'Debout, bien droite. Lève ton épée devant ton visage, puis abaisse-la.' },
   touche: { f: 'att', e: 1, p: [GARDE, { ...GARDE, a: [90, 90, -70, -165] }, { ...GARDE, a: [90, 90, -70, -165] }], t: .55, dit: 'Plie les genoux. Tends ton bras droit devant toi, puis replie-le.' },
   baisse: { f: 'esq', p: [DEBOUT, ACCROUPIE, ACCROUPIE], t: .6, dit: 'Plie les genoux, comme pour t’asseoir. Puis remonte.' },
