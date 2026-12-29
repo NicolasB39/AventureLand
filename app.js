@@ -105,8 +105,10 @@ const boostersPrets = C => Math.max(0, 1 + Math.floor(C.total / BOOSTER) - S.boo
 // Points qui manquent avant le prochain booster
 const resteBooster = total => Math.max(0, S.boosters.length * BOOSTER - total);
 const partBooster = total => Math.max(0, 1 - resteBooster(total) / BOOSTER);
-// Nombre de boosters, au plus, avant une ultra rare
-const avantUltra = () => BOOSTERS_ULTRA - S.boosters.slice(1 + S.boosters.findLastIndex(b => b.c.some(k => CARTE[k].ultra))).length;
+// Ultra rares encore à trouver, celles du jeu et les préférées
+const ultrasRestantes = eu => CARTES.filter(k => k.ultra && !eu.has(k.id) && (!k.pref || PREF[k.id]));
+// Nombre de boosters, au plus, avant une ultra rare. u : le booster en contenait une au moment du tirage
+const avantUltra = () => BOOSTERS_ULTRA - S.boosters.slice(1 + S.boosters.findLastIndex(b => b.u || b.c.some(k => k in ULTRAS))).length;
 function tirage(eu = eues()) {
   const t0 = S.boosters.at(-1)?.t || 0, recent = S.log.filter(e => e.id > t0);
   const types = (recent.length ? recent : S.log.slice(-5)).flatMap(e => Array(Math.ceil(e.m / 10)).fill(ACTIVITES[e.a].type)), pref = prefTirage(eu), c = [...pref.c], jeu = CARTES.filter(k => !k.ultra && !k.pref);
@@ -116,7 +118,7 @@ function tirage(eu = eues()) {
   };
   while (c.length < 2) { const t = hasard(types); pioche(k => !k.rare && (!t || k.type === t)); }
   while (c.length < 5) { const r = Math.random() < .35; pioche(k => k.rare === r); }
-  const ultras = CARTES.filter(k => k.ultra && !eu.has(k.id) && (!k.pref || PREF[k.id]));
+  const ultras = ultrasRestantes(eu);
   if (ultras.length && (avantUltra() <= 1 || Math.random() < CHANCE_ULTRA)) c.push(hasard(ultras).id); else if (pref.fin) c.push(pref.fin); else pioche(k => k.rare);
   // Au moins 2 nouvelles cartes
   for (let i = 2; i < 5 && c.filter(k => !eu.has(k)).length < 2; i++) {
@@ -563,7 +565,7 @@ function dechirer() {
     if (q) x[q] = (x[q] || 0) + 10;
     return q && creature(q).noms[stade(av.xp[q]) - 1];
   }) };
-  S.boosters.push({ t: Date.now(), c, x, d: c.filter(k => eu.has(k)).length });
+  S.boosters.push({ t: Date.now(), c, x, d: c.filter(k => eu.has(k)).length, ...(c.some(k => CARTE[k].ultra) && { u: 1 }) });
   EV.unshift(...arrivees(av, calcul()));
   sauver();
   c.forEach(id => { new Image().src = src(id); });
@@ -695,7 +697,7 @@ function album(id) {
   const nv = new Set(nouvelles(eu));
   const k = CARTE[VU], pg = k.page, liste = CARTES.filter(c => c.page === pg), eue = eu.has(VU);
   const nb = p => { const l = CARTES.filter(c => c.page === p); return [l.filter(c => eu.has(c.id)).length, l.length]; };
-  const [n, tot] = nb(pg), ile = pg in TYPES, ouvre = p => { const l = CARTES.filter(c => c.page === p); return (l.find(c => nv.has(c.id)) || l.find(c => eu.has(c.id)) || l[0]).id; };
+  const [n, tot] = nb(pg), ur = ultrasRestantes(eu).length, ile = pg in TYPES, ouvre = p => { const l = CARTES.filter(c => c.page === p); return (l.find(c => nv.has(c.id)) || l.find(c => eu.has(c.id)) || l[0]).id; };
   const pastilles = () => {
     document.querySelectorAll('.mini').forEach((m, i) => m.classList.toggle('nv', nv.has(liste[i].id)));
     document.querySelectorAll('.onglets button').forEach(b => b.classList.toggle('nv', CARTES.some(c => c.page === b.dataset.p && nv.has(c.id))));
@@ -705,7 +707,7 @@ function album(id) {
   const cel = liste.map(c => vignette(c, eu.has(c.id), c.id === VU, `album('${c.id}')`, fois[c.id])).join('');
   const vue = `${eue && k.pref ? `<h2 style="text-align:center">${k.nom}</h2>` : ''}${eue ? `<button aria-label="Voir la carte en grand" onclick="zoom('${VU}')">${carteDe(VU, k.pref ? 300 : 322)}</button>` : carteDe(VU, 322, indice(k))}${fiche(k, C, eue, fois[VU])}`;
   // Même page : on change la carte de droite sans toucher à la liste
-  const etat = [pg, eu.size, S.boosters.length, liste.length].join(), db = doublons(), A = $('.alb');
+  const etat = [pg, eu.size, S.boosters.length, liste.length, ur].join(), db = doublons(), A = $('.alb');
   if (A?.dataset.etat === etat) {
     $('#vue').innerHTML = vue;
     A.querySelectorAll('.mini').forEach((m, i) => m.setAttribute('aria-pressed', liste[i].id === VU));
@@ -715,7 +717,7 @@ function album(id) {
   <div class="row" style="gap:18px;color:#FFF6DE">${retour()}<h1 style="font-size:36px">Mon album</h1>${db > 0 ? `<button class="btn sec ${db >= PRIX ? 'or appel' : ''}" style="height:52px;padding:0 20px;font-size:18px;color:var(--k)" onclick="coffre()">Coffre des doublons : ${db}</button>` : ''}<span class="f" style="margin-left:auto;font-size:28px">${eu.size} / ${CARTES.length}</span></div>
   <div class="onglets">${Object.entries(ONGLETS).filter(([p]) => p !== 'pref' || prefLa().length).map(([p, [t, i]]) => { const [a, b] = nb(p); return `<button aria-pressed="${p === pg}" aria-label="${t} : ${a} sur ${b}" data-p="${p}" onclick="album('${ouvre(p)}')">${img(i, 40)}<span>${a}/${b}</span></button>`; }).join('')}</div>
   <div class="alb a-${ile ? 'ile' : pg}" data-etat="${etat}">${cel}${ile ? `<div class="page f">${n === tot ? 'Page complète !' : `<span>${n}/${tot}</span>`}</div>` : ''}</div>
-  <p style="color:#fff">${ile ? `${ONGLETS[pg][0]}. Plus tu fais ${ACTIVITES.find(a => a.type === pg).de}, plus tes boosters contiennent de cartes ${TYPES[pg]}.` : pg === 'ultra' ? n === tot ? 'Toutes les ultra rares ! Même Pincette applaudit.' : `Cachées dans les boosters. Tu en trouveras une dans ${avantUltra() > 1 ? `les ${avantUltra()} prochains, au plus tard` : 'le prochain, c’est sûr'} !` : pg === 'pref' ? n === tot ? 'Toutes tes cartes préférées sont là !' : 'Tes préférées ! Il y en a dans tous les boosters. Quelques-unes sont ultra rares…' : pg === 'objets' ? 'La garde-robe : dans les boosters et dans les cadeaux du jour.' : 'Les héros sont rares. On les trouve seulement dans les boosters.'}</p></div>
+  <p style="color:#fff">${ile ? `${ONGLETS[pg][0]}. Plus tu fais ${ACTIVITES.find(a => a.type === pg).de}, plus tes boosters contiennent de cartes ${TYPES[pg]}.` : pg === 'ultra' ? !ur ? 'Toutes les ultra rares ! Même Pincette applaudit.' : `${n === tot ? `Page complète ! Il en reste ${ur} parmi tes préférées.` : prefLa().some(k => k.ultra) ? 'Cachées dans les boosters. D’autres sont parmi tes préférées.' : 'Cachées dans les boosters.'} Tu en trouveras une dans ${avantUltra() > 1 ? `les ${avantUltra()} prochains, au plus tard` : 'le prochain, c’est sûr'} !` : pg === 'pref' ? n === tot ? 'Toutes tes cartes préférées sont là !' : 'Tes préférées ! Il y en a dans tous les boosters. Quelques-unes sont ultra rares…' : pg === 'objets' ? 'La garde-robe : dans les boosters et dans les cadeaux du jour.' : 'Les héros sont rares. On les trouve seulement dans les boosters.'}</p></div>
   <div class="carte col" id="vue" style="width:376px;flex:none;margin:24px 24px 24px 0;padding:22px 18px 22px;justify-content:space-between;align-items:center">${vue}</div></div>`);
   pastilles();
   $('.a-pref [aria-pressed=true]')?.scrollIntoView({ block: 'nearest' });
@@ -873,7 +875,7 @@ function charger(t) {
   const log = o.log.map(e => ({ id: +e.id, j: String(e.j), a: +e.a, m: +e.m, r: +e.r, x: +e.x || 90, ami: creature(e.ami) ? e.ami : '', ...(e.p >= 0 && { p: +e.p }) }));
   if (!log.every(e => e.id && /^\d{4}-\d\d-\d\d$/.test(e.j) && ACTIVITES[e.a] && e.m > 0 && (VISAGES[e.r] || e.r === -1))) throw 0;
   const l = t => Array.isArray(t) ? t : [], connue = k => Object.hasOwn(CARTE, k) || prefConnue(k), objets = l(o.objets).filter(x => Object.hasOwn(OBJETS, x));
-  const boosters = l(o.boosters).map(b => ({ t: +b.t || 1, c: l(b.c).filter(connue), x: Object.fromEntries(Object.entries(b.x || {}).filter(([id, x]) => creature(id) && x > 0).map(([id, x]) => [id, +x])), ...(b.d >= 0 && { d: +b.d }) }));
+  const boosters = l(o.boosters).map(b => ({ t: +b.t || 1, c: l(b.c).filter(connue), x: Object.fromEntries(Object.entries(b.x || {}).filter(([id, x]) => creature(id) && x > 0).map(([id, x]) => [id, +x])), ...(b.d >= 0 && { d: +b.d }), ...(b.u && { u: 1 }) }));
   const defis = l(o.defis).filter(d => /^\d{4}-\d\d-\d\d$/.test(d?.j)).map(d => ({ j: d.j, id: creature(d.id) ? d.id : '', ...(d.b && { b: 1 }) })), troc = l(o.troc).filter(e => connue(e?.c)).map(e => ({ t: +e.t || 1, c: e.c }));
   const eu = new Set([...objets, ...recues({ boosters, troc }).map(e => e.c)]), tenue = Object.fromEntries(['h', 'v', 'd'].map(k => [k, o.tenue?.[k]]).filter(([k, x]) => eu.has(x) && x[0] === k));
   S = { ...neuf(), boosters, objets, tenue, defis, tests: l(o.tests).filter(e => /^\d{4}-\d\d-\d\d$/.test(e?.j) && TESTS[e.t] && e.n >= 0).map(e => ({ j: e.j, t: +e.t, n: +e.n })), troc, vues: Array.isArray(o.vues) ? o.vues.filter(k => typeof k === 'string') : null, muet: S.muet, brille: l(o.brille).filter(creature), nom: o.nom.slice(0, 12), av: [1, 2, 3, 4].includes(o.av) ? o.av : 1, code: S.code, log, lus: o.lus.map(Number), duels: o.duels.map(Number), remis: o.remis.map(Number), ami: creature(o.ami) ? o.ami : '', max: +o.max || 300, pas: +o.pas || 150, avance: +o.avance || 0, boss: Math.min(NB_BOSS, Math.max(0, Math.floor(+o.boss) || 0)), v: +o.v || 1, cadeau: String(o.cadeau || VIDE.cadeau) };
@@ -895,7 +897,8 @@ function aZero() {
 const ghErreur = e => ({
   401: 'Clé refusée : elle est mal copiée, supprimée ou expirée.',
   403: 'Cette clé n’a pas le bon droit : mets « Contents » sur « Read and write ».',
-  404: 'Dépôt introuvable : vérifie son nom, et que la clé est bien faite pour ce dépôt.'
+  404: 'Dépôt introuvable : vérifie son nom, et que la clé est bien faite pour ce dépôt.',
+  json: 'Le fichier cartes.json est mal écrit : les cartes ne changent pas en attendant.'
 })[e] || (typeof e === 'number' ? `GitHub ne répond pas bien (erreur ${e}). Réessaie.` : 'Pas de réseau. Réessaie.');
 function github() {
   boite(`<h2>Mon dépôt GitHub</h2><span>Un seul dépôt privé garde la partie et les cartes préférées. La clé reste sur cet iPad.</span>

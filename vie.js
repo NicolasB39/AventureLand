@@ -446,7 +446,7 @@ function coffre(id = '') {
     `<button class="btn sec" onclick="album()">Retour à l’album</button>${ok && l.length ? `<button class="btn" ${pris ? '' : 'disabled'} onclick="troque('${pris}')">${pris ? 'Je prends celle-là !' : 'Touche une carte'}</button>` : ''}`);
 }
 function troque(id) {
-  if (doublons() < PRIX || eues().has(id)) return coffre();
+  if (doublons() < PRIX || eues().has(id) || !CARTE[id] || CARTE[id].ultra) return coffre();
   const av = calcul();
   S.troc.push({ t: Date.now(), c: id });
   EV = arrivees(av, calcul()); PTS = null;

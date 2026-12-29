@@ -37,6 +37,13 @@ async function prefTaille(blob) {
 }
 let prefEtat = '', prefCours;
 const prefSync = () => prefCours ||= prefLire().finally(() => { prefCours = null; });
+// Noms et raretés ; en cas d'erreur on arrête là, et chaque carte garde les siens
+async function prefInfos() {
+  const r = await ghApi({}, 'preferes/cartes.json', true);
+  if (!r.ok) throw r.status;
+  const t = await r.text();
+  try { return Object.assign({}, JSON.parse(t)); } catch { throw 'json'; }
+}
 async function prefLire() {
   if (!GH.cle) return;
   try {
@@ -44,7 +51,7 @@ async function prefLire() {
     if (r.status === 404) { prefEtat = 'Aucun dossier « preferes » dans ce dépôt'; return; }
     if (!r.ok) throw r.status;
     const l = (await r.json()).filter(f => f.type === 'file'), infos = l.find(f => f.name === 'cartes.json');
-    const noms = infos ? await (await ghApi({}, 'preferes/cartes.json', true)).json().catch(() => ({})) : {};
+    const noms = infos ? await prefInfos() : {};
     const c = await caches.open(BOITE_P), vus = new Set(), aFaire = [];
     let rates = 0;
     for (const f of l.filter(f => /\.(webp|png|jpe?g)$/i.test(f.name))) {
