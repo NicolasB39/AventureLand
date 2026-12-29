@@ -233,6 +233,46 @@ function carteDe(id, l, mys = '') {
   <div class="ct-e"><span>${[1, 2, 3].map(n => `<i class="${n > et || mys ? 'non' : ''}">★</i>`).join('')}${k.b ? ' Brillante' : k.ultra ? ' Ultra rare' : ''}</span>n° ${CARTES.indexOf(k) + 1} / ${CARTES.length}</div>
   <div class="ct-t"><b>${mys ? 'Carte mystère' : k.coup}</b>${mys || k.txt}</div>${lueur}</div>`;
 }
+// Reflets de la carte en grand : dessinés une seule fois, puis seulement déplacés, pour que ça reste fluide
+function nappes(face, W, H) {
+  const ec = ['ultra', 'arc', 'dore'].find(c => face.classList.contains(c)), pref = face.classList.contains('pref'), sx = .927, sy = .375;
+  // Une toile qui couvre la zone x0..x1, y0..y1 (en pixels de la carte)
+  const toile = (x0, y0, x1, y1, dessin) => {
+    const c = document.createElement('canvas'), g = c.getContext('2d'), e = .25;
+    c.width = Math.ceil((x1 - x0) * e); c.height = Math.ceil((y1 - y0) * e);
+    c.style.cssText = `left:${x0}px;top:${y0}px;width:${x1 - x0}px;height:${y1 - y0}px`;
+    g.setTransform(e, 0, 0, e, -x0 * e, -y0 * e);
+    dessin(g, () => g.fillRect(x0, y0, x1 - x0, y1 - y0));
+    return c;
+  };
+  // Dégradé penché de a à b (0 à 1 = toute la boîte l × h, centrée en cx, cy)
+  const biais = (g, cx, cy, l, h, a, b, stops) => {
+    const L = l * sx + h * sy, p = t => [cx + sx * L * (t - .5), cy + sy * L * (t - .5)], d = g.createLinearGradient(...p(a), ...p(b));
+    stops.forEach(([t, c]) => d.addColorStop((t - a) / (b - a), c)); g.fillStyle = d;
+  };
+  const rond = stops => toile(-1.25 * W, -1.25 * H, 1.25 * W, 1.25 * H, (g, plein) => { const d = g.createRadialGradient(0, 0, 0, 0, 0, .75 * Math.hypot(W, H)); stops.forEach(s => d.addColorStop(...s)); g.fillStyle = d; plein(); });
+  const barre = () => toile(0, 0, 3.2 * W, H, (g, plein) => { biais(g, 1.6 * W, H / 2, 3.2 * W, H, 0, 1, pref ? [[.3, '#FFD36A00'], [.43, '#FFD36A'], [.5, '#FFFFFF'], [.57, '#FFD36A'], [.7, '#FFD36A00']] : [[.32, '#8A5A1C00'], [.41, '#8A5A1C'], [.47, '#F3CF7A'], [.5, '#FFF3C8'], [.53, '#F3CF7A'], [.59, '#8A5A1C'], [.68, '#8A5A1C00']]); plein(); });
+  const arc = () => toile(-.4 * W, -.4 * H, 3.4 * W, 3.4 * H, (g, plein) => {
+    const tons = ['#B8325A', '#B88A2A', '#4E9A3A', '#2C93A8', '#4A4FB8', '#A03CA0'];
+    biais(g, 1.5 * W, 1.5 * H, 3 * W, 3 * H, -.72, 1.8, Array.from({ length: 43 }, (_, i) => [-.72 + i * .06, tons[i % 6]])); plein();
+    g.globalCompositeOperation = 'destination-in';
+    biais(g, 1.5 * W, 1.34 * H, 3 * W, H, 0, 1, ec === 'ultra' ? [[0, '#0006'], [.5, '#000'], [1, '#0006']] : [[.2, '#0002'], [.45, '#000'], [.55, '#000'], [.8, '#0002']]); plein();
+  });
+  const suit = (x, y) => [x * W / 100, y * H / 100], raie = ec === 'dore' || pref;
+  const quoi = {
+    foil: [raie ? barre : arc, raie ? x => [-2.2 * W * x / 100, 0] : (x, y) => [-2 * W * x / 100, -2 * H * y / 100], pref ? 0 : ec === 'dore' ? .7 : 1],
+    e1: [() => rond([[0, '#FFFFFF'], [.22, '#FFE9A8'], [.42, '#FF9BC480'], [.62, '#FF9BC400']]), suit, 1],
+    e2: [() => rond([[0, '#FFFFFF'], [.25, '#9FE8F2'], [.45, '#C9A8FF80'], [.65, '#C9A8FF00']]), (x, y) => suit(100 - x, y), 1],
+    lueur: [() => rond([[0, '#FFFFFFF0'], [.28, '#FFFFFF50'], [.5, '#FFFFFF00'], [.5, '#00000000'], [1, '#0000008C']]), suit, pref ? .6 : 1],
+    point: [() => rond([[0, '#FFFFFF66'], [.18, '#FFFFFF14'], [.34, '#FFFFFF00']]), suit, 1]
+  };
+  return [...face.querySelectorAll('.ref')].flatMap(r => {
+    const [fais, va, force] = quoi[Object.keys(quoi).find(q => r.classList.contains(q))];
+    if (getComputedStyle(r).display === 'none') return [];
+    const c = fais(); r.prepend(c);
+    return [(x, y, f) => { const [a, b] = va(x, y); c.style.transform = `translate3d(${a.toFixed(1)}px,${b.toFixed(1)}px,0)`; r.style.opacity = force ? (f * force).toFixed(2) : 1; }];
+  });
+}
 // La carte en grand : elle tourne avec le doigt, et la lumière suit
 function zoom(id) {
   const v = document.createElement('div'), L = large(id);
@@ -268,20 +308,22 @@ function zoom(id) {
     if (t - tap < 350) { tap = 0; demi(); } else tap = t;
   };
   const pas = t => {
-    if (!v.isConnected) return;
+    if (!v.isConnected) return $('.grand3') || app.classList.remove('seule');
     const k = Math.max(0, Math.min(3, (t - av) / 16.7)); av = t;
     if (!prise) {
       const libre = t > repos && !calme, cy = but + (libre ? 13 * Math.sin((t - repos) / 1100) : 0), cx = libre ? 7 * Math.sin((t - repos) / 1500) : 0;
       vy = (vy + (cy - ry) * .012 * k) * .9 ** k; ry += vy * k;
       vx = (vx + (cx - rx) * .02 * k) * .84 ** k; rx += vx * k;
     }
-    const a = ((ry + 90) % 180 + 180) % 180 - 90, borne = n => Math.max(-20, Math.min(120, n)).toFixed(1);
+    const a = ((ry + 90) % 180 + 180) % 180 - 90, borne = n => Math.max(-20, Math.min(120, n));
     c.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
-    c.style.setProperty('--x', borne(50 - a * 1.7)); c.style.setProperty('--y', borne(42 + rx * 1.8));
-    c.style.setProperty('--f', Math.min(1, .68 + (Math.abs(a) + Math.abs(rx)) / 40).toFixed(2));
+    const x = borne(50 - a * 1.7), y = borne(42 + rx * 1.8), f = Math.min(1, .68 + (Math.abs(a) + Math.abs(rx)) / 40);
+    for (const bouge of N) bouge(x, y, f);
     requestAnimationFrame(pas);
   };
-  app.append(v); pas(av);
+  app.append(v); app.classList.add('seule');
+  const N = [...c.querySelectorAll('.br')].flatMap(e => nappes(e, c.offsetWidth, c.offsetHeight));
+  pas(av);
   ferme.focus({ preventScroll: true }); bip([659, 988]);
 }
 const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;

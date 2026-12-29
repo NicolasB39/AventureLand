@@ -171,8 +171,10 @@ button:disabled { cursor: default; }
 .ct.ultra { background: linear-gradient(112deg, #FFF3B8, #FF9BC4 18%, #9FE8F2 36%, #FFFFFF 50%, #C9A8FF 64%, #FFE27A 82%, #FFF3B8) calc(var(--x, 50) * 1%) 0/260% 100%; }
 
 /* La carte en grand, en volume */
-.grand3 { background: #2B2140EC; perspective: 1500px; touch-action: none; cursor: grab; } .c3 { position: relative; transform-style: preserve-3d; -webkit-transform-style: preserve-3d; will-change: transform; }
+.seule > :not(.voile) { visibility: hidden; } .voile.grand3 { background: #2B2140; } .grand3 { perspective: 1500px; touch-action: none; cursor: grab; } .c3 { position: relative; transform-style: preserve-3d; -webkit-transform-style: preserve-3d; will-change: transform; }
 .c3 > .avant, .c3 > .dos3 { backface-visibility: hidden; -webkit-backface-visibility: hidden; } .avant { transform: translateZ(3px); } .c3 .br { animation: none; }
+.c3 .ref { background: none; overflow: hidden; will-change: opacity; } .c3 .foil { -webkit-mask: none; mask: none; } .c3 canvas { position: absolute; max-width: none; will-change: transform; }
+.c3 .arc .foil::after, .c3 .ultra .foil::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, #0000 0 2px, #0003 2px 4px); }
 .c3 > .tr { position: absolute; inset: 0; border-radius: var(--ra); background: #B98436; } .ct.plate { box-shadow: inset 0 0 0 .13em var(--t), inset 0 0 0 .3em #FFF0BE66; }
 .dos3 { position: absolute; inset: 0; overflow: hidden; border-radius: var(--ra); transform: rotateY(180deg) translateZ(3px); } .dos3 > div { position: absolute; inset: 0; border: 10px solid #D9A650; border-radius: var(--ra); background: url(img/c_dos.webp) center/100% 100%; }
 .dos3 > .couche { inset: auto; left: 50%; top: 50%; width: 66.67%; aspect-ratio: 2/3; transform: translate(-50%, -50%) rotate(90deg); }
