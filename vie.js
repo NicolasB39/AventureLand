@@ -330,7 +330,7 @@ function defi(autre) {
   ambiance('');
   rayons('#2F6F84', '#3D8296', titre(`Le défi ${/^[AEIOUYÉ]/.test(h.nom) ? 'd’' : 'de '}${h.nom}`, reste > 0 ? `2 minutes pour bouger avec ${h.nom}, et ${DEFI} points d’énergie à gagner.` : 'Tes points du jour sont déjà gagnés. Celui-là, c’est pour le plaisir !'),
     `<div class="row pop" style="gap:34px"><div>${dessinHote(h, 280)}</div><div class="carte col" style="width:470px;padding:26px 30px;gap:12px;text-align:left;color:var(--k)"><h2 class="row" style="gap:10px;font-size:29px">${img('t_' + X.d.type, 44)}${X.d.nom}</h2><p style="font-size:19px">${X.d.mot}</p><p style="font-size:17px"><b>Avant de commencer :</b> pose l’iPad bien en vue et fais de la place autour de toi.</p></div></div>`,
-    `<button class="btn sec" onclick="carte()">Pas maintenant</button><button class="btn sec" onclick="defi(1)">Un autre</button><button class="btn" onclick="gestes()">C’est parti !</button>`);
+    `<button class="btn sec" onclick="debute()?chemin():carte()">Pas maintenant</button><button class="btn sec" onclick="defi(1)">Un autre</button><button class="btn" onclick="gestes()">C’est parti !</button>`);
   criAmi(h);
 }
 function defiVa() {

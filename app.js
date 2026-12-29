@@ -361,9 +361,7 @@ function bip(notes) {
 function accueil() {
   montrer(`<img class="abs" src="${src('bg_plage')}" alt="" style="width:100%;height:100%;object-fit:cover"><div class="scene">
   <img class="abs" src="${src('garde' + S.av)}" alt="" style="left:-30px;top:262px;width:560px">
-  <div class="abs" style="left:372px;top:590px">${img('pincette', 230)}</div>
   <h1 class="abs titre" style="left:48px;top:34px;width:560px">Les Gardiens des 8 îles</h1>
-  <div class="abs bulle" data-de="img[src*=pincette]" style="left:376px;top:452px;width:250px">Encore une nouvelle ? Bon. Moi, c’est Pincette. Et toi, tu as un nom ?</div>
   <form class="abs carte col" style="right:36px;top:130px;width:500px;height:560px;padding:38px 40px 40px;justify-content:space-between" onsubmit="event.preventDefault();nommer()">
     <div class="col" style="gap:18px"><h2 style="font-size:28px">Choisis ta gardienne</h2>
     <div class="row" style="gap:12px">${[1, 2, 3, 4].map(i => `<button type="button" class="tuile" style="flex:1;height:104px;overflow:hidden;display:grid;place-items:end center" aria-label="Gardienne ${i}" aria-pressed="${S.av === i}" onclick="S.av=${i};nomEnCours();accueil()">${img('av' + i, 88)}</button>`).join('')}</div></div>
@@ -380,6 +378,15 @@ function nommer() {
   navigator.storage?.persist?.();
   chapitre(0);
 }
+// Tant qu'elle n'a rien déclaré, on ne montre que l'essentiel
+const debute = () => !S.log.length;
+function regle() {
+  const etape = (n, dessin, t) => `<div class="carte col regle"><span class="rang f la">${n}</span><div>${dessin}</div><b>${t}</b></div>`;
+  montrer(`<img class="abs" src="${src('bg_mer')}" alt="" style="width:100%;height:100%;object-fit:cover"><div class="abs" style="inset:0;background:#2B214066"></div><div class="col" style="position:relative;height:100%;padding:52px 56px 48px;align-items:center;justify-content:space-between;text-align:center"><h1 class="titre" style="font-size:46px">Le bateau avance quand tu bouges</h1>
+  <div class="row" style="gap:26px;align-self:stretch">${etape(1, img('garde' + S.av, 230), 'Tu bouges, dans la vraie vie')}${etape(2, '<span class="btn" style="display:grid;place-items:center;font-size:32px;height:92px;padding:0 26px">J’ai bougé !</span>', 'Tu le dis à Pincette')}${etape(3, paquet(150), 'Tu avances et tu gagnes des cartes')}</div>
+  <button class="btn" onclick="surprises([{boo:1}],0)">Compris !</button></div>`);
+}
+const depart = () => !S.lus.length ? chapitre(0) : !S.boosters.length ? regle() : chemin();
 
 /* ---------- Carte ---------- */
 const LIVRE = `<svg width="84" height="67" viewBox="0 0 100 80" stroke="#3B2436" stroke-width="4" stroke-linejoin="round"><path d="M50 20Q30 4 6 12v54q24-8 44 6 20-14 44-6V12Q70 4 50 20Z" fill="#A8432F"/><path d="M50 18Q32 6 12 12v46q20-5 38 7 18-12 38-7V12Q68 6 50 18Z" fill="#FFF3D6"/><path d="M50 18v47M20 24q12-3 22 3M20 36q12-3 22 3M58 27q10-6 22-3M58 39q10-6 22-3" fill="none" stroke-width="3"/></svg>`;
@@ -399,8 +406,8 @@ function carte(bulle) {
   const ici = Math.floor(chapitres / 3), quai = ILES[ici].b;
   const pret = n >= 0 ? `Le chapitre ${n + 1} est prêt à lire !` : b ? `${b.nom} te barre la route !` : '';
   const aller = n >= 0 ? `chapitre(${n})` : 'chemin()', nv = nouvelles(eues(C.xp)).length;
-  const reste = Math.ceil(C.ouverts * S.pas - C.voyage), chap = 2 - finis() % 2;
-  const txt = pret || (fini ? 'Les 8 îles sont libres !' : `Encore ${reste} point${s_(reste)} avant le chapitre ${C.ouverts + 1}`);
+  const reste = Math.ceil(C.ouverts * S.pas - C.voyage), pas = Math.ceil(reste / BOOSTER), chap = 2 - finis() % 2;
+  const txt = pret || (fini ? 'Les 8 îles sont libres !' : `Encore ${pas > 1 ? `${pas} étapes` : `${reste} point${s_(reste)}`} avant le chapitre ${C.ouverts + 1}`);
   const tresor = dus().length ? 'gagné ! À réclamer' : finis() === CHAPITRES.length ? 'tous gagnés, bravo !' : `dans ${chap} chapitre${s_(chap)}`;
   const iles = ILES.map((o, i) => {
     const pos = `left:${o.x}px;top:${o.y}px`, lu = fini ? 3 : chapitres - i * 3;
@@ -409,23 +416,23 @@ function carte(bulle) {
     return `<button class="abs jeton" style="${pos}" onclick="murmure('${o.nom} ? Elle s’ouvre au chapitre ${i * 3 + 1}. Je n’ai rien dit.')" aria-label="${o.nom}, pas encore ouverte">${img('t_' + o.type, 38)}<span>${CADENAS}</span></button>`;
   }).join('');
   const ami = S.ami in C.xp ? S.ami : '', g = GRADES.findLastIndex(x => C.ouverts >= x[0]), [g0, g1] = [GRADES[g][0], GRADES[g + 1]?.[0]];
-  const nb = boostersPrets(C), rb = resteBooster(C.total);
+  const nb = boostersPrets(C), rb = resteBooster(C.total), debut = debute();
   const outil = (dessin, nom, clic, label, plus = '') => `<button class="outil" onclick="${clic}" aria-label="${label}">${dessin}<span class="f">${nom}</span>${plus}</button>`;
   montrer(`<div id="monde" class="abs"><img class="abs" src="${src(CIEL[moment()])}" alt="Carte des 8 îles" style="left:-267px;top:-64px;width:1713px"><canvas id="vie" class="abs" aria-hidden="true"></canvas>${iles}${habitants(C.xp)}<div class="abs flotte" style="pointer-events:none;left:${quai[0] - 52}px;top:${quai[1] - 60}px"><div class="roulis">${img('bateau', 110)}</div></div>
   ${cadeauPret(C) ? `<button class="abs roulis" style="left:1072px;top:304px" onclick="surprises([{cad:1}])" aria-label="Ouvrir le cadeau">${img('cadeau', 90)}</button>` : ''}</div>
   <button class="abs row" style="left:22px;top:18px;gap:12px;text-align:left" onclick="carnet()" aria-label="Mes progrès"><span class="anneau" style="--p:${g1 ? 100 * (C.ouverts - g0 + C.part) / (g1 - g0) : 100}%">${img('av' + S.av, 74)}</span><span class="ombre"><span class="f" style="font-size:28px;display:block">${esc(S.nom)}</span><b>${grade(C.ouverts)}</b><span class="mp f">Mes progrès</span></span></button>
   <button class="abs carte row ${pret ? 'or appel' : ''}" id="but" onclick="${aller}"><span class="col"><b style="font-size:18px">${txt}</b><span class="jauge"><i style="width:${pret || fini ? 100 : 100 * C.part}%"></i></span><span class="petit">${esc(S.cadeau)} : <b>${tresor}</b></span></span>${img('coffre', 76)}</button>
-  <button class="abs ${nb ? 'secoue' : ''}" style="right:96px;top:18px" onclick="${nb ? 'surprises([{boo:1}])' : b ? `murmure('Tes boosters sont derrière ${b.nom}. Trois défis, et on passe !')` : `murmure('Encore ${rb} point${s_(rb)} et je te donne un booster. Je n’ai pas regardé dedans. Presque pas.')`}" aria-label="Booster${nb ? `, ${nb} à ouvrir` : ''}">${paquet(58)}${nb ? `<span class="pastille f">${nb}</span>` : `<span class="jauge" style="display:block;width:66px;height:14px;border-width:2px;margin:5px 0 0 -4px"><i style="width:${100 * partBooster(C.total)}%"></i></span>`}</button>
+  ${debut && !nb ? '' : `<button class="abs ${nb ? 'secoue' : ''}" style="right:96px;top:18px" onclick="${nb ? 'surprises([{boo:1}])' : b ? `murmure('Tes boosters sont derrière ${b.nom}. Trois défis, et on passe !')` : `murmure('Encore ${rb} point${s_(rb)} et je te donne un booster. Je n’ai pas regardé dedans. Presque pas.')`}" aria-label="Booster${nb ? `, ${nb} à ouvrir` : ''}">${paquet(58)}${nb ? `<span class="pastille f">${nb}</span>` : `<span class="jauge" style="display:block;width:66px;height:14px;border-width:2px;margin:5px 0 0 -4px"><i style="width:${100 * partBooster(C.total)}%"></i></span>`}</button>`}
   <button class="abs rond" style="right:22px;top:18px" onclick="$('#menu').hidden=!$('#menu').hidden" aria-label="Menu"><svg width="24" height="24" viewBox="0 0 26 26" fill="none" stroke="#3B2436" stroke-width="3.4" stroke-linecap="round"><path d="M4 6h18M4 13h18M4 20h18"/></svg></button>
   <div class="abs carte col" id="menu" hidden>${boutonSon()}${pleinPossible() ? `<button class="ligne" onclick="plein.call(ecran).then?.(() => carte())" aria-label="Plein écran"><svg width="24" height="22" viewBox="0 0 22 22"><path d="M2 8V2h6M14 2h6v6M20 14v6h-6M8 20H2v-6" fill="none" stroke="#3B2436" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Plein écran</button>` : ''}<button class="ligne" onclick="codeParent()" aria-label="Espace parent"><span style="width:24px;display:grid;place-items:center">${CADENAS}</span>Espace parent</button></div>
   <button class="abs" style="left:14px;bottom:122px" onclick="murmure(hasard(PINCETTE))" aria-label="Pincette">${img('pincette', 126)}</button>
-  <div class="abs bulle" data-de="img[src*=pincette]" style="left:142px;bottom:150px;width:212px;padding:9px 15px;font-size:16px" role="status">${bulle || hasard(PINCETTE)}</div>
-  <div class="abs carte" id="barre">
+  <div class="abs bulle" data-de="img[src*=pincette]" style="left:142px;bottom:150px;width:212px;padding:9px 15px;font-size:16px" role="status">${bulle || (debut ? S.lus.length ? 'Voilà les 8 îles. On commence par celle du château : touche-la !' : 'Je t’attends. On n’a pas toute la vie.' : ami && !S.defis.some(d => d.id) && S.log.length < 4 ? `${hote().nom} t’attend en bas à droite. L’éclair, c’est son défi de 2 minutes.` : hasard(PINCETTE))}</div>
+  <div class="abs carte ${debut ? 'debut' : ''}" id="barre">
     ${outil(EVENTAIL, `Album <small>${eues(C.xp).size}/${CARTES.length}</small>`, 'album()', 'Album', nv ? `<span class="pastille f">${nv}</span>` : '')}
     ${outil(LIVRE, 'Histoire', 'histoire()', 'Histoire', pret ? '<span class="pastille f">!</span>' : '')}
     <button class="btn" onclick="D={a:-1,m:0,r:-1,hier:0};declarer()">J’ai bougé !</button>
-    ${outil(img('t_foudre', 72), 'Défi', 'defi()', 'Le défi du compagnon')}
-    ${ami ? outil(`<span class="bob" style="position:relative;margin-bottom:-8px">${perso(ami, stade(C.xp[ami]), 112, S.tenue, auLit())}</span>`, hote().nom, 'cabine()', 'Voir ton compagnon') : outil(img('coeur', 60), 'Compagnon', `murmure('Ton compagnon arrivera après ta première activité. Il fait sa valise.')`, 'Compagnon')}
+    ${debut ? '' : outil(img('t_foudre', 72), 'Défi', 'defi()', 'Le défi du compagnon')}
+    ${debut ? '' : ami ? outil(`<span class="bob" style="position:relative;margin-bottom:-8px">${perso(ami, stade(C.xp[ami]), 112, S.tenue, auLit())}</span>`, hote().nom, 'cabine()', 'Voir ton compagnon') : outil(img('coeur', 60), 'Compagnon', `murmure('Ton compagnon arrivera après ta première activité. Il fait sa valise.')`, 'Compagnon')}
   </div>`);
   cadrer();
   vieCarte();
@@ -485,6 +492,7 @@ function declarer(dit) {
   const nb = boostersPrets(C2), rb = resteBooster(C.total + pts), fait = derniere(), hab = sem ? [] : habitudes();
   // Ce qu'il reste à remplir
   const manque = sem && D.sem.length ? D.r < 0 ? 3 : -1 : D.a < 0 ? 0 : !D.m ? 1 : sem ? 2 : D.r < 0 ? 3 : -1, cible = i => i === manque ? 'cible' : '';
+  const debut = debute(), apres = i => debut && manque >= 0 && manque < i ? 'apres' : '';
   const but = nb ? `${nb} booster${s_(nb)} à ouvrir !` : C2.bloque ? `${boss().nom} te barre la route !` : `Encore ${rb} point${s_(rb)} avant le prochain booster`;
   const mot = dit || (D.r === 2 ? 'Fatiguée ? Repose-toi bien. Même les crabes font la sieste. Surtout les crabes.' : sem && !D.sem.length ? 'Toute la semaine d’un coup ? Attends, je prends mes lunettes.' : D.a < 0 ? 'Alors, raconte. Je fais semblant de m’intéresser.' : ACTIVITES[D.a].mot);
   const t = (k, v, h, st) => `<button class="tuile" style="${st}" aria-pressed="${D[k] === v}" onclick="choisir('${k}',${v})">${h}</button>`;
@@ -496,28 +504,32 @@ function declarer(dit) {
     <div style="position:relative;margin:auto -14px -46px;color:var(--k)"><div class="bulle" data-de="img[src*=pincette]" style="font-size:16px;width:fit-content;max-width:300px">${mot}</div>${img('pincette', 180)}</div>
   </div>
   <div class="col" style="flex:1;padding:${sem ? '26px 44px 32px' : '34px 44px 44px'};justify-content:space-between">
-    <div class="row" style="justify-content:space-between"><h1 style="font-size:26px;white-space:nowrap">Qu’est-ce que tu as fait ?</h1><div class="seg">${QUAND.map((x, i) => `<button aria-pressed="${D.hier === i}" onclick="choisir('hier',${i})">${x}</button>`).join('')}</div></div>
+    <div class="row" style="justify-content:space-between"><h1 style="font-size:26px;white-space:nowrap">Qu’est-ce que tu as fait ?</h1><div class="seg">${QUAND.slice(0, debut ? 2 : 3).map((x, i) => `<button aria-pressed="${D.hier === i}" onclick="choisir('hier',${i})">${x}</button>`).join('')}</div></div>
     ${hab.length ? `<div class="row" style="gap:10px"><h2 style="font-size:21px;white-space:nowrap">Comme d’habitude ?</h2>${hab.map(([a, m]) => `<button class="tuile row hab-r" onclick="rapide(${a},${m})">${img('t_' + ACTIVITES[a].type, 32)}${ACTIVITES[a].nom}, ${duree(m)}</button>`).join('')}</div>` : ''}
     <div class="${cible(0)}" style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px">${ACTIVITES.map((x, i) => t('a', i, `<span class="col" style="align-items:center;gap:${sem ? 3 : 8}px">${img('t_' + x.type, sem ? 40 : 50)}${x.nom}${eclairs(x.effort)}</span>`, `height:${sem ? 110 : 132}px`)).join('')}</div>
-    <div class="col ${cible(1)}" style="gap:12px"><div class="row" style="justify-content:space-between"><h2>Pendant combien de temps ?</h2><span class="row" style="gap:8px;font-size:17px">Plus d’éclairs, plus de points !</span></div><div class="row" style="gap:10px">${[10, 20, 30, 45, 60, 90, 120].map(m => t('m', m, duree(m), `flex:1;height:${sem ? 52 : 60}px`)).join('')}</div></div>
+    <div class="col ${cible(1)} ${apres(1)}" style="gap:12px"><div class="row" style="justify-content:space-between"><h2>Pendant combien de temps ?</h2><span class="row" style="gap:8px;font-size:17px">Plus d’éclairs, plus de points !</span></div><div class="row" style="gap:10px">${[10, 20, 30, 45, 60, 90, 120].map(m => t('m', m, duree(m), `flex:1;height:${sem ? 52 : 60}px`)).join('')}</div></div>
     ${sem ? semaine(cible(2)) : ''}
-    <div class="row" style="justify-content:space-between;align-items:flex-end"><div class="col ${cible(3)}" style="gap:12px"><h2>Et tu te sens…</h2><div class="row" style="gap:12px">${VISAGES.map((v, i) => t('r', i, `<span class="col" style="align-items:center;gap:5px;font-size:17px"><svg width="${sem ? 40 : 50}" height="${sem ? 40 : 50}" viewBox="0 0 50 50" stroke="#3B2436" stroke-width="3.5" stroke-linecap="round"><circle cx="25" cy="25" r="22" fill="${v[1]}"/><path d="${v[2]}" stroke-width="4.5"/><path d="${v[3]}" fill="none"/></svg>${v[0]}</span>`, `width:112px;height:${sem ? 92 : 104}px`)).join('')}</div></div>
+    <div class="row" style="justify-content:space-between;align-items:flex-end"><div class="col ${cible(3)} ${apres(3)}" style="gap:12px"><h2>Et tu te sens…</h2><div class="row" style="gap:12px">${VISAGES.map((v, i) => t('r', i, `<span class="col" style="align-items:center;gap:5px;font-size:17px"><svg width="${sem ? 40 : 50}" height="${sem ? 40 : 50}" viewBox="0 0 50 50" stroke="#3B2436" stroke-width="3.5" stroke-linecap="round"><circle cx="25" cy="25" r="22" fill="${v[1]}"/><path d="${v[2]}" stroke-width="4.5"/><path d="${v[3]}" fill="none"/></svg>${v[0]}</span>`, `width:112px;height:${sem ? 92 : 104}px`)).join('')}</div></div>
     <button class="btn" style="width:290px;height:82px;padding:0;font-size:${manque < 0 ? 32 : 24}px" ${manque < 0 ? '' : 'disabled'} onclick="valider()">${MANQUE[manque] || 'C’est fait !'}</button></div>
   </div></div>`);
 }
 // Créatures arrivées ou qui évoluent entre deux calculs
 function arrivees(av, ap) {
   const ev = [];
+  if (debute()) return ev; // le premier compagnon arrive avec la première activité
   for (const id in ap.xp) {
     if (!(id in av.xp)) { ev.push({ id, st: 1, neuf: 1 }); S.ami ||= id; }
     else if (stade(ap.xp[id]) > stade(av.xp[id])) ev.push({ id, st: stade(ap.xp[id]) });
   }
+  const [id] = Object.keys(ap.xp);
+  if (!S.ami && id) { S.ami = id; ev.push({ id, st: stade(ap.xp[id]), neuf: 1 }); }
   return ev;
 }
 // Tout ce qui se débloque entre deux calculs
-function suites(av, ap) {
+function suites(av, ap, premier = debute()) {
   const ev = arrivees(av, ap);
-  for (let i = cadeaux(ap); i > 0; i--) ev.push({ cad: 1 });
+  // Le tout premier jour, seulement le compagnon : le cadeau attend sur la carte
+  if (!premier) for (let i = cadeaux(ap); i > 0; i--) ev.push({ cad: 1 });
   if (grade(ap.ouverts) !== grade(av.ouverts)) ev.push({ grade: grade(ap.ouverts) });
   if (ap.ouverts > av.ouverts && ap.ouverts <= CHAPITRES.length) ev.push({ chap: ap.ouverts });
   return ev;
@@ -527,7 +539,7 @@ function valider() {
   S.oups = { l: neuves.map(e => e.id), j: jour(), m: marque(), ami: S.ami };
   S.log.push(...neuves);
   PAS_VU = av.pos;
-  const ap = calcul(), pts = ap.total - av.total, ev = [...blasonsGagnes(S.log.slice(0, -neuves.length), S.log), ...suites(av, ap)];
+  const ap = calcul(), pts = ap.total - av.total, premier = S.log.length === neuves.length, ev = [...premier ? [] : blasonsGagnes(S.log.slice(0, -neuves.length), S.log), ...suites(av, ap, premier)];
   sauver();
   const f = { av, ap, pts, ev, bravo, neuves };
   if (!pts) return surprises(ev, 0);
@@ -623,13 +635,13 @@ function cadeau(o, mis) {
 function surprises(ev, pts = null) { EV = ev; PTS = pts; surprise(); }
 function surprise() {
   const e = EV.shift();
-  if (!e) return (PTS === null ? carte : chemin)(typeof PTS === 'string' ? PTS : PTS === null ? '' : PTS ? `+${PTS} points. Pas mal. Mais je ne l’ai pas dit.` : 'La jauge du jour est pleine ! Demain, on repart.');
+  if (!e) return (PTS === null ? carte : chemin)(typeof PTS === 'string' ? PTS : PTS === null ? '' : PTS ? `+${PTS} points. Pas mal. Mais je ne l’ai pas dit.` : debute() ? '' : 'La jauge du jour est pleine ! Demain, on repart.');
   if (e.boo) return booster();
   if (e.cad) return cadeau();
   if (e.tresor) lance(590, 420, 60);
   const c = e.id && creature(e.id), pas = EV.length ? 'Et ce n’est pas tout !' : 'Continuer';
   bip(e.id || e.bla >= 0 ? [523, 659, 784, 1047] : [392, 523, 659]);
-  const [t, s, ph] = c ? e.neuf ? [`${c.noms[0]} te rejoint !`, 'Une carte de plus dans ton album.'] : [`${c.noms[e.st - 2]} évolue !`, `Voici ${c.noms[e.st - 1]}.`]
+  const [t, s, ph] = c ? e.neuf ? [`${c.noms[0]} te rejoint !`, S.ami === c.id ? 'C’est ton compagnon. Il grandit quand tu bouges.' : 'Une carte de plus dans ton album.'] : [`${c.noms[e.st - 2]} évolue !`, `Voici ${c.noms[e.st - 1]}.`]
     : e.bla >= 0 ? [`Blason ${deN(e.n)} !`, `${ACTIVITES[e.bla].nom} : déjà ${duree(NIVEAUX[e.n].h * 60)} ! ${e.n > 3 ? 'Le voilà, le blason secret !' : 'Il est à toi, et pour toujours.'}`] : e.tresor ? ['Un vrai trésor !', `Tu gagnes : ${esc(S.cadeau)}. Montre cet écran à un parent !`, 'coffre'] : e.grade ? [`Te voilà ${e.grade} !`, 'Pincette fait semblant de ne pas être impressionné.', 'pincette'] : [`Chapitre ${e.chap} ouvert !`, `« ${CHAPITRES[e.chap - 1].titre} »`, 'gard' + S.av];
   montrer(`<div class="rayons col" style="--a:#54406F;--b:#6B5688;height:100%;align-items:center;justify-content:space-between;padding:52px 60px 48px;color:#FFF6DE;text-align:center;--o:50% 52%">
   <div class="col" style="gap:10px"><h1 style="font-size:52px">${t}</h1><p style="font-size:22px">${s}</p></div>
@@ -716,7 +728,7 @@ function chapitre(i, page = 0, choix = '') {
 function finir(i, choix) {
   const neuf = i === S.lus.length && i < CHAPITRES.length;
   if (neuf) { S.lus.push(choix); sauver(); bip([523, 659, 784]); }
-  if (neuf && i === 0) return surprises(boostersPrets(calcul()) ? [{ boo: 1 }] : [], 'Pour avancer, il faut bouger. Dès que tu as fait une activité, dis-le-moi !');
+  if (neuf && i === 0) return debute() ? depart() : chemin();
   if (neuf && finis() % 2 === 0) return surprises([{ tresor: 1 }], TRESOR);
   if (neuf) chemin(); else histoire();
 }
@@ -1017,7 +1029,7 @@ async function ghLire() {
 /* ---------- Démarrage ---------- */
 recues().forEach(e => prefConnue(e.c));
 reprendre();
-S.nom ? carte() : accueil();
+S.nom ? debute() ? depart() : carte() : accueil();
 const PRE = CREATURES.flatMap(c => [1, 2, 3].map(k => c.id + k)).concat('rouille', 'pincette', 'c_dos', 'couronne', ['plage', 'mer', 'brume', 'fleuret', 'fort', 'tourbillon', 'grotte'].map(n => 'bg_' + n), CIEL[moment()], 'gard' + S.av, 'garde' + S.av, Object.keys(TYPES).map(t => 'c_' + t), 'nuage', 'bateau', 'balise', 'bg_large', 'bg_cabine', 'cadeau', Object.keys(OBJETS)).map(n => Object.assign(new Image(), { src: src(n) }));
 navigator.storage?.persist?.().catch(() => {});
 navigator.serviceWorker?.register('sw.js').catch(() => {});

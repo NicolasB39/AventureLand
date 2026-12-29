@@ -348,3 +348,8 @@ button:disabled { cursor: default; }
 .mats { flex: 1; position: relative; display: flex; padding-right: 34px; } .mats::before { content: ''; position: absolute; left: 0; right: 0; bottom: 34px; height: 9px; border: 2.500px solid var(--k); border-radius: 9px; background: #9CC46A; }
 .mat { flex: 1; position: relative; } .mat span { position: absolute; left: 50%; bottom: 41px; width: 9px; margin-left: -4px; border: 2.500px solid var(--k); border-radius: 6px 6px 0 0; background: linear-gradient(90deg, #C99A5B, #8A5A32); } .mat svg { position: absolute; left: calc(50% + 2px); } .mat b { position: absolute; left: -20px; right: -20px; bottom: 4px; text-align: center; font-size: 16px; white-space: nowrap; }
 .p.d[src*="/g_"], #gardien img[src*="/g_"] { transform: scaleX(-1); }
+
+/* Premier lancement */
+.regle { flex: 1; height: 440px; padding: 24px 22px 28px; align-items: center; justify-content: space-between; font-size: 24px; } .regle > div { flex: 1; display: grid; place-items: center; }
+.apres { visibility: hidden; }
+#barre.debut { padding: 0 60px; } .debut .btn { order: 1; } .debut .outil + .outil { order: 2; }
