@@ -102,7 +102,7 @@ const redire = e => { parle(''); parle(`${e[1]}. ${G[e[5]].dit}`); };
 function gestes() {
   const d = X.d, n = d.et.length;
   ambiance('');
-  montrer(`<div class="col" style="height:100%;background:var(--fond);padding:24px 28px;gap:16px"><div class="row" style="gap:18px;color:#FFF6DE">${retour(X.boss ? 'arene()' : 'carte()')}<div style="flex:1"><h1 style="font-size:36px">${d.nom}</h1><b style="font-size:18px">Regarde et essaie chaque geste. Touche une carte pour l’écouter.</b></div><button class="btn" onclick="defiVa()">Je suis prête !</button></div>
+  montrer(`<div class="col" style="height:100%;background:var(--fond);padding:24px 28px;gap:16px"><div class="row" style="gap:18px;color:#FFF6DE">${retour(X.boss ? 'arene()' : 'carte()')}<div style="flex:1"><h1 style="font-size:36px">${d.nom}</h1><b style="font-size:18px">${n > 1 ? 'Trois gestes' : 'Un seul geste'}, à faire deux fois. Touche une carte pour l’écouter.</b></div><button class="btn" onclick="defiVa()">Je suis prête !</button></div>
   <div style="flex:1;min-height:0;display:grid;grid-template-columns:repeat(${n},minmax(0,${n < 3 ? 400 : 380}px));gap:14px;justify-content:center">${d.et.map((e, i) => `<button class="carte col" style="padding:12px 12px 14px;gap:8px;align-items:center;justify-content:flex-start;text-align:center;overflow:hidden" onclick="redire(X.d.et[${i}])"><span class="row" style="gap:8px"><i class="rang f la">${i + 1}</i><b style="color:#8A5A32;font-size:17px">${reveil(e)}</b></span><span class="f" style="font-size:26px;line-height:1.15">${nomme(e[1])}</span><span class="socle">${geste(e[5], 320)}</span><span style="font:600 23px/1.35 Mali">${nomme(G[e[5]].dit)}</span></button>`).join('')}</div></div>`);
   mimer();
 }

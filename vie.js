@@ -328,17 +328,18 @@ function defi(autre) {
   const l = DEFIS.filter(d => d !== X?.d && (autre || !type || d.type === type || Math.random() < .25));
   X = { d: hasard(l), h };
   ambiance('');
-  rayons('#2F6F84', '#3D8296', titre(`Le défi ${/^[AEIOUYÉ]/.test(h.nom) ? 'd’' : 'de '}${h.nom}`, reste > 0 ? `2 minutes pour bouger avec ${h.nom}, et ${DEFI} points d’énergie à gagner.` : 'Tes points du jour sont déjà gagnés. Celui-là, c’est pour le plaisir !'),
+  rayons('#2F6F84', '#3D8296', titre(`Le défi ${/^[AEIOUYÉ]/.test(h.nom) ? 'd’' : 'de '}${h.nom}`, reste > 0 ? `${DUREE_DEFI} pour bouger avec ${h.nom}, et ${DEFI} points d’énergie à gagner.` : 'Tes points du jour sont déjà gagnés. Celui-là, c’est pour le plaisir !'),
     `<div class="row pop" style="gap:34px"><div>${dessinHote(h, 280)}</div><div class="carte col" style="width:470px;padding:26px 30px;gap:12px;text-align:left;color:var(--k)"><h2 class="row" style="gap:10px;font-size:29px">${img('t_' + X.d.type, 44)}${X.d.nom}</h2><p style="font-size:19px">${X.d.mot}</p><p style="font-size:17px"><b>Avant de commencer :</b> pose l’iPad bien en vue et fais de la place autour de toi.</p></div></div>`,
     `<button class="btn sec" onclick="debute()?chemin():carte()">Pas maintenant</button><button class="btn sec" onclick="defi(1)">Un autre</button><button class="btn" onclick="gestes()">C’est parti !</button>`);
   criAmi(h);
 }
 function defiVa() {
   const { d, h } = X;
-  Object.assign(X, { e: -1, fait: 0, pause: 0, total: d.et.reduce((s, e) => s + LIRE + (e[3] ? e[2] * e[3] : e[2]), 0) });
+  const et = X.test >= 0 ? d.et : [...d.et, ...d.et];
+  Object.assign(X, { et, e: -1, fait: 0, pause: 0, total: et.reduce((s, e) => s + LIRE + (e[3] ? e[2] * e[3] : e[2]), 0) });
   montrer(`<img class="abs" src="${decor(ileDe(d.type).fond)}" alt="" style="width:100%;height:100%;object-fit:cover"><div class="abs" style="inset:0;background:linear-gradient(#2B2140B0,#2B214000 45% 70%,#2B2140A0)"></div>
   <div class="scene"><span id="hero" class="perso" style="left:400px;top:330px;width:380px;height:380px">${dessinHote(h, 380)}</span><div id="modele" class="abs carte col" style="left:20px;top:176px;width:300px;padding:12px 14px 14px;gap:8px;align-items:center"></div>${X.boss ? `<div class="abs" style="right:10px;top:392px">${img(COMBAT.B.img, 250)}</div><div class="abs" style="right:52px;top:650px">${ecus()}</div>` : ''}</div>
-  <div class="abs col" style="left:40px;right:40px;top:34px;align-items:center;gap:8px;text-align:center;z-index:5"><span id="consigne" class="f titre" role="status" style="font-size:46px"></span><span id="chiffre" class="f titre" style="font-size:112px;--o:6px"></span></div>
+  <div class="abs col" style="left:40px;right:40px;top:34px;align-items:center;gap:4px;text-align:center;z-index:5"><span id="tour" class="f titre" style="font-size:24px;--o:2.5px"></span><span id="consigne" class="f titre" role="status" style="font-size:46px"></span><span id="chiffre" class="f titre" style="font-size:112px;--o:6px"></span></div>
   <div class="abs row" style="left:32px;right:32px;bottom:26px;gap:20px;z-index:5"><button class="btn sec" style="height:64px" onclick="parle('');${X.boss ? 'arene()' : X.test >= 0 ? `ambiance('');records()` : `carte('Une pause ? Bonne idée. Le défi t’attendra bien au chaud.')`}">J’arrête</button><div class="jauge" style="flex:1;height:26px"><i id="dj" style="transform-origin:0;transform:scaleX(0);transition:none"></i></div>${X.test >= 0 ? TESTS[X.test].chrono ? '<button class="btn" id="pied" style="height:110px" onclick="if(X.t>0)testFin()">Pied posé !</button>' : '' : '<button class="btn sec" id="dp" style="height:64px;width:150px;padding:0" onclick="defiPause()">Pause</button>'}</div>`);
   const t = scene(), moi = X;
   let av = performance.now();
@@ -367,13 +368,14 @@ const bougeHote = (m, per) => { X.mouv = calme ? 'repos' : m; if (X.p) Object.as
 const LIRE = 5;
 function etape() {
   X.e++; X.t = -LIRE; X.n = X.gel = 0; X.prochain = 9;
-  const e = X.d.et[X.e];
+  const e = X.et[X.e], tour = X.test >= 0 ? 0 : X.e < X.d.et.length ? 1 : 2;
   if (!e) return X.test >= 0 ? testFin() : defiFin();
   $('#consigne').textContent = e[1]; $('#chiffre').textContent = '';
-  bougeHote('repos'); montreGeste(e[5]); parle(e[1]); note(523, 0, .2, .12); note(784, .12, .3, .12);
+  bougeHote('repos'); montreGeste(e[5]); parle(tour === 2 && X.e === X.d.et.length ? `Deuxième tour ! ${e[1]}` : e[1]);
+  $('#tour').textContent = tour ? `Tour ${tour} sur 2` : ''; note(523, 0, .2, .12); note(784, .12, .3, .12);
 }
 function avance(dt, g, ox, oy) {
-  const [k, txt, n, per, mouv] = X.d.et[X.e], c = $('#chiffre'), ecrit = v => { if (c.textContent !== String(v)) { c.textContent = v; if (!calme) c.animate([{ transform: 'scale(1.35)' }, { transform: 'none' }], 220); return 1; } };
+  const [k, txt, n, per, mouv] = X.et[X.e], c = $('#chiffre'), ecrit = v => { if (c.textContent !== String(v)) { c.textContent = v; if (!calme) c.animate([{ transform: 'scale(1.35)' }, { transform: 'none' }], 220); return 1; } };
   const avant = X.t;
   X.t += dt; X.fait += dt;
   $('#dj').style.transform = `scaleX(${Math.min(1, X.fait / X.total)})`;
