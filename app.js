@@ -116,7 +116,7 @@ function tirage(eu = eues()) {
   };
   while (c.length < 2) { const t = hasard(types); pioche(k => !k.rare && (!t || k.type === t)); }
   while (c.length < 5) { const r = Math.random() < .35; pioche(k => k.rare === r); }
-  const ultras = CARTES.filter(k => k.ultra && !eu.has(k.id));
+  const ultras = CARTES.filter(k => k.ultra && !eu.has(k.id) && (!k.pref || PREF[k.id]));
   if (ultras.length && (avantUltra() <= 1 || Math.random() < CHANCE_ULTRA)) c.push(hasard(ultras).id); else if (pref.fin) c.push(pref.fin); else pioche(k => k.rare);
   // Au moins 2 nouvelles cartes
   for (let i = 2; i < 5 && c.filter(k => !eu.has(k)).length < 2; i++) {
@@ -258,7 +258,7 @@ function nappes(face, W, H) {
     g.globalCompositeOperation = 'destination-in';
     biais(g, 1.5 * W, 1.34 * H, 3 * W, H, 0, 1, ec === 'ultra' ? [[0, '#0006'], [.5, '#000'], [1, '#0006']] : [[.2, '#0002'], [.45, '#000'], [.55, '#000'], [.8, '#0002']]); plein();
   });
-  const suit = (x, y) => [x * W / 100, y * H / 100], raie = ec === 'dore' || pref;
+  const suit = (x, y) => [x * W / 100, y * H / 100], raie = ec === 'dore';
   const quoi = {
     foil: [raie ? barre : arc, raie ? x => [-2.2 * W * x / 100, 0] : (x, y) => [-2 * W * x / 100, -2 * H * y / 100], pref ? 0 : ec === 'dore' ? .7 : 1],
     e1: [() => rond([[0, '#FFFFFF'], [.22, '#FFE9A8'], [.42, '#FF9BC480'], [.62, '#FF9BC400']]), suit, 1],
@@ -715,7 +715,7 @@ function album(id) {
   <div class="row" style="gap:18px;color:#FFF6DE">${retour()}<h1 style="font-size:36px">Mon album</h1>${db > 0 ? `<button class="btn sec ${db >= PRIX ? 'or appel' : ''}" style="height:52px;padding:0 20px;font-size:18px;color:var(--k)" onclick="coffre()">Coffre des doublons : ${db}</button>` : ''}<span class="f" style="margin-left:auto;font-size:28px">${eu.size} / ${CARTES.length}</span></div>
   <div class="onglets">${Object.entries(ONGLETS).filter(([p]) => p !== 'pref' || prefLa().length).map(([p, [t, i]]) => { const [a, b] = nb(p); return `<button aria-pressed="${p === pg}" aria-label="${t} : ${a} sur ${b}" data-p="${p}" onclick="album('${ouvre(p)}')">${img(i, 40)}<span>${a}/${b}</span></button>`; }).join('')}</div>
   <div class="alb a-${ile ? 'ile' : pg}" data-etat="${etat}">${cel}${ile ? `<div class="page f">${n === tot ? 'Page complète !' : `<span>${n}/${tot}</span>`}</div>` : ''}</div>
-  <p style="color:#fff">${ile ? `${ONGLETS[pg][0]}. Plus tu fais ${ACTIVITES.find(a => a.type === pg).de}, plus tes boosters contiennent de cartes ${TYPES[pg]}.` : pg === 'ultra' ? n === tot ? 'Toutes les ultra rares ! Même Pincette applaudit.' : `Cachées dans les boosters. Tu en trouveras une dans ${avantUltra() > 1 ? `les ${avantUltra()} prochains, au plus tard` : 'le prochain, c’est sûr'} !` : pg === 'pref' ? n === tot ? 'Toutes tes cartes préférées sont là !' : 'Tes préférées ! Il y en a dans tous les boosters.' : pg === 'objets' ? 'La garde-robe : dans les boosters et dans les cadeaux du jour.' : 'Les héros sont rares. On les trouve seulement dans les boosters.'}</p></div>
+  <p style="color:#fff">${ile ? `${ONGLETS[pg][0]}. Plus tu fais ${ACTIVITES.find(a => a.type === pg).de}, plus tes boosters contiennent de cartes ${TYPES[pg]}.` : pg === 'ultra' ? n === tot ? 'Toutes les ultra rares ! Même Pincette applaudit.' : `Cachées dans les boosters. Tu en trouveras une dans ${avantUltra() > 1 ? `les ${avantUltra()} prochains, au plus tard` : 'le prochain, c’est sûr'} !` : pg === 'pref' ? n === tot ? 'Toutes tes cartes préférées sont là !' : 'Tes préférées ! Il y en a dans tous les boosters. Quelques-unes sont ultra rares…' : pg === 'objets' ? 'La garde-robe : dans les boosters et dans les cadeaux du jour.' : 'Les héros sont rares. On les trouve seulement dans les boosters.'}</p></div>
   <div class="carte col" id="vue" style="width:376px;flex:none;margin:24px 24px 24px 0;padding:22px 18px 22px;justify-content:space-between;align-items:center">${vue}</div></div>`);
   pastilles();
   $('.a-pref [aria-pressed=true]')?.scrollIntoView({ block: 'nearest' });

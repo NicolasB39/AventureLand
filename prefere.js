@@ -7,8 +7,8 @@ const prefGarder = () => { try { localStorage[CLE_P] = JSON.stringify(PL); } cat
 const prefId = f => 'p_' + f.replace(/\.\w+$/, '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w-]+/g, '-').slice(0, 60);
 const prefNom = id => { const n = id.slice(2).replace(/^[a-z]+-(?=\D)/i, '').replace(/[-_]+/g, ' ').trim(); return n[0]?.toUpperCase() + n.slice(1); };
 // Inscrit une carte dans la collection
-function prefCarte({ id, nom, rare }) {
-  const neuve = { id, page: 'pref', fond: 'lune', pref: true, rare: !!rare, nom: esc(nom || prefNom(id)), coup: 'Ma préférée', txt: 'Une carte rien qu’à toi.' };
+function prefCarte({ id, nom, rare, ultra }) {
+  const neuve = { id, page: 'pref', fond: 'lune', pref: true, rare: !!(rare || ultra), ultra: !!ultra, nom: esc(nom || prefNom(id)), coup: 'Ma préférée', txt: 'Une carte rien qu’à toi.' };
   if (CARTE[id]) return Object.assign(CARTE[id], neuve);
   CARTES.push(CARTE[id] = neuve);
 }
@@ -65,7 +65,7 @@ async function prefLire() {
             PREF[id] = URL.createObjectURL(b);
             Object.assign(p, { sha: f.sha, r });
           }
-          Object.assign(p, { nom: typeof n?.nom === 'string' ? n.nom.slice(0, 40) : '', rare: !!n?.rare });
+          Object.assign(p, { nom: typeof n?.nom === 'string' ? n.nom.slice(0, 40) : '', rare: !!n?.rare, ultra: !!n?.ultra });
           if (!PL.includes(p)) PL.push(p);
           prefCarte(p);
         } catch { rates++; }
@@ -85,7 +85,7 @@ async function prefLire() {
 // Un booster : 4 préférées, puis une préférée rare à la fin. Doublons permis, mais les nouvelles ont 3 fois plus de chances
 function prefTirage(eu) {
   const pris = [], tire = f => {
-    const l = prefLa().filter(k => PREF[k.id] && !pris.includes(k.id) && f(k)).flatMap(k => Array(eu.has(k.id) ? 1 : 3).fill(k.id));
+    const l = prefLa().filter(k => PREF[k.id] && !k.ultra && !pris.includes(k.id) && f(k)).flatMap(k => Array(eu.has(k.id) ? 1 : 3).fill(k.id));
     if (l.length) pris.push(hasard(l));
     return l.length ? pris.at(-1) : '';
   };
