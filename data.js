@@ -146,7 +146,7 @@ const TESTS = [
   { type: 'foudre', nom: 'Petits bonds', titre: 'Mes petits bonds en 30 secondes', unite: 'bonds', s: 30, mouv: 'bond', geste: 'bonds', consigne: 'Bondis ! Compte bien', but: 'Combien de petits bonds en 30 secondes ?', aide: 'Des petits bonds, pieds joints, légers comme une grenouille. Compte dans ta tête. À la fin, tu mets ton nombre.', place: 'pose l’iPad bien en vue, et pense aux voisins du dessous !' }
 ];
 const compte = (n, T) => T.chrono ? `${n} s` : `${n} ${n > 1 ? T.unite : T.unite.slice(0, -1)}`;
-// Le final d’un défi : consigne, blague du compagnon, son mouvement, le geste montré ; « doux » pour les défis d’élan 0, « boss » pendant un combat
+// Le final d’un défi : consigne, blague du compagnon, son mouvement, le geste montré ; « doux » pour les défis d’élan 0, « boss » pendant un combat. Ces deux-là ont leurs secondes, leur période et leur vitesse : le boss prend une touche par seconde
 const FINALS = {
   acier: ['Petits pas, à fond !', 'Le château tremble. Enfin, un peu.', 'court', 'petitspas'],
   air: ['Danse, n’importe comment !', 'Plus personne ne juge. Sauf le vent.', 'danse', 'danse'],
@@ -155,11 +155,12 @@ const FINALS = {
   feu: ['Cours, la lave arrive !', 'Elle est pressée. Nous aussi, du coup.', 'court', 'court'],
   foudre: ['Secoue absolument tout !', 'Court-circuit général. C’était prévu.', 'charge2', 'secoue'],
   roche: ['Grimpe, plus haut !', 'Un éboulement, juste derrière. Comme par hasard.', 'marche', 'grimpe'],
-  boss: ['Touche ! Touche !', 'Son bouclier craque. Continue !', 'fente', 'touche'],
-  doux: ['Deux grandes respirations', 'Chut. Le décor va se coucher.', 'respire', 'respire']
+  boss: ['Touche ! Touche !', 'Son bouclier craque. Continue !', 'fente', 'touche', 10, 1, 1.65],
+  doux: ['Deux grandes respirations', 'Chut. Le décor va se coucher.', 'respire', 'respire', 12, 0, 1]
 };
 const ELANS = ['Tout doux', 'Ça bouge', 'À fond'];
-const ORDRES = [['Avance !', 'marche', 'avance'], ['Recule !', 'marche', 'avance'], ['Touche !', 'fente', 'touche'], ['Saute !', 'bond', 'saut'], ['Ne bouge plus !', 'statue', 'garde']];
+// Un ordre : texte, mouvement du compagnon, geste, signe du jeton, et où elle va (1 devant, 0 elle revient, rien : sur place)
+const ORDRES = [['Avance !', 'marche', 'avance', 'droite', 1], ['Recule !', 'marche', 'avance', 'gauche', 0], ['Touche !', 'fente', 'touche'], ['Saute !', 'bond', 'saut'], ['Ne bouge plus !', 'statue', 'garde', 'pause']];
 // Trois gestes simples au plus par défi, à faire en un ou plusieurs tours. Étapes : c = compter (nombre, secondes chacune), d = durée, v = vagues, s = statues, o = ordres au hasard ; puis le mouvement du compagnon et le geste montré (gestes.js)
 // elan : 0 tout doux (fin en douceur), 1 ça bouge, 2 à fond ; montre : le geste dessiné sur la carte, sinon le plus long
 const DEFIS = [

@@ -1,7 +1,8 @@
 /* ---------- Le modèle : l'héroïne choisie, dessinée et animée à partir des poses de gestes.js ---------- */
+const borne = (v, a, b) => Math.max(a, Math.min(b, v));
 const dessinGeste = (() => {
 let DECAL = 0; // De l’heure du geste à la vraie heure : souffle, vent et yeux ne suivent pas le rythme
-const R = Math.PI / 180, ENCRE = '#3B2436', n1 = v => Math.round(v * 10) / 10, borne = (v, a, b) => Math.max(a, Math.min(b, v));
+const R = Math.PI / 180, ENCRE = '#3B2436', n1 = v => Math.round(v * 10) / 10;
 const os = (o, a, l) => [o[0] + l * Math.sin(a * R), o[1] + l * Math.cos(a * R)], bosse = v => v <= 0 || v >= 1 ? 0 : Math.sin(Math.PI * v) ** 2, doux = v => v * v * (3 - 2 * v);
 const K = { dos: 47, cou: 28, plie: .6, W: [2, 13], tete: .35 };
 // La pose devient une liste de points

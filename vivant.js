@@ -51,16 +51,14 @@ function encaisse() {
   seme('onde', BOSS_X - 90, BOSS_Y, { s: 70, d: .3, c: '#FFF6DE' });
 }
 // Le projectile du boss, a secondes après le temps : il passe pile sur le temps, au-dessus d'elle ou dans ses pieds
-function projectile(g, ox, oy, f, a) {
+function projectile(g, f, a) {
   const u = a / VOL + 1, x = BOSS_X - 90 + (cibleX() - BOSS_X + 90) * u, haut = f === 'esq';
-  g.save(); g.setTransform(1, 0, 0, 1, ox, oy);
-  DESSINE.boule(g, { x, y: haut ? BOSS_Y - 25 - 170 * u : TAPIS - 22, vx: -800, vy: haut ? -170 : 0, s: haut ? 26 : 22, c: AIR_ILE[lieuDefi().type][3] });
-  g.restore();
+  DESSINE.boule(g, { x, y: haut ? BOSS_Y - 25 - 170 * u : TAPIS - 22, vx: -800, vy: haut ? -170 : 0, s: haut ? 26 : 22, c: AIR_ILE[typeDefi()][3] });
 }
 // À chaque répétition, pile sur le temps : le décor suit le geste, et le boss aussi
 function reagit(geste, dernier) {
   if (calme) return;
-  const f = G[geste].f, b = X.b, x = cibleX(), [, coul] = AIR_ILE[lieuDefi().type];
+  const f = G[geste].f, b = X.b, x = cibleX(), [, coul] = AIR_ILE[typeDefi()];
   if (f === 'att') {
     for (let i = 0; i < 9; i++) seme('etincelle', x + 230, (geste === 'fente' ? 407 : 356) + (Math.random() - .5) * 34, { vx: 500 + Math.random() * 500, vy: (Math.random() - .5) * 120, d: .3, f: 1, s: 4, c: hasard(['#FFF6DE', '#FFDE6B', '#BFE9FF']) });
     if (b) encaisse();
@@ -75,7 +73,7 @@ function reagit(geste, dernier) {
 }
 // Le final : le décor s'emballe, ou se couche si le défi est tout doux
 function leFinal() {
-  const doux = !X.d.elan;
+  const doux = finDouce();
   (X.dit_ ||= {}).fin = 1; X.parle_ = 5;
   $('#elan').classList.add(doux ? 'doux' : 'va');
   $('#bavarde').dataset.t = 0; bavarde('ami', quelFinal(X.d)[1]);
@@ -85,7 +83,7 @@ function leFinal() {
 // À chaque instant : l'air de l'île, la poussière des pas, la fatigue du boss, la fin qui approche
 function vitDefi(dt) {
   if (X.test >= 0) return;
-  const reste = X.total - X.fait, u = X.fait / X.total, b = X.b, [k, coul, chute] = AIR_ILE[lieuDefi().type], [type] = X.et[X.e] || [], actif = X.t > 0, fin = type === 'f', doux = fin && !X.d.elan, m = performance.now();
+  const reste = X.total - X.fait, u = X.fait / X.total, b = X.b, [k, coul, chute] = AIR_ILE[typeDefi()], [type] = X.et[X.e] || [], actif = X.t > 0, fin = type === 'f', doux = fin && finDouce(), m = performance.now();
   $('#djt')?.classList.toggle('presse', fin && !doux && reste < 10);
   if (!calme && !X.gel) {
     if (Math.random() < dt * (doux ? 1.5 : fin ? 24 : actif ? 7 : 3)) seme(k, Math.random() * 1300 - 60, chute > 0 ? 60 + Math.random() * 200 : 520 + Math.random() * 200, { vx: -30 - Math.random() * 40, vy: chute * (.6 + Math.random() * .8), d: 4, s: k === 'etincelle' ? 3.5 : 5 + Math.random() * 4, c: hasard(coul) });

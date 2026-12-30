@@ -65,18 +65,20 @@ async function vivant(el, mouv) {
   el.append(c);
   return Object.assign(d, { a, c, L: L * R, g: c.getContext('2d') });
 }
+// Balancements du compagnon, en radians par seconde ; la piste s'en sert pour les caler sur ses temps
+const FREQ = { court: 11, marche: 5, danse: 4.6, vague: 4.6, nage: 4 };
 const MOUVS = {
   repos: (p, d) => ({ ey: 1 + .025 * Math.sin(p * 3) }),
-  court: (p, d) => ({ saut: Math.abs(Math.sin(p * 11)) * .1, ey: 1 + .07 * Math.sin(p * 22), a: .1 * d.sens }),
-  danse: p => ({ saut: Math.abs(Math.sin(p * 4.6)) * .06, ey: 1 + .07 * Math.cos(p * 9.2), a: .1 * Math.sin(p * 4.6), b: .05 }),
-  vague: p => ({ ey: 1 + .04 * Math.cos(p * 9.2), b: .12 }),
+  court: (p, d) => ({ saut: Math.abs(Math.sin(p * FREQ.court)) * .1, ey: 1 + .07 * Math.sin(p * FREQ.court * 2), a: .1 * d.sens }),
+  danse: p => ({ saut: Math.abs(Math.sin(p * FREQ.danse)) * .06, ey: 1 + .07 * Math.cos(p * FREQ.danse * 2), a: .1 * Math.sin(p * FREQ.danse), b: .05 }),
+  vague: p => ({ ey: 1 + .04 * Math.cos(p * FREQ.vague * 2), b: .12 }),
   saut(p) { const q = p * 1.47 % 1; return q < .25 ? { ey: 1 - .2 * Math.sin(q * 12.57) } : { saut: (q - .25) * (1 - q) * 7.1 * .36, ey: 1 + .13 * Math.sin((q - .25) * 8.38) }; },
   tourne(p) { const q = p * .735 % 1; return { ex: q < .5 ? Math.cos(q * 12.57) : 1, saut: q < .5 ? Math.sin(q * 6.28) * .16 : 0, a: q < .5 ? 0 : .08 * Math.sin(q * 25), ey: 1 + .05 * Math.cos(p * 9.2) }; },
   charge: (p, d) => ({ ey: 1 - .13 * T.c, a: (Math.random() - .5) * .035 * T.c, dx: (Math.random() - .5) * .03 * T.c })
 };
 function anime(d, dt) {
   if (!d.g) return;
-  d.ph += dt * (d.vite || 1);
+  d.ph += dt;
   const { saut = 0, ey = 1, ex = 1, a = 0, b = 0, dx = 0 } = MOUVS[d.mouv](d.ph, d), { L, g, c } = d, n = c.width, pied = L * 1.56, h = 6, k = d.amp;
   const sy = 1 + (ey - 1) * k, sx = (Math.abs(ex) < .1 ? .1 : ex) / Math.sqrt(sy);
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, n, n);
