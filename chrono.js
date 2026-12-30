@@ -14,7 +14,7 @@ const PLUME = l => `<svg width="${l}" height="${l}" viewBox="0 0 40 40" style="f
 // Qui a compté le temps d'une ligne du journal ; rien pour les anciennes lignes
 const MARQUES = { chrono: [CHRONO(22), 'Chronomètre'], cours: [AGENDA(24), 'Cours'], memoire: [PENSEE(24), 'De mémoire'], exos: [GESTE(24), 'Exercices'], parent: [PLUME(24), 'Ajouté par toi'] };
 // De quoi se représenter la durée
-const comme = m => m < 8 ? 'deux chansons' : m < 14 ? 'trois ou quatre chansons' : m < 21 ? 'une bonne récré' : m < 36 ? 'un épisode de série' : m < 51 ? 'une mi-temps de foot' : m < 76 ? 'un cours de danse entier' : 'presque un film entier';
+const comme = m => m < 8 ? 'deux chansons' : m < 14 ? 'trois ou quatre chansons' : m < 21 ? 'une bonne récré' : m < 36 ? 'un épisode de série' : m < 51 ? 'une mi-temps de foot' : m < 76 ? 'un cours de danse entier' : 'un petit film';
 /* ---------- La ligne en cours, sa correction ---------- */
 const ligne = () => ({ id: Date.now(), j: D.j, a: D.a, m: D.m, r: D.r, x: S.max, ami: S.ami, o: D.o, ...(D.k >= 0 && { k: D.k }) });
 const autres = () => S.log.filter(e => e.id !== D.c);
@@ -128,16 +128,24 @@ function route(sur) {
   <button class="abs btn" style="left:425px;top:694px;width:350px;height:104px;padding:0;font-size:42px" onclick="fini()">J’ai fini !</button></div>`));
 }
 function annuler() { S.chrono = null; sauver(); carte('Annulé. Je n’ai rien vu. J’ai les yeux trop hauts.'); }
-// f : l'heure d'arrivée est gardée, pour que le temps du pari ne compte pas
+// f : l'heure d'arrivée, gardée tant que rien n'est noté (oubli, moins d'une minute)
 function fini() {
   const c = S.chrono;
   c.f ??= Date.now(); sauver(); bip([784, 659]);
   const m = Math.floor((c.f - c.t) / 6e4);
   D = { a: c.a, m, r: -1, j: iso(new Date(Math.min(c.t, c.f))), o: 'chrono' };
   if (m < 0 || m > OUBLI) return oubli();
-  if (m) return pari();
-  S.chrono = null; sauver(); carte('Moins d’une minute ? Même mes siestes ratées durent plus longtemps.');
+  if (!m) return tropCourt();
+  S.chrono = null; noteTout(); points();
 }
+function tropCourt() {
+  const s = Math.floor((S.chrono.f - S.chrono.t) / 1000);
+  fondPari(`<div class="abs col" style="left:40px;right:40px;top:90px;gap:12px;align-items:center;text-align:center"><h1 class="titre" style="font-size:104px">${s} seconde${s_(s)}</h1><p style="font-size:26px">Les points démarrent à une minute.</p></div>
+  <div class="abs" style="left:56px;bottom:34px">${img('pincette', 290)}</div><div class="abs bulle" data-de="img[src*=pincette]" style="left:240px;bottom:306px;width:330px;font-size:21px;line-height:1.35;color:var(--k);padding:16px 22px" role="status">Déjà ? Je n’ai même pas eu le temps de bâiller.</div>
+  <div class="abs col" style="right:90px;top:400px;width:420px;gap:22px;color:var(--k)"><button class="btn" style="height:104px;font-size:40px" onclick="jeContinue()">Je continue</button><button class="btn sec" style="height:70px;font-size:22px" onclick="S.chrono=null;sauver();carte()">J’arrête là</button></div>`);
+}
+// Le temps arrêté ne compte pas
+function jeContinue() { const c = S.chrono; c.t += Date.now() - c.f; delete c.f; sauver(); route(); }
 
 /* ---------- Le pari de Pincette, puis le vrai temps ---------- */
 const PARIS = [[240, '4 h', 'Quatre heures. Au moins. J’ai eu le temps de vieillir.'], [1, '1 min', 'Une minute. J’ai cligné d’un œil, tu étais revenue.'], [17.5, '17 min 30', 'Dix-sept minutes et demie. J’ai compté les mouettes. Surtout une.'], [2880, '2 jours', 'Deux jours. Ma barbe a poussé. Je n’ai pas de barbe.'], [45, '45 min', 'Trois quarts d’heure. J’ai demandé à une huître. Elle n’a pas dit non.']];
@@ -149,25 +157,29 @@ function pari() {
   <div class="abs bulle" data-de="img[src*=pincette]" style="left:44px;bottom:306px;width:330px;font-size:21px;line-height:1.35;color:var(--k);padding:16px 22px" role="status"><b style="color:#A8432F">Le pari de Pincette</b><br>${D.q[2]}</div>
   <div class="abs" style="left:56px;bottom:34px">${img('pincette', 290)}</div><button class="abs rond" style="left:352px;bottom:60px" onclick="diPari()" aria-label="Réécouter Pincette">${HP}</button>
   <div class="abs col" style="left:440px;right:48px;top:196px;gap:20px;color:var(--k)"><h2 style="font-size:30px;color:#FFF6DE">Et toi, tu paries…</h2><div class="choix8">${[5, 10, 15, 20, 30, 45, 60, 90].map(m => `<button class="tuile" onclick="D.p=${m};revelation()">${duree(m)}</button>`).join('')}</div>
-  <div class="row carte" style="margin-top:18px;padding:16px 24px;gap:18px;font-size:18px">${COURONNE}<span>Le plus proche gagne une couronne.<br>Elle est en carton. Pincette la veut quand même.</span></div></div>`);
+  <div class="row carte" style="margin-top:18px;padding:16px 24px;gap:18px;font-size:18px">${COURONNE}<span>Le plus proche gagne une couronne.<br>Elle est en carton. Pincette la veut quand même.</span></div></div>
+  <button class="abs discret" style="right:48px;bottom:30px" onclick="revelation()">Passer</button>`);
   diPari();
 }
 function revelation() {
-  const v = D.m, p = D.p, [q, dq] = D.q, ep = Math.abs(p - v), eq = Math.abs(q - v), pres = ep <= Math.max(3, v * .2), toi = ep <= eq, lui = eq <= ep;
-  const max = [30, 60, 90, 120].find(m => m >= Math.max(p, v)), pas = { 30: 5, 60: 10, 90: 15, 120: 30 }[max], X = m => 840 * m / max, hors = q > max, cache = calme ? '' : 'apres';
-  const mot = pres ? 'Tu as avalé une horloge ? Penche-toi, j’écoute. Oui, ça fait tic-tac.' : p > v ? 'Le temps s’étire quand on saute. C’est scientifique.' : 'Le temps a filé pendant que tu t’amusais. Il me fait ça à chaque sieste.';
-  const prix = toi && lui ? 'Égalité. On coupe la couronne en deux.' : toi ? 'La couronne est pour toi. Elle est en carton, ne la mouille pas.' : 'La couronne est pour moi. Enfin un peu de justice.';
+  // Sans pari (elle a passé), p est absent : ni repère pour elle, ni couronne
+  const v = D.m, p = D.p, a = p > 0, [q, dq] = D.q, ep = Math.abs(p - v), eq = Math.abs(q - v), pres = ep <= Math.max(3, v * .2), toi = a && ep <= eq, lui = a && eq <= ep;
+  const [pts] = gain(), f = EFFORT[ACTIVITES[D.a].effort];
+  const calcule = pts === gagne(D.a, v) ? `${duree(v)} × ${String(f).replace('.', ',')} point${s_(f)} par minute = <span style="white-space:nowrap">+${pts}</span>` : pts ? `+${pts} point${s_(pts)} : tu as fait le plein pour cette journée !` : 'Tu avais déjà fait le plein pour cette journée. Quelle forme !';
+  const max = [30, 60, 90, 120].find(m => m >= Math.max(p || 0, v)), pas = { 30: 5, 60: 10, 90: 15, 120: 30 }[max], X = m => 840 * m / max, hors = q > max, cache = calme ? '' : 'apres';
+  const mot = !a ? 'Tu passes ? Moi, je parie quand même. J’adore avoir raison tout seul.' : pres ? 'Tu as avalé une horloge ? Penche-toi, j’écoute. Oui, ça fait tic-tac.' : p > v ? 'Le temps s’étire quand on saute. C’est scientifique.' : 'Le temps a filé pendant que tu t’amusais. Il me fait ça à chaque sieste.';
+  const prix = !a ? '' : toi && lui ? 'Égalité. On coupe la couronne en deux.' : toi ? 'La couronne est pour toi. Elle est en carton, ne la mouille pas.' : 'La couronne est pour moi. Enfin un peu de justice.';
   const croix = y => `<span class="couronne fin ${cache}" style="top:${y}px">${COURONNE}</span>`, vague = 'M4 20h20l8-14 12 28 12-28 12 28 8-14h66';
   parle('');
   fondPari(`<div class="abs col" style="left:0;right:0;top:26px;align-items:center;gap:6px;text-align:center"><h1 style="font-size:34px" class="fin ${cache}">${p === v ? 'Pile !' : pres ? 'Presque pile !' : 'Surprise !'}</h1><div class="f titre" id="vrai" style="font-size:88px" aria-label="${duree(v)}">${duree(calme ? v : 0)}</div><p style="font-size:21px" class="fin ${cache}">Ton vrai temps. À peu près ${comme(v)}.</p></div>
   <div class="abs ligneT"><i id="or" style="width:${calme ? X(v) : 0}px"></i></div>
   <div class="abs" style="left:114px;top:396px;width:832px;height:40px">${Array.from({ length: max / pas + 1 }, (_, i) => `<b class="grad" style="left:${100 * i * pas / max}%">${i ? duree(i * pas) : '0'}</b>`).join('')}</div>
   ${hors ? `<svg class="abs" style="left:946px;top:396px" width="150" height="40" viewBox="0 0 150 40" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="${vague}" stroke="#3B2436" stroke-width="13"/><path d="${vague}" stroke="#FFF3D6" stroke-width="6"/></svg>` : ''}
-  <div class="abs repere pop" id="rtoi" style="left:${110 + X(p)}px;top:240px"><span class="tige" style="top:100px;height:58px"></span><span class="tetex" style="top:30px;background-image:url(${src('av' + S.av)})"></span><span class="eti" style="top:116px">Toi : ${duree(p)}</span>${toi ? croix(-6) : ''}</div>
-  <div class="abs repere pop" id="rlui" style="left:${hors ? 1070 : 110 + X(q)}px;top:${hors ? 386 : 436}px"><span class="tige" style="height:${hors ? 50 : 100}px;top:${hors ? 46 : -4}px"></span><span class="tetex" style="top:86px;background:#8FC4CF url(${src('pincette')}) 50% 40%/108%"></span><span class="eti" style="top:176px">Pincette : ${dq}</span>${lui ? croix(46) : ''}</div>
-  <div class="abs repere fin ${cache}" id="rvrai" style="left:${110 + X(v)}px;top:384px"><span style="top:0;margin-left:-32px">${CHRONO(64)}</span><span class="eti" style="top:78px;background:#FBD98A">Vrai temps</span></div>
+  ${a ? `<div class="abs repere pop" id="rtoi" style="left:${110 + X(p)}px;top:210px"><span class="tige" style="top:100px;height:88px"></span><span class="tetex" style="top:30px;background-image:url(${src('av' + S.av)})"></span><span class="eti" style="top:116px">Toi : ${duree(p)}</span>${toi ? croix(-6) : ''}</div>` : ''}
+  <div class="abs repere pop" id="rlui" style="left:${hors ? 1070 : 110 + X(q)}px;top:${hors ? 386 : 444}px"><span class="tige" style="height:${hors ? 50 : 104}px;top:${hors ? 46 : -8}px"></span><span class="tetex" style="top:86px;background:#8FC4CF url(${src('pincette')}) 50% 40%/108%"></span><span class="eti" style="top:176px">Pincette : ${dq}</span>${lui ? croix(46) : ''}</div>
+  <div class="abs repere fin ${cache}" id="rvrai" style="left:${110 + X(v)}px;top:364px"><span style="top:0;margin-left:-32px">${CHRONO(64)}</span><span class="eti" style="top:92px;background:#FBD98A">Vrai temps</span></div>
   <div class="abs" style="left:26px;bottom:14px">${img('pincette', 136)}</div><div class="abs bulle fin ${cache}" data-de="img[src*=pincette]" style="left:184px;bottom:24px;width:560px;font-size:18px;color:var(--k)" role="status">${mot} ${prix}</div>
-  <div class="abs col" style="right:28px;bottom:24px;width:380px;gap:10px;align-items:center;text-align:center"><b style="font-size:17px;text-wrap:balance">Les points suivent le vrai temps, jamais le pari.</b><button class="btn" style="width:320px;height:82px" onclick="points()">Mes points</button></div>`);
+  <div class="abs col" style="right:28px;bottom:24px;width:380px;gap:10px;align-items:center;text-align:center"><b id="calc" class="f fin ${cache}" style="font-size:22px;line-height:1.3;text-wrap:balance">${calcule}</b><button class="btn" style="width:320px;height:82px" onclick="valider()">Continuer</button></div>`);
   if (calme) return;
   // Le vrai temps avance sur la ligne, puis tout le reste apparaît
   const e = $('#vrai'), t0 = performance.now() + 700;
@@ -195,23 +207,27 @@ function oubli() {
 }
 
 /* ---------- Un cours, puis les points ---------- */
+// Noté tout de suite, avant de valider : fermer l'appli ne perd rien
+function noteTout() {
+  const e = ligne();
+  S.log.push(e); S.oups = { id: e.id, j: jour(), ami: S.ami }; sauver();
+  D.c = e.id;
+}
 // Noté dès le premier toucher ; la flèche retour l'enlève
 function seance(i) {
   const { a, m } = S.cours[i];
   D = { a, m, r: -1, j: jour(), o: 'cours', k: a };
-  const e = ligne();
-  S.log.push(e); S.oups = { id: e.id, j: jour(), ami: S.ami }; sauver();
-  D.c = e.id;
-  bip([523, 784]); points();
+  noteTout(); bip([523, 784]); points();
 }
 function points() {
-  const x = ACTIVITES[D.a], cours = D.o === 'cours', pret = D.r >= 0 || cours, f = EFFORT[x.effort], [pts, jauge] = gain();
-  montrer(nomme(`<div class="row" style="height:100%;align-items:stretch">${panneau(cours ? 'retire();sauver();entrees()' : D.o === 'chrono' ? 'revelation()' : 'oubli()', pts, jauge, motDe())}
+  // Au chrono, la durée reste cachée : la question vient juste après
+  const x = ACTIVITES[D.a], cours = D.o === 'cours', chrono = D.o === 'chrono', pret = D.r >= 0 || cours || chrono, f = EFFORT[x.effort], [pts, jauge] = gain();
+  montrer(nomme(`<div class="row" style="height:100%;align-items:stretch">${panneau(cours ? 'retire();sauver();entrees()' : chrono ? 'valider()' : 'oubli()', pts, jauge, motDe())}
   <div class="col" style="flex:1;padding:34px 44px 44px;justify-content:space-between">
-    <div class="col" style="gap:6px;min-height:54px"><h1 style="font-size:36px">${D.o === 'chrono' ? 'Chaque minute compte !' : 'C’est noté !'}</h1>${cours ? '<p style="font-size:18px">Tu peux t’arrêter là, ou dire comment tu te sens.</p>' : ''}</div>
-    <div class="carte row recap">${img('t_' + x.type, 112)}<div class="col" style="gap:8px;flex:1"><span class="f" style="font-size:${x.nom.length > 14 ? 28 : 36}px">${x.nom}</span><div class="row fois2"><b>${duree(D.m)}</b><span>×</span>${eclairs(x.effort)}<span>${String(f).replace('.', ',')} point${s_(f)} par minute</span></div></div><span class="f" style="font-size:54px;color:#A8432F">+${gagne(D.a, D.m)}</span></div>
+    <div class="col" style="gap:6px;min-height:54px"><h1 style="font-size:36px">C’est noté !</h1>${cours || chrono ? `<p style="font-size:18px">${cours ? 'Tu peux t’arrêter là, ou dire' : 'Si tu veux, dis'} comment tu te sens.</p>` : ''}</div>
+    <div class="carte row recap">${img('t_' + x.type, 112)}<div class="col" style="gap:8px;flex:1"><span class="f" style="font-size:${x.nom.length > 14 ? 28 : 36}px">${x.nom}</span>${chrono ? '<p style="font-size:21px">Et le temps ? Chut. D’abord, tu devines.</p></div>' : `<div class="row fois2"><b>${duree(D.m)}</b><span>×</span>${eclairs(x.effort)}<span>${String(f).replace('.', ',')} point${s_(f)} par minute</span></div></div><span class="f" style="font-size:54px;color:#A8432F">+${gagne(D.a, D.m)}</span>`}</div>
     <div class="col ${pret ? '' : 'cible'}" style="gap:18px"><h2 style="font-size:28px">Et tu te sens…</h2><div class="row" style="gap:20px">${visages('points', 'visage')}</div></div>
-    <button class="btn" style="width:320px;height:92px;padding:0;align-self:flex-end;font-size:${pret ? 34 : 26}px" ${pret ? '' : 'disabled'} onclick="valider()">${pret ? 'C’est fait !' : 'Et tu te sens ?'}</button>
+    <button class="btn" style="width:320px;height:92px;padding:0;align-self:flex-end;font-size:${pret ? 34 : 26}px" ${pret ? '' : 'disabled'} onclick="${chrono ? 'pari()' : 'valider()'}">${chrono ? 'Continuer' : pret ? 'C’est fait !' : 'Et tu te sens ?'}</button>
   </div></div>`));
 }
 
