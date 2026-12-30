@@ -177,6 +177,7 @@ function semaine() {
     <div class="row" style="justify-content:space-between;min-height:44px"><h2 style="font-size:23px">Ce qu’elle a fait</h2>${JOUR < 0 ? '' : '<button class="lien" onclick="JOUR=-1;peindre()">Toute la semaine</button>'}</div>
     <div class="col" style="gap:8px">${js.map((j, i) => { const l = vues.filter(e => e.j === j); return l.length ? `<div class="row jourT"><h3>${[jour(), jour(-1)].includes(j) ? quand(j) : `${LONGS[date(j).getDay()]} ${date(j).getDate()}`}</h3><b class="f">${duree(mins[i])}</b></div>${groupes(l).map(g => g.length > 1 ? groupe(g) : ligne(g[0])).join('')}` : ''; }).reverse().join('') || `<p class="gris">${JOUR < 0 && !SEM ? 'La semaine commence. Ses activités arriveront ici.' : 'Rien de noté. Les jours de repos comptent aussi.'}</p>`}</div>
     <div class="col" style="align-items:center;gap:8px;text-align:center"><p class="gris">${recu()}</p><div class="row" style="gap:10px;flex-wrap:wrap;justify-content:center"><button class="clair" onclick="actualiser(1)">Mettre à jour</button><button class="clair" onclick="REGLE=true;dis('');peindre()">Dépôt et clé</button></div></div>
+    ${place()}
   </div></main>`;
 }
 const horaire = l => { const [a, z] = plage(l); return z ? `De ${a} à ${z}` : a ? `Noté à ${a}` : ''; };
@@ -285,7 +286,7 @@ function cours() {
 /* ---------- Relier le dépôt ---------- */
 function liaison() {
   return `<img class="fond" src="../img/bg_large.webp" alt=""><main class="col lier"><h1>${P.cle ? 'Dépôt et clé' : 'La page des parents'}</h1><p>${P.cle ? 'Tout reste dans ce téléphone.' : 'Sa semaine, ses cours, et de quoi lui écrire un mot. Il suffit de relier le dépôt privé de l’iPad.'}</p>
-  <form class="col carte" onsubmit="event.preventDefault();relier()"><label>Dépôt<input id="depot" placeholder="moncompte/mon-depot" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" value="${esc(P.depot)}"></label>
+  ${P.cle ? '' : place()}<form class="col carte" onsubmit="event.preventDefault();relier()"><label>Dépôt<input id="depot" placeholder="moncompte/mon-depot" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" value="${esc(P.depot)}"></label>
   ${P.cle ? `<b style="color:#3F6B2E">Clé enregistrée (elle finit par ${esc(P.cle.slice(-4))})</b>` : ''}
   <label>${P.cle ? 'Changer de clé (vide : garder la même)' : 'Clé d’accès'}<span class="row" style="gap:8px"><input id="cle" type="password" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="github_pat_…"><button type="button" class="clair" style="min-height:50px" onclick="voir(this)">Voir</button></span></label>
   <p class="gris">La clé doit avoir le droit « Contents : Read and write », sur ce seul dépôt. Elle reste dans ce téléphone et ne part que vers GitHub. <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">Créer une clé</a></p>
