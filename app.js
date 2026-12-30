@@ -11,7 +11,7 @@ const s_ = n => n > 1 ? 's' : '';
 
 /* ---------- Sauvegarde ---------- */
 const CLE = 'gardiens8iles';
-const VIDE = { nom: '', av: 1, code: '', log: [], lus: [], duels: [], remis: [], ami: '', boosters: [], minis: [], mots: [], trouv: [], brille: [], objets: [], tenue: {}, defis: [], tests: [], troc: [], vues: null, oups: null, muet: false, max: 450, v: 6, pas: 2 * SEMAINE, avance: 0, boss: 0, cadeau: 'Un vrai booster', maj: 0 };
+const VIDE = { nom: '', av: 1, code: '', log: [], lus: [], duels: [], remis: [], ami: '', boosters: [], minis: [], mots: [], trouv: [], brille: [], objets: [], tenue: {}, defis: [], tests: [], troc: [], vues: null, oups: null, rdv: '', scenes: [], muet: false, max: 450, v: 6, pas: 2 * SEMAINE, avance: 0, boss: 0, cadeau: 'Un vrai booster', maj: 0 };
 const neuf = () => structuredClone(VIDE);
 let S = neuf(), GH = { depot: '', cle: '', etat: '' };
 try {
@@ -172,6 +172,9 @@ const mesurer = () => [0, 100, 400, 1000].forEach(t => setTimeout(taille, t));
 screen.orientation?.addEventListener('change', mesurer);
 document.addEventListener('visibilitychange', mesurer);
 window.visualViewport?.addEventListener('resize', mesurer);
+// Pas de zoom à deux doigts : l'iPad ignore le réglage de la page, il faut bloquer le geste
+const pasZoom = e => { if (e.cancelable && (e.type !== 'touchmove' || e.touches.length > 1) && (e.type !== 'wheel' || e.ctrlKey)) e.preventDefault(); };
+['gesturestart', 'gesturechange', 'touchmove', 'wheel', 'dblclick'].forEach(t => document.addEventListener(t, pasZoom, { passive: false }));
 const plein = ecran.requestFullscreen || ecran.webkitRequestFullscreen;
 const pleinPossible = () => plein && !installee && (document.fullscreenEnabled || document.webkitFullscreenEnabled) && !(document.fullscreenElement || document.webkitFullscreenElement);
 // Grandes images : un aperçu flou tout de suite, en attendant la vraie
@@ -233,8 +236,11 @@ function dessin(k, w, mys) {
 // Reflets : or pour les rares, arc-en-ciel pour les brillantes, étoiles en plus pour les ultra rares
 const eclat = k => k.ultra ? 'ultra' : k.b ? 'arc' : k.rare ? 'dore' : '';
 const FOIL = '<i class="ref foil"></i><i class="ref etoiles e1"></i><i class="ref etoiles e2"></i>', LUEUR = '<i class="ref lueur"></i><i class="ref point"></i>';
+// Pastille de rareté. Une brillante sort parmi les rares (tirage) : R
+const rarete = k => k.ultra ? ['SR', 'super rare'] : k.rare ? ['R', 'rare'] : ['C', 'commune'];
+const pastilleRare = k => `<span class="rar ${rarete(k)[0]}">${rarete(k)[0]}</span>`;
 // Une carte de l'album en petit
-const vignette = (k, eue, sel, clic, fois = 0) => `<button class="mini ${eue ? eclat(k) && (eclat(k) === 'dore' ? 'm-or' : 'm-arc') : 'dos'} ${k.page in TYPES && !k.crea ? 'ile' : ''} ${large(k.id) ? 'large' : ''} ${k.ultra ? 'u' : ''}" aria-pressed="${sel}" aria-label="${eue ? k.nom + (k.b ? ' brillante' : '') + (fois > 1 ? `, ${fois} fois` : '') : 'Carte mystère'}" ${k.pref ? `style="aspect-ratio:${prefForme(k.id)}"` : !eue ? '' : `style="background-image:url(${src('c_' + k.fond)})"`} onclick="${clic}">${eue ? `${dessin(k, '')}<b>${k.nom}</b>${fois > 1 ? `<span class="fois f">×${fois}</span>` : ''}` : ''}</button>`;
+const vignette = (k, eue, sel, clic, fois = 0) => `<button class="mini ${eue ? eclat(k) && (eclat(k) === 'dore' ? 'm-or' : 'm-arc') : 'dos'} ${k.page in TYPES && !k.crea ? 'ile' : ''} ${large(k.id) ? 'large' : ''} ${k.ultra ? 'u' : ''}" aria-pressed="${sel}" aria-label="${eue ? k.nom + (k.b ? ' brillante' : '') + `, ${rarete(k)[1]}` + (fois > 1 ? `, ${fois} fois` : '') : 'Carte mystère'}" ${k.pref ? `style="aspect-ratio:${prefForme(k.id)}"` : !eue ? '' : `style="background-image:url(${src('c_' + k.fond)})"`} onclick="${clic}">${eue ? `${dessin(k, '')}<b>${k.nom}</b>${fois > 1 ? `<span class="fois f">×${fois}</span>` : ''}${pastilleRare(k)}` : ''}</button>`;
 // Cartes gagnées mais pas encore regardées dans l'album
 const nouvelles = (eu = eues()) => [...eu].filter(k => CARTE[k] && !S.vues?.includes(k));
 // Une carte de collection (l = largeur) ; mys = pas encore découverte
@@ -243,12 +249,12 @@ function carteDe(id, l, mys = '') {
   const k = CARTE[id], nom = mys ? '???' : k.nom, et = k.st || (k.rare ? 3 : 1);
   if (k.pref && !mys) {
     const r = prefForme(id), L = !large(id) ? l : l > 320 ? Math.min(l * 2.1, 760) : l > 200 ? 336 : l * 2.1;
-    return `<div class="ct pref t-heros ${ec && `br ${ec}`}" style="--l:${L}px;height:${19.1 / r + .9}em"><div class="ct-a">${dessin(k)}${foil}</div>${lueur}</div>`;
+    return `<div class="ct pref t-heros ${ec && `br ${ec}`}" style="--l:${L}px;height:${19.1 / r + .9}em"><div class="ct-a">${dessin(k)}${foil}</div>${pastilleRare(k)}${lueur}</div>`;
   }
   return `<div class="ct t-${k.type || k.page} ${ec && `br ${ec}`}" style="--l:${l}px"><div class="ct-h"><b class="f" style="${nom.length > 16 ? 'font-size:1.2em' : nom.length > 11 ? 'font-size:1.45em' : ''}">${nom}</b>${img(ONGLETS[k.page][1], Math.round(l * .115))}</div>
   <div class="ct-a" style="background-image:url(${src('c_' + k.fond)})">${dessin(k, '92%', mys)}${foil}</div>
   <div class="ct-e"><span>${[1, 2, 3].map(n => `<i class="${n > et || mys ? 'non' : ''}">★</i>`).join('')}${k.b ? ' Brillante' : k.ultra ? ' Ultra rare' : ''}</span>n° ${CARTES.indexOf(k) + 1} / ${CARTES.length}</div>
-  <div class="ct-t"><b>${mys ? 'Carte mystère' : k.coup}</b>${mys || k.txt}</div>${lueur}</div>`;
+  <div class="ct-t"><b>${mys ? 'Carte mystère' : k.coup}</b>${mys || k.txt}</div>${mys ? '' : pastilleRare(k)}${lueur}</div>`;
 }
 // Reflets de la carte en grand : dessinés une seule fois, puis seulement déplacés, pour que ça reste fluide
 function nappes(face, W, H) {
@@ -294,7 +300,7 @@ function nappes(face, W, H) {
 function zoom(id) {
   const v = document.createElement('div'), L = large(id);
   v.className = 'voile grand3';
-  v.innerHTML = `<div class="c3" style="--ra:${L ? 45 : 28}px" role="img" aria-label="${CARTE[id].nom}">${[-2, -1, 0, 1, 2].map(z => `<div class="tr" style="transform:translateZ(${z}px)"></div>`).join('')}<div class="avant">${carteDe(id, 470).replace('class="ct ', 'class="ct plate ')}</div><div class="dos3 br dore"><div class="${L ? 'couche' : ''}"></div><i class="ref foil"></i>${LUEUR}</div></div>
+  v.innerHTML = `<div class="c3" style="--ra:${L ? 45 : 28}px" role="img" aria-label="${CARTE[id].nom}, ${rarete(CARTE[id])[1]}">${[-2, -1, 0, 1, 2].map(z => `<div class="tr" style="transform:translateZ(${z}px)"></div>`).join('')}<div class="avant">${carteDe(id, 470).replace('class="ct ', 'class="ct plate ')}</div><div class="dos3 br dore"><div class="${L ? 'couche' : ''}"></div><i class="ref foil"></i>${LUEUR}</div></div>
   <button class="rond abs" style="right:28px;top:28px" aria-label="Fermer la carte"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#3B2436" stroke-width="3.6" stroke-linecap="round"><path d="M4 4l14 14M18 4L4 18"/></svg></button>
   <button class="btn sec abs" style="right:28px;bottom:28px;height:60px">Retourner</button><p class="abs f" style="left:28px;bottom:32px;width:190px;font-size:20px;color:#FFF6DE">Fais-la tourner avec ton doigt\u00a0!</p>`;
   const c = v.firstChild, [ferme, tourne] = v.querySelectorAll('button');
@@ -304,18 +310,19 @@ function zoom(id) {
   tourne.onclick = demi;
   v.onpointerdown = e => {
     if (e.target.closest('button')) return;
-    prise = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, carte: e.target.closest('.c3') };
+    if (prise) return; // un seul doigt à la fois
+    prise = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, carte: e.target.closest('.c3') };
     vx = vy = 0; v.setPointerCapture(e.pointerId);
   };
   v.onpointermove = e => {
-    if (!prise) return;
+    if (prise?.id !== e.pointerId) return;
     const dx = e.clientX - prise.x, dy = e.clientY - prise.y;
     prise.x = e.clientX; prise.y = e.clientY;
     vy = .6 * vy + .22 * dx; vx = .6 * vx - .16 * dy;
     ry += dx * .55; rx = Math.max(-55, Math.min(55, rx - dy * .4));
   };
   v.onpointerup = v.onpointercancel = e => {
-    if (!prise) return;
+    if (prise?.id !== e.pointerId) return;
     const t = performance.now(), bouge = Math.hypot(e.clientX - prise.x0, e.clientY - prise.y0) > 8, dessus = prise.carte;
     prise = null; repos = t + 1200;
     // Elle se pose sur la face la plus proche de là où l'élan la porte
@@ -412,7 +419,13 @@ function cadrer() {
   const W = app.offsetWidth, H = app.offsetHeight, k = Math.max(.9, H / 940, W / 1690);
   m.style.transform = `translate(${W / 2 - 590 * k}px,${64 * k - .8 * (949 * k - H)}px) scale(${k})`;
 }
-const murmure = t => dire(t, $('.bulle[role=status]'));
+// Une phrase dite au toucher s'efface après lecture, ou dès qu'on touche la bulle
+function murmure(t) {
+  const b = $('.bulle[role=status]');
+  b.style.visibility = ''; dire(t, b);
+  clearTimeout(murmure.t); murmure.t = setTimeout(masquer, 3000 + 65 * t.length, b);
+}
+const masquer = b => { b.style.visibility = 'hidden'; };
 function carte(bulle) {
   const C = calcul(), n = suite(C), fini = S.boss >= NB_BOSS, b = C.bloque && boss(), chapitres = Math.min(CHAPITRES.length - 1, C.ouverts - 1);
   PAS_VU ??= C.pos;
@@ -439,7 +452,7 @@ function carte(bulle) {
   <button class="abs rond" style="right:22px;top:18px" onclick="$('#menu').hidden=!$('#menu').hidden" aria-label="Menu"><svg width="24" height="24" viewBox="0 0 26 26" fill="none" stroke="#3B2436" stroke-width="3.4" stroke-linecap="round"><path d="M4 6h18M4 13h18M4 20h18"/></svg></button>
   <div class="abs carte col" id="menu" hidden>${boutonSon()}${pleinPossible() ? `<button class="ligne" onclick="plein.call(ecran).then?.(() => carte())" aria-label="Plein écran"><svg width="24" height="22" viewBox="0 0 22 22"><path d="M2 8V2h6M14 2h6v6M20 14v6h-6M8 20H2v-6" fill="none" stroke="#3B2436" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Plein écran</button>` : ''}<button class="ligne" onclick="codeParent()" aria-label="Espace parent"><span style="width:24px;display:grid;place-items:center">${CADENAS}</span>Espace parent</button></div>
   <button class="abs" style="left:14px;bottom:122px" onclick="murmure(hasard(PINCETTE))" aria-label="Pincette">${img('pincette', 126)}</button>
-  <div class="abs bulle" data-de="img[src*=pincette]" style="left:138px;bottom:150px;width:176px;padding:9px 12px;font-size:16px" role="status">${bulle || (debut ? S.lus.length ? 'Voilà les 8 îles. On commence par celle du château : touche-la !' : 'Je t’attends. On n’a pas toute la vie.' : ami && !S.defis.some(d => d.id) && S.log.length < 4 ? `${hote().nom} t’attend en bas à droite. L’éclair, c’est son défi de ${DUREE_DEFI}.` : motNeuf() ? 'Il y a une bouteille qui flotte, là-bas. Ce n’est pas la mienne.' : hasard(!debut && Math.random() < .4 && METEO_PINCETTE[meteo()] || PINCETTE))}</div>
+  <div class="abs bulle" data-de="img[src*=pincette]" style="left:138px;bottom:150px;width:176px;padding:9px 12px;font-size:16px" role="status" onclick="masquer(this)">${bulle || (debut ? S.lus.length ? 'Voilà les 8 îles. On commence par celle du château : touche-la !' : 'Je t’attends. On n’a pas toute la vie.' : ami && !S.defis.some(d => d.id) && S.log.length < 4 ? `${hote().nom} t’attend en bas à droite. L’éclair, c’est son défi de ${DUREE_DEFI}.` : motNeuf() ? 'Il y a une bouteille qui flotte, là-bas. Ce n’est pas la mienne.' : hasard(!debut && Math.random() < .4 && METEO_PINCETTE[meteo()] || PINCETTE))}</div>
   <div class="abs carte ${debut ? 'debut' : ''}" id="barre">
     ${outil(EVENTAIL, `Album <small>${eues(C.xp).size}/${CARTES.length}</small>`, 'album()', 'Album', nv ? `<span class="pastille f">${nv}</span>` : '')}
     ${outil(LIVRE, 'Histoire', 'histoire()', 'Histoire', pret ? '<span class="pastille f">!</span>' : '')}
@@ -639,7 +652,7 @@ async function montre() {
   if (!calme) await t.animate([{ transform: 'none' }, { transform: 'scaleX(0)' }], 160).finished;
   if (!t.isConnected) return;
   t.innerHTML = carteDe(id, 330);
-  t.setAttribute('aria-label', k.nom);
+  t.setAttribute('aria-label', `${k.nom}, ${rarete(k)[1]}`);
   if (!calme) t.animate([{ transform: 'scaleX(0)' }, { transform: 'scale(1.08)' }, { transform: 'none' }], 320);
   t.parentNode.firstChild.innerHTML = titre(k.ultra ? 'ULTRA RARE !' : q === null ? k.b ? 'Une brillante !' : 'Nouvelle carte !' : 'Encore elle !', q === null ? k.pref ? `Dans ton album : « ${k.nom} »` : `${k.nom} rejoint ton album.` : q ? `Doublon : +10 points d’énergie pour ${q}.` : 'Tu l’as déjà.');
   t.parentNode.lastChild.innerHTML = seule ? (EV.length ? '' : '<button class="btn sec" onclick="defi(1)">Encore un défi !</button>') + encore() : `<button class="btn" onclick="montre()">${B.n < 5 ? 'Carte suivante' : 'Voir mes 6 cartes'}</button>`;
@@ -650,7 +663,7 @@ async function montre() {
 function bilan() {
   const n = B.qui.filter(q => q === null).length, l = Math.min(160, 980 / B.c.reduce((s, id) => s + (large(id) ? 2.1 : 1), 0));
   rayons('#54406F', '#6B5688', titre('Ton booster', `${n} nouvelle${s_(n)} carte${s_(n)} dans ton album : ${eues().size} sur ${CARTES.length}. Touche une carte pour la voir en grand.`),
-    `<div class="row pop" style="gap:14px">${B.c.map((id, i) => `<div class="col" style="gap:12px;align-items:center"><button aria-label="${CARTE[id].nom}" onclick="zoom('${id}')">${carteDe(id, l)}</button><span class="f etiq ${B.qui[i] === null ? 'neuve' : ''}">${B.qui[i] === null ? 'Nouvelle !' : B.qui[i] ? '+10 énergie' : 'Doublon'}</span></div>`).join('')}</div>`, encore());
+    `<div class="row pop" style="gap:14px">${B.c.map((id, i) => `<div class="col" style="gap:12px;align-items:center"><button aria-label="${CARTE[id].nom}, ${rarete(CARTE[id])[1]}" onclick="zoom('${id}')">${carteDe(id, l)}</button><span class="f etiq ${B.qui[i] === null ? 'neuve' : ''}">${B.qui[i] === null ? 'Nouvelle !' : B.qui[i] ? '+10 énergie' : 'Doublon'}</span></div>`).join('')}</div>`, encore());
 }
 function cadeau(o, mis) {
   if (!o) return rayons('#9A3F3C', '#B5574B', titre('Un cadeau !', 'Il y en a un chaque jour où tu bouges.'), `<button class="toc secoue" onclick="cadeau(hasard(resteObjets()))" aria-label="Ouvrir le cadeau">${img('cadeau', 380)}</button>`, '');
@@ -783,7 +796,7 @@ function album(id) {
   const fois = {};
   for (const { c } of recues()) fois[c] = (fois[c] || 0) + 1;
   const cel = liste.map(c => vignette(c, eu.has(c.id), c.id === VU, `album('${c.id}')`, fois[c.id])).join('');
-  const vue = `${eue && k.pref ? `<h2 style="text-align:center">${k.nom}</h2>` : ''}${eue ? `<button aria-label="Voir la carte en grand" onclick="zoom('${VU}')">${carteDe(VU, k.pref ? 300 : 322)}</button>` : carteDe(VU, 322, indice(k))}${fiche(k, C, eue, fois[VU])}`;
+  const vue = `${eue && k.pref ? `<h2 style="text-align:center">${k.nom}</h2>` : ''}${eue ? `<button aria-label="Voir la carte en grand, ${rarete(k)[1]}" onclick="zoom('${VU}')">${carteDe(VU, k.pref ? 300 : 322)}</button>` : carteDe(VU, 322, indice(k))}${fiche(k, C, eue, fois[VU])}`;
   // Même page : on change la carte de droite sans toucher à la liste
   const etat = [pg, eu.size, recues().length, liste.length, ur].join(), db = doublons(), A = $('.alb');
   if (A?.dataset.etat === etat) {
@@ -957,7 +970,7 @@ function charger(t) {
   const boosters = lots(o.boosters), minis = lots(o.minis);
   const defis = l(o.defis).filter(d => estJour(d?.j)).map(d => ({ j: d.j, id: creature(d.id) ? d.id : '', ...(d.b && { b: 1 }) })), troc = l(o.troc).filter(e => connue(e?.c)).map(e => ({ t: +e.t || 1, c: e.c }));
   const eu = new Set([...objets, ...recues({ boosters, minis, troc }).map(e => e.c)]), tenue = Object.fromEntries(['h', 'v', 'd'].map(k => [k, o.tenue?.[k]]).filter(([k, x]) => eu.has(x) && x[0] === k));
-  S = { ...neuf(), boosters, minis, trouv: l(o.trouv).filter(e => estJour(e?.j) && Object.hasOwn(TROUVES, e.k)).map(e => ({ j: e.j, k: e.k })), mots: l(o.mots).filter(m => typeof m?.m === 'string' && m.m).map(m => ({ t: +m.t || 1, m: m.m.slice(0, LONG_MOT), de: String(m.de || '').slice(0, LONG_NOM), ...(m.lu && { lu: String(m.lu).slice(0, 10) }) })), objets, tenue, defis, tests: l(o.tests).filter(e => estJour(e?.j) && TESTS[e.t] && e.n >= 0).map(e => ({ j: e.j, t: +e.t, n: +e.n })), troc, vues: Array.isArray(o.vues) ? o.vues.filter(k => typeof k === 'string') : null, muet: S.muet, brille: l(o.brille).filter(creature), nom: o.nom.slice(0, 12), av: [1, 2, 3, 4].includes(o.av) ? o.av : 1, code: S.code, log, lus: o.lus.map(c => String(c).replace(/[^a-z]/g, '')), duels: o.duels.map(Number), remis: o.remis.map(Number), ami: creature(o.ami) ? o.ami : '', max: +o.max || 300, pas: +o.pas || 150, avance: +o.avance || 0, boss: Math.min(NB_BOSS, Math.max(0, Math.floor(+o.boss) || 0)), v: +o.v || 1, cadeau: String(o.cadeau || VIDE.cadeau) };
+  S = { ...neuf(), boosters, minis, trouv: l(o.trouv).filter(e => estJour(e?.j) && Object.hasOwn(TROUVES, e.k)).map(e => ({ j: e.j, k: e.k })), mots: l(o.mots).filter(m => typeof m?.m === 'string' && m.m).map(m => ({ t: +m.t || 1, m: m.m.slice(0, LONG_MOT), de: String(m.de || '').slice(0, LONG_NOM), ...(m.lu && { lu: String(m.lu).slice(0, 10) }) })), objets, tenue, defis, tests: l(o.tests).filter(e => estJour(e?.j) && TESTS[e.t] && e.n >= 0).map(e => ({ j: e.j, t: +e.t, n: +e.n })), troc, rdv: String(o.rdv || '').slice(0, 11), scenes: l(o.scenes).filter(i => Number.isInteger(i) && SCENES[i]), vues: Array.isArray(o.vues) ? o.vues.filter(k => typeof k === 'string') : null, muet: S.muet, brille: l(o.brille).filter(creature), nom: o.nom.slice(0, 12), av: [1, 2, 3, 4].includes(o.av) ? o.av : 1, code: S.code, log, lus: o.lus.map(c => String(c).replace(/[^a-z]/g, '')), duels: o.duels.map(Number), remis: o.remis.map(Number), ami: creature(o.ami) ? o.ami : '', max: +o.max || 300, pas: +o.pas || 150, avance: +o.avance || 0, boss: Math.min(NB_BOSS, Math.max(0, Math.floor(+o.boss) || 0)), v: +o.v || 1, cadeau: String(o.cadeau || VIDE.cadeau) };
   reprendre();
   sauver();
 }
@@ -1063,7 +1076,7 @@ recues().forEach(e => prefConnue(e.c));
 reprendre();
 S.nom ? debute() ? depart() : carte() : accueil();
 // Images préparées d'avance, trois à la fois, après l'écran de départ : les plus utiles d'abord
-const PRE = [], AVANT = [CIEL[moment()], ...['bg_plage', 'bg_brume', 'bg_mer', 'bg_' + ILES[Math.min(7, Math.floor(calcul().ouverts / 3))].fond, 'bg_cabine', 'garde' + S.av, 'pincette', 'booster', 'c_dos', 'bateau', 'cadeau', 'coffre', 'rouille', 'balise', 'bg_large', 'bg_grotte', 'bg_fort'], ...Object.keys(TYPES).map(t => 'c_' + t), ...CREATURES.flatMap(c => [1, 2, 3].map(k => c.id + k)), ...Object.keys(OBJETS)];
+const PRE = [], AVANT = [...new Set([CIEL[moment()], ...['bg_' + ILES[Math.min(7, Math.floor(S.boss / 6))].fond, 'garde' + S.av, ...ILES.filter(o => o.type === creature(rendezVous(calcul().xp)?.b)?.type).map(o => 'bg_' + o.fond), 'bg_plage', 'bg_brume', 'bg_mer', 'bg_cabine', 'pincette', 'booster', 'c_dos', 'bateau', 'cadeau', 'coffre', 'rouille', 'balise', 'bg_large', 'bg_grotte', 'bg_fort'], ...ILES.map(o => 'bg_' + o.fond), ...Object.keys(TYPES).map(t => 'c_' + t), ...CREATURES.flatMap(c => [1, 2, 3].map(k => c.id + k)), ...Object.keys(OBJETS)])];
 async function preparer() {
   while (AVANT.length) await new Promise(f => { const i = new Image(); i.onload = i.onerror = f; i.src = src(AVANT.shift()); PRE.push(i); });
 }

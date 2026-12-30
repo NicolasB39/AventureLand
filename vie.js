@@ -466,7 +466,7 @@ function coffre(id = '') {
   const n = doublons(), l = etalage(), ok = n >= PRIX;
   const pris = l.some(k => k.id === id) ? id : '';
   rayons('#2F4468', '#3D587E', titre('Le coffre des doublons', !l.length ? 'Tu as toutes les cartes que Pincette pouvait te proposer !' : ok ? `Tu as ${n} doublons. Pour ${PRIX}, Pincette te laisse choisir une carte.` : `Tu as ${n} doublon${s_(n)}. Encore ${PRIX - n}, et tu pourras choisir une de ces cartes.`),
-    `<div class="row" style="gap:44px"><div class="etal">${l.map(k => vignette(k, 1, pris === k.id, `coffre('${k.id}');bip([659])`)).join('')}</div><div id="pris">${pris ? `<button aria-label="Voir la carte en grand" onclick="zoom('${pris}')">${carteDe(pris, large(pris) ? 170 : 330)}</button>` : l.length ? `${img('pincette', 230)}<p class="f">Touche une carte pour la voir en grand.</p>` : img('pincette', 300)}</div></div>`,
+    `<div class="row" style="gap:44px"><div class="etal">${l.map(k => vignette(k, 1, pris === k.id, `coffre('${k.id}');bip([659])`)).join('')}</div><div id="pris">${pris ? `<button aria-label="Voir la carte en grand, ${rarete(CARTE[pris])[1]}" onclick="zoom('${pris}')">${carteDe(pris, large(pris) ? 170 : 330)}</button>` : l.length ? `${img('pincette', 230)}<p class="f">Touche une carte pour la voir en grand.</p>` : img('pincette', 300)}</div></div>`,
     `<button class="btn sec" onclick="album()">Retour à l’album</button>${ok && l.length ? `<button class="btn" ${pris ? '' : 'disabled'} onclick="troque('${pris}')">${pris ? 'Je prends celle-là !' : 'Touche une carte'}</button>` : ''}`);
 }
 function troque(id) {

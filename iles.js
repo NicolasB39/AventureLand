@@ -111,13 +111,14 @@ const SCENES = [
   ['', '', 'Il nous faut un nom d’équipe.', '« {b} et les autres » ?', 'On est deux.', 'Justement. Ça fait plus grand.'],
   ['', '', 'Tu me trouves comment, aujourd’hui ?', 'Comme hier.', 'Et hier, j’étais comment ?', 'Formidable. Mais ne t’y habitue pas.']
 ];
-// La même rencontre pendant six heures ; les scènes écrites pour deux créatures précises passent d'abord
+// La même rencontre pendant six heures, tant qu'elle n'est pas lue ; d'abord les scènes jamais lues, puis la plus ancienne
 function rendezVous(xp) {
   const ids = Object.keys(xp).filter(id => id !== S.ami).sort();
   if (ids.length < 2 || auLit()) return;
-  const d = new Date(), g = `${iso(d)}${Math.floor(d.getHours() / 6)}`, l = SCENES.filter(s => !s[0] || ids.includes(s[0]) && ids.includes(s[1])), poids = l.flatMap(s => s[0] ? [s, s, s] : [s]), s = hasard(poids, graine(g + 'scene'));
+  const d = new Date(), g = `${iso(d)}${Math.floor(d.getHours() / 6)}`; if (S.rdv === g) return;
+  const l = SCENES.map((_, i) => i).filter(i => !SCENES[i][0] || ids.includes(SCENES[i][0]) && ids.includes(SCENES[i][1])), n = l.sort((x, y) => S.scenes.indexOf(x) - S.scenes.indexOf(y))[0], s = SCENES[n];
   const a = s[0] || hasard(ids, graine(g + 'a')), reste = ids.filter(x => x !== a), b = s[1] || hasard(reste, graine(g + 'b'));
-  return { a, b, l: s.slice(2) };
+  return { a, b, g, n, l: s.slice(2) };
 }
 function visite(xp) {
   const r = rendezVous(xp);
@@ -135,6 +136,7 @@ function rencontre(n = 0, r = rendezVous(calcul().xp)) {
     <div class="abs row" style="left:0;right:0;bottom:26px;justify-content:center"><button class="btn" id="suivre"></button></div>`);
     ambiance(creature(b.id).type);
   }
+  if (fin) { S.rdv = r.g; S.scenes = [...S.scenes.filter(i => i !== r.n), r.n]; sauver(); }
   const c = $('#cause'), e = $('#r' + qui);
   c.dataset.de = `#r${qui} img[src*=${h.id}]`; c.style.cssText += `;left:${n % 2 ? 'auto' : '330px'};right:${n % 2 ? '330px' : 'auto'};bottom:${96 + 330 * (1 - POSE[h.id][h.st - 1][1] / 240) + 44}px`;
   dire(nomme(r.l[n].replace('{b}', b.nom)), c);

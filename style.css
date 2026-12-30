@@ -288,6 +288,11 @@ button:disabled { cursor: default; }
 .fois { position: absolute; right: 4px; bottom: 4px; z-index: 4; padding: 1px 8px; border: 2px solid var(--k); border-radius: 99px; background: var(--j); color: var(--k); font-size: 15px; }
 .a-objets .fois, .mini:has(b) .fois { bottom: auto; top: 4px; }
 .a-pref .mini .fois { top: auto; bottom: 4px; }
+.rar { position: absolute; z-index: 5; min-width: 1.7em; height: 1.7em; padding: 0 .25em; display: grid; place-items: center; border: 2px solid var(--k); border-radius: 99px; background: #FFF8E6; font: 400 13px/1 'Chelsea Market'; text-shadow: none; }
+.rar.C { color: #6B5B53; } .rar.R { color: #1253C4; } .rar.SR { color: #9A18A8; }
+.ct > .rar { z-index: 5; right: -.3em; top: -.3em; font-size: max(13px, 1.05em); }
+.mini .rar { right: 3px; top: 3px; } .mini:has(b) .fois { top: 29px; }
+.a-pref .mini.nv::before { padding-inline: 4px; font-size: 12px; }
 
 /* La vie du jeu */
 #vie { pointer-events: none; left: -267px; top: -64px; width: 1713px; height: 949px; }
