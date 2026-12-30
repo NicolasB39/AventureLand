@@ -370,11 +370,8 @@ function defiVa() {
   vivant($('#hero'), 'repos').then(v => { moi.p = v; });
   if (X.boss) vivant($('#boss'), 'repos').then(v => { moi.b = v; });
   ambiance(d.type, 1);
-  // L'écran reste allumé pendant le défi ; à redemander quand elle revient dans l'appli
-  const allume = () => { if (!document.hidden) navigator.wakeLock?.request('screen').then(w => { if (moi.fini) w.release(); else moi.ecran = w; }).catch(() => {}); };
-  allume();
-  document.addEventListener('visibilitychange', allume);
-  t.fin = () => { moi.fini = 1; document.removeEventListener('visibilitychange', allume); moi.ecran?.release(); moi.p = null; };
+  eveil($('#hero'));
+  t.fin = () => { moi.p = null; };
   etape(); mimer();
   t.boucle = (_, s, g, ox, oy) => {
     const m = performance.now(), dt = Math.min(.5, (m - av) / 1000);

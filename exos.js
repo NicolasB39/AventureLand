@@ -107,7 +107,7 @@ function exo(k, dit) {
   exoStop();
   montrer(`<div class="ecran"></div><div class="scene fexo"><div class="row tete">${retour('exos()')}<h1>${FICHES[k][0]}</h1></div>
   <span class="socle abs" id="grand">${dessinExo(k, 546, 514, 'geste')}</span>${pinceExo(dit || FICHES[k][5])}<div class="abs carte col" id="fexo">${coteExo(k)}</div></div>`);
-  mimer();
+  mimer(); eveil(app.firstElementChild);
 }
 
 /* ---------- L'exercice : décompte, répétitions ou chronomètre libre ---------- */
@@ -121,7 +121,7 @@ function exoVa(l, d = 0, encore) {
     <span id="cadran"><svg width="270" height="270" viewBox="0 0 270 270"><circle cx="135" cy="135" r="118" fill="#FFF8E6" stroke="#E3C99A" stroke-width="22"/><circle id="arc" cx="135" cy="135" r="118" fill="none" stroke="#5A6BC0" stroke-width="22" stroke-linecap="round" stroke-dasharray="741.4" transform="rotate(-90 135 135)"/><circle cx="135" cy="135" r="129" fill="none" stroke="#3B2436" stroke-width="3"/><circle cx="135" cy="135" r="107" fill="none" stroke="#3B2436" stroke-width="3"/></svg><span class="f" id="chiffrex"></span></span>
     <b id="lequel"></b><span id="aidex" role="status"></span>
     <div class="row" style="gap:12px"><button class="btn sec" id="pausex" onclick="exoPause()">Pause</button>${d < 0 && FICHES[l[0]][3] ? '<button class="btn sec" id="autre" onclick="exoAutre()">L’autre côté</button>' : ''}<button class="btn sec" onclick="exoArret()">Stop</button></div></div></div>`);
-  exoSuite(); veille();
+  exoSuite(); eveil($('#fexo'));
   let av = performance.now();
   boucle($('#grand'), () => {
     const m = performance.now(), dt = Math.min(.5, (m - av) / 1000);
@@ -187,9 +187,8 @@ function exoArret() {
   if (l.length > 1) exos(); else exo(l[0], COIN === 'etire' ? 'On s’arrête là. Les muscles ont bonne mémoire.' : 'On s’arrête là. Savoir s’arrêter, c’est du métier.');
 }
 // Tout s'arrête : voix, minuteur, écran allumé
-function exoStop() { if (EXO) parle(''); EXO?.ecran?.release(); EXO = null; }
-function veille() { const moi = EXO; navigator.wakeLock?.request('screen').then(w => { if (EXO === moi) moi.ecran = w; else w.release(); }).catch(() => {}); }
-document.addEventListener('visibilitychange', () => { if (!EXO) return; if (!document.hidden) veille(); else if (!EXO.pause) exoPause(1); });
+function exoStop() { if (EXO) { parle(''); eveil(); } EXO = null; }
+document.addEventListener('visibilitychange', () => { if (document.hidden && EXO && !EXO.pause) exoPause(1); });
 function exoFin() {
   const { l, d, tenu: [a, b] } = EXO, o = COINS[COIN], m = s => mmss(Math.floor(s)), k = l.at(-1);
   exoStop();
