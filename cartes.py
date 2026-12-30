@@ -77,13 +77,13 @@ images = sorted(glob.glob('fonts/*.woff2') + [f for f in glob.glob('bd/*') if os
 sw = open('sw.js').read()
 sw = re.sub(r"iles-(\d+)", lambda m: f'iles-{int(m[1]) + 1}', sw, count=1)
 images = [f for f in images if f not in ('bd/icon-192.png', 'bd/icon-512.png') and not (f.endswith('.svg') and os.path.basename(f)[:-4] in noms)]
-marque = {f: hashlib.md5(open(f, 'rb').read()).hexdigest()[:8] for f in images}
+empreinte = lambda f: hashlib.md5(open(f, 'rb').read()).hexdigest()[:8]
+marque = {f: empreinte(f) for f in images}
 sw = re.sub(r'FILES = \[.*?\];', lambda m: 'FILES = ' + json.dumps(fixes) + ';', sw, flags=re.S)
 sw = re.sub(r'IMAGES = \{.*?\};', lambda m: 'IMAGES = ' + json.dumps(marque, indent=1) + ';', sw, flags=re.S)
 open('sw.js', 'w').write(sw)
 # La page des parents : ses fichiers portent leur empreinte, pour que le téléphone prenne la dernière version
-empreinte = lambda f: hashlib.md5(open(os.path.join('parents', f), 'rb').read()).hexdigest()[:8]
 page = open('parents/index.html').read()
-page = re.sub(r'(href|src)="((?:\.\./data\.js|parents\.(?:css|js)))(?:\?v=\w+)?"', lambda m: f'{m[1]}="{m[2]}?v={empreinte(m[2])}"', page)
+page = re.sub(r'="([^"?]+)\?v=\w+"', lambda m: f'="{m[1]}?v={empreinte(os.path.join("parents", m[1]))}"', page)
 open('parents/index.html', 'w').write(page)
 print(len(noms), 'illustrations')

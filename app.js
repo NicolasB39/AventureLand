@@ -892,29 +892,27 @@ const JOURS = LONGS.map(j => j.slice(0, 3));
 const date = j => { const [a, m, d] = j.split('-').map(Number); return new Date(a, m - 1, d); };
 // Le journal : une ligne par jour et par activité, à ouvrir
 let GR = 0;
-const notee = l => { const p = plage(l); if (!p) return ''; const [a, z] = p.map(heure); return a === z ? a : `${a}–${z}`; };
+const notee = l => plage(l).join('–');
 function lignesP(g) {
-  const k = g.at(-1).id, d = date(g[0].j), ouvert = GR === k, seul = g.length < 2;
+  const k = g[0].j + g[0].a, d = date(g[0].j), ouvert = GR === k, seul = g.length < 2;
   const l = (nom, m, note, par, vis, clic, mot, cl = '') => `<tr class="${cl}"><th>${nom}</th><td>${nom && `${JOURS[d.getDay()]} ${d.getDate()}/${d.getMonth() + 1}`}</td><td>${m} min</td><td>${note}</td><td>${par}</td><td>${vis}</td><td><button class="lien" onclick="${clic}">${mot}</button></td></tr>`;
   const une = e => { const n = new Date(e.id); return l(seul ? ACTIVITES[e.a].nom : '', e.m, notee([e]) || (datee(e.id) ? `${n.getDate()}/${n.getMonth() + 1}, ${heure(n)}` : ''), MARQUES[e.o] ? `<span class="marque">${MARQUES[e.o].join('')}</span>` : '', VISAGES[e.r]?.[0] || 'Non dit', `corriger(${e.id})`, 'Corriger', seul ? '' : 'sous'); };
-  return (seul ? '' : l(ACTIVITES[g[0].a].nom, somme(g), notee(g), g.length + ' fois', '', `GR=${ouvert ? 0 : k};parent()`, ouvert ? 'Fermer' : 'Détail')) + (seul || ouvert ? g.map(une).join('') : '');
+  return (seul ? '' : l(ACTIVITES[g[0].a].nom, somme(g), notee(g), g.length + ' fois', '', `GR=${ouvert ? 0 : `'${k}'`};parent()`, ouvert ? 'Fermer' : 'Détail')) + (seul || ouvert ? g.map(une).join('') : '');
 }
 function parent(msg = '') {
   ambiance('');
   const lundi = new Date(); lundi.setDate(lundi.getDate() - (lundi.getDay() + 6) % 7 + SEM * 7);
   const js = [0, 1, 2, 3, 4, 5, 6].map(i => { const d = new Date(lundi); d.setDate(d.getDate() + i); return iso(d); });
-  const sem = S.log.filter(e => js.includes(e.j)), som = l => l.reduce((t, e) => t + e.m, 0);
-  const mins = js.map(j => som(sem.filter(e => e.j === j))), haut = Math.max(90, ...mins);
-  const acts = ACTIVITES.map((a, i) => [a, som(sem.filter(e => e.a === i))]).filter(x => x[1]).sort((a, b) => b[1] - a[1]);
-  const dfs = S.defis.filter(d => js.includes(d.j)).length, defil = $('#journal')?.scrollTop || 0;
-  // La page est reconstruite : le mot en cours et les défilements restent
-  const mot = $('.par #mot')?.value, de = $('.par #motde')?.value, droite = $('#droite')?.scrollTop || 0;
+  const sem = S.log.filter(e => js.includes(e.j));
+  const mins = js.map(j => somme(sem.filter(e => e.j === j))), haut = Math.max(90, ...mins);
+  const acts = ACTIVITES.map((a, i) => [a, somme(sem.filter(e => e.a === i))]).filter(x => x[1]).sort((a, b) => b[1] - a[1]);
+  const dfs = S.defis.filter(d => js.includes(d.j)).length, defil = $('#journal')?.scrollTop || 0, droite = $('#droite')?.scrollTop || 0;
   montrer(`<div class="par col"><div class="row" style="height:76px;flex:none;padding:0 32px;background:var(--t);color:#FFF6DE;gap:18px"><h1 style="font-size:26px">Espace parent</h1><span role="status">${msg}</span><button class="b" style="margin-left:auto;color:var(--k)" onclick="carte()">Verrouiller et revenir au jeu</button></div>
   <div style="flex:1;min-height:0;display:grid;grid-template-columns:1.6fr 1fr">
   <div class="col" style="padding:22px 32px;gap:18px;min-height:0">
-    <div class="row" style="justify-content:space-between"><h2>${som(sem)} minutes ${SEM ? `la semaine du ${lundi.getDate()}/${lundi.getMonth() + 1}` : 'cette semaine'}${dfs ? `, et ${dfs} défi${s_(dfs)}` : ''}</h2><div class="row" style="gap:8px"><button class="b" onclick="SEM--;parent()">Semaine précédente</button><button class="b" ${SEM ? '' : 'disabled style="opacity:.4"'} onclick="SEM++;parent()">Suivante</button></div></div>
+    <div class="row" style="justify-content:space-between"><h2>${somme(sem)} minutes ${SEM ? `la semaine du ${lundi.getDate()}/${lundi.getMonth() + 1}` : 'cette semaine'}${dfs ? `, et ${dfs} défi${s_(dfs)}` : ''}</h2><div class="row" style="gap:8px"><button class="b" onclick="SEM--;parent()">Semaine précédente</button><button class="b" ${SEM ? '' : 'disabled style="opacity:.4"'} onclick="SEM++;parent()">Suivante</button></div></div>
     <div class="row" style="gap:32px;height:218px;flex:none;align-items:stretch"><div class="row" style="flex:1.1;gap:10px;align-items:flex-end">${mins.map((m, i) => `<div class="col" style="flex:1;align-items:center;gap:4px"><b>${m || '–'}</b><div style="width:100%;height:${3 + 155 * m / haut}px;border-radius:8px 8px 0 0;background:${js[i] === jour() ? '#E08A2E' : 'var(--mer)'}"></div>${JOURS[(i + 1) % 7]}</div>`).join('')}</div>
-    <div class="col" style="flex:1;gap:5px;justify-content:${acts.length > 5 ? 'space-between' : 'flex-start'}">${acts.map(([a, m]) => `<div class="row" style="gap:8px;font-size:15px;line-height:1.2">${img('t_' + a.type, acts.length > 5 ? 22 : 30)}<span style="width:100px;white-space:nowrap">${nomCourt(ACTIVITES.indexOf(a))}</span><div style="flex:1"><div style="width:${100 * m / acts[0][1]}%;height:12px;border-radius:6px;background:var(--mer)"></div></div><span style="white-space:nowrap">${m} min</span></div>`).join('') || 'Aucune activité déclarée cette semaine.'}</div></div>
+    <div class="col" style="flex:1;gap:5px;justify-content:${acts.length > 5 ? 'space-between' : 'flex-start'}">${acts.map(([a, m]) => `<div class="row" style="gap:8px;font-size:15px;line-height:1.2">${img('t_' + a.type, acts.length > 5 ? 22 : 30)}<span style="width:100px;white-space:nowrap">${nomCourt(a)}</span><div style="flex:1"><div style="width:${100 * m / acts[0][1]}%;height:12px;border-radius:6px;background:var(--mer)"></div></div><span style="white-space:nowrap">${m} min</span></div>`).join('') || 'Aucune activité déclarée cette semaine.'}</div></div>
     <div class="row" style="justify-content:space-between"><h2>Journal</h2><button class="b" onclick="ajoute()">Ajouter une activité</button></div>
     <div id="journal" style="overflow-y:auto;flex:1;min-height:0">${faites().length ? `<table><thead><tr><th>Activité</th><th>Jour</th><th>Durée</th><th>Noté à</th><th>Compté par</th><th>Ressenti</th><th></th></tr></thead><tbody>${groupes(faites().sort((a, b) => b.j.localeCompare(a.j) || b.id - a.id).slice(0, 200)).map(lignesP).join('')}</tbody></table>` : 'Les activités déclarées apparaîtront ici.'}</div>
   </div>
@@ -932,7 +930,6 @@ function parent(msg = '') {
     <button class="b" style="align-self:flex-start;margin-top:auto;flex:none" onclick="aZero()">Recommencer le jeu à zéro</button>
     <small id="ver" style="flex:none;font-size:12px;opacity:.7">Écran ${screen.width}×${screen.height}, page ${innerWidth}×${innerHeight}, jeu ${Math.round(app.getBoundingClientRect().height)}, haut ${parseFloat(getComputedStyle(repere).paddingTop)}, vh ${repere.offsetHeight}${installee ? ', appli' : ''}</small>
   </div></div></div>`);
-  if (mot !== undefined) $('#mot').value = mot, $('#motde').value = de;
   $('#droite').scrollTop = droite;
   $('#journal').scrollTop = defil;
 }

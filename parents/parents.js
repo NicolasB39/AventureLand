@@ -130,6 +130,7 @@ let AJ = { a: 3, j: 0, m: 60 }, NOTE = null, PARTIE = null, CHOIX = false;
 const TRAIT = 'fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
 const ONGLETS_P = { semaine: ['Semaine', 'M4 20V11M10 20V4M16 20v-6M22 20H2'], ajouter: ['Ajouter', 'M12 7.500v9M7.500 12h9M21.500 12a9.500 9.500 0 1 1-19 0a9.500 9.500 0 1 1 19 0'], mot: ['Un mot', 'M3 5.500h18v13H3zM3 6l9 7 9-7'], cours: ['Ses cours', 'M3 5h18v16H3zM3 10h18M8 2.500V7M16 2.500V7'] };
 const EN_ROUTE = '<span class="route">En route vers l’iPad</span>';
+const enRoute = l => l.every(e => e.att === 'retrait') ? EN_ROUTE.replace('En', 'Retrait en') : l.some(e => e.att) ? EN_ROUTE : '';
 const tete = (t, s) => `<header class="tete"><h1>${t}</h1><p>${s}</p></header>`;
 const choix = (on, clic, h, plus = '') => `<button class="choix" aria-pressed="${!!on}" onclick="${clic}" ${plus}>${h}</button>`;
 const plusMoins = (n, clic, temps, cl = '') => `<button class="rond ${cl}" onclick="${clic(-n)}" aria-label="${n} minutes de moins">−</button>${temps}<button class="rond ${cl}" onclick="${clic(n)}" aria-label="${n} minutes de plus">+</button>`;
@@ -161,7 +162,7 @@ function recu() {
 function semaine() {
   const lundi = new Date(); lundi.setDate(lundi.getDate() - (lundi.getDay() + 6) % 7 + SEM * 7);
   const js = [0, 1, 2, 3, 4, 5, 6].map(i => { const d = new Date(lundi); d.setDate(d.getDate() + i); return iso(d); });
-  const tout = journal(), log = tout.filter(e => js.includes(e.j)), som = l => encore(l).reduce((t, e) => t + e.m, 0);
+  const tout = journal(), log = tout.filter(e => js.includes(e.j)), som = l => somme(encore(l));
   const mins = js.map(j => som(log.filter(e => e.j === j))), haut = Math.max(90, ...mins), vues = JOUR < 0 ? log : log.filter(e => e.j === js[JOUR]);
   const s = sauvegarde(), remis = attente().filter(o => o.t === 'remis'), dus = Array.from({ length: Math.floor(s.lus / 2) }, (_, k) => k).filter(k => !s.remis.includes(k));
   const fleche = (n, ok, t, d) => `<button class="fleche" ${ok ? '' : 'disabled'} onclick="SEM+=${n};JOUR=-1;OUVERT=0;peindre()" aria-label="${t}"><svg width="22" height="22" viewBox="0 0 24 24" stroke="#FFF6DE" stroke-width="3" ${TRAIT}><path d="${d}"/></svg></button>`;
@@ -173,32 +174,23 @@ function semaine() {
     ${P.S ? '' : LUE ? '<section class="col carte"><h2 style="font-size:21px">C’est relié !</h2><p>L’iPad n’a encore rien envoyé. Sur l’iPad : Espace parent, puis « Relier un dépôt GitHub », avec ce même dépôt.</p></section>' : ''}
     ${dus.map(i => { const o = remis.find(o => o.i === i); return `<section class="row cadeau"><img class="pack" src="../img/booster.webp" alt=""><div class="plein"><h2>${esc(s.cadeau || 'Un booster')}</h2><p style="margin-top:3px">${o ? 'C’est noté' : 'À lui donner'}</p>${o ? EN_ROUTE : ''}</div><button class="clair" onclick="${o ? `annule(${o.id})` : `remettre(${i})`}">${o ? 'Annuler' : 'C’est fait'}</button></section>`; }).join('')}
     <div class="row" style="justify-content:space-between;min-height:44px"><h2 style="font-size:23px">Ce qu’elle a fait</h2>${JOUR < 0 ? '' : '<button class="lien" onclick="JOUR=-1;peindre()">Toute la semaine</button>'}</div>
-    <div class="col" style="gap:8px">${[...js].reverse().map((j, i) => { const l = vues.filter(e => e.j === j); return l.length ? `<div class="row jourT"><h3>${j === jour() ? 'Aujourd’hui' : j === jour(-1) ? 'Hier' : `${LONGS[date(j).getDay()]} ${date(j).getDate()}`}</h3><b class="f">${duree(mins[6 - i])}</b></div>${groupes(l).map(g => g.length > 1 ? groupe(g) : ligne(g[0])).join('')}` : ''; }).join('') || `<p class="gris">${JOUR < 0 && !SEM ? 'La semaine commence. Ses activités arriveront ici.' : 'Rien de noté. Les jours de repos comptent aussi.'}</p>`}</div>
+    <div class="col" style="gap:8px">${js.map((j, i) => { const l = vues.filter(e => e.j === j); return l.length ? `<div class="row jourT"><h3>${[jour(), jour(-1)].includes(j) ? quand(j) : `${LONGS[date(j).getDay()]} ${date(j).getDate()}`}</h3><b class="f">${duree(mins[i])}</b></div>${groupes(l).map(g => g.length > 1 ? groupe(g) : ligne(g[0])).join('')}` : ''; }).reverse().join('') || `<p class="gris">${JOUR < 0 && !SEM ? 'La semaine commence. Ses activités arriveront ici.' : 'Rien de noté. Les jours de repos comptent aussi.'}</p>`}</div>
     <div class="col" style="align-items:center;gap:8px;text-align:center"><p class="gris">${recu()}</p><div class="row" style="gap:10px;flex-wrap:wrap;justify-content:center"><button class="clair" onclick="actualiser(1)">Mettre à jour</button><button class="clair" onclick="REGLE=true;dis('');peindre()">Dépôt et clé</button></div></div>
   </div></main>`;
 }
-// Une plage si le début et la fin diffèrent ; rien si ce n'a pas été noté le jour même
-function horaire(l) {
-  const p = plage(l);
-  if (!p) return '';
-  const [a, z] = p.map(heure);
-  return a === z ? `Noté à ${a}` : `De ${a} à ${z}`;
-}
-function note(e) {
-  return horaire([e]) || (datee(e.id) ? `Noté ${iso(new Date(e.id)) === e.j ? '' : quand(iso(new Date(e.id))).toLowerCase() + ' '}à ${heure(e.id)}` : '');
-}
-// Fermé : le total ; ouvert : chaque ligne. Son repère est la plus ancienne, qui ne bouge pas quand il en arrive d'autres
+const horaire = l => { const [a, z] = plage(l); return z ? `De ${a} à ${z}` : a ? `Noté à ${a}` : ''; };
+const note = e => horaire([e]) || (datee(e.id) ? `Noté ${quand(iso(new Date(e.id))).toLowerCase()} à ${heure(e.id)}` : '');
+// Fermé : le total ; ouvert : chaque ligne
 // Les lignes en cours de retrait ne comptent plus, sauf si elles le sont toutes : le groupe s'estompe alors
 function groupe(g) {
-  const k = g.at(-1).id, ouvert = GROUPE === k, reste = encore(g), l = reste.length ? reste : g;
-  const route = !reste.length ? '<span class="route">Retrait en route vers l’iPad</span>' : g.some(e => e.att) ? EN_ROUTE : '';
-  return `<div class="ligne groupe"><button class="row ${reste.length ? '' : 'ote'}" aria-expanded="${ouvert}" onclick="GROUPE=${ouvert ? 0 : k};OUVERT=0;peindre()">${icone(g[0].a, 42)}<span class="plein"><b style="display:block">${ACTIVITES[g[0].a].nom}</b><span class="gris">${l.length} fois</span><span class="gris">${horaire(l)}</span>${route}</span><span class="f">${duree(l.reduce((s, e) => s + e.m, 0))}</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3" ${TRAIT}><path d="M5 9l7 7 7-7"/></svg></button>${ouvert ? g.map(e => ligne(e, 1)).join('') : ''}</div>`;
+  const k = g[0].j + g[0].a, ouvert = GROUPE === k, reste = encore(g), l = reste.length ? reste : g;
+  return `<div class="ligne groupe"><button class="row ${reste.length ? '' : 'ote'}" aria-expanded="${ouvert}" onclick="GROUPE=${ouvert ? 0 : `'${k}'`};OUVERT=0;peindre()">${icone(g[0].a, 42)}<span class="plein"><b style="display:block">${ACTIVITES[g[0].a].nom}</b><span class="gris">${l.length} fois</span><span class="gris">${horaire(l)}</span>${enRoute(g)}</span><span class="f">${duree(somme(l))}</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3" ${TRAIT}><path d="M5 9l7 7 7-7"/></svg></button>${ouvert ? g.map(e => ligne(e, 1)).join('') : ''}</div>`;
 }
 function ligne(e, sous) {
   const ouvert = OUVERT === e.id, m = ouvert ? MIN : e.m;
   const outils = e.att && e.att !== 'sortie' ? `<button class="clair plein" onclick="annule(${e.ordre},()=>{OUVERT=0})">${e.att === 'duree' ? 'Annuler la correction' : 'Ne plus la retirer'}</button>`
     : `${plusMoins(5, n => `MIN=borne(MIN+${n},1,SORTIE_MAX);peindre()`, '', 'p')}<button class="clair" onclick="retire(${e.id})">Retirer</button><button class="bleu" onclick="${m === e.m ? 'OUVERT=0;peindre()' : `corrige(${e.id},${m})`}">${m === e.m ? 'Fermer' : 'Corriger'}</button>`;
-  return `<div class="ligne"><button class="row ${e.att === 'retrait' ? 'ote' : ''}" aria-expanded="${ouvert}" onclick="OUVERT=${ouvert ? 0 : e.id};MIN=${e.m};peindre()">${sous ? '' : icone(e.a, 42)}<span class="plein">${sous ? '' : `<b style="display:block">${ACTIVITES[e.a].nom}</b>`}${[Object.hasOwn(PAR, e.o) && PAR[e.o], note(e)].filter(Boolean).map(t => `<span class="gris" style="display:block">${t}</span>`).join('')}${e.att ? `<span class="route">${e.att === 'retrait' ? 'Retrait en' : 'En'} route vers l’iPad</span>` : ''}</span><span class="f">${duree(m)}</span></button>${ouvert ? `<div class="row outils">${outils}</div>` : ''}</div>`;
+  return `<div class="ligne"><button class="row ${e.att === 'retrait' ? 'ote' : ''}" aria-expanded="${ouvert}" onclick="OUVERT=${ouvert ? 0 : e.id};MIN=${e.m};peindre()">${sous ? '' : icone(e.a, 42)}<span class="plein">${sous ? '' : `<b style="display:block">${ACTIVITES[e.a].nom}</b>`}${[Object.hasOwn(PAR, e.o) && PAR[e.o], note(e)].filter(Boolean).map(t => `<span class="gris">${t}</span>`).join('')}${enRoute([e])}</span><span class="f">${duree(m)}</span></button>${ouvert ? `<div class="row outils">${outils}</div>` : ''}</div>`;
 }
 
 /* ---------- Ajouter une sortie ---------- */
@@ -325,8 +317,8 @@ async function relier() {
 }
 
 /* ---------- Toujours la dernière version ---------- */
-const versions = t => (t.match(/(parents\.css|data\.js|parents\.js)\?v=\w+/g) || []).join();
-const ICI = versions([...document.querySelectorAll('link, script')].map(e => e.outerHTML).join());
+const versions = t => (t.match(/\?v=\w+/g) || []).join();
+const ICI = versions(document.documentElement.outerHTML);
 // La page se recharge une seule fois par nouvelle version, après les envois, et jamais pendant qu'on écrit
 async function version() {
   if (document.hidden) return;

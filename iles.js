@@ -162,11 +162,12 @@ function ouvreMot() {
 function envoieMot() {
   const m = $('#mot').value.trim().slice(0, LONG_MOT), de = $('#motde').value.trim().slice(0, LONG_NOM);
   if (!m) return $('#mot').focus();
-  S.mots.push({ t: Date.now(), m, de }); sauver(); $('#mot').value = ''; parent('La bouteille est à la mer');
+  S.mots.push({ t: Date.now(), m, de }); sauver(); BROUILLON = {}; parent('La bouteille est à la mer');
 }
 const retireMot = t => { S.mots = S.mots.filter(m => m.t !== t); sauver(); parent('Mot retiré'); };
+let BROUILLON = {}; // le mot en cours : l'espace parent se redessine sans le perdre
 function formulaireMot() {
   const att = S.mots.filter(m => !m.lu), lus = S.mots.length - att.length;
-  return `<div class="col" style="gap:10px"><h2>Une bouteille à la mer</h2><label for="mot">Un mot pour elle. Elle le trouvera sur la carte.</label><textarea id="mot" maxlength="${LONG_MOT}" rows="3"></textarea><div class="row" style="gap:10px"><input id="motde" maxlength="${LONG_NOM}" placeholder="Signature" aria-label="Signature" value="${esc(S.mots.at(-1)?.de || '')}" style="flex:1;min-width:0"><button class="b n" onclick="envoieMot()">Envoyer</button></div>
+  return `<div class="col" style="gap:10px"><h2>Une bouteille à la mer</h2><label for="mot">Un mot pour elle. Elle le trouvera sur la carte.</label><textarea id="mot" maxlength="${LONG_MOT}" rows="3" oninput="BROUILLON.m=this.value">${esc(BROUILLON.m || '')}</textarea><div class="row" style="gap:10px"><input id="motde" maxlength="${LONG_NOM}" placeholder="Signature" aria-label="Signature" oninput="BROUILLON.de=this.value" value="${esc(BROUILLON.de ?? S.mots.at(-1)?.de ?? '')}" style="flex:1;min-width:0"><button class="b n" onclick="envoieMot()">Envoyer</button></div>
   ${att.map(m => `<div class="row" style="gap:10px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">En mer : ${esc(m.m)}</span><button class="lien" onclick="retireMot(${m.t})">Retirer</button></div>`).join('')}${lus ? `<span>${lus} mot${s_(lus)} déjà lu${s_(lus)}.</span>` : ''}</div>`;
 }

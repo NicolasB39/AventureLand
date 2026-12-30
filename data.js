@@ -10,9 +10,9 @@ const ACTIVITES = [
   { nom: 'Danse', effort: 2, de: 'de la danse', type: 'air', mot: 'Moi, j’ai le tournis rien qu’à marcher de côté.' },
   { nom: 'Piscine', effort: 2, de: 'de la piscine', type: 'eau', mot: 'Enfin quelqu’un qui sent plus le chlore que moi la vase.' },
   { nom: 'Marche', effort: 1, de: 'de la marche', type: 'plante', mot: 'Tout droit ? Quelle drôle d’idée. Essaie sur le côté.' },
-  { nom: 'Course, jeux physiques', effort: 3, de: 'de la course', type: 'feu', mot: 'Tu courais après quoi ? Ça avait l’air urgent.' },
+  { nom: 'Course, jeux physiques', court: 'Course, jeux', effort: 3, de: 'de la course', type: 'feu', mot: 'Tu courais après quoi ? Ça avait l’air urgent.' },
   { nom: 'Musculation', effort: 2, de: 'de la musculation', type: 'foudre', mot: 'Tu as soulevé quoi ? Moi, je porte ma carapace toute la journée.' },
-  { nom: 'Courir/jouer avec Bucky', effort: 2, de: 'des jeux avec Bucky', type: 'roche', mot: 'Qui a gagné, Bucky ou toi ? Il dit que c’est lui.' },
+  { nom: 'Courir/jouer avec Bucky', court: 'Avec Bucky', effort: 2, de: 'des jeux avec Bucky', type: 'roche', mot: 'Qui a gagné, Bucky ou toi ? Il dit que c’est lui.' },
   { nom: 'Étirements', effort: 1, de: 'des étirements', type: 'lune', mot: 'Toucher ses pieds, facile. Moi, il faut que j’en touche dix.' }
 ];
 
@@ -21,13 +21,14 @@ const A_LA_MAIN = [...ACTIVITES.keys()].filter(i => !['foudre', 'lune'].includes
 // Limites communes au jeu et à la page parents
 const DUREES_COURS = [30, 45, 60, 75, 90, 105, 120], COURS_MAX = 8, SORTIE_MAX = 180, LONG_MOT = 220, LONG_NOM = 24;
 // Une ligne par jour et par activité. Le journal arrive du plus récent au plus ancien : les groupes et leurs lignes aussi
-const groupes = l => [...l.reduce((m, e) => m.set(e.j + e.a, [...m.get(e.j + e.a) || [], e]), new Map()).values()];
-const nomCourt = a => ACTIVITES[a].nom.replace('Courir/jouer avec', 'Avec').replace(' physiques', '');
+const groupes = l => Object.values(l.reduce((m, e) => ((m[e.j + e.a] ||= []).push(e), m), {}));
+const somme = l => l.reduce((s, e) => s + e.m, 0);
+const nomCourt = a => a.court || a.nom;
 // id : instant où la ligne a été notée ; d : celui du premier exercice du jour
 const datee = id => id > 16e11 && id < 1e13;
 const debut = (d, id) => Number.isSafeInteger(d) && datee(d) && d <= id && { d };
-// Du premier au dernier instant de saisie, si tout a été noté le jour même
-const plage = l => { const t = l.flatMap(e => [e.d || e.id, e.id]); return t.every(x => datee(x) && iso(new Date(x)) === l[0].j) && [Math.min(...t), Math.max(...t)]; };
+// Les heures du premier et du dernier instant de saisie : aucune si tout n'a pas été noté le jour même, une seule si elles sont égales
+const plage = l => { const t = l.flatMap(e => [e.d || e.id, e.id]); return t.every(x => datee(x) && iso(new Date(x)) === l[0].j) ? [...new Set([Math.min(...t), Math.max(...t)].map(heure))] : []; };
 
 // besoin : énergie du type nécessaire pour attirer la créature
 const CREATURES = [

@@ -10,7 +10,7 @@ Tous les 30 points, un mini booster (1 carte) ; tous les 120, un booster (6 cart
 - `parents/` : la page des parents, pour téléphone (`…/parents/`, puis Partager > Sur l'écran d'accueil). Elle demande le dépôt privé où l'iPad copie sa partie et une clé GitHub « Contents : Read and write » sur ce seul dépôt, gardés dans le téléphone. Elle lit `gardiens.json` (écrit par l'iPad seul) et écrit ses demandes dans `parents.json` (écrit par elle seule) ; l'iPad les applique une seule fois, quand la carte des îles est affichée
 - `bd/` : les dessins du jeu
 - `cartes/` : illustrations des cartes ; pour en ajouter, `python3 cartes.py dossier` (planches `planche-feu.png` découpées toutes seules, ou images seules `piquoti1.png`)
-- `sw.js` : hors ligne ; après un changement d'image, `python3 cartes.py` met à jour la liste et le numéro de version
+- `sw.js` : hors ligne ; après tout changement (image, script ou style), `python3 cartes.py` met à jour la liste, le numéro de version et les empreintes `?v=` de la page parents
 
 Essai en local : `python3 -m http.server`
 
