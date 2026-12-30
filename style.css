@@ -34,6 +34,10 @@ button:disabled { cursor: default; }
 .tps { display: flex; align-items: center; gap: 14px; font-size: 18px; } .tps > b:first-child { min-width: 118px; white-space: nowrap; } .tps > .f { width: 66px; text-align: right; font-size: 26px; line-height: 1; font-weight: 400; }
 .tps .jauge { flex: 1; height: 24px; position: relative; } .tps .jauge i { transform-origin: 0; transition: none; } .tps #gj { background: linear-gradient(#7FD0C6, #2F8A86); } .tps u { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: #3B243680; } .tps u.tour { width: 5px; margin-left: -2px; background: var(--t); }
 .jauge i.rouge { background: linear-gradient(#E9806A, #B83F33); }
+.quarts { position: relative; } .quarts.gros { margin: 9px 18px 9px 0; } #jo { transition: width 1.6s ease-in-out; }
+.quarts u { position: absolute; top: 0; bottom: 0; width: 4px; margin-left: -2px; background: var(--t); } .quarts:not(.gros) u { width: 2px; margin-left: -1px; }
+.quarts > span { position: absolute; top: 50%; transform: translate(-50%, -50%) scale(.9); filter: grayscale(1) brightness(1.35); transition: filter .3s, transform .3s; pointer-events: none; }
+.quarts > span.ok { filter: none; transform: translate(-50%, -50%) scale(1.08); } .quarts .pack b, .quarts .pack i { display: none; }
 .nom { transform: translateX(-50%); display: flex; align-items: center; gap: 8px; height: 42px; padding: 0 14px 0 6px; white-space: nowrap; font-size: 16px; font-weight: 700; }
 .nom.ici { height: 66px; padding: 0 16px 0 6px; text-align: left; font: 600 15px/1.2 Mali; }
 /* Contour en ombres : Safari peint -webkit-text-stroke par-dessus les lettres */

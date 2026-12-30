@@ -72,8 +72,8 @@ const panneau = (dos, gros, sous, mot, plus = '') => `<div class="col" style="po
     <div style="position:relative;margin:auto -14px -46px;color:var(--k)"><div class="bulle" data-de="img[src*=pincette]" style="font-size:16px;width:fit-content;max-width:310px" role="status">${mot}</div>${img('pincette', 180)}</div></div>`;
 // Les points de la ligne en cours, et la jauge du prochain booster
 function gain() {
-  const av = calcul(autres()), plein = D.a >= 0 && D.m, ap = plein ? calcul([...autres(), ligne()]) : av, pts = ap.total - av.total, nb = boostersPrets(ap), rb = resteBooster(ap.total);
-  return [pts, `<div class="jauge" style="height:26px"><i class="rouge" style="width:${100 * partBooster(ap.total)}%"></i></div><b>${nb ? `${nb} booster${s_(nb)} à ouvrir !` : ap.bloque ? `${boss().nom} te barre la route !` : `Encore ${rb} point${s_(rb)} avant le prochain booster`}</b>${plein && gagne(D.a, D.m) > pts ? '<b>Tu as fait le plein pour cette journée !</b>' : ''}`];
+  const av = calcul(autres()), plein = D.a >= 0 && D.m, ap = plein ? calcul([...autres(), ligne()]) : av, pts = ap.total - av.total, nb = boostersPrets(ap), nm = minisPrets(ap);
+  return [pts, `${barreBooster(partBooster(ap), { h: 26, gros: 18, c: 'rouge' })}<b>${nb + nm ? `${aOuvrir(nm, nb)} à ouvrir !` : avantPaquet(ap.total)}</b>${ap.bloque && !nb ? `<b>${boss().nom} te barre la route !</b>` : ''}${plein && gagne(D.a, D.m) > pts ? '<b>Tu as fait le plein pour cette journée !</b>' : ''}`];
 }
 const motDe = () => D.r === 2 ? 'Fatiguée ? Repose-toi bien. Même les crabes font la sieste. Surtout les crabes.' : ACTIVITES[D.a].mot;
 // Les activités ; à côté, les deux qui se comptent toutes seules

@@ -216,8 +216,8 @@ function boum() {
 
 /* 3. La cagnotte : compteur, pluie de pièces, voyage du bateau, boosters qui tombent du ciel */
 function energie({ av, ap, pts, ev, bravo }) {
-  const fini = S.boss >= NB_BOSS, o0 = partBooster(av.total), o1 = partBooster(ap.total);
-  const c0 = av.part, c1 = ap.part, nb = Math.min(7, boostersPrets(ap));
+  const fini = S.boss >= NB_BOSS, o0 = partBooster(av), o1 = partBooster(ap);
+  const c0 = av.part, c1 = ap.part, nb = Math.min(7, boostersPrets(ap)), nm = Math.max(0, minisPrets(ap) - minisPrets(av));
   const p0 = fini ? o0 : c0, p1 = fini ? o1 : c1, x = p => 50 + 610 * p;
   const ami = S.ami in ap.xp ? perso(S.ami, stade(ap.xp[S.ami]), 116) : img('pincette', 116);
   const jauge = (t, a, id, c) => `<div class="col" style="flex:1;gap:8px"><b style="font-size:20px">${t}</b><div class="jauge" style="height:28px"><i id="${id}" class="${c}" style="width:${100 * a}%;transition:width 1.6s ease-in-out"></i></div></div>`;
@@ -228,13 +228,16 @@ function energie({ av, ap, pts, ev, bravo }) {
   <div class="abs f gros" style="left:0;right:0;top:34px;text-align:center"><span class="vh">+${pts}</span><span id="cpt" class="row" aria-hidden="true">+${roule}</span><div style="font-size:30px">points d’énergie</div></div>
   <div id="tombe"></div>
   ${calme && bravo.length ? `<div class="abs row" style="left:0;right:0;top:190px;gap:12px;justify-content:center">${bravo.map(b => `<span class="pan f" style="font-size:20px">${b[0]}</span>`).join('')}</div>` : ''}
-  </div><div id="tirelire" class="abs carte row" style="left:28px;right:28px;bottom:28px;padding:20px 26px 24px;gap:34px">${fini ? '' : jauge(ap.bloque ? `${boss().nom} te barre la route !` : `Vers le chapitre ${ap.ouverts + 1}`, c0, 'jc', 'rouge')}${jauge(nb > 1 ? `${nb} boosters gagnés !` : nb ? 'Booster gagné !' : 'Vers le prochain booster', o0, 'jo', '')}<button class="btn" style="flex:none" onclick="surprises(EV,${pts})">Continuer</button></div>${derniere() ? '<button class="btn sec abs" style="left:28px;top:28px;height:58px;font-size:18px" onclick="oups()">Oups, je me suis trompée</button>' : ''}`);
+  </div><div id="tirelire" class="abs carte row" style="left:28px;right:28px;bottom:28px;padding:20px 26px 24px;gap:34px">${fini ? '' : jauge(ap.bloque ? `${boss().nom} te barre la route !` : `Vers le chapitre ${ap.ouverts + 1}`, c0, 'jc', 'rouge')}<div class="col" style="flex:1;gap:8px"><b style="font-size:20px">${nm ? `${aOuvrir(nm, boostersPrets(ap))} gagné${s_(nm + nb)} !` : nb > 1 ? `${nb} boosters gagnés !` : nb ? 'Booster gagné !' : avantPaquet(ap.total)}</b>${barreBooster(o0, { h: 28, gros: 22, id: 'jo' })}</div><button class="btn" style="flex:none" onclick="surprises(EV,${pts})">Continuer</button></div>${derniere() ? '<button class="btn sec abs" style="left:28px;top:28px;height:58px;font-size:18px" onclick="oups()">Oups, je me suis trompée</button>' : ''}`);
   EV = ev;
   const bat = $('#bat'), vu = () => bat.isConnected;
   const arrive = () => {
     bat.style.transform = `translateX(${x(p1)}px)`;
     if ($('#jc')) $('#jc').style.width = 100 * c1 + '%';
-    if ($('#jo')) $('#jo').style.width = 100 * o1 + '%';
+    if ($('#jo')) {
+      $('#jo').style.width = 100 * o1 + '%';
+      $('#jo').closest('.quarts').querySelectorAll(':scope > span').forEach((s, i) => { s.style.transitionDelay = calme ? '0s' : `${.4 * i}s`; s.classList.toggle('ok', o1 >= (i + 1) / 4); });
+    }
   };
   if (calme) return arrive();
   scene();

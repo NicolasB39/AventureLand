@@ -11,7 +11,7 @@ const s_ = n => n > 1 ? 's' : '';
 
 /* ---------- Sauvegarde ---------- */
 const CLE = 'gardiens8iles';
-const VIDE = { nom: '', av: 1, code: '', log: [], lus: [], duels: [], remis: [], ami: '', boosters: [], minis: [], mots: [], trouv: [], brille: [], objets: [], tenue: {}, defis: [], tests: [], troc: [], vues: null, oups: null, rdv: '', scenes: [], muet: false, max: 450, v: 6, pas: 2 * SEMAINE, avance: 0, boss: 0, cadeau: 'Un vrai booster', duree: 150, chrono: null, cours: [], maj: 0 };
+const VIDE = { nom: '', av: 1, code: '', log: [], lus: [], duels: [], remis: [], ami: '', boosters: [], minis: [], mots: [], trouv: [], brille: [], objets: [], tenue: {}, defis: [], tests: [], troc: [], vues: null, oups: null, rdv: '', scenes: [], muet: false, max: 450, v: 7, mb: 0, pas: 2 * SEMAINE, avance: 0, boss: 0, cadeau: 'Un vrai booster', duree: 150, chrono: null, cours: [], maj: 0 };
 const neuf = () => structuredClone(VIDE);
 let S = neuf(), GH = { depot: '', cle: '', etat: '' };
 try {
@@ -90,13 +90,17 @@ function reprendre() {
   const vus = new Set();
   for (const b of S.boosters) { b.d ??= b.c.filter(k => vus.has(k)).length; b.c.forEach(k => vus.add(k)); }
   S.vues ??= [...eues()];
-  if (S.v >= 6) return;
+  if (S.v >= 7) return;
+  if (S.v < 6) {
   if (S.v < 5) convertir();
   if (S.cadeau === 'Un paquet de cartes Pokémon') S.cadeau = VIDE.cadeau;
   if (S.v < 2) S.max = 450;
   S.max = PLAFONDS.find(m => m >= S.max) || 450;
   tracer();
-  S.v = 6;
+  }
+  // Pas de mini booster pour les barres déjà finies ; les quarts de la barre en cours comptent
+  S.mb = 3 * Math.floor(calcul().total / BOOSTER);
+  S.v = 7;
 }
 const stade = x => EVOLUTIONS.filter(e => x >= e).length;
 const creature = id => CREATURES.find(c => c.id === id);
@@ -108,16 +112,33 @@ const recues = (s = S) => [...paquets(s).flatMap(b => b.c.map(c => ({ c, t: b.t 
 const eues = (xp = calcul().xp) => new Set([...recues().map(e => e.c), ...S.objets, ...Object.entries(xp).flatMap(([id, x]) => [1, 2, 3].slice(0, stade(x)).map(k => id + k))]);
 // Ceux qui sont derrière un boss attendent qu'il soit battu
 const boostersPrets = C => Math.max(0, 1 + Math.floor(C.total / BOOSTER) - S.boosters.length - C.retenus);
-// Points qui manquent avant le prochain booster
+// Mini boosters de la barre : au quart, à la moitié et aux trois quarts. S.mb : ceux des barres d’avant la règle
+const QUART = BOOSTER / 4;
+const minisDonnes = () => S.mb + S.minis.filter(m => m.b).length;
+const minisPrets = C => { const q = Math.floor(C.total / QUART); return Math.max(0, q - Math.floor(q / 4) - minisDonnes()); };
+// Points qui manquent avant le prochain booster, et avant le prochain mini
 const resteBooster = total => Math.max(0, S.boosters.length * BOOSTER - total);
-const partBooster = total => Math.max(0, 1 - resteBooster(total) / BOOSTER);
+const resteMini = total => { const k = minisDonnes() + 1; return (k + Math.floor((k - 1) / 3)) * QUART - total; };
+function avantPaquet(total) {
+  const b = resteBooster(total), m = resteMini(total), [n, quoi] = b && b <= m ? [b, 'booster'] : [m, 'mini booster'];
+  return `Encore ${n} point${s_(n)} avant le ${quoi}`;
+}
+const aOuvrir = (nm, nb) => [nm && `${nm} mini booster${s_(nm)}`, nb && `${nb} booster${s_(nb)}`].filter(Boolean).join(' et ');
+// Quand un boss retient les boosters, la barre continue pour les minis
+const partBooster = C => C.bloque && !boostersPrets(C) && !resteBooster(C.total) ? C.total % BOOSTER / BOOSTER : Math.max(0, 1 - resteBooster(C.total) / BOOSTER);
+// La barre coupée en quatre ; gros : largeur des petits paquets posés à chaque quart
+const barreBooster = (p, { h = 20, gros = 0, id = '', c = '' } = {}) => `<div class="quarts ${gros ? 'gros' : ''}"><div class="jauge" style="height:${h}px"><i ${id && `id="${id}"`} class="${c}" style="width:${100 * p}%"></i></div>${[1, 2, 3, 4].map(k => `${k < 4 ? `<u style="left:${25 * k}%"></u>` : ''}${gros ? `<span class="${p >= k / 4 ? 'ok' : ''}" style="left:${25 * k}%">${k < 4 ? paquet(gros, 1) : paquet(gros * 1.5)}</span>` : ''}`).join('')}</div>`;
 // Super rares encore à trouver, celles du jeu et les préférées
 const ultrasRestantes = eu => CARTES.filter(k => k.ultra && !eu.has(k.id) && (!k.pref || PREF[k.id]));
 // Nombre de boosters, au plus, avant une super rare. u : le booster en contenait une au moment du tirage
 const avantUltra = () => BOOSTERS_ULTRA - S.boosters.slice(1 + S.boosters.findLastIndex(b => b.u || b.c.some(k => k in ULTRAS))).length;
-function tirage(eu = eues()) {
+// Les types des activités depuis le dernier booster, au prorata du temps
+function typesRecents() {
   const t0 = S.boosters.at(-1)?.t || 0, recent = faites().filter(e => e.id > t0);
-  const types = (recent.length ? recent : faites().slice(-5)).flatMap(e => Array(Math.ceil(e.m / 10)).fill(ACTIVITES[e.a].type)), pref = prefTirage(eu), c = [...pref.c], jeu = CARTES.filter(k => !k.ultra && !k.pref);
+  return (recent.length ? recent : faites().slice(-5)).flatMap(e => Array(Math.ceil(e.m / 10)).fill(ACTIVITES[e.a].type));
+}
+function tirage(eu = eues()) {
+  const types = typesRecents(), pref = prefTirage(eu), c = [...pref.c], jeu = CARTES.filter(k => !k.ultra && !k.pref);
   const pioche = f => {
     const libres = jeu.filter(k => !c.includes(k.id)), bonnes = libres.filter(f);
     c.push(hasard((bonnes.length ? bonnes : libres).flatMap(k => Array(eu.has(k.id) ? 1 : 3).fill(k.id))));
@@ -406,7 +427,7 @@ const debute = () => !faites().length;
 function regle() {
   const etape = (n, dessin, t) => `<div class="carte col regle"><span class="rang f la">${n}</span><div>${dessin}</div><b>${t}</b></div>`;
   montrer(`<img class="abs" src="${src('bg_mer')}" alt="" style="width:100%;height:100%;object-fit:cover"><div class="abs" style="inset:0;background:#2B214066"></div><div class="col" style="position:relative;height:100%;padding:52px 56px 48px;align-items:center;justify-content:space-between;text-align:center"><h1 class="titre" style="font-size:46px">Le bateau avance quand tu bouges</h1>
-  <div class="row" style="gap:26px;align-self:stretch">${etape(1, img('garde' + S.av, 230), 'Tu bouges, dans la vraie vie')}${etape(2, '<span class="btn" style="display:grid;place-items:center;font-size:32px;height:92px;padding:0 26px">J’ai bougé !</span>', 'Tu le dis à Pincette')}${etape(3, paquet(150), 'Tu avances et tu gagnes des cartes')}</div>
+  <div class="row" style="gap:26px;align-self:stretch">${etape(1, img('garde' + S.av, 230), 'Tu bouges, dans la vraie vie')}${etape(2, '<span class="btn" style="display:grid;place-items:center;font-size:32px;height:92px;padding:0 26px">J’ai bougé !</span>', 'Tu le dis à Pincette')}${etape(3, paquet(150), 'Tu avances : des cartes à chaque quart de barre')}</div>
   <button class="btn" onclick="${S.boosters.length ? 'chemin()' : 'surprises([{boo:1}],0)'}">Compris !</button></div>`);
 }
 const depart = () => !S.lus.length ? chapitre(0) : !S.boosters.length ? regle() : chemin();
@@ -445,13 +466,14 @@ function carte(bulle) {
     return `<button class="abs jeton" style="${pos}" onclick="murmure('${o.nom} ? Elle s’ouvre au chapitre ${i * 3 + 1}. Je n’ai rien dit.')" aria-label="${o.nom}, pas encore ouverte">${img('t_' + o.type, 38)}<span>${CADENAS}</span></button>`;
   }).join('');
   const ami = S.ami in C.xp ? S.ami : '', g = GRADES.findLastIndex(x => C.ouverts >= x[0]), [g0, g1] = [GRADES[g][0], GRADES[g + 1]?.[0]];
-  const nb = boostersPrets(C), rb = resteBooster(C.total), debut = debute();
+  const nb = boostersPrets(C), nm = minisPrets(C), prets = nb + nm, debut = debute();
+  const phrase = b && !resteBooster(C.total) ? `${avantPaquet(C.total)}. Les vrais attendent derrière ${b.nom}.` : resteBooster(C.total) && resteBooster(C.total) <= resteMini(C.total) ? `Encore ${resteBooster(C.total)} point${s_(resteBooster(C.total))} et je te donne un booster. Je n’ai pas regardé dedans. Presque pas.` : `Encore ${resteMini(C.total)} point${s_(resteMini(C.total))} et je te donne un mini booster. Une seule carte, ne rêve pas.`;
   const outil = (dessin, nom, clic, label, plus = '') => `<button class="outil" onclick="${clic}" aria-label="${label}">${dessin}<span class="f">${nom}</span>${plus}</button>`;
   montrer(`<div id="monde" class="abs"><img class="abs" src="${src(CIEL[moment()])}" alt="Carte des 8 îles" style="left:-267px;top:-64px;width:1713px;height:949px"><canvas id="vie" class="abs" aria-hidden="true"></canvas>${decorsIles(C.xp)}${meteo() === 'neige' ? BONHOMME : ''}${iles}${habitants(C.xp)}${visite(C.xp)}${bouteille()}<div class="abs flotte" style="pointer-events:none;left:${quai[0] - 52}px;top:${quai[1] - 60}px"><div class="roulis">${img('bateau', 110)}</div></div>
   ${cadeauPret(C) ? `<button class="abs roulis" style="left:1072px;top:304px" onclick="surprises([{cad:1}])" aria-label="Ouvrir le cadeau">${img('cadeau', 90)}</button>` : ''}</div>
   <button class="abs row" style="left:22px;top:18px;gap:12px;text-align:left" onclick="carnet()" aria-label="Mes progrès"><span class="anneau" style="--p:${g1 ? 100 * (C.ouverts - g0 + C.part) / (g1 - g0) : 100}%">${img('av' + S.av, 74)}</span><span class="ombre"><span class="f" id="monnom" style="font-size:${S.nom.length > 9 ? 21 : 28}px">${esc(S.nom)}</span><b>${grade(C.ouverts)}</b><span class="mp f">Mes progrès</span></span></button>
   <button class="abs carte row ${pret ? 'or appel' : ''}" id="but" onclick="${aller}"><span class="col"><b style="font-size:18px">${txt}</b><span class="jauge"><i style="width:${pret || fini ? 100 : 100 * C.part}%"></i></span><span class="petit">${esc(S.cadeau)} : <b>${tresor}</b></span></span>${img('coffre', 76)}</button>
-  ${debut && !nb ? '' : `<button class="abs ${nb ? 'secoue' : ''}" style="right:96px;top:18px" onclick="${nb ? 'surprises([{boo:1}])' : b ? `murmure('Tes boosters sont derrière ${b.nom}. Trois défis, et on passe !')` : `murmure('Encore ${rb} point${s_(rb)} et je te donne un booster. Je n’ai pas regardé dedans. Presque pas.')`}" aria-label="Booster${nb ? `, ${nb} à ouvrir` : ''}">${paquet(58)}${nb ? `<span class="pastille f">${nb}</span>` : `<span class="jauge" style="display:block;width:66px;height:14px;border-width:2px;margin:5px 0 0 -4px"><i style="width:${100 * partBooster(C.total)}%"></i></span>`}</button>`}
+  ${debut && !prets ? '' : `<button class="abs ${prets ? 'secoue' : ''}" style="right:96px;top:18px" onclick="${prets ? 'ouvrirPaquets()' : `murmure('${phrase}')`}" aria-label="Booster${prets ? `, ${prets} à ouvrir` : ''}">${nm && !nb ? paquet(52, 1) : paquet(58)}${prets ? `<span class="pastille f">${prets}</span>` : `<span style="display:block;width:66px;margin:5px 0 0 -4px">${barreBooster(partBooster(C), { h: 14 })}</span>`}</button>`}
   <button class="abs rond" style="right:22px;top:18px" onclick="$('#menu').hidden=!$('#menu').hidden" aria-label="Menu"><svg width="24" height="24" viewBox="0 0 26 26" fill="none" stroke="#3B2436" stroke-width="3.4" stroke-linecap="round"><path d="M4 6h18M4 13h18M4 20h18"/></svg></button>
   <div class="abs carte col" id="menu" hidden>${boutonSon()}${pleinPossible() ? `<button class="ligne" onclick="plein.call(ecran).then?.(() => carte())" aria-label="Plein écran"><svg width="24" height="22" viewBox="0 0 22 22"><path d="M2 8V2h6M14 2h6v6M20 14v6h-6M8 20H2v-6" fill="none" stroke="#3B2436" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Plein écran</button>` : ''}<button class="ligne" onclick="codeParent()" aria-label="Espace parent"><span style="width:24px;display:grid;place-items:center">${CADENAS}</span>Espace parent</button></div>
   <button class="abs" style="left:14px;bottom:122px" onclick="murmure(hasard(PINCETTE))" aria-label="Pincette">${img('pincette', 126)}</button>
@@ -466,6 +488,12 @@ function carte(bulle) {
   cadrer();
   vieCarte();
   ambiance(ILES[ici].type);
+}
+
+// Depuis la carte : les minis de la barre d’abord, puis le booster
+function ouvrirPaquets() {
+  const C = calcul();
+  surprises([...Array.from({ length: minisPrets(C) }, () => ({ quart: 1 })), ...boostersPrets(C) ? [{ boo: 1 }] : []]);
 }
 
 /* ---------- Une activité notée (les écrans sont dans chrono.js) ---------- */
@@ -486,7 +514,8 @@ function arrivees(av, ap) {
 // Tout ce qui se débloque entre deux calculs
 function suites(av, ap, premier = debute()) {
   const ev = arrivees(av, ap);
-  // Le tout premier jour, seulement le compagnon : le cadeau attend sur la carte
+  // Le tout premier jour, seulement le compagnon : le cadeau et le mini booster attendent sur la carte
+  if (!premier) for (let i = minisPrets(ap) - minisPrets(av); i > 0; i--) ev.push({ quart: 1 });
   if (!premier) for (let i = cadeaux(ap); i > 0; i--) ev.push({ cad: 1 });
   if (grade(ap.ouverts) !== grade(av.ouverts)) ev.push({ grade: grade(ap.ouverts) });
   if (ap.ouverts > av.ouverts && ap.ouverts <= CHAPITRES.length) ev.push({ chap: ap.ouverts });
@@ -511,15 +540,17 @@ function valider() {
 let EV, PTS;
 const rayons = (a, b, haut, milieu, bas) => montrer(`<div class="rayons col" style="--a:${a};--b:${b};height:100%;align-items:center;justify-content:space-between;padding:52px 60px 48px;color:#FFF6DE;text-align:center;--o:50% 52%"><div class="col" style="gap:10px">${haut}</div>${milieu}<div class="row" style="gap:18px;color:var(--k);height:86px">${bas}</div></div>`);
 const titre = (t, s) => `<h1 style="font-size:52px">${t}</h1><p style="font-size:22px">${s}</p>`;
-const tard = () => { EV = EV.filter(e => !e.boo && !e.cad); surprise(); };
-const encore = () => `${EV.filter(e => e.boo || e.cad).length > 1 ? '<button class="btn sec" onclick="tard()">Garder le reste pour plus tard</button>' : ''}<button class="btn" onclick="surprise()">${EV.length ? 'Et ce n’est pas tout !' : 'Continuer'}</button>`;
+const lot = e => e.boo || e.quart || e.cad;
+const tard = () => { EV = EV.filter(e => !lot(e)); surprise(); };
+const encore = () => `${EV.filter(lot).length > 1 ? '<button class="btn sec" onclick="tard()">Garder le reste pour plus tard</button>' : ''}<button class="btn" onclick="surprise()">${EV.length ? 'Et ce n’est pas tout !' : 'Continuer'}</button>`;
 /* ---------- Boosters ---------- */
 const paquet = (l, n = 6) => `<span class="pack" style="--l:${l}px"><span class="pack-h"></span><span class="pack-c"><b>Les 8 îles</b><i>${n} carte${s_(n)}</i></span></span>`;
-let B;
-function booster(mini) {
+let B, DE_BARRE; // DE_BARRE : le paquet à l’écran est un mini de la barre
+function booster(mini, quart) {
   if (!mini) B = null;
-  rayons('#2F4468', '#3D587E', mini ? titre('Un mini booster !', 'Une carte t’attend dedans. Déchire le haut avec ton doigt.') : S.boosters.length ? titre('Un booster !', 'Déchire le haut du paquet avec ton doigt.') : titre('Cadeau de bienvenue !', 'Ton premier booster, offert par Pincette. Déchire le haut avec ton doigt.'),
-    `<button id="paquet" class="secoue" aria-label="Ouvrir le booster" onclick="dechirer()">${mini ? paquet(250, 1) : paquet(325)}</button>`, '');
+  DE_BARRE = quart;
+  rayons('#2F4468', '#3D587E', quart ? titre(['Un quart de barre !', 'La moitié de la barre !', 'Les trois quarts !'][minisDonnes() % 3], 'Un mini booster : une carte dedans. Déchire le haut avec ton doigt.') : mini ? titre('Un mini booster !', 'Une carte t’attend dedans. Déchire le haut avec ton doigt.') : S.boosters.length ? titre('Un booster !', 'Déchire le haut du paquet avec ton doigt.') : titre('Cadeau de bienvenue !', 'Ton premier booster, offert par Pincette. Déchire le haut avec ton doigt.'),
+    `<button id="paquet" class="secoue" aria-label="Ouvrir le booster" onclick="dechirer()">${mini || quart ? paquet(250, 1) : paquet(325)}</button>`, '');
   const p = $('#paquet');
   let x0 = null;
   p.onpointerdown = e => { x0 = e.clientX; p.className = ''; p.setPointerCapture(e.pointerId); };
@@ -530,8 +561,8 @@ function booster(mini) {
     if (d > .6) dechirer();
   };
 }
-// Tire les cartes et les garde tout de suite dans l'album ; mini : île du défi réussi
-function tirer(mini) {
+// Tire les cartes et les garde tout de suite dans l'album ; mini : île du défi réussi, ou type d'un mini de la barre
+function tirer(mini, barre) {
   const av = calcul(), eu = eues(av.xp), c = mini ? [tirageMini(eu, mini)] : tirage(eu), x = {};
   B = { c, n: 0, qui: c.map(id => {
     if (!eu.has(id)) return null;
@@ -539,13 +570,13 @@ function tirer(mini) {
     if (q) x[q] = (x[q] || 0) + 10;
     return q && creature(q).noms[stade(av.xp[q]) - 1];
   }) };
-  (mini ? S.minis : S.boosters).push({ t: Date.now(), c, x, d: c.filter(k => eu.has(k)).length, ...(c.some(k => CARTE[k].ultra) && { u: 1 }) });
+  (mini ? S.minis : S.boosters).push({ t: Date.now(), c, x, d: c.filter(k => eu.has(k)).length, ...(barre && { b: 1 }), ...(c.some(k => CARTE[k].ultra) && { u: 1 }) });
   sauver();
   return arrivees(av, calcul());
 }
 function dechirer() {
   if (B?.ouvert) return;
-  if (!B) EV.unshift(...tirer());
+  if (!B) EV.unshift(...DE_BARRE ? tirer(hasard(typesRecents()) || hasard(Object.keys(TYPES)), 1) : tirer());
   B.ouvert = 1;
   sauver();
   B.c.forEach(id => { new Image().src = src(id); });
@@ -580,7 +611,7 @@ async function montre() {
   t.setAttribute('aria-label', `${k.nom}, ${rarete(k)[1]}`);
   if (!calme) t.animate([{ transform: 'scaleX(0)' }, { transform: 'scale(1.08)' }, { transform: 'none' }], 320);
   t.parentNode.firstChild.innerHTML = titre(k.ultra ? 'SUPER RARE !' : q === null ? k.b ? 'Une brillante !' : 'Nouvelle carte !' : 'Encore elle !', q === null ? k.pref ? `Dans ton album : « ${k.nom} »` : `${k.nom} rejoint ton album.` : q ? `Doublon : +10 points d’énergie pour ${q}.` : 'Tu l’as déjà.');
-  t.parentNode.lastChild.innerHTML = seule ? (EV.length ? '' : '<button class="btn sec" onclick="defi(1)">Encore un défi !</button>') + encore() : `<button class="btn" onclick="montre()">${B.n < 5 ? 'Carte suivante' : 'Voir mes 6 cartes'}</button>`;
+  t.parentNode.lastChild.innerHTML = seule ? (EV.length || DE_BARRE ? '' : '<button class="btn sec" onclick="defi(1)">Encore un défi !</button>') + encore() : `<button class="btn" onclick="montre()">${B.n < 5 ? 'Carte suivante' : 'Voir mes 6 cartes'}</button>`;
   bip(k.ultra ? [523, 659, 784, 1047, 784, 1047, 1319, 1568, 2093] : k.b ? [659, 784, 988, 1319, 1568, 1976] : k.rare ? [523, 659, 784, 1047] : [659, 880]);
   if (k.rare) lance(590, 420, 60); if (k.b || k.ultra) lance(590, 420, k.ultra ? 34 : 14, 'etoile'); if (k.ultra) lance(590, 420, 120);
   B.vue = 2;
@@ -603,7 +634,9 @@ function surprises(ev, pts = null) { EV = ev; PTS = pts; surprise(); }
 function surprise() {
   const e = EV.shift();
   if (!e) return (PTS === null ? carte : chemin)(typeof PTS === 'string' ? PTS : PTS === null ? '' : PTS ? `+${PTS} points. Pas mal. Mais je ne l’ai pas dit.` : debute() ? '' : 'La jauge du jour est pleine ! Demain, on repart.');
-  if (e.boo || e.mini) return booster(e.mini);
+  // Déjà ouvert depuis la carte entre-temps
+  if (e.quart && !minisPrets(calcul())) return surprise();
+  if (e.boo || e.mini || e.quart) return booster(e.mini, e.quart);
   if (e.cad) return cadeau();
   if (e.obj) return trouvaille(e.obj);
   if (e.tresor) lance(590, 420, 60);
@@ -873,7 +906,7 @@ function parent(msg = '') {
     ${sesCours()}
     <div class="col" style="gap:10px"><h2>Réglages</h2><label for="cad">Récompense tous les 2 chapitres</label><input id="cad" maxlength="40" value="${esc(S.cadeau)}" onchange="S.cadeau=this.value.trim()||VIDE.cadeau;sauver();parent('Enregistré')">
     <div class="row" style="gap:12px"><label style="flex:1">Points max par jour${menuP('Points max par jour', PLAFONDS.map(v => [v, v]), S.max, `onchange="S.max=+this.value;sauver();parent('Enregistré')"`)}</label>
-    <label style="flex:1">Durée d’un chapitre${menuP('Durée d’un chapitre', [1, 2, 3, 4].map(n => [n * SEMAINE, `${n} semaine${s_(n)}`]), S.pas, `onchange="rythme(+this.value);sauver();parent('Enregistré')"`)}</label></div><span>1 semaine = 7 h d’escrime. 1 h d’escrime = 1 booster.</span>
+    <label style="flex:1">Durée d’un chapitre${menuP('Durée d’un chapitre', [1, 2, 3, 4].map(n => [n * SEMAINE, `${n} semaine${s_(n)}`]), S.pas, `onchange="rythme(+this.value);sauver();parent('Enregistré')"`)}</label></div><span>1 semaine = 7 h d’escrime. 1 h d’escrime = 1 booster et 3 mini boosters.</span>
     <label>Durée d’un défi${menuP('Durée d’un défi', DUREES.map(v => [v, txtDuree(v)]), S.duree, `onchange="S.duree=+this.value;sauver();parent('Enregistré')"`)}</label><span>Un boss = 3 défis, soit ${txtDuree(3 * S.duree)}.</span></div>
     ${formulaireMot()}
     <div class="col" style="gap:10px"><h2>Sauvegarde</h2><span>Tout reste sur cet iPad. Exporte un fichier de temps en temps.</span>
@@ -903,11 +936,11 @@ function charger(t) {
   if (typeof o.nom !== 'string' || ![o.log, o.lus, o.duels, o.remis].every(Array.isArray)) throw 0;
   const log = o.log.map(e => ({ id: +e.id, j: String(e.j), a: +e.a, m: +e.m, r: +e.r, x: +e.x || 90, ami: creature(e.ami) ? e.ami : '', ...(e.p >= 0 && { p: +e.p }), ...(Object.hasOwn(MARQUES, e.o) && { o: e.o }), ...(e.o === 'cours' && ACTIVITES[e.k] && { k: +e.k }), ...(e.o === 'exos' && { s: +e.s % 60 || 0 }) }));
   if (!log.every(e => e.id && estJour(e.j) && ACTIVITES[e.a] && (e.m > 0 || e.o === 'exos' && e.m === 0) && (VISAGES[e.r] || e.r === -1))) throw 0;
-  const l = t => Array.isArray(t) ? t : [], lots = t => l(t).map(b => ({ t: +b.t || 1, c: l(b.c).filter(connue), x: Object.fromEntries(Object.entries(b.x || {}).filter(([id, x]) => creature(id) && x > 0).map(([id, x]) => [id, +x])), ...(b.d >= 0 && { d: +b.d }), ...(b.u && { u: 1 }) })), connue = k => Object.hasOwn(CARTE, k) || prefConnue(k), objets = l(o.objets).filter(x => Object.hasOwn(OBJETS, x));
+  const l = t => Array.isArray(t) ? t : [], lots = t => l(t).map(b => ({ t: +b.t || 1, c: l(b.c).filter(connue), x: Object.fromEntries(Object.entries(b.x || {}).filter(([id, x]) => creature(id) && x > 0).map(([id, x]) => [id, +x])), ...(b.d >= 0 && { d: +b.d }), ...(b.u && { u: 1 }), ...(b.b && { b: 1 }) })), connue = k => Object.hasOwn(CARTE, k) || prefConnue(k), objets = l(o.objets).filter(x => Object.hasOwn(OBJETS, x));
   const boosters = lots(o.boosters), minis = lots(o.minis);
   const defis = l(o.defis).filter(d => estJour(d?.j)).map(d => ({ j: d.j, id: creature(d.id) ? d.id : '', ...(d.b && { b: 1 }) })), troc = l(o.troc).filter(e => connue(e?.c)).map(e => ({ t: +e.t || 1, c: e.c }));
   const eu = new Set([...objets, ...recues({ boosters, minis, troc }).map(e => e.c)]), tenue = Object.fromEntries(['h', 'v', 'd'].map(k => [k, o.tenue?.[k]]).filter(([k, x]) => eu.has(x) && x[0] === k));
-  S = { ...neuf(), boosters, minis, trouv: l(o.trouv).filter(e => estJour(e?.j) && Object.hasOwn(TROUVES, e.k)).map(e => ({ j: e.j, k: e.k })), mots: l(o.mots).filter(m => typeof m?.m === 'string' && m.m).map(m => ({ t: +m.t || 1, m: m.m.slice(0, LONG_MOT), de: String(m.de || '').slice(0, LONG_NOM), ...(m.lu && { lu: String(m.lu).slice(0, 10) }) })), objets, tenue, defis, tests: l(o.tests).filter(e => estJour(e?.j) && TESTS[e.t] && e.n >= 0).map(e => ({ j: e.j, t: +e.t, n: +e.n })), troc, rdv: String(o.rdv || '').slice(0, 11), scenes: l(o.scenes).filter(i => Number.isInteger(i) && SCENES[i]), vues: Array.isArray(o.vues) ? o.vues.filter(k => typeof k === 'string') : null, muet: S.muet, brille: l(o.brille).filter(creature), nom: o.nom.slice(0, 12), av: [1, 2, 3, 4].includes(o.av) ? o.av : 1, code: S.code, log, lus: o.lus.map(c => String(c).replace(/[^a-z]/g, '')), duels: o.duels.map(Number), remis: o.remis.map(Number), ami: creature(o.ami) ? o.ami : '', max: +o.max || 300, pas: +o.pas || 150, avance: +o.avance || 0, boss: Math.min(NB_BOSS, Math.max(0, Math.floor(+o.boss) || 0)), v: +o.v || 1, cadeau: String(o.cadeau || VIDE.cadeau), duree: DUREES.includes(+o.duree) ? +o.duree : S.duree,
+  S = { ...neuf(), boosters, minis, trouv: l(o.trouv).filter(e => estJour(e?.j) && Object.hasOwn(TROUVES, e.k)).map(e => ({ j: e.j, k: e.k })), mots: l(o.mots).filter(m => typeof m?.m === 'string' && m.m).map(m => ({ t: +m.t || 1, m: m.m.slice(0, LONG_MOT), de: String(m.de || '').slice(0, LONG_NOM), ...(m.lu && { lu: String(m.lu).slice(0, 10) }) })), objets, tenue, defis, tests: l(o.tests).filter(e => estJour(e?.j) && TESTS[e.t] && e.n >= 0).map(e => ({ j: e.j, t: +e.t, n: +e.n })), troc, rdv: String(o.rdv || '').slice(0, 11), scenes: l(o.scenes).filter(i => Number.isInteger(i) && SCENES[i]), vues: Array.isArray(o.vues) ? o.vues.filter(k => typeof k === 'string') : null, muet: S.muet, brille: l(o.brille).filter(creature), nom: o.nom.slice(0, 12), av: [1, 2, 3, 4].includes(o.av) ? o.av : 1, code: S.code, log, lus: o.lus.map(c => String(c).replace(/[^a-z]/g, '')), duels: o.duels.map(Number), remis: o.remis.map(Number), ami: creature(o.ami) ? o.ami : '', max: +o.max || 300, pas: +o.pas || 150, avance: +o.avance || 0, boss: Math.min(NB_BOSS, Math.max(0, Math.floor(+o.boss) || 0)), v: +o.v || 1, mb: Math.max(0, Math.floor(+o.mb) || 0), cadeau: String(o.cadeau || VIDE.cadeau), duree: DUREES.includes(+o.duree) ? +o.duree : S.duree,
     cours: Array.isArray(o.cours) ? o.cours.filter(c => A_LA_MAIN.includes(c?.a) && DUREES_COURS.includes(c.m) && [0, 1, 2, 3, 4, 5, 6].includes(c.d)).slice(0, COURS_MAX).map(({ a, m, d }) => ({ a, m, d })) : S.cours };
   reprendre();
   sauver();
