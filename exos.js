@@ -40,27 +40,32 @@ for (const [k, g] of Object.entries(MUSCLE)) { g.cale = 1; g.vb ||= '14 4 202 20
 /* ---------- Les fiches ---------- */
 // nom, où, secondes (ou nombre de fois si le geste a des « mots »), des deux côtés, consignes, remarque de Pincette
 const FICHES = {
-  cou: ['L’oreille curieuse', 'Le côté du cou', 20, 1, ['Debout ou assise, relâche les épaules.', 'Penche une oreille vers l’épaule, sans lever l’épaule.', 'Reste là. Les mains ne tirent pas sur la tête.'], 'Comme si tu écoutais à une porte. Ce que tu ne fais jamais, bien sûr.'],
-  echarpe: ['Le bras en écharpe', 'L’arrière de l’épaule', 20, 1, ['Passe un bras devant toi, à hauteur d’épaule.', 'Avec l’autre bras, serre-le doucement contre toi.', 'Garde les deux épaules basses.'], 'Le bras qui tient l’épée va adorer. L’autre aussi, il est jaloux.'],
+  cou: ['L’oreille curieuse', 'Le côté du cou', 20, 1, ['Debout, relâche les épaules.', 'Penche une oreille vers l’épaule, sans lever l’épaule.', 'Reste là. Les mains ne tirent pas sur la tête.'], 'Comme si tu écoutais à une porte. Ce que tu ne fais jamais, bien sûr.'],
+  echarpe: ['Le bras en écharpe', 'L’arrière de l’épaule', 20, 1, ['Debout, passe un bras devant toi, à hauteur d’épaule.', 'Avec l’autre bras, serre-le doucement contre toi.', 'Garde les deux épaules basses.'], 'Le bras qui tient l’épée va adorer. L’autre aussi, il est jaloux.'],
   lune: ['Le croissant de lune', 'Tout le côté du buste', 20, 1, ['Debout, pieds écartés, une main sur la hanche.', 'Lève l’autre bras et penche-toi du côté de la hanche.', 'Reste bien de face, sans te tordre.'], 'La lune fait ça toutes les nuits. Et elle n’en parle à personne.'],
   dos: ['Le chat mal réveillé', 'Tout le dos', 30, 0, ['À quatre pattes, les mains sous les épaules.', 'Souffle : arrondis le dos, regarde tes genoux.', 'Inspire : creuse un peu le dos, regarde devant toi.'], 'Miauler est facultatif.'],
-  flamant: ['Le flamant rose', 'Le devant de la cuisse', 20, 1, ['Pose une main sur un mur.', 'Attrape un pied derrière toi, talon vers les fesses.', 'Genoux côte à côte, dos droit.'], 'Les flamants dorment comme ça. Personne n’a osé demander pourquoi.'],
+  flamant: ['Le flamant rose', 'Le devant de la cuisse', 20, 1, ['Debout, une main sur un mur.', 'Attrape un pied derrière toi, talon vers les fesses.', 'Genoux côte à côte, dos droit.'], 'Les flamants dorment comme ça. Personne n’a osé demander pourquoi.'],
   pli: ['Les pieds lointains', 'L’arrière des cuisses', 25, 0, ['Assise, jambes devant toi, genoux un peu souples.', 'Penche-toi en avant, le dos long, mains sur les jambes.', 'Dès que ça tire, arrête-toi là. C’est le bon endroit.'], 'Toucher ses pieds n’est pas le but. Ils sont très bien où ils sont.'],
-  mollet: ['Pousse le mur', 'Le mollet de derrière', 20, 1, ['Les mains sur un mur, un pied loin derrière.', 'Plie le genou de devant. Derrière, la jambe reste tendue.', 'Garde le talon de derrière collé au sol.'], 'Si le mur bouge, arrête tout et préviens quelqu’un.'],
+  mollet: ['Pousse le mur', 'Le mollet de derrière', 20, 1, ['Debout, les mains sur un mur, un pied loin derrière.', 'Plie le genou de devant. Derrière, la jambe reste tendue.', 'Garde le talon de derrière collé au sol.'], 'Si le mur bouge, arrête tout et préviens quelqu’un.'],
   papillon: ['Le papillon', 'L’intérieur des cuisses', 30, 0, ['Assise, colle tes plantes de pieds l’une à l’autre.', 'Tiens tes pieds et grandis-toi.', 'Laisse descendre tes genoux, sans appuyer dessus.'], 'Un papillon ne force jamais. Il a trop de classe.'],
   fente: ['La fente au ralenti', 'Le devant de la hanche', 20, 1, ['Un genou sur un tapis, l’autre pied devant.', 'Mains sur le genou de devant, dos droit.', 'Avance doucement les hanches.'], 'Ta fente d’escrime, mais jouée par un escargot.'],
   coquille: ['La coquille', 'Le bas du dos et les épaules', 30, 0, ['À genoux, assise sur tes talons.', 'Penche-toi jusqu’à poser le front au sol.', 'Allonge les bras devant toi, et respire.'], 'Fermée pour cause de repos. Repasse plus tard.'],
   squat: ['La chaise fantôme', 'Les cuisses et les fesses', 8, 0, ['Debout, pieds écartés comme tes épaules.', 'Fesses en arrière, comme pour t’asseoir.', 'Talons au sol, dos droit. Puis remonte.'], 'Il n’y a pas de chaise. Il n’y en a jamais eu.'],
-  siege: ['Le trône invisible', 'Le devant des cuisses', 15, 0, ['Le dos collé à un mur, les pieds un pas devant.', 'Glisse vers le bas, comme assise sur une chaise.', 'Laisse pendre tes bras, et respire.'], 'Une reine sans mobilier reste une reine.'],
+  siege: ['Le trône invisible', 'Le devant des cuisses', 15, 0, ['Debout, le dos collé à un mur, les pieds un pas devant.', 'Glisse vers le bas, comme assise sur une chaise.', 'Laisse pendre tes bras, et respire.'], 'Une reine sans mobilier reste une reine.'],
   botte: ['La botte secrète', 'Les cuisses et l’équilibre', 6, 1, ['Un grand pas devant, les mains sur les hanches.', 'Descends tout droit, un genou vers le sol.', 'Remonte en poussant sur le pied de devant.'], 'Secrète, à condition de ne pas crier « touché » à chaque fois.'],
   pointes: ['La vue sur la mer', 'Les mollets', 10, 0, ['Debout, une main sur un mur.', 'Monte sur la pointe des pieds, très haut.', 'Redescends lentement, sans te laisser tomber.'], 'Tu vois mieux d’en haut ? Raconte. Moi, je vois tes chaussettes.'],
-  mur: ['Le mur têtu', 'Les bras et les épaules', 8, 0, ['Les mains sur un mur, les pieds loin derrière.', 'Plie les coudes : ton nez s’approche du mur.', 'Repousse, le corps droit comme une planche.'], 'Il n’a pas bougé. Il ne perd rien pour attendre.'],
+  mur: ['Le mur têtu', 'Les bras et les épaules', 8, 0, ['Debout, les mains sur un mur, les pieds loin derrière.', 'Plie les coudes : ton nez s’approche du mur.', 'Repousse, le corps droit comme une planche.'], 'Il n’a pas bougé. Il ne perd rien pour attendre.'],
   pompe: ['La pompe du mousse', 'Les bras et les épaules', 6, 0, ['À genoux, les mains au sol, loin devant.', 'Plie les coudes et descends, le dos droit.', 'Repousse le sol. La moitié du chemin compte aussi.'], 'Sur un bateau, la pompe sert à vider l’eau. Ici, c’est plus sec.'],
   crabe: ['Le crabe à l’envers', 'Les bras et les fesses', 8, 0, ['Assise, les mains derrière toi, les pieds à plat.', 'Pousse sur tes mains et tes pieds, et décolle.', 'Fais une table bien plate, puis redescends.'], 'Enfin une position normale.'],
   planche: ['La planche sans requins', 'Les abdos et le dos', 15, 0, ['Les avant-bras au sol, coudes sous les épaules.', 'Recule les pieds et décolle les genoux.', 'Le dos plat. S’il s’écroule, repose les genoux.'], 'Les requins étaient en option. J’ai dit non pour toi.'],
   pont: ['Le pont-levis', 'Les fesses et le bas du dos', 8, 0, ['Sur le dos, genoux pliés, pieds à plat.', 'Pousse sur tes pieds et lève le bassin.', 'Redescends sans claquer. Un pont, ça se respecte.'], 'Laisse passer les bateaux. Ils disent merci, eux.'],
   boussole: ['La boussole', 'Tout le dos et l’équilibre', 6, 1, ['À quatre pattes, le dos plat.', 'Allonge un bras devant, et la jambe opposée derrière.', 'Tiens sans pencher, puis ramène tout.'], 'Le nord est devant. Le sud a perdu une chaussure.']
 };
+const POSITION = {
+  cou: 'Debout', echarpe: 'Debout', lune: 'Debout', dos: 'À quatre pattes', flamant: 'Debout', pli: 'Assise par terre', mollet: 'Debout', papillon: 'Assise par terre', fente: 'Un genou au sol', coquille: 'À genoux',
+  squat: 'Debout', siege: 'Debout', botte: 'Debout', pointes: 'Debout', mur: 'Debout', pompe: 'À genoux', crabe: 'Assise par terre', planche: 'Sur les avant-bras', pont: 'Sur le dos', boussole: 'À quatre pattes'
+};
+const position = k => `<b class="posi${POSITION[k] === 'Debout' ? ' debout' : ''}">${POSITION[k]}</b>`;
 const COINS = {
   etire: { type: 'lune', nom: 'Les étirements', ou: 'Ça tire où ?', intro: 'Après avoir bougé, ou marché deux minutes sur place. Doucement, sans à-coups, en respirant. Ça tire un peu, ça ne fait jamais mal.',
     stop: 'Ça tire trop ? Reviens un peu en arrière.', aide: ['Respire lentement. Souffle plus longtemps que tu n’inspires.', 'Ça tire un peu. Pas plus.'],
@@ -88,7 +93,7 @@ function exos(c = COIN, f = c === COIN ? FILTRE : 'tous') {
   const o = COINS[c], l = o.l[f][1], tous = f === 'tous', s = plan(l).reduce((s, e) => s + e.s, 0);
   montrer(`<div class="col ecran"><div class="row tete">${retour('defi(0,X.d)')}<div style="flex:1"><h1>${o.nom}</h1><b>${o.intro}</b></div>${tous ? '' : `<button class="btn" onclick="exoVa(COINS[COIN].l[FILTRE][1])">Enchaîner les trois<small>${Math.round(s / 60)} minutes environ</small></button>`}</div>
   <div class="seg" role="group" aria-label="Lesquels ?">${Object.entries(o.l).map(([k, [n]]) => `<button aria-pressed="${k === f}" onclick="exos(COIN,'${k}')">${n}</button>`).join('')}</div>
-  <div class="${tous ? 'dix' : 'trois'}">${l.map((k, i) => `<button class="carte col" onclick="exo('${k}')">${tous ? '' : `<i class="rang f la">${i + 1}</i>`}<span class="socle">${tous ? dessinExo(k, 184, 180) : dessinExo(k, 316, 310, 'geste')}</span><span class="f nomx">${FICHES[k][0]}</span><span class="ou">${FICHES[k][1]}</span>${tous ? '' : `<span class="fais">${nomme(FICHES[k][4][1])}</span><b class="dur">${combien(k)}</b>`}</button>`).join('')}</div></div>`);
+  <div class="${tous ? 'dix' : 'trois'}">${l.map((k, i) => `<button class="carte col" onclick="exo('${k}')">${tous ? '' : `<i class="rang f la">${i + 1}</i>`}<span class="socle">${tous ? dessinExo(k, 184, 180) : dessinExo(k, 316, 310, 'geste')}${position(k)}</span><span class="f nomx">${FICHES[k][0]}</span><span class="ou">${FICHES[k][1]}</span>${tous ? '' : `<span class="fais">${nomme(FICHES[k][4][1])}</span><b class="dur">${combien(k)}</b>`}</button>`).join('')}</div></div>`);
   if (!tous) mimer();
 }
 
@@ -106,7 +111,7 @@ function coteExo(k) {
 function exo(k, dit) {
   exoStop();
   montrer(`<div class="ecran"></div><div class="scene fexo"><div class="row tete">${retour('exos()')}<h1>${FICHES[k][0]}</h1></div>
-  <span class="socle abs" id="grand">${dessinExo(k, 546, 514, 'geste')}</span>${pinceExo(dit || FICHES[k][5])}<div class="abs carte col" id="fexo">${coteExo(k)}</div></div>`);
+  <span class="socle abs" id="grand">${dessinExo(k, 546, 514, 'geste')}${position(k)}</span>${pinceExo(dit || FICHES[k][5])}<div class="abs carte col" id="fexo">${coteExo(k)}</div></div>`);
   mimer(); eveil(app.firstElementChild);
 }
 
@@ -135,12 +140,12 @@ function exoSuite() {
   Object.assign(EXO, { t: 0, dit: -1, n: null });
   const f = FICHES[e.k], j = EXO.l.indexOf(e.k), va = e.q === 'va';
   if (av?.k !== e.k) {
-    $('#nomx').textContent = f[0]; $('#pince span').innerHTML = nomme(f[5]); $('#grand').innerHTML = dessinExo(e.k, 546, 514); queues();
+    $('#nomx').textContent = f[0]; $('#pince span').innerHTML = nomme(f[5]); $('#grand').innerHTML = dessinExo(e.k, 546, 514) + position(e.k); queues();
     $('#pasx').innerHTML = EXO.l.length > 1 ? EXO.l.map((_, i) => `<i class="rang f ${i < j ? 'fait' : i === j ? 'la' : ''}">${i < j ? '✓' : i + 1}</i>`).join('') : '';
   }
   $('#grand svg').classList.toggle('miroir', !!e.c);
-  $('#quoi').textContent = e.q === 'repos' ? 'Repos' : e.q === 'pret' ? 'Installe-toi' : e.q === 'change' ? 'Change de côté' : e.k === 'dos' ? 'Rond, puis creux' : 'Tiens la pose';
-  $('#lequel').textContent = f[3] ? e.c ? 'Deuxième côté' : 'Premier côté' : '';
+  $('#quoi').textContent = e.q === 'repos' ? 'Repos' : e.q === 'pret' ? POSITION[e.k] : e.q === 'change' ? 'Change de côté' : e.k === 'dos' ? 'Rond, puis creux' : 'Tiens la pose';
+  $('#lequel').textContent = e.q === 'pret' ? 'Installe-toi' : f[3] ? e.c ? 'Deuxième côté' : 'Premier côté' : '';
   $('#arc').setAttribute('stroke', va ? '#5A6BC0' : '#E9A030');
   $('#chiffrex').style.fontSize = e.libre ? '76px' : '';
   if ($('#autre')) $('#autre').disabled = !va;
@@ -166,7 +171,7 @@ function exoAvance(dt) {
   const i = Math.min(l.length - 1, Math.floor(t / (e.libre ? 8 : Math.max(5, e.s / l.length))));
   if (i !== EXO.dit) {
     EXO.dit = i; $('#aidex').innerHTML = nomme(l[i]);
-    if (!e.rep) parle((i ? '' : e.q === 'pret' ? f[0] + '. ' : va && g.mots ? 'C’est parti. ' : $('#quoi').textContent + '. ') + l[i]);
+    if (!e.rep) parle((i ? '' : e.q === 'pret' ? `${f[0]}. ${POSITION[e.k]}. ` : va && g.mots ? 'C’est parti. ' : $('#quoi').textContent + '. ') + l[i]);
   }
 }
 function exoPause(muet) {
