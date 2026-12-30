@@ -5,13 +5,19 @@ const os = (o, a, l) => [o[0] + l * Math.sin(a * R), o[1] + l * Math.cos(a * R)]
 const K = { dos: 47, cou: 28, plie: .6, W: [2, 13], tete: .35 };
 // La pose devient une liste de points
 function squelette(g, P) {
-  const f = g.v === 'f', W = K.W[+f], H = f ? 7 : 2, h = [0, 0], e = os(h, 180 - P.l, K.dos), n = os(e, 180 - P.l * (f ? 1 : K.plie) + P.k * -2.2, K.cou);
-  const bout = (a, o, b, l) => { const u = os(o, a, l); return [o, u, os(u, b, l)]; };
-  const A = bout(P.a[0], [e[0] + W, e[1] + 3], P.a[1], 25), B = bout(P.a[2], [e[0] - W, e[1] + 3], P.a[3], 25), C = bout(P.c[0], [H, 0], P.c[1], 31), D = bout(P.c[2], [-H, 0], P.c[3], 31);
+  const f = g.v === 'f', W = K.W[+f], H = f ? 7 : 2, h = [0, 0], e = os(h, 180 - P.l, K.dos), n = os(e, g.cale ? P.n : 180 - P.l * (f ? 1 : K.plie) + P.k * -2.2 - (P.i || 0) * .5, K.cou);
+  const L = 25 * (g.bras || 1), J = 31 * (g.jambe || 1), bout = (a, o, b, l) => { const u = os(o, a, l); return [o, u, os(u, b, l)]; };
+  // Mains et pieds calés sur un point du décor : les angles s'en déduisent
+  if (g.cale) {
+    const vers = (o, q, j, l, s) => { const z = [q[j] - 100 - P.x, q[j + 1] - P.y], b = s * Math.acos(borne(Math.hypot(z[0] - o[0], z[1] - o[1]) / 2 / l, 0, 1)) / R, a = vise(o, z); return [a + b, a - b]; };
+    P = { ...P, a: [...vers([e[0] + W, e[1] + 3], P.a, 0, L, -1), ...vers([e[0] - W, e[1] + 3], P.a, 2, L, -1)], c: [...vers([H, 0], P.c, 0, J, 1), ...vers([-H, 0], P.c, 2, J, 1)] };
+  }
+  const A = bout(P.a[0], [e[0] + W, e[1] + 3], P.a[1], L), B = bout(P.a[2], [e[0] - W, e[1] + 3], P.a[3], L), C = bout(P.c[0], [H, 0], P.c[1], J), D = bout(P.c[2], [-H, 0], P.c[3], J);
   const pied = (l, b, k, c) => { const plat = Math.abs(b) < 72 ? (f ? c * 38 : 90) + (f ? -c * 30 : -62) * k : b; return { a: plat, z: os(l[2], plat, 11) }; };
-  const pc = pied(C, P.c[1], P.p, 1), pd = pied(D, P.c[3], P.q, -1), bas = Math.max(...[C[1], C[2], D[1], D[2], pc.z, pd.z, A[2], B[2]].map(q => q[1]));
-  const s = P.m < 0 ? Math.min(P.m, -.45) : Math.max(P.m, .45), ox = (g.e && !f ? 66 : 100) + P.x + P.dx, oy = 180 - bas - P.h;
-  return { f, P, s, ox, oy, h, e, n, A, B, C, D, pc, pd, inc: (P.l * (f ? .8 : K.tete) + P.k * 1.6), monde: q => [ox + q[0] * s, oy + q[1]], local: q => [(q[0] - ox) / s, q[1] - oy] };
+  const pose = (p, l, a) => a === undefined ? p : { a, z: os(l[2], a, 11) };
+  const pc = pose(pied(C, P.c[1], P.p, 1), C, P.u), pd = pose(pied(D, P.c[3], P.q, -1), D, P.w), bas = Math.max(g.assis || 0, ...[C[1], C[2], D[1], D[2], pc.z, pd.z, A[2], B[2]].map(q => q[1]));
+  const s = P.m < 0 ? Math.min(P.m, -.45) : Math.max(P.m, .45), ox = (g.e && !f ? 66 : 100) + P.x + P.dx, oy = g.cale ? P.y : 180 - bas - P.h;
+  return { f, P, s, ox, sol: g.cale ? 174 : 184, oy, h, e, n, A, B, C, D, pc, pd, inc: g.cale ? P.i : (P.l * (f ? .8 : K.tete) + P.k * 1.6 + (P.i || 0)), monde: q => [ox + q[0] * s, oy + q[1]], local: q => [(q[0] - ox) / s, q[1] - oy] };
 }
 // Les 0,4 dernières secondes : de quoi faire traîner cheveux, écharpe et épée sans rien mémoriser d'une image à l'autre
 const histoire = (g, t) => { const d = g.t * g.p.length, min = g.p.some(p => p.s) ? Math.floor(t / d) * d : -1e9; return Array.from({ length: 6 }, (_, i) => squelette(g, poseVive(g, Math.max(min, t - i * .045)))); };
@@ -39,6 +45,10 @@ function preparer(g) {
 // Un geste « tenu » part avec un petit recul, dépasse, puis se pose ; un geste continu coule d'une pose à l'autre
 const elan = (v, f) => doux(Math.min(1, v / .62)) - .07 * f * bosse(v / .3) + .13 * f * bosse((v - .42) / .58);
 function poseVive(g, t) {
+  if (g.cale) { // d'une pose à l'autre, sans élan ni pied levé
+    const n = g.p.length, u = (t / g.t % n + n) % n, a = g.p[Math.floor(u)], b = g.p[(Math.floor(u) + 1) % n], v = doux(u % 1), m = (x, y) => Array.isArray(x) ? x.map((z, j) => m(z, y[j])) : x + (y - x) * v;
+    return { ...Object.fromEntries(Object.keys(a).map(c => [c, m(a[c], b[c])])), dx: 0 };
+  }
   const l = g.p, n = l.length, T = g.t, pas = preparer(g), pos = r => { const u = (((t - r) / T) % n + n) % n, i = Math.floor(u); return [i, u - i]; };
   const lire = (q, r = 0, f = 1) => {
     const [i, v] = pos(r), a = q(l[i]), b = q(l[(i + 1) % n]);
@@ -52,6 +62,7 @@ function poseVive(g, t) {
   const [i, v] = pos(0), a = l[i], b = l[(i + 1) % n], q = pas[i], r1 = Math.min(.07, T * .12), r2 = Math.min(.13, T * .22), souffle = g.tenue ? Math.sin(t * 2.6) : 0;
   const P = { l: lire(p => p.l, 0, .6) + souffle, a: [0, 1, 2, 3].map(j => lire(p => p.a[j], j % 2 ? r2 : r1) + souffle * 1.6), c: [0, 1, 2, 3].map(j => lire(p => p.c[j], 0, .3)), x: lire(p => p.x, 0, .3), dx: 0, sol: 0 };
   for (const c of 'mkpq') P[c] = lire(p => p[c], 0, 0);
+  for (const c of 'iuw') if (a[c] !== undefined) P[c] = lire(p => p[c], 0, 0);
   if (a.e !== undefined || b.e !== undefined) P.e = lire(p => p.e ?? p.a[1], r2);
   // Le saut : une vraie parabole, poussée comprise
   P.h = a.h === b.h ? a.h : a.h < b.h ? a.h + (b.h - a.h) * (v < .22 ? 0 : 1 - (1 - (v - .22) / .78) ** 2) : v > .78 ? b.h : a.h + (b.h - a.h) * (v / .78) ** 2;
@@ -63,7 +74,7 @@ function poseVive(g, t) {
   // Ça danse : un petit rebond des genoux à chaque temps
   if (g.b && !q.vol) { const k = 15 * bosse(v); P.c[0] += k; P.c[1] -= k; P.c[2] -= k; P.c[3] += k; }
   if (g.r) { P.sol = P.dx + Math.floor(t / T / n) * g.derive; P.dx = 0; } else P.dx -= g.derive * (i + v) / n;
-  if (g.coupe) P.dx = 0; // ce geste règle lui-même ses pas
+  if (g.coupe || g.fixe) P.dx = 0; // ce geste règle lui-même ses pas
   // Le dernier contact avec le sol : âge, force, saut ou non, pieds posés
   const choc = (j, k) => {
     const z = l[j], y = l[(j + 1) % n], p = pas[j], autre = 2 - p.leve, auSol = p => portee(y, p) >= portee(y, 2 - p) - .3;
@@ -80,7 +91,7 @@ function poseVive(g, t) {
 // Une chaîne souple (mèche, natte, bout d'écharpe) : chaque maillon vise où était l'attache juste avant
 function chaine(H, attache, dirs, l, t, traine = 1.1, vent = 0) {
   const S = H[0], g = Math.sign(S.s), p = i => S.local(H[i].monde(attache(H[i]))), c = [p(0)];
-  dirs.forEach((a, i) => { const b = (a + vent * Math.sin(t * 5 - i * .9)) * R, q = p(Math.min(i + 1, 5)), x = l * Math.sin(b) + (q[0] - c[0][0]) * traine * .6, y = l * Math.cos(b) + (q[1] - c[0][1]) * traine * .6, d = Math.hypot(x, y) || 1, o = c[i]; c.push([o[0] + x / d * l, Math.min(o[1] + y / d * l, 184 - S.oy)]); });
+  dirs.forEach((a, i) => { const b = (a + vent * Math.sin(t * 5 - i * .9)) * R, q = p(Math.min(i + 1, 5)), x = l * Math.sin(b) + (q[0] - c[0][0]) * traine * .6, y = l * Math.cos(b) + (q[1] - c[0][1]) * traine * .6, d = Math.hypot(x, y) || 1, o = c[i]; c.push([o[0] + x / d * l, Math.min(o[1] + y / d * l, S.sol - S.oy)]); });
   return c;
 }
 const tombe = (P, d) => d.map(a => a * (1 - .8 * borne((P.l - 20) / 70, 0, 1))); // buste penché : l'écharpe pend
@@ -195,7 +206,12 @@ function visage(f, look, mood, ferme, regard) {
 // Le visage change peu : chaque expression n'est calculée qu'une fois
 const VISAGE = {};
 const tetes = (f, look, mood, ferme, [x, y]) => { x = Math.round(x * 4) / 4; return VISAGE[[f, look, mood, ferme, x, y]] ??= visage(f, look, mood, ferme, [x, y]); };
-const humeur = (g, P) => P.h > 9 ? 'joie' : g.e === 1 ? P.c[0] > 60 || P.a[1] < 95 && P.a[0] > 70 ? 'feroce' : 'concentre' : P.l > 85 ? 'blasee' : g.v === 'f' && g.t < .5 ? (P.a[0] > 105 ? 'joie' : 'sourire') : P.c[0] > 70 ? 'concentre' : 'sourire';
+const humeur = (g, P) => g.tire ? 'sourire' : P.h > 9 ? 'joie' : g.e === 1 ? P.c[0] > 60 || P.a[1] < 95 && P.a[0] > 70 ? 'feroce' : 'concentre' : P.l > 85 ? 'blasee' : g.v === 'f' && g.t < .5 ? (P.a[0] > 105 ? 'joie' : 'sourire') : P.c[0] > 70 ? 'concentre' : 'sourire';
+const tire = (g, S, t) => {
+  if (!g.tire) return '';
+  const [a, b, w, c, d] = g.tire(S, os), l = M([a, b]) + (c ? M([c, d]) : ''), o = calme ? .7 : .6 + .2 * Math.sin(t * 2.6);
+  return `<g opacity="${o.toFixed(2)}">${trait(l, '#FFB347', w + 9, 'opacity=".45"') + trait(l, '#FF7A1A', w)}</g>`;
+};
 function figure(g, H, look, t) {
   const S = H[0], { f, P, s, h, e } = S, [peau, ombre, , poil, reflet, tissu, tissu2] = ALLURE[look], dosVu = f && s < 0, [poil2, tissu1] = FIN[look];
   const BLEU = '#4A58A0', NUIT = '#36407C', OR = '#D9A650', CREME = '#C9AE8C', CUIR = '#7E4A2A', CUIR2 = '#5E3520';
@@ -243,7 +259,7 @@ function figure(g, H, look, t) {
   };
   const tour = (x, y) => T => { const a = T.inc * R; return [T.n[0] + x * Math.cos(a) - y * Math.sin(a), T.n[1] + x * Math.sin(a) + y * Math.cos(a)]; };
   const meche = (x, y, d, l, w, v = 2) => { const c = lisse(chaine(H, tour(x, y), d, l, t, f && look > 1 ? .4 : 1.1, v)); return pointes(c, w) + forme(ruban(c, w), poil, 4.6) + mecheFine(c, w); };
-  // Des pointes qui s'échappent de la mèche, pour une silhouette moins lisse
+  // Des pointes qui s'échappent de la mèche, pour des cheveux moins lisses
   const pointes = (c, w) => { const n = c.length - 1, W = Math.max(...w); return [[-1, .45, 13], [1, .6, 12], [-1, .72, 10]].map(([k, d, l]) => { const j = Math.round(n * d), a = vise(c[j - 1], c[j + 1]), o = os(c[j], a + 90, k * W * .45), z = [o, os(o, a + k * 24, l * .55), os(os(o, a + k * 24, l * .55), a + k * 4, l * .55)]; return forme(ruban(lisse(z), [4.5, 3.4, .8]), poil, 4.4); }).join(''); };
   const mecheFine = (c, w) => { const n = c.length, W = Math.max(...w), v = k => x => k * W * Math.sin(Math.PI * Math.min(1, .15 + x * .8)); return trait(M(decale(c, v(-.62)).slice(1, n - 2)), poil2, W * .5, 'opacity=".75"') + trait(M(decale(c, v(-.15)).slice(1, n - 2)) + M(decale(c, v(.62)).slice(2, n - 4)), poil2, 1.2) + trait(M(decale(c, v(.35)).slice(2, n - 3)), reflet, 2.4) + trait(M(decale(c, v(.1)).slice(4, n - 4)), reflet, 1.1, 'opacity=".8"'); };
   const natte = (x, y, d) => { const c = lisse(chaine(H, tour(x, y), d, 8.5, t, f ? .4 : 1.1), 1), k = c.length - 1; c.push(os(c[k], Math.atan2(c[k][0] - c[k - 1][0], c[k][1] - c[k - 1][1]) / R, 6), os(c[k], Math.atan2(c[k][0] - c[k - 1][0], c[k][1] - c[k - 1][1]) / R, 11)); return forme(ruban(c.slice(k), [3, 5.5, 2]), poil, 4.4) + lisse(c.slice(0, k + 1), 2).slice(0, -1).map((q, i, z) => { const b = z[i + 1] || c[k], a = vise(q, b) + (i % 2 ? 42 : -42), o = os(q, a - (i % 2 ? 42 : -42) + (i % 2 ? -90 : 90), 1.8), z2 = os(o, a, 3.6); return forme(capsule(o, os(o, a, 3.4), 3.7, 3.2), i % 2 ? poil : reflet, 3.8) + trait(M([os(o, a + 90, 1.4), os(z2, a + 90, 1.2)]), i % 2 ? reflet : '#FFF0B8', 1.2) + trait(M([os(o, a - 90, 1.6), os(z2, a - 90, 1.4)]), poil2, 1.1); }).join('') + `<circle cx="${n1(c[k][0])}" cy="${n1(c[k][1])}" r="3.400" fill="${tissu}" stroke="${ENCRE}" stroke-width="2"/>`; };
@@ -257,7 +273,7 @@ function figure(g, H, look, t) {
   ][look]();
   const dessus = look !== 2 ? '' : f ? natte(-15, 13, [-14, -4, 2, 4]) + natte(15, 13, [14, 4, -2, -4]) : natte(-11, 13, [-16, -6, 2, 4]);
   const cou = T => os(T.e, 180 - T.P.l * .85, 3), bouts = [[-98, -78, -84, -66], [-62, -50, -62, -44]].map((d, i) => {
-    const c = lisse(chaine(H, T => { const q = cou(T); return [q[0] - 5, q[1] + i * 2]; }, tombe(P, d), 12 - i * 2, t, 1.1, 9)), n = c.length - 1, a = Math.atan2(c[n][0] - c[n - 2][0], c[n][1] - c[n - 2][1]) / R;
+    const c = lisse(chaine(H, T => { const q = cou(T); return [q[0] - 5, q[1] + i * 2]; }, g.pend ? d.map(a => a * .25) : tombe(P, d), 12 - i * 2, t, 1.1, 9)), n = c.length - 1, a = Math.atan2(c[n][0] - c[n - 2][0], c[n][1] - c[n - 2][1]) / R;
     const frange = l => [-5, -1.7, 1.7, 5].map(v => { const p = os(c[n], a + 90, v); return M([p, os(p, a, l)]); }).join('');
     const rayures = [4, 6.5].map(k => { const j = Math.round(n - k * .55), b = vise(c[j - 1], c[j]); return M([os(c[j], b + 90, 5.4), os(c[j], b - 90, 5.4)]); }).join('');
     return trait(frange(5.5), ENCRE, 4.6) + trait(frange(5), tissu2, 2.4) + forme(ruban(c, [4, 5.5, 6.5, 7], 0), i ? tissu2 : tissu, 4.8) + trait(M(decale(c, -3.4).slice(1, -1)), i ? '#2B2140' : tissu2, 3.4, `opacity="${i ? .25 : .7}"`)
@@ -267,7 +283,7 @@ function figure(g, H, look, t) {
   const busteFin = () => {
     if (dosVu) return '';
     const b = -larg[0], cx = (f ? 0 : 6.6), col = v => f ? v : v * .8 + 3, bord = [au(6, col(-6)), au(5, col(-7.5)), au(4, col(-2.5)), au(6, col(-1))], bord2 = [au(6, col(6)), au(5, col(7.5)), au(4, col(4)), au(6, col(2))];
-    const sac = look % 3 ? '' : (() => { const z = au(0, -larg[0] + 1), r = borne((H[2].ox - S.ox) * .9, -22, 22) - P.l * .3; return `<g transform="translate(${n1(z[0])} ${n1(z[1] + 1)}) rotate(${n1(r)})"><rect x="-8" y="0" width="16" height="13" rx="3" fill="${CUIR}" stroke="${ENCRE}" stroke-width="2.200"/><path d="M-8 3V2.500Q-8 0-5 0H5Q8 0 8 2.500V6Q0 10-8 6Z" fill="#9A5F35" stroke="${ENCRE}" stroke-width="1.500"/><path d="M-6 2H6" stroke="#C98B55" stroke-width="1.300"/><rect x="-1.700" y="5.500" width="3.400" height="4" rx=".8" fill="${OR}" stroke="${ENCRE}" stroke-width=".9"/></g>`; })();
+    const sac = look % 3 || g.nu ? '' : (() => { const z = au(0, -larg[0] + 1), r = borne((H[2].ox - S.ox) * .9, -22, 22) - P.l * .3; return `<g transform="translate(${n1(z[0])} ${n1(z[1] + 1)}) rotate(${n1(r)})"><rect x="-8" y="0" width="16" height="13" rx="3" fill="${CUIR}" stroke="${ENCRE}" stroke-width="2.200"/><path d="M-8 3V2.500Q-8 0-5 0H5Q8 0 8 2.500V6Q0 10-8 6Z" fill="#9A5F35" stroke="${ENCRE}" stroke-width="1.500"/><path d="M-6 2H6" stroke="#C98B55" stroke-width="1.300"/><rect x="-1.700" y="5.500" width="3.400" height="4" rx=".8" fill="${OR}" stroke="${ENCRE}" stroke-width=".9"/></g>`; })();
     return trait(M([2, 3, 4, 5].map(i => au(i, b + 3))), NUIT, 4.6) + trait(M([au(2, b + 7.5), au(3, b + 9), au(4, b + 7)]), NUIT, 1.4) + (f ? '' : trait(M([au(5, -1), au(4, .6), au(3, .4)]), '#7383CB', 1.8))
       + points([2, 3, 4].map(i => au(i, cx + (f ? 0 : .6))), 1, '#B99B6B') + trait(M([au(2, cx - 2.5), au(3, cx - 1.6)]), '#CDB48C', 1.2)
       + plein(Z(bord) + Z(bord2), '#5B69B2', `stroke="${OR}" stroke-width="1.3"`) + trait(M([au(5, f ? -10 : -7), au(1, f ? 10.5 : 8.5)].map(q => os(q, 180, .9))) + M([au(1, -larg[0] + 2), au(1, larg[0] - 2)].map(q => os(q, 180, 1.6))), '#A9683C', 1.1) + sac;
@@ -281,10 +297,10 @@ function figure(g, H, look, t) {
       : forme(Z([q(6, -2.6), q(44, -1.6), q(51, 0), q(44, 1.6), q(6, 2.6)]), '#DCE5EC', 4) + trait(M([q(9, 1.2), q(44, .8)]), '#9FB3C4', 1.4) + trait(M([q(8, -.8), q(46, -.4)]), '#fff', 1.3) + forme(capsule(q(-6, 0), q(-4, 0), 2.8), OR, 3.6) + forme(Z(lisse([q(3, -8), q(7, -8.5), q(9.5, 0), q(7, 8.5), q(3, 8), q(4.5, 0), q(3, -8)])), OR, 4) + trait(M(lisse([q(5, -6.4), q(7.6, -5), q(8.3, -1)])), '#FFE9A8', 1.5) + trait(M(lisse([q(8, 2), q(7.2, 5), q(5, 6.6)])), '#9A6B2C', 1.5) + rond(q(-6.4, .8), 1, '#FFE9A8');
   }
   const mood = humeur(g, P), vx = borne((S.ox + S.n[0] * s - H[3].ox - H[3].n[0] * s) / 9, -1, 1), regard = mood === 'blasee' ? [Math.sin(t * .9) > 0 ? -.9 : 1, -.2] : [f ? vx : .7, P.h > 1 ? -1 : 0];
-  const tete = `<g transform="translate(${n1(S.n[0])} ${n1(S.n[1])}) rotate(${n1(S.inc)})">${dosVu ? forme('M-19-3C-19 12-10 20 0 20C10 20 19 12 19-3C19-17 11-23 0-23C-11-23-19-17-19-3Z', poil, 5) + trait('M-9-15Q0-21 9-15', reflet, 2.4) : tetes(f, look, mood, mood === 'joie' || cligne(t), regard)}</g>`;
+  const tete = `<g transform="translate(${n1(S.n[0])} ${n1(S.n[1])}) rotate(${n1(S.inc)})">${dosVu ? forme('M-19-3C-19 12-10 20 0 20C10 20 19 12 19-3C19-17 11-23 0-23C-11-23-19-17-19-3Z', poil, 5) + trait('M-9-15Q0-21 9-15', reflet, 2.4) : tetes(f, look, mood, mood === 'joie' || g.zen || cligne(t), regard)}</g>`;
   const brasB = bras(S.B, f ? BLEU : NUIT, P.a[3]), brasA = bras(S.A, BLEU, P.a[1], g.e);
   const hauts = f ? (P.a[2] < -120 ? bras(S.B, BLEU, P.a[3], 0, 1) : '') + (P.a[0] > 120 ? lame + bras(S.A, BLEU, P.a[1], g.e, 1) : '') : ''; // bras levés : l'avant-bras passe devant la tête
-  return `<g transform="translate(${n1(S.ox)} ${n1(S.oy)}) scale(${s.toFixed(2)} 1)">${bouts}${dosVu ? '' : derriere}${f ? '' : brasB}${fond}${jambe(S.D, S.pd, !f)}${pan(2, -1, !f)}${jambe(S.C, S.pc)}${pan(0, 1)}${f ? brasB + lame + brasA : ''}${buste}${tete}${col}${dosVu ? derriere : ''}${dessus}${f ? hauts : lame + brasA}</g>`;
+  return `<g transform="translate(${n1(S.ox)} ${n1(S.oy)}) scale(${s.toFixed(2)} 1)">${bouts}${dosVu ? '' : derriere}${f ? '' : brasB}${fond}${jambe(S.D, S.pd, !f)}${pan(2, -1, !f)}${jambe(S.C, S.pc)}${pan(0, 1)}${f && !g.croise ? brasB + lame + brasA : ''}${buste}${tete}${col}${dosVu ? derriere : ''}${dessus}${f ? g.croise ? brasA + brasB : hauts : lame + brasA}${tire(g, S, t)}</g>`;
 }
 
 // Repères tirés des poses : marchent pour les 42 gestes sans rien écrire
@@ -294,6 +310,7 @@ function reperes(g, t) {
   const L = Math.min(150, n * 26), k = L / n, x0 = 116 - L / 2;
   const temps = tient.map(([j, m]) => { const x = x0 + j * k + 2, w = m * k - 4, on = u + .3 >= j && u + .3 < j + m || (j === 0 && u > n - .3); return `<rect x="${n1(x)}" y="194" width="${n1(w)}" height="8" rx="4" fill="${on ? '#FFC94A' : '#FFF8E6'}" stroke="${ENCRE}" stroke-width="2"/>`; }).join('') + `<circle cx="${n1(x0 + (u + .3) % n * k)}" cy="198" r="5" fill="#C9503F" stroke="${ENCRE}" stroke-width="2"/>`;
   const f = (x, y, r, o) => o <= 0 ? '' : `<path transform="translate(${n1(x)} ${n1(y)}) rotate(${r})" opacity="${Math.min(1, o).toFixed(2)}" d="M-15-5L1-5L1-13L17 0L1 13L1 5L-15 5Z" fill="#FFC94A" stroke="${ENCRE}" stroke-width="3" stroke-linejoin="round"/>`;
+  if (g.temps) return temps;
   if (g.r) return temps + f(206 + 5 * Math.sin(t * 5), 62, 0, 1);
   // Le sens de chaque mouvement ; plusieurs petits pas du même côté comptent ensemble
   const pose = j => l[(j + n) % n], dx = j => pose(j).s ? 0 : pose(j + 1).x - pose(j).x;
@@ -310,6 +327,6 @@ return (k, t) => {
   const g = G[k], n = g.p.length;
   if (calme) t = Math.floor(t / g.t) * g.t;
   const H = calme ? Array(6).fill(squelette(g, { ...g.p[Math.round(t / g.t) % n], dx: 0 })) : histoire(g, t), P = H[0].P;
-  return `<g fill="none" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(12 0)"><ellipse cx="${n1(H[0].ox)}" cy="186" rx="${n1(46 - P.h * .5)}" ry="6" fill="${ENCRE}" opacity=".16"/>${calme ? '' : cailloux(g, P)}${poussiere(H)}<g ${ecrase(H)}>${DECO[g.d] || ''}${figure(g, H, (S.av || 1) - 1, t)}</g>${trainee(g, H)}</g>${reperes(g, calme ? t + g.t * .001 : t)}</g>`;
+  return `<g fill="none" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(12 0)"><ellipse cx="${n1(H[0].ox + (g.cx || 0))}" cy="186" rx="${n1((g.ombre || 46) - P.h * .5)}" ry="6" fill="${ENCRE}" opacity=".16"/>${calme ? '' : cailloux(g, P)}${g.tire ? '' : poussiere(H)}<g ${ecrase(H)}>${DECO[g.d] || ''}${figure(g, H, (S.av || 1) - 1, t)}</g>${trainee(g, H)}</g>${g.tire && !g.temps ? '' : reperes(g, calme ? t + g.t * .001 : t)}</g>`;
 };
 })();

@@ -330,13 +330,13 @@ const defisJour = () => S.defis.filter(d => d.j === jour() && !d.b).length;
 const hote = (id = S.ami, xp = calcul().xp) => { const st = stade(xp[id]); return st ? { id, st, nom: creature(id).noms[st - 1] } : { nom: 'Pincette' }; };
 const criAmi = (h = hote()) => h.id && cri(h.id, h.st);
 const dessinHote = (h, w) => h.id ? perso(h.id, h.st, w) : img('pincette', w);
-function defi(autre) {
+function defi(autre, d) {
   const h = hote(), type = h.id && creature(h.id).type, reste = DEFIS_JOUR - defisJour();
   const l = DEFIS.filter(d => d !== X?.d && (autre || !type || d.type === type || Math.random() < .25));
-  X = { d: hasard(l), h };
+  X = { d: d || hasard(l), h };
   ambiance('');
   rayons('#2F6F84', '#3D8296', titre(`Le défi ${/^[AEIOUYÉ]/.test(h.nom) ? 'd’' : 'de '}${h.nom}`, reste > 0 ? `${DUREE_DEFI} pour bouger avec ${h.nom} : ${DEFI} points et un mini booster à gagner.` : 'Tes points du jour sont déjà gagnés. Celui-là, c’est pour le plaisir !'),
-    `<div class="row pop" style="gap:34px"><div>${dessinHote(h, 280)}</div><div class="carte col" style="width:470px;padding:26px 30px;gap:12px;text-align:left;color:var(--k)"><h2 class="row" style="gap:10px;font-size:29px">${img('t_' + X.d.type, 44)}${X.d.nom}</h2><p style="font-size:19px">${X.d.mot}</p><p style="font-size:17px"><b>Avant de commencer :</b> pose l’iPad bien en vue et fais de la place autour de toi.</p></div></div>`,
+    `<div class="row pop" style="gap:34px"><div>${dessinHote(h, 280)}</div><div class="col" style="width:470px;gap:18px"><div class="carte col" style="padding:26px 30px;gap:12px;text-align:left;color:var(--k)"><h2 class="row" style="gap:10px;font-size:29px">${img('t_' + X.d.type, 44)}${X.d.nom}</h2><p style="font-size:19px">${X.d.mot}</p><p style="font-size:17px"><b>Avant de commencer :</b> pose l’iPad bien en vue et fais de la place autour de toi.</p></div>${debute() ? '' : entreeExos()}</div></div>`,
     `<button class="btn sec" onclick="debute()?chemin():carte()">Pas maintenant</button><button class="btn sec" onclick="defi(1)">Un autre</button><button class="btn" onclick="gestes()">C’est parti !</button>`);
   criAmi(h);
 }
