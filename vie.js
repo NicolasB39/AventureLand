@@ -234,9 +234,10 @@ function vieCarte() {
 
 /* ---------- Le compagnon vit sa vie ---------- */
 const LONGS = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
+const quand = j => j === jour() ? 'Aujourd’hui' : j === jour(-1) ? 'Hier' : LONGS[date(j).getDay()];
 function souvenirs() {
-  const C = calcul(), auj = jour(), hier = jour(-1), debut = jour(-6), l = [], tot = S.log.reduce((s, e) => s + e.m, 0), eu = eues(C.xp), pref = prefLa().filter(k => eu.has(k.id));
-  for (const e of faites().filter(e => e.j >= debut && e.j <= auj).slice(-4)) l.push(`${e.j === auj ? 'Aujourd’hui' : e.j === hier ? 'Hier' : LONGS[date(e.j).getDay()]}, ${e.ami === S.ami ? 'on a' : 'tu as'} fait ${ACTIVITES[e.a].de} pendant ${duree(e.m)}. ${VIE.apres[ACTIVITES[e.a].type]}`);
+  const C = calcul(), auj = jour(), debut = jour(-6), l = [], tot = S.log.reduce((s, e) => s + e.m, 0), eu = eues(C.xp), pref = prefLa().filter(k => eu.has(k.id));
+  for (const e of faites().filter(e => e.j >= debut && e.j <= auj).slice(-4)) l.push(`${quand(e.j)}, ${e.ami === S.ami ? 'on a' : 'tu as'} fait ${ACTIVITES[e.a].de} pendant ${duree(e.m)}. ${VIE.apres[ACTIVITES[e.a].type]}`);
   if (tot >= 60) l.push(`Ça fait déjà ${duree(tot)} d’aventures. Je compte sur mes pattes, et sur celles de Pincette.`);
   if (eu.size > 5) l.push(`Il y a ${eu.size} cartes dans ton album. J’ai compté deux fois. J’avais perdu le fil.`);
   if (pref.length) l.push(`J’ai regardé ta carte « ${hasard(pref).nom} ». Elle est presque aussi belle que moi.`);

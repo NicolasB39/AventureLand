@@ -3,13 +3,13 @@ const duree = m => m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? '
 const semaineDe = j => { const d = new Date(j + 'T12:00'); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return iso(d); };
 
 // Les grands moments : 2 h d'un coup, plus grosse journée, 3 jours dans la semaine
-function exploits(avant, neuves) {
-  const mins = l => l.reduce((o, e) => (o[e.j] = (o[e.j] || 0) + e.m, o), {}), a = mins(avant), b = mins([...avant, ...neuves]);
+function exploits(avant, e) {
+  const mins = l => l.reduce((o, e) => (o[e.j] = (o[e.j] || 0) + e.m, o), {}), a = mins(avant), b = mins([...avant, e]);
   const jours = o => Object.keys(o).reduce((s, j) => (s[semaineDe(j)] = (s[semaineDe(j)] || 0) + 1, s), {}), ja = jours(a), jb = jours(b);
   const max = Math.max(...Object.values(b)), l = [];
   if (Object.keys(a).length >= 3 && max > Math.max(...Object.values(a))) l.push(['Nouveau record !', `${duree(max)} dans la même journée`]);
   if (Object.keys(jb).some(s => jb[s] >= 3 && (ja[s] || 0) < 3)) l.push(['3 jours dans la semaine !', '3 jours dans la semaine']);
-  if (neuves.some(e => e.m >= 120)) l.push(['2 heures d’un coup !', '2 heures d’un coup']);
+  if (e.m >= 120) l.push(['2 heures d’un coup !', '2 heures d’un coup']);
   return l;
 }
 
@@ -128,7 +128,8 @@ const FORCES = [['Étincelle', '#8FE3FF'], ['Éclair', '#C6A2FF'], ['Tempête', 
 let F;
 function fete(f) {
   F = f;
-  const n = F.force = f.pts >= 240 ? 4 : f.pts >= 120 ? 3 : f.pts >= 60 ? 2 : 1, types = [...new Set(f.neuves.map(e => ACTIVITES[e.a].type))].map(t => { const i = new Image(); i.src = src('t_' + t); return i; });
+  const n = F.force = f.pts >= 240 ? 4 : f.pts >= 120 ? 3 : f.pts >= 60 ? 2 : 1, im = new Image();
+  im.src = src('t_' + ACTIVITES[f.a].type);
   montrer(`<div id="pont" class="abs" style="background-image:url(${src('bg_mer')}),${flou(src('bg_mer'))}"></div><div id="nuit" class="abs"></div><div id="sc" class="scene">
   <span id="aura" class="abs"></span><span id="halo" class="abs"></span>
   <span id="hero" class="abs perso" style="left:400px;top:318px;width:380px;height:380px">${img('garde' + S.av, 380)}</span>
@@ -154,7 +155,8 @@ function fete(f) {
       for (let i = 0; i < 1 + c * n; i++) { const a = Math.random() * 6.28, r = 330 + Math.random() * 180; seme('etincelle', 590 + Math.cos(a) * r, 500 + Math.sin(a) * r, { vx: -Math.cos(a) * r * 2, vy: -Math.sin(a) * r * 2, d: .45, c: coul, s: 3 + 3 * c }); }
       if (s - son1 > .11) { son1 = s; note(150 + 620 * c, 0, .14, .08); }
     }
-    types.forEach((im, i) => { const a = s * (1.6 + 5 * c) + i * 6.283 / types.length, r = 270 - 190 * c, w = 84 - 34 * c; if (im.complete) g.drawImage(im, ox + 590 + Math.cos(a) * r - w / 2, oy + 500 + Math.sin(a) * r * .75 - w / 2, w, w); });
+    const a = s * (1.6 + 5 * c), r = 270 - 190 * c, w = 84 - 34 * c;
+    if (im.complete) g.drawImage(im, ox + 590 + Math.cos(a) * r - w / 2, oy + 500 + Math.sin(a) * r * .75 - w / 2, w, w);
     const v = Math.floor(c * n);
     if (c > 0 && $('#force').textContent !== nom) $('#force').textContent = nom;
     if (v > niv && v < n) { niv = v; seme('onde', 590, 500, { s: 330, d: .5, c: coul }); note(392 * 2 ** (v / 4), 0, .4, .16); }

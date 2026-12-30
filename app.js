@@ -220,7 +220,6 @@ mesurer();
 document.fonts.ready.then(queues);
 const retour = (f = 'carte()') => `<button class="rond" onclick="${f}" aria-label="Retour"><svg width="20" height="20" viewBox="0 0 18 18"><path d="M11 3L5 9l6 6" fill="none" stroke="#3B2436" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
 const CADENAS = `<svg width="16" height="18" viewBox="0 0 15 17" aria-label="verrouillé"><path d="M4 8V5a3.5 3.5 0 0 1 7 0v3" fill="none" stroke="#3B2436" stroke-width="2.2"/><rect x="1" y="7.5" width="13" height="9" rx="2.5" fill="#3B2436"/></svg>`;
-const COFFRE = img('coffre', 74);
 
 // Une créature, avec sa tenue si c'est le compagnon
 function perso(id, st, w, tenue = id === S.ami ? S.tenue : {}, dort) {
@@ -460,7 +459,7 @@ function carte(bulle) {
   <div class="abs carte ${debut ? 'debut' : ''}" id="barre">
     ${outil(EVENTAIL, `Album <small>${eues(C.xp).size}/${CARTES.length}</small>`, 'album()', 'Album', nv ? `<span class="pastille f">${nv}</span>` : '')}
     ${outil(LIVRE, 'Histoire', 'histoire()', 'Histoire', pret ? '<span class="pastille f">!</span>' : '')}
-    ${S.chrono ? `<button class="abs badge appel" onclick="route()">${CHRONO(34, 1)}Chrono en route</button>` : ''}<button class="btn" onclick="${bouton()[0]}">${bouton()[1]}</button>
+    ${S.chrono ? `<button class="abs row badge appel" onclick="route()">${CHRONO(34, 1)}Chrono en route</button>` : ''}<button class="btn" onclick="${bouton()[0]}">${bouton()[1]}</button>
     ${debut ? '' : outil(img('t_foudre', 72), 'Activité', 'defi()', 'Activité')}
     ${debut ? '' : ami ? outil(`<span class="bob" style="position:relative;margin-bottom:-8px">${perso(ami, stade(C.xp[ami]), 112, S.tenue, auLit())}</span>`, hote().nom, 'cabine()', 'Voir ton compagnon') : outil(img('coeur', 60), 'Compagnon', `murmure('Ton compagnon arrivera après ta première activité. Il fait sa valise.')`, 'Compagnon')}
   </div>`);
@@ -495,14 +494,14 @@ function suites(av, ap, premier = debute()) {
 }
 function valider() {
   retire();
-  const av = calcul(), neuves = [ligne()], bravo = exploits(faites(), neuves);
-  S.oups = { id: neuves[0].id, j: jour(), ami: S.ami };
-  S.log.push(...neuves);
+  const av = calcul(), e = ligne(), bravo = exploits(faites(), e);
+  S.oups = { id: e.id, j: jour(), ami: S.ami };
+  S.log.push(e);
   S.chrono = null;
   PAS_VU = av.pos;
   const ap = calcul(), pts = ap.total - av.total, premier = S.log.length === 1, ev = [...premier ? [] : blasonsGagnes(S.log.slice(0, -1), S.log), ...suites(av, ap, premier), ...premier ? [] : trouve()];
   sauver();
-  const f = { av, ap, pts, ev, bravo, neuves };
+  const f = { av, ap, pts, ev, bravo, a: e.a };
   if (!pts) return surprises(ev, 0);
   ambiance('');
   if (calme) energie(f); else fete(f);
@@ -863,9 +862,9 @@ function parent(msg = '') {
     ${dus().map(i => `<div class="col" style="gap:12px;padding:18px 20px;background:var(--j);border-radius:22px"><h2>Une récompense à remettre</h2><b>${esc(S.cadeau)}, pour les chapitres ${2 * i + 1} et ${2 * i + 2}.</b><button class="b n" onclick="S.remis.push(${i});sauver();parent('Récompense remise')">Marquer comme remise</button></div>`).join('')}
     ${sesCours()}
     <div class="col" style="gap:10px"><h2>Réglages</h2><label for="cad">Récompense tous les 2 chapitres</label><input id="cad" maxlength="40" value="${esc(S.cadeau)}" onchange="S.cadeau=this.value.trim()||VIDE.cadeau;sauver();parent('Enregistré')">
-    <div class="row" style="gap:12px"><label style="flex:1">Points max par jour<select onchange="S.max=+this.value;sauver();parent('Enregistré')">${PLAFONDS.map(v => `<option ${v === S.max ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
-    <label style="flex:1">Durée d’un chapitre<select onchange="rythme(+this.value);sauver();parent('Enregistré')">${[1, 2, 3, 4].map(n => `<option value="${n * SEMAINE}" ${n * SEMAINE === S.pas ? 'selected' : ''}>${n} semaine${s_(n)}</option>`).join('')}</select></label></div><span>1 semaine = 7 h d’escrime. 1 h d’escrime = 1 booster.</span>
-    <label>Durée d’un défi<select onchange="S.duree=+this.value;sauver();parent('Enregistré')">${DUREES.map(v => `<option value="${v}" ${v === S.duree ? 'selected' : ''}>${txtDuree(v)}</option>`).join('')}</select></label><span>Un boss = 3 défis, soit ${txtDuree(3 * S.duree)}.</span></div>
+    <div class="row" style="gap:12px"><label style="flex:1">Points max par jour${menuP('Points max par jour', PLAFONDS.map(v => [v, v]), S.max, `onchange="S.max=+this.value;sauver();parent('Enregistré')"`)}</label>
+    <label style="flex:1">Durée d’un chapitre${menuP('Durée d’un chapitre', [1, 2, 3, 4].map(n => [n * SEMAINE, `${n} semaine${s_(n)}`]), S.pas, `onchange="rythme(+this.value);sauver();parent('Enregistré')"`)}</label></div><span>1 semaine = 7 h d’escrime. 1 h d’escrime = 1 booster.</span>
+    <label>Durée d’un défi${menuP('Durée d’un défi', DUREES.map(v => [v, txtDuree(v)]), S.duree, `onchange="S.duree=+this.value;sauver();parent('Enregistré')"`)}</label><span>Un boss = 3 défis, soit ${txtDuree(3 * S.duree)}.</span></div>
     ${formulaireMot()}
     <div class="col" style="gap:10px"><h2>Sauvegarde</h2><span>Tout reste sur cet iPad. Exporte un fichier de temps en temps.</span>
     <div class="row" style="gap:10px"><button class="b n" style="flex:1" onclick="exporter()">Exporter</button><button class="b" style="flex:1" onclick="$('#fic').click()">Restaurer</button><input id="fic" type="file" accept=".json,application/json" hidden onchange="importer(this.files[0])"></div>
@@ -878,8 +877,8 @@ function parent(msg = '') {
 const boite = h => app.insertAdjacentHTML('beforeend', `<div class="voile par"><div class="boite">${h}</div></div>`);
 function corriger(id) {
   const e = S.log.find(e => e.id === id);
-  boite(`<h2>${ACTIVITES[e.a].nom}</h2><label>Durée<select id="dur">${[...new Set([...DUREES_P, e.m])].sort((a, b) => a - b).map(m => `<option value="${m}" ${m === e.m ? 'selected' : ''}>${m} min</option>`).join('')}</select></label>
-  <div class="row" style="gap:10px"><button class="b n" style="flex:1" onclick="const e=S.log.find(e=>e.id===${id}),m=+$('#dur').value;if(m!==e.m){e.m=m;delete e.p;if(e.s>=0)e.s=60*m}sauver();parent('Corrigé')">Enregistrer</button><button class="b" onclick="S.log=S.log.filter(e=>e.id!==${id});sauver();parent('Supprimé')">Supprimer</button><button class="b" onclick="parent()">Annuler</button></div>`);
+  boite(`<h2>${ACTIVITES[e.a].nom}</h2><label>Durée${menuP('Durée', [...new Set([...DUREES_P, e.m])].sort((a, b) => a - b).map(m => [m, m + ' min']), e.m, 'id="dur"')}</label>
+  <div class="row" style="gap:10px"><button class="b n" style="flex:1" onclick="const e=S.log.find(e=>e.id===${id}),m=+$('#dur').value;if(m!==e.m){e.m=m;delete e.p;if(e.s)e.s=0}sauver();parent('Corrigé')">Enregistrer</button><button class="b" onclick="S.log=S.log.filter(e=>e.id!==${id});sauver();parent('Supprimé')">Supprimer</button><button class="b" onclick="parent()">Annuler</button></div>`);
 }
 async function exporter() {
   const nom = `gardiens-${jour()}.json`, f = new File([JSON.stringify(S, null, 1)], nom, { type: 'application/json' });
@@ -892,7 +891,7 @@ async function exporter() {
 function charger(t) {
   const o = JSON.parse(t);
   if (typeof o.nom !== 'string' || ![o.log, o.lus, o.duels, o.remis].every(Array.isArray)) throw 0;
-  const log = o.log.map(e => ({ id: +e.id, j: String(e.j), a: +e.a, m: +e.m, r: +e.r, x: +e.x || 90, ami: creature(e.ami) ? e.ami : '', ...(e.p >= 0 && { p: +e.p }), ...(Object.hasOwn(MARQUES, e.o) && { o: e.o }), ...(e.o === 'cours' && ACTIVITES[e.k] && { k: +e.k }), ...(e.o === 'exos' && { s: Math.floor(e.s / 60) === +e.m ? +e.s : 60 * e.m }) }));
+  const log = o.log.map(e => ({ id: +e.id, j: String(e.j), a: +e.a, m: +e.m, r: +e.r, x: +e.x || 90, ami: creature(e.ami) ? e.ami : '', ...(e.p >= 0 && { p: +e.p }), ...(Object.hasOwn(MARQUES, e.o) && { o: e.o }), ...(e.o === 'cours' && ACTIVITES[e.k] && { k: +e.k }), ...(e.o === 'exos' && { s: +e.s % 60 || 0 }) }));
   if (!log.every(e => e.id && estJour(e.j) && ACTIVITES[e.a] && (e.m > 0 || e.o === 'exos' && e.m === 0) && (VISAGES[e.r] || e.r === -1))) throw 0;
   const l = t => Array.isArray(t) ? t : [], lots = t => l(t).map(b => ({ t: +b.t || 1, c: l(b.c).filter(connue), x: Object.fromEntries(Object.entries(b.x || {}).filter(([id, x]) => creature(id) && x > 0).map(([id, x]) => [id, +x])), ...(b.d >= 0 && { d: +b.d }), ...(b.u && { u: 1 }) })), connue = k => Object.hasOwn(CARTE, k) || prefConnue(k), objets = l(o.objets).filter(x => Object.hasOwn(OBJETS, x));
   const boosters = lots(o.boosters), minis = lots(o.minis);

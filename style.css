@@ -388,17 +388,17 @@ button:disabled { cursor: default; }
 
 /* ---------- Le chronomètre ---------- */
 .aiguille { transform-origin: 50px 58px; animation: aiguille 6s linear infinite; } @keyframes aiguille { to { transform: rotate(360deg); } }
-.badge { display: flex; align-items: center; gap: 8px; height: 50px; padding: 0 18px 0 8px; border: 3px solid var(--k); border-radius: 99px; background: var(--j); color: var(--k); font: 400 20px 'Chelsea Market'; white-space: nowrap; box-shadow: 0 0 0 3px #FFF6DE, 0 6px 12px #241A3366; }
+.badge { gap: 8px; height: 50px; padding: 0 18px 0 8px; border: 3px solid var(--k); border-radius: 99px; background: var(--j); color: var(--k); font: 400 20px 'Chelsea Market'; white-space: nowrap; box-shadow: 0 0 0 3px #FFF6DE, 0 6px 12px #241A3366; }
 /* Les trois entrées */
 .entrees { flex: 1; min-height: 0; display: grid; grid-template: 1fr 1fr / 1.12fr 1fr; gap: 16px; } .entrees .carte { padding: 14px 20px; }
-.entrees .f { font-size: 32px; } .entrees .seance em.f { font-size: 26px; } .entrees p { font-size: 20px; line-height: 1.3; }
-#direct { grid-row: 1 / 3; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; font: 600 18px/1.3 Mali; } #direct:active, #dejaB:active { transform: translateY(3px); }
+.entrees .f { font-size: 32px; } .entrees p { font-size: 20px; line-height: 1.3; }
+#direct { grid-row: 1 / 3; align-items: center; gap: 12px; text-align: center; font: 600 18px/1.3 Mali; } #direct:active, #dejaB:active { transform: translateY(3px); }
 #direct .vitre { position: relative; align-self: stretch; flex: 1; min-height: 0; overflow: hidden; border: 4px solid var(--k); border-radius: 14px; background: center 80%/cover; }
 #direct .f { font-size: 36px; } #direct .btn { display: grid; place-items: center; align-self: stretch; height: 70px; }
 #cours { justify-content: center; gap: 22px; } .seances { gap: 12px; flex-wrap: wrap; max-height: 152px; overflow-y: auto; margin: -4px -6px -12px; padding: 4px 6px 12px; }
-#dejaB { display: flex; align-items: center; gap: 24px; text-align: left; font: 600 20px/1.35 Mali; }
-.seance { flex: 1 1 200px; height: 112px; display: flex; align-items: center; gap: 10px; padding: 0 10px 0 8px; text-align: left; } .seance b { display: block; font-size: 21px; } .seance em { margin-left: auto; font: 400 24px 'Chelsea Market'; color: #A8432F; } .long { gap: 6px; line-height: 1.1; } .long b { font-size: 15px; } .long span { flex: 1; min-width: 0; } .long em { font-size: 21px; } .seance img { flex: none; }
-.pied { height: 112px; flex: none; } .pied .bulle { max-width: 900px; margin-left: 26px; font-size: 18px; }
+#dejaB { gap: 24px; text-align: left; font: 600 20px/1.35 Mali; }
+.seance { flex: 1 1 200px; height: 112px; gap: 10px; padding: 0 10px 0 8px; text-align: left; } .seance b { display: block; font-size: 21px; } .seance em { margin-left: auto; font: 400 24px 'Chelsea Market'; color: #A8432F; } .long { gap: 6px; line-height: 1.1; } .long b { font-size: 15px; } .long span { flex: 1; min-width: 0; } .long em { font-size: 21px; } .seance img { flex: none; }
+.pied { height: 112px; flex: none; } .pied img { flex: none; } .pied .bulle { max-width: 900px; margin-left: 26px; font-size: 18px; }
 #barre .badge { left: 0; right: 0; bottom: 126px; width: fit-content; margin: auto; }
 /* En route */
 .ombre2 { position: absolute; left: 18%; right: 18%; bottom: 2%; height: 26px; border-radius: 50%; background: #2B214060; }
@@ -412,17 +412,16 @@ button:disabled { cursor: default; }
 .tetex { width: 88px; height: 88px; margin-left: -44px; border: 4px solid var(--k); border-radius: 50%; background: #F0B77E center/cover; box-shadow: 0 5px 10px #241A3366; }
 .eti { transform: translateX(-50%); padding: 3px 14px 4px; border: 3px solid var(--k); border-radius: 12px; background: #FFF8E6; color: var(--k); font: 400 20px/1.25 'Chelsea Market'; white-space: nowrap; }
 .couronne { width: 66px; margin-left: -33px; } .tombe { animation: tombe .7s cubic-bezier(.3, 0, .6, 1.4) both; } @keyframes tombe { from { opacity: 0; transform: translateY(-150px) rotate(-40deg); } }
-.cache { visibility: hidden; }
 /* Oubli */
-.heures { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; } .heures .tuile { height: 158px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font: 400 25px 'Chelsea Market'; }
+.heures { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; } .heures .tuile { height: 158px; align-items: center; justify-content: center; gap: 6px; font: 400 25px 'Chelsea Market'; }
 /* Points */
 .recap { padding: 24px 30px; gap: 26px; } .fois2 { gap: 14px; font-size: 19px; }
-.visage { flex: 1; height: 164px; } .visage .col { align-items: center; gap: 8px; font-size: 21px; }
+.visage { flex: 1; height: 164px; } .visage .col { font-size: 21px; }
 /* Exercices */
-.seul { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 0 4px; font: 600 15px/1.15 Mali; } .seul .f { font-size: 21px; } .seul img { width: auto; }
+.seul { align-items: center; justify-content: center; gap: 4px; padding: 0 4px; font: 600 15px/1.15 Mali; } .seul .f { font-size: 21px; }
 .jourx { align-self: stretch; padding: 16px 0; border: 3px solid #D9B98A; border-radius: 22px; background: #FFF8E6; } .jourx > .col { flex: 1; align-items: center; gap: 8px; font-size: 17px; line-height: 1.3; } .jourx > .col + .col { border-left: 3px solid #D9B98A; } .jourx .f, .jourx b { display: block; } .jourx .f { font-size: 32px; } .bx { align-self: stretch; height: 54px; display: grid; place-items: center; } .bx .ecl { scale: 1.7; }
 /* Parent */
 .marque { vertical-align: middle; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
-.cours1 { display: grid; grid-template-columns: 34px 1fr 116px 48px; align-items: center; gap: 8px; } .par .cours1 select { padding: 0 6px 0 10px; } .par .cours1 .b { width: 48px; padding: 0; flex: none; font-size: 20px; }
+.cours1 { display: grid; grid-template-columns: 34px 1fr 116px 48px; align-items: center; gap: 8px; } .par .cours1 select { padding: 0 6px 0 10px; } .par .cours1 .b { width: 48px; padding: 0; font-size: 20px; }
 .nouv { padding: 16px 18px 18px; border: 3px solid #E9A030; border-radius: 22px; background: #FFF3D6; gap: 10px; }
-@media (prefers-reduced-motion: reduce) { .aiguille, .tombe, .cible::before { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .aiguille, .cible::before { animation: none; } }

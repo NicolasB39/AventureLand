@@ -67,22 +67,22 @@ const POSITION = {
 };
 const position = k => `<b class="posi${POSITION[k] === 'Debout' ? ' debout' : ''}">${POSITION[k]}</b>`;
 const COINS = {
-  etire: { type: 'lune', de: 'd’étirements', nom: 'Les étirements', ou: 'Ça tire où ?', intro: 'Après avoir bougé, ou marché deux minutes sur place. Doucement, sans à-coups, en respirant. Ça tire un peu, ça ne fait jamais mal.',
+  etire: { type: 'lune', verbe: 'T’étirer', dessin: 'papillon', de: 'd’étirements', nom: 'Les étirements', ou: 'Ça tire où ?', intro: 'Après avoir bougé, ou marché deux minutes sur place. Doucement, sans à-coups, en respirant. Ça tire un peu, ça ne fait jamais mal.',
     stop: 'Ça tire trop ? Reviens un peu en arrière.', aide: ['Respire lentement. Souffle plus longtemps que tu n’inspires.', 'Ça tire un peu. Pas plus.'],
     fini: 'Tout en douceur. Relève-toi sans te presser.',
     l: { tous: ['Tous', Object.keys(ETIRE)], escrime: ['Après l’escrime', ['flamant', 'mollet', 'echarpe']], danse: ['Après la danse', ['fente', 'papillon', 'pli']], reveil: ['Au réveil', ['cou', 'lune', 'dos']], dodo: ['Avant de dormir', ['papillon', 'dos', 'coquille']] } },
-  muscle: { type: 'foudre', de: 'de musculation', nom: 'La musculation', ou: 'Ça travaille où ?', intro: 'Marche ou danse deux minutes d’abord. Bouge lentement, dos droit, sans bloquer ta respiration. Et un jour de repos entre deux fois.',
+  muscle: { type: 'foudre', verbe: 'Te muscler', dessin: 'squat', de: 'de musculation', nom: 'La musculation', ou: 'Ça travaille où ?', intro: 'Marche ou danse deux minutes d’abord. Bouge lentement, dos droit, sans bloquer ta respiration. Et un jour de repos entre deux fois.',
     stop: 'Ça fait mal, ou tout s’écroule ? Arrête-toi là.', aide: ['Respire. Souffle quand c’est difficile.', 'Lentement. La vitesse, garde-la pour l’épée.'],
     fini: 'Bois un peu d’eau. Demain, repos : c’est là que les muscles deviennent solides.',
     l: { tous: ['Tous', Object.keys(MUSCLE)], jambes: ['Jambes', ['squat', 'botte', 'pointes']], bras: ['Bras', ['mur', 'pompe', 'crabe']], centre: ['Dos et centre', ['planche', 'pont', 'boussole']], escrime: ['Pour l’escrime', ['botte', 'siege', 'boussole']] } }
 };
 
 /* ---------- Le menu ---------- */
-let COIN = 'etire', FILTRE = 'tous', EXO = null, DUREE = 0, VIENT = 'defi(0,X.d)'; // VIENT : l'écran d'avant. DUREE : 0 = conseillée, -1 = libre, sinon des secondes
+let COIN = 'etire', FILTRE = 'tous', EXO = null, DUREE = 0, VIENT; // VIENT : l'écran d'avant. DUREE : 0 = conseillée, -1 = libre, sinon des secondes
 const mots = k => G['e-' + k].mots, tour = k => G['e-' + k].t * G['e-' + k].p.length;
 const dessinExo = (k, l, h, vif = '') => `<svg class="${vif}" data-g="e-${k}" viewBox="${G['e-' + k].vb || '6 -14 206 206'}" width="${l}" height="${h}" aria-hidden="true">${dessinGeste('t-' + k, .3)}</svg>`; // fixe dans la pose parlante ; « geste » : animé par mimer()
 const combien = k => `${FICHES[k][3] ? '2 × ' : ''}${FICHES[k][2]} ${mots(k) ? 'fois' : 's'}`;
-const entreeExos = () => `<div class="col autre"><span class="f">Plutôt autre chose ?</span><div class="row">${[['etire', 'papillon', 'T’étirer'], ['muscle', 'squat', 'Te muscler']].map(([c, k, n]) => `<button class="carte row" onclick="exos('${c}','tous','defi(0,X.d)')"><span class="socle">${dessinExo(k, 72, 72)}</span><span class="f">${n}</span></button>`).join('')}</div></div>`;
+const entreeExos = () => `<div class="col autre"><span class="f">Plutôt autre chose ?</span><div class="row">${Object.entries(COINS).map(([c, { dessin: k, verbe: n }]) => `<button class="carte row" onclick="exos('${c}','tous','defi(0,X.d)')"><span class="socle">${dessinExo(k, 72, 72)}</span><span class="f">${n}</span></button>`).join('')}</div></div>`;
 // Prête, on y va, l'autre côté ; et un repos entre deux exercices de musculation
 const plan = (l, d = 0, encore) => l.flatMap((k, i) => {
   const [, , n, deux] = FICHES[k], rep = !d && !!mots(k), va = c => ({ k, c, q: 'va', rep, libre: d < 0, s: d < 0 ? 1e9 : d || (rep ? n * tour(k) : n) });
@@ -196,7 +196,7 @@ function exoArret() {
 function exoStop() { if (EXO) { parle(''); eveil(); } EXO = null; }
 document.addEventListener('visibilitychange', () => { if (document.hidden && EXO && !EXO.pause) exoPause(1); });
 function exoFin(arret) {
-  const { l, d, s, j, tenu: [a, b] } = EXO, o = COINS[COIN], m = s => mmss(Math.floor(s)), k = l.at(-1), i = ACTIVITES.findIndex(x => x.type === o.type), f = EFFORT[ACTIVITES[i].effort];
+  const { l, d, s, j, tenu: [a, b] } = EXO, o = COINS[COIN], m = s => mmss(Math.floor(s)), k = l.at(-1), i = ACTIVITES.findIndex(x => x.type === o.type), f = EFFORT[ACTIVITES[i].effort], libre = d < 0 && a >= 1;
   exoStop();
   const { e, pts, plein } = noteExo(i, s, j), n = Math.floor(s / 60) || Math.round(s);
   bip([523, 659, 784]); parle(arret ? 'C’est noté !' : 'C’est fait !');
@@ -207,6 +207,6 @@ function exoFin(arret) {
   $('#fexo').innerHTML = nomme(`<span class="f" style="font-size:42px">${arret ? 'C’est noté !' : 'C’est fait !'}</span>
     <div><div class="f" style="font-size:88px;line-height:1;color:#A8432F">+ ${n} ${s < 60 ? 's' : 'min'}</div><b style="font-size:22px">${o.de}, déjà notée${s_(n)}</b></div>
     <div class="row jourx"><div class="col">${img('t_' + o.type, 54)}<span><b>${j === jour() ? 'Aujourd’hui' : 'Hier'}</b><span class="f">${e.m ? duree(e.m) : e.s + ' s'}</span>${o.de}</span></div><div class="col"><span class="bx">${eclairs(ACTIVITES[i].effort)}</span><span><b>Gagné</b><span class="f">+${pts} point${s_(pts)}</span>${plein ? 'le plein du jour est fait !' : `${String(f).replace('.', ',')} par minute`}</span></div></div>
-    ${d < 0 && a >= 1 ? `<span class="f" id="tenu">${b < 1 ? `${m(a)}<small>sans lâcher</small>` : `${m(a)}<small>premier côté</small>${m(b)}<small>deuxième côté</small>`}</span>` : ''}${d < 0 && a >= 1 && e.m ? '' : `<p>${e.m ? o.fini : `Encore ${60 - e.s} seconde${s_(60 - e.s)} aujourd’hui, et ça fera une minute. Les petits exercices s’additionnent.`}</p>`}
+    ${libre ? `<span class="f" id="tenu">${m(a)}<small>${b < 1 ? 'sans lâcher' : 'premier côté'}</small>${b < 1 ? '' : `${m(b)}<small>deuxième côté</small>`}</span>` : ''}${libre && e.m ? '' : `<p>${e.m ? o.fini : `Encore ${60 - e.s} seconde${s_(60 - e.s)} aujourd’hui, et ça fera une minute. Les petits exercices s’additionnent.`}</p>`}
     <div class="row" style="gap:14px;align-self:stretch"><button class="btn sec" style="flex:1;padding:0" onclick="exoVa(${JSON.stringify(l).replace(/"/g, "'")},${d},1)">Encore une fois</button><button class="btn" style="flex:1.2;padding:0" onclick="recolte()">Continuer</button></div>`);
 }
