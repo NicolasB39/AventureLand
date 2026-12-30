@@ -11,7 +11,7 @@ const ACTIVITES = [
   { nom: 'Piscine', effort: 2, de: 'de la piscine', type: 'eau', mot: 'Enfin quelqu’un qui sent plus le chlore que moi la vase.' },
   { nom: 'Marche', effort: 1, de: 'de la marche', type: 'plante', mot: 'Tout droit ? Quelle drôle d’idée. Essaie sur le côté.' },
   { nom: 'Course, jeux', effort: 3, de: 'de la course', type: 'feu', mot: 'Tu courais après quoi ? Ça avait l’air urgent.' },
-  { nom: 'Trampoline', effort: 2, de: 'du trampoline', type: 'foudre', mot: 'Tu montes, tu descends, tu remontes. Décide-toi !' },
+  { nom: 'Musculation', effort: 2, de: 'de la musculation', type: 'foudre', mot: 'Tu as soulevé quoi ? Moi, je porte ma carapace toute la journée.' },
   { nom: 'Courir/jouer avec Bucky', effort: 2, de: 'des jeux avec Bucky', type: 'roche', mot: 'Qui a gagné, Bucky ou toi ? Ne mens pas, je lui demanderai.' },
   { nom: 'Étirements', effort: 1, de: 'des étirements', type: 'lune', mot: 'Toucher ses pieds, facile. Moi, il faut que j’en touche dix.' }
 ];
@@ -97,7 +97,7 @@ const VIE = {
   mange: ['Miam. C’est l’heure du goûter. C’est toujours l’heure du goûter.', 'J’en ai gardé un bout pour toi. Ah non, il est tombé dans ma bouche.', 'Pincette voulait goûter. J’ai mangé plus vite.'],
   balle: ['Pincette ! À toi ! Et on ne pince pas la balle !', 'Il a déjà crevé trois balles cette semaine.', 'Pincette triche. Il a dix pattes.'],
   regarde: ['Tu as entendu ? Moi non plus.', 'J’ai vu passer une baleine. Ou un gros nuage.', 'Quand je regarde par là, c’est que je réfléchis.', 'La, la, la… Ah, tu écoutais ?'],
-  apres: { acier: 'J’ai encore envie de crier « Touché ! ».', air: 'Depuis, je tourne même en dormant.', eau: 'J’ai encore de l’eau dans les oreilles.', plante: 'J’ai ramené un caillou. Il s’appelle Bernard.', feu: 'Mes pattes courent encore toutes seules.', foudre: 'Boing. Pardon, ça m’a échappé.', roche: 'J’ai encore du vent dans la figure.', lune: 'Je suis souple comme une nouille.' }
+  apres: { acier: 'J’ai encore envie de crier « Touché ! ».', air: 'Depuis, je tourne même en dormant.', eau: 'J’ai encore de l’eau dans les oreilles.', plante: 'J’ai ramené un caillou. Il s’appelle Bernard.', feu: 'Mes pattes courent encore toutes seules.', foudre: 'J’ai porté mon petit déjeuner d’une seule patte.', roche: 'J’ai encore du vent dans la figure.', lune: 'Je suis souple comme une nouille.' }
 };
 
 // Défis : points gagnés, et combien par jour en donnent
