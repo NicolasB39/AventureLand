@@ -129,7 +129,7 @@ function tirage(eu = eues()) {
   }
   return c;
 }
-// Mini booster d'un défi : une carte de l'île du défi, ou une préférée. Jamais d'super rare
+// Mini booster d'un défi : une carte de l'île du défi, ou une préférée. Jamais de super rare
 function tirageMini(eu, type) {
   const rare = Math.random() < .25, l = CARTES.filter(k => !k.ultra), pref = l.filter(k => k.pref && PREF[k.id]), base = pref.length && Math.random() < .5 ? pref : l.filter(k => !k.pref && k.type === type), bonnes = base.filter(k => !!k.rare === rare);
   return hasard((bonnes.length ? bonnes : base).flatMap(k => Array(eu.has(k.id) ? 1 : 3).fill(k.id)));
@@ -457,7 +457,7 @@ function carte(bulle) {
     ${outil(EVENTAIL, `Album <small>${eues(C.xp).size}/${CARTES.length}</small>`, 'album()', 'Album', nv ? `<span class="pastille f">${nv}</span>` : '')}
     ${outil(LIVRE, 'Histoire', 'histoire()', 'Histoire', pret ? '<span class="pastille f">!</span>' : '')}
     <button class="btn" onclick="D={a:-1,m:0,r:-1,hier:0};declarer()">J’ai bougé !</button>
-    ${debut ? '' : outil(img('t_foudre', 72), 'Défi', 'defi()', 'Le défi du compagnon')}
+    ${debut ? '' : outil(img('t_foudre', 72), 'Activité', 'defi()', 'Activité')}
     ${debut ? '' : ami ? outil(`<span class="bob" style="position:relative;margin-bottom:-8px">${perso(ami, stade(C.xp[ami]), 112, S.tenue, auLit())}</span>`, hote().nom, 'cabine()', 'Voir ton compagnon') : outil(img('coeur', 60), 'Compagnon', `murmure('Ton compagnon arrivera après ta première activité. Il fait sa valise.')`, 'Compagnon')}
   </div>`);
   cadrer();
