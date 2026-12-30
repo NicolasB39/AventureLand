@@ -5,7 +5,7 @@ const CADENCE = { court: [.4, 'pas'], volant: [.4, 'pas'], petitspas: [.5, 'pas'
 const CALE = { fente: [2.56, 5], touche: [.55, 3], baisse: [.68, 3], saut: [2, 4], crepe: [1, 3], etoile: [2, 4], bonds: [1, 2], pierres: [1, 2], avance: [1.56, 3, 1.38], avanceV: [2, 2], nage: [1, 2], marmite: [0, 2], secoue: [0, 4], attrape: [1.6, 3], penche: [0, 2], tour: [0, 2], reverence: [.6, 4], graine: [2.6, 5], chat: [1.6, 4], respire: [0, 4], enjambe: [1.6, 5], drapeau: [1.6, 3] };
 // Secondes d'animation du compagnon pour un temps
 const FOULEE = { court: Math.PI / 11, marche: Math.PI / 5, danse: Math.PI / 4.6, vague: Math.PI / 4.6, nage: Math.PI / 4 };
-const TAPIS = 574, NB_JETS = 16, AVANCE_SON = .25, GEL = 4, VOL = .8; // VOL : ce que met le projectile du boss à arriver
+const TAPIS = 574, NB_JETS = 24, AVANCE_SON = .25, GEL = 4, VOL = .8; // VOL : ce que met le projectile du boss à arriver
 const cibleX = () => X.boss ? 350 : 290;
 // Pendant un duel : rouge pour attaquer, bleu pour esquiver ; doré partout ailleurs
 const couleur = g => X.d.type !== 'acier' || !G[g].f ? '' : G[g].f === 'att' ? 'att' : 'esq';
