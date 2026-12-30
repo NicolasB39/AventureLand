@@ -7,8 +7,8 @@ const prefGarder = () => { try { localStorage[CLE_P] = JSON.stringify(PL); } cat
 const prefId = f => 'p_' + f.replace(/\.\w+$/, '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w-]+/g, '-').slice(0, 60);
 const prefNom = id => { const n = id.slice(2).replace(/^[a-z]+-(?=\D)/i, '').replace(/[-_]+/g, ' ').trim(); return n[0]?.toUpperCase() + n.slice(1); };
 // Inscrit une carte dans la collection
-function prefCarte({ id, nom, rare, ultra }) {
-  const neuve = { id, page: 'pref', fond: 'lune', pref: true, rare: !!(rare || ultra), ultra: !!ultra, nom: esc(nom || prefNom(id)), coup: 'Ma préférée', txt: 'Une carte rien qu’à toi.' };
+function prefCarte({ id, nom, rare, ultra, coll }) {
+  const neuve = { id, page: 'pref', fond: 'lune', pref: true, rare: !!(rare || ultra), ultra: !!ultra, nom: esc(nom || prefNom(id)), coll: esc(coll || ''), coup: 'Ma préférée', txt: 'Une carte rien qu’à toi.' };
   if (CARTE[id]) return Object.assign(CARTE[id], neuve);
   CARTES.push(CARTE[id] = neuve);
 }
@@ -57,11 +57,11 @@ async function prefLire() {
     for (const f of l.filter(f => /\.(webp|png|jpe?g)$/i.test(f.name))) {
       const id = prefId(f.name), base = f.name.replace(/\.\w+$/, '');
       if (vus.has(id)) continue;
-      vus.add(id); aFaire.push([f, id, Object.hasOwn(noms, base) ? noms[base] : {}]);
+      vus.add(id); aFaire.push([f, id, Object.hasOwn(noms, base) ? noms[base] : {}, prefColl(noms, base)]);
     }
     await Promise.all([0, 1, 2, 3].map(async () => {
       for (let t; t = aFaire.shift();) {
-        const [f, id, n] = t, p = PL.find(p => p.id === id) || { id };
+        const [f, id, n, coll] = t, p = PL.find(p => p.id === id) || { id };
         try {
           if (p.sha !== f.sha || !PREF[id]) {
             const q = await ghApi({}, 'preferes/' + encodeURIComponent(f.name), true);
@@ -72,7 +72,7 @@ async function prefLire() {
             PREF[id] = URL.createObjectURL(b);
             Object.assign(p, { sha: f.sha, r });
           }
-          Object.assign(p, { nom: typeof n?.nom === 'string' ? n.nom.slice(0, 40) : '', rare: !!n?.rare, ultra: !!n?.ultra });
+          Object.assign(p, { nom: typeof n?.nom === 'string' ? n.nom.slice(0, 40) : '', rare: !!n?.rare, ultra: !!n?.ultra, coll });
           if (!PL.includes(p)) PL.push(p);
           prefCarte(p);
         } catch { rates++; }
@@ -89,6 +89,11 @@ async function prefLire() {
     prefEtat = `${n} carte${s_(n)} préférée${s_(n)} dans les boosters` + (rates ? `, ${rates} image${s_(rates)} illisible${s_(rates)}` : '');
   } catch (e) { prefEtat = `${PL.length} sur cet iPad. ${ghErreur(e)}`; }
 }
+// Le nom de la collection vient du début du nom de fichier, avant le premier tiret
+const prefColl = (noms, base) => {
+  const c = noms.collections || {}, k = base.split('-')[0], n = Object.hasOwn(c, k) && c[k];
+  return typeof n === 'string' ? n.slice(0, 40) : '';
+};
 // Un booster : 4 préférées, puis une préférée rare à la fin. Doublons permis, mais les nouvelles ont 3 fois plus de chances
 function prefTirage(eu) {
   const pris = [], tire = f => {
