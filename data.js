@@ -20,8 +20,14 @@ const ACTIVITES = [
 const A_LA_MAIN = [...ACTIVITES.keys()].filter(i => !['foudre', 'lune'].includes(ACTIVITES[i].type));
 // Limites communes au jeu et à la page parents
 const DUREES_COURS = [30, 45, 60, 75, 90, 105, 120], COURS_MAX = 8, SORTIE_MAX = 180, LONG_MOT = 220, LONG_NOM = 24;
-// Les lignes du journal qui se suivent, même jour et même activité
-const groupes = l => l.reduce((g, e) => { const d = g.at(-1); if (d?.[0].a === e.a && d[0].j === e.j) d.push(e); else g.push([e]); return g; }, []);
+// Une ligne par jour et par activité. Le journal arrive du plus récent au plus ancien : les groupes et leurs lignes aussi
+const groupes = l => [...l.reduce((m, e) => m.set(e.j + e.a, [...m.get(e.j + e.a) || [], e]), new Map()).values()];
+const nomCourt = a => ACTIVITES[a].nom.replace('Courir/jouer avec', 'Avec').replace(' physiques', '');
+// id : instant où la ligne a été notée ; d : celui du premier exercice du jour
+const datee = id => id > 16e11 && id < 1e13;
+const debut = (d, id) => Number.isSafeInteger(d) && datee(d) && d <= id && { d };
+// Du premier au dernier instant de saisie, si tout a été noté le jour même
+const plage = l => { const t = l.flatMap(e => [e.d || e.id, e.id]); return t.every(x => datee(x) && iso(new Date(x)) === l[0].j) && [Math.min(...t), Math.max(...t)]; };
 
 // besoin : énergie du type nécessaire pour attirer la créature
 const CREATURES = [

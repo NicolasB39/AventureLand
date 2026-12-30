@@ -81,4 +81,9 @@ marque = {f: hashlib.md5(open(f, 'rb').read()).hexdigest()[:8] for f in images}
 sw = re.sub(r'FILES = \[.*?\];', lambda m: 'FILES = ' + json.dumps(fixes) + ';', sw, flags=re.S)
 sw = re.sub(r'IMAGES = \{.*?\};', lambda m: 'IMAGES = ' + json.dumps(marque, indent=1) + ';', sw, flags=re.S)
 open('sw.js', 'w').write(sw)
+# La page des parents : ses fichiers portent leur empreinte, pour que le téléphone prenne la dernière version
+empreinte = lambda f: hashlib.md5(open(os.path.join('parents', f), 'rb').read()).hexdigest()[:8]
+page = open('parents/index.html').read()
+page = re.sub(r'(href|src)="((?:\.\./data\.js|parents\.(?:css|js)))(?:\?v=\w+)?"', lambda m: f'{m[1]}="{m[2]}?v={empreinte(m[2])}"', page)
+open('parents/index.html', 'w').write(page)
 print(len(noms), 'illustrations')

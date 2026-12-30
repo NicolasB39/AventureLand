@@ -16,7 +16,7 @@ const MARQUES = { chrono: [CHRONO(22), 'Chronomètre'], cours: [AGENDA(24), 'Cou
 // De quoi se représenter la durée
 const comme = m => m < 8 ? 'deux chansons' : m < 14 ? 'trois ou quatre chansons' : m < 21 ? 'une bonne récré' : m < 36 ? 'un épisode de série' : m < 51 ? 'une mi-temps de foot' : m < 76 ? 'un cours de danse entier' : 'un petit film';
 /* ---------- La ligne en cours, sa correction ---------- */
-const ligne = () => ({ id: Date.now(), j: D.j, a: D.a, m: D.m, r: D.r, x: S.max, ami: S.ami, o: D.o, ...(D.k >= 0 && { k: D.k }) });
+const ligne = (id = D.c || Date.now()) => ({ id, j: D.j, a: D.a, m: D.m, r: D.r, x: S.max, ami: S.ami, o: D.o, ...(D.k >= 0 && { k: D.k }) });
 const autres = () => S.log.filter(e => e.id !== D.c);
 // La dernière activité notée aujourd'hui peut se corriger : rien ne change avant « C'est corrigé ! »
 const derniere = () => S.oups?.j === jour() ? S.log.find(e => e.id === S.oups.id) : undefined;
@@ -238,7 +238,7 @@ function points() {
 /* ---------- Le temps des exercices : une ligne par jour et par activité ---------- */
 let GAIN = { ev: [], pts: 0 }; // surprises et points gagnés, fêtés à la sortie des exercices
 function noteExo(a, s, j) {
-  const av = calcul(), avant = S.log, v = avant.find(e => e.o === 'exos' && e.a === a && e.j === j) || { j, a, m: 0, r: -1, x: S.max, ami: S.ami, o: 'exos', s: 0 };
+  const av = calcul(), avant = S.log, v = avant.find(e => e.o === 'exos' && e.a === a && e.j === j) || { j, a, m: 0, r: -1, x: S.max, ami: S.ami, o: 'exos', s: 0, d: Date.now() };
   s = Math.round(s);
   const t = 60 * v.m + v.s % 60 + s, e = { ...v, id: Date.now(), m: Math.floor(t / 60), s: t % 60 };
   S.log = [...avant.filter(x => x !== v), e];

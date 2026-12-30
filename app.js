@@ -525,8 +525,10 @@ function suites(av, ap, premier = debute()) {
   return ev;
 }
 function valider() {
+  // Une ligne corrigée garde son numéro : l'heure où elle a été notée
+  const id = D.c || Date.now();
   retire();
-  const av = calcul(), e = ligne(), bravo = exploits(faites(), e);
+  const av = calcul(), e = ligne(id), bravo = exploits(faites(), e);
   S.oups = { id: e.id, j: jour(), ami: S.ami };
   S.log.push(e);
   S.chrono = null;
@@ -888,13 +890,14 @@ function chiffre(x) {
 }
 const JOURS = LONGS.map(j => j.slice(0, 3));
 const date = j => { const [a, m, d] = j.split('-').map(Number); return new Date(a, m - 1, d); };
-// Le journal : les mêmes activités qui se suivent tiennent sur une ligne, à ouvrir
+// Le journal : une ligne par jour et par activité, à ouvrir
 let GR = 0;
+const notee = l => { const p = plage(l); if (!p) return ''; const [a, z] = p.map(heure); return a === z ? a : `${a}–${z}`; };
 function lignesP(g) {
   const k = g.at(-1).id, d = date(g[0].j), ouvert = GR === k, seul = g.length < 2;
   const l = (nom, m, note, par, vis, clic, mot, cl = '') => `<tr class="${cl}"><th>${nom}</th><td>${nom && `${JOURS[d.getDay()]} ${d.getDate()}/${d.getMonth() + 1}`}</td><td>${m} min</td><td>${note}</td><td>${par}</td><td>${vis}</td><td><button class="lien" onclick="${clic}">${mot}</button></td></tr>`;
-  const une = e => { const n = new Date(e.id); return l(seul ? ACTIVITES[e.a].nom : '', e.m, e.id < 16e11 ? '' : (iso(n) === e.j ? '' : `${n.getDate()}/${n.getMonth() + 1}, `) + heure(n), MARQUES[e.o] ? `<span class="marque">${MARQUES[e.o].join('')}</span>` : '', VISAGES[e.r]?.[0] || 'Non dit', `corriger(${e.id})`, 'Corriger', seul ? '' : 'sous'); };
-  return (seul ? '' : l(ACTIVITES[g[0].a].nom, somme(g), '', g.length + ' fois', '', `GR=${ouvert ? 0 : k};parent()`, ouvert ? 'Fermer' : 'Détail')) + (seul || ouvert ? g.map(une).join('') : '');
+  const une = e => { const n = new Date(e.id); return l(seul ? ACTIVITES[e.a].nom : '', e.m, notee([e]) || (datee(e.id) ? `${n.getDate()}/${n.getMonth() + 1}, ${heure(n)}` : ''), MARQUES[e.o] ? `<span class="marque">${MARQUES[e.o].join('')}</span>` : '', VISAGES[e.r]?.[0] || 'Non dit', `corriger(${e.id})`, 'Corriger', seul ? '' : 'sous'); };
+  return (seul ? '' : l(ACTIVITES[g[0].a].nom, somme(g), notee(g), g.length + ' fois', '', `GR=${ouvert ? 0 : k};parent()`, ouvert ? 'Fermer' : 'Détail')) + (seul || ouvert ? g.map(une).join('') : '');
 }
 function parent(msg = '') {
   ambiance('');
@@ -904,16 +907,18 @@ function parent(msg = '') {
   const mins = js.map(j => som(sem.filter(e => e.j === j))), haut = Math.max(90, ...mins);
   const acts = ACTIVITES.map((a, i) => [a, som(sem.filter(e => e.a === i))]).filter(x => x[1]).sort((a, b) => b[1] - a[1]);
   const dfs = S.defis.filter(d => js.includes(d.j)).length, defil = $('#journal')?.scrollTop || 0;
+  // La page est reconstruite : le mot en cours et les défilements restent
+  const mot = $('.par #mot')?.value, de = $('.par #motde')?.value, droite = $('#droite')?.scrollTop || 0;
   montrer(`<div class="par col"><div class="row" style="height:76px;flex:none;padding:0 32px;background:var(--t);color:#FFF6DE;gap:18px"><h1 style="font-size:26px">Espace parent</h1><span role="status">${msg}</span><button class="b" style="margin-left:auto;color:var(--k)" onclick="carte()">Verrouiller et revenir au jeu</button></div>
   <div style="flex:1;min-height:0;display:grid;grid-template-columns:1.6fr 1fr">
   <div class="col" style="padding:22px 32px;gap:18px;min-height:0">
     <div class="row" style="justify-content:space-between"><h2>${som(sem)} minutes ${SEM ? `la semaine du ${lundi.getDate()}/${lundi.getMonth() + 1}` : 'cette semaine'}${dfs ? `, et ${dfs} défi${s_(dfs)}` : ''}</h2><div class="row" style="gap:8px"><button class="b" onclick="SEM--;parent()">Semaine précédente</button><button class="b" ${SEM ? '' : 'disabled style="opacity:.4"'} onclick="SEM++;parent()">Suivante</button></div></div>
     <div class="row" style="gap:32px;height:218px;flex:none;align-items:stretch"><div class="row" style="flex:1.1;gap:10px;align-items:flex-end">${mins.map((m, i) => `<div class="col" style="flex:1;align-items:center;gap:4px"><b>${m || '–'}</b><div style="width:100%;height:${3 + 155 * m / haut}px;border-radius:8px 8px 0 0;background:${js[i] === jour() ? '#E08A2E' : 'var(--mer)'}"></div>${JOURS[(i + 1) % 7]}</div>`).join('')}</div>
-    <div class="col" style="flex:1;gap:5px;justify-content:${acts.length > 5 ? 'space-between' : 'flex-start'}">${acts.map(([a, m]) => `<div class="row" style="gap:8px;font-size:15px;line-height:1.2">${img('t_' + a.type, acts.length > 5 ? 22 : 30)}<span style="width:92px">${a.nom}</span><div style="flex:1"><div style="width:${100 * m / acts[0][1]}%;height:12px;border-radius:6px;background:var(--mer)"></div></div><span>${m} min</span></div>`).join('') || 'Aucune activité déclarée cette semaine.'}</div></div>
+    <div class="col" style="flex:1;gap:5px;justify-content:${acts.length > 5 ? 'space-between' : 'flex-start'}">${acts.map(([a, m]) => `<div class="row" style="gap:8px;font-size:15px;line-height:1.2">${img('t_' + a.type, acts.length > 5 ? 22 : 30)}<span style="width:100px;white-space:nowrap">${nomCourt(ACTIVITES.indexOf(a))}</span><div style="flex:1"><div style="width:${100 * m / acts[0][1]}%;height:12px;border-radius:6px;background:var(--mer)"></div></div><span style="white-space:nowrap">${m} min</span></div>`).join('') || 'Aucune activité déclarée cette semaine.'}</div></div>
     <div class="row" style="justify-content:space-between"><h2>Journal</h2><button class="b" onclick="ajoute()">Ajouter une activité</button></div>
     <div id="journal" style="overflow-y:auto;flex:1;min-height:0">${faites().length ? `<table><thead><tr><th>Activité</th><th>Jour</th><th>Durée</th><th>Noté à</th><th>Compté par</th><th>Ressenti</th><th></th></tr></thead><tbody>${groupes(faites().sort((a, b) => b.j.localeCompare(a.j) || b.id - a.id).slice(0, 200)).map(lignesP).join('')}</tbody></table>` : 'Les activités déclarées apparaîtront ici.'}</div>
   </div>
-  <div class="col" style="padding:22px 32px;background:var(--clair);gap:18px;overflow-y:auto">
+  <div id="droite" class="col" style="padding:22px 32px;background:var(--clair);gap:18px;overflow-y:auto">
     ${dus().map(i => `<div class="col" style="gap:12px;padding:18px 20px;background:var(--j);border-radius:22px"><h2>Une récompense à remettre</h2><b>${esc(S.cadeau)}, pour les chapitres ${2 * i + 1} et ${2 * i + 2}.</b><button class="b n" onclick="S.remis.push(${i});sauver();parent('Récompense remise')">Marquer comme remise</button></div>`).join('')}
     ${sesCours()}
     <div class="col" style="gap:10px"><h2>Réglages</h2><label for="cad">Récompense tous les 2 chapitres</label><input id="cad" maxlength="40" value="${esc(S.cadeau)}" onchange="S.cadeau=this.value.trim()||VIDE.cadeau;sauver();parent('Enregistré')">
@@ -927,6 +932,8 @@ function parent(msg = '') {
     <button class="b" style="align-self:flex-start;margin-top:auto;flex:none" onclick="aZero()">Recommencer le jeu à zéro</button>
     <small id="ver" style="flex:none;font-size:12px;opacity:.7">Écran ${screen.width}×${screen.height}, page ${innerWidth}×${innerHeight}, jeu ${Math.round(app.getBoundingClientRect().height)}, haut ${parseFloat(getComputedStyle(repere).paddingTop)}, vh ${repere.offsetHeight}${installee ? ', appli' : ''}</small>
   </div></div></div>`);
+  if (mot !== undefined) $('#mot').value = mot, $('#motde').value = de;
+  $('#droite').scrollTop = droite;
   $('#journal').scrollTop = defil;
 }
 const boite = h => app.insertAdjacentHTML('beforeend', `<div class="voile par"><div class="boite">${h}</div></div>`);
@@ -951,7 +958,7 @@ async function exporter() {
 function charger(t) {
   const o = JSON.parse(t);
   if (typeof o.nom !== 'string' || ![o.log, o.lus, o.duels, o.remis].every(Array.isArray)) throw 0;
-  const log = o.log.map(e => ({ id: +e.id, j: String(e.j), a: +e.a, m: +e.m, r: +e.r, x: +e.x || 90, ami: creature(e.ami) ? e.ami : '', ...(e.p >= 0 && { p: +e.p }), ...(Object.hasOwn(MARQUES, e.o) && { o: e.o }), ...(e.o === 'cours' && ACTIVITES[e.k] && { k: +e.k }), ...(e.o === 'exos' && { s: +e.s % 60 || 0 }) }));
+  const log = o.log.map(e => ({ id: +e.id, j: String(e.j), a: +e.a, m: +e.m, r: +e.r, x: +e.x || 90, ami: creature(e.ami) ? e.ami : '', ...(e.p >= 0 && { p: +e.p }), ...(Object.hasOwn(MARQUES, e.o) && { o: e.o }), ...(e.o === 'cours' && ACTIVITES[e.k] && { k: +e.k }), ...(e.o === 'exos' && { s: +e.s % 60 || 0 }), ...debut(e.d, +e.id) }));
   if (!log.every(e => e.id && estJour(e.j) && ACTIVITES[e.a] && (e.m > 0 || e.o === 'exos' && e.m === 0) && (VISAGES[e.r] || e.r === -1))) throw 0;
   const l = t => Array.isArray(t) ? t : [], lots = t => l(t).map(b => ({ t: +b.t || 1, c: l(b.c).filter(connue), x: Object.fromEntries(Object.entries(b.x || {}).filter(([id, x]) => creature(id) && x > 0).map(([id, x]) => [id, +x])), ...(b.d >= 0 && { d: +b.d }), ...(b.u && { u: 1 }), ...(b.b && { b: 1 }), ...(b.g > 0 && { g: +b.g }) })), connue = k => Object.hasOwn(CARTE, k) || prefConnue(k), objets = l(o.objets).filter(x => Object.hasOwn(OBJETS, x));
   const boosters = lots(o.boosters), minis = lots(o.minis);

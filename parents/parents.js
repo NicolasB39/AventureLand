@@ -25,7 +25,7 @@ const bonCours = c => bonne(c?.a) && Number.isInteger(c.d) && !!LONGS[c.d] && Nu
 const propre = o => ({
   maj: +o.maj || 0, max: +o.max || 1e9, cadeau: String(o.cadeau || ''), lus: liste(o.lus).length, remis: liste(o.remis), vacances: o.vacances === true, ordres: liste(o.ordres),
   cours: liste(o.cours).filter(bonCours).map(({ a, m, d, s }) => ({ a, m, d, s: String(s || '') })),
-  log: liste(o.log).filter(e => Number.isSafeInteger(e?.id) && bonne(e.a) && Number.isInteger(e.m) && e.m > 0 && bonJour(e.j)).map(({ id, j, a, m, o, p, x }) => ({ id, j, a, m, o, ...(p >= 0 && { p: +p }), x: +x || 0 }))
+  log: liste(o.log).filter(e => Number.isSafeInteger(e?.id) && bonne(e.a) && Number.isInteger(e.m) && e.m > 0 && bonJour(e.j)).map(({ id, j, a, m, o, p, x, d }) => ({ id, j, a, m, o, ...(p >= 0 && { p: +p }), x: +x || 0, ...debut(d, id) }))
 });
 
 /* ---------- GitHub : gardiens.json se lit, parents.json se lit et s'écrit ---------- */
@@ -151,7 +151,7 @@ function va(o) { ONGLET = o; OUVERT = 0; NOTE = PARTIE = null; CHOIX = false; $(
 /* ---------- Sa semaine ---------- */
 const PAR = { chrono: 'Chronomètre', cours: 'Cours', memoire: 'De mémoire', exos: 'Exercices du jeu', parent: 'Ajouté par toi' };
 const REGULIER = n => !n ? 'le bateau<br>est à l’ancre' : `en ${n} jour${s_(n)},<br>${n > 3 ? 'et c’est régulier' : n > 1 ? 'que du bon' : 'et ça compte'}`;
-const heure = d => `${d.getHours()}\u00a0h\u00a0${String(d.getMinutes()).padStart(2, '0')}`;
+const heure = t => { const d = new Date(t); return `${d.getHours()}\u00a0h\u00a0${String(d.getMinutes()).padStart(2, '0')}`; };
 function recu() {
   const m = sauvegarde().maj;
   if (!m) return '';
@@ -177,16 +177,22 @@ function semaine() {
     <div class="col" style="align-items:center;gap:8px;text-align:center"><p class="gris">${recu()}</p><div class="row" style="gap:10px;flex-wrap:wrap;justify-content:center"><button class="clair" onclick="actualiser(1)">Mettre à jour</button><button class="clair" onclick="REGLE=true;dis('');peindre()">Dépôt et clé</button></div></div>
   </div></main>`;
 }
-// Le numéro d'une ligne est l'instant où elle a été notée
-function note({ id, j }) {
-  if (!(id > 16e11 && id < 1e13)) return '';
-  const d = new Date(id), q = iso(d) === j ? '' : quand(iso(d)).toLowerCase() + ' ';
-  return `Noté ${q}à ${heure(d)}`;
+// Une plage si le début et la fin diffèrent ; rien si ce n'a pas été noté le jour même
+function horaire(l) {
+  const p = plage(l);
+  if (!p) return '';
+  const [a, z] = p.map(heure);
+  return a === z ? `Noté à ${a}` : `De ${a} à ${z}`;
+}
+function note(e) {
+  return horaire([e]) || (datee(e.id) ? `Noté ${iso(new Date(e.id)) === e.j ? '' : quand(iso(new Date(e.id))).toLowerCase() + ' '}à ${heure(e.id)}` : '');
 }
 // Fermé : le total ; ouvert : chaque ligne. Son repère est la plus ancienne, qui ne bouge pas quand il en arrive d'autres
+// Les lignes en cours de retrait ne comptent plus, sauf si elles le sont toutes : le groupe s'estompe alors
 function groupe(g) {
-  const k = g.at(-1).id, ouvert = GROUPE === k, h = g.map(e => new Date(e.id)), t = g.every(e => note(e) && iso(new Date(e.id)) === e.j) ? `De ${heure(h.at(-1))} à ${heure(h[0])}` : '';
-  return `<div class="ligne groupe"><button class="row" aria-expanded="${ouvert}" onclick="GROUPE=${ouvert ? 0 : k};OUVERT=0;peindre()">${icone(g[0].a, 42)}<span class="plein"><b style="display:block">${ACTIVITES[g[0].a].nom}</b><span class="gris">${g.length} fois</span><span class="gris">${t}</span>${g.some(e => e.att) ? EN_ROUTE : ''}</span><span class="f">${duree(encore(g).reduce((s, e) => s + e.m, 0))}</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3" ${TRAIT}><path d="M5 9l7 7 7-7"/></svg></button>${ouvert ? g.map(e => ligne(e, 1)).join('') : ''}</div>`;
+  const k = g.at(-1).id, ouvert = GROUPE === k, reste = encore(g), l = reste.length ? reste : g;
+  const route = !reste.length ? '<span class="route">Retrait en route vers l’iPad</span>' : g.some(e => e.att) ? EN_ROUTE : '';
+  return `<div class="ligne groupe"><button class="row ${reste.length ? '' : 'ote'}" aria-expanded="${ouvert}" onclick="GROUPE=${ouvert ? 0 : k};OUVERT=0;peindre()">${icone(g[0].a, 42)}<span class="plein"><b style="display:block">${ACTIVITES[g[0].a].nom}</b><span class="gris">${l.length} fois</span><span class="gris">${horaire(l)}</span>${route}</span><span class="f">${duree(l.reduce((s, e) => s + e.m, 0))}</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3" ${TRAIT}><path d="M5 9l7 7 7-7"/></svg></button>${ouvert ? g.map(e => ligne(e, 1)).join('') : ''}</div>`;
 }
 function ligne(e, sous) {
   const ouvert = OUVERT === e.id, m = ouvert ? MIN : e.m;
@@ -318,6 +324,23 @@ async function relier() {
   navigator.storage?.persist?.().catch(() => {});
 }
 
+/* ---------- Toujours la dernière version ---------- */
+const versions = t => (t.match(/(parents\.css|data\.js|parents\.js)\?v=\w+/g) || []).join();
+const ICI = versions([...document.querySelectorAll('link, script')].map(e => e.outerHTML).join());
+// La page se recharge une seule fois par nouvelle version, après les envois, et jamais pendant qu'on écrit
+async function version() {
+  if (document.hidden) return;
+  try {
+    const r = await fetch('index.html', { cache: 'no-store' }), v = r.ok && versions(await r.text());
+    await enFile(() => {
+      if (!v || v === ICI || sessionStorage.vu === v || OCCUPE || P.cours || $('#cle')?.value || /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+      sessionStorage.vu = v;
+      location.reload();
+    });
+  } catch {}
+}
+
 peindre();
 actualiser();
-['visibilitychange', 'online'].forEach(e => (e === 'online' ? window : document).addEventListener(e, () => actualiser()));
+version();
+['visibilitychange', 'online'].forEach(e => (e === 'online' ? window : document).addEventListener(e, () => { actualiser(); version(); }));

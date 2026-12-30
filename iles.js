@@ -162,7 +162,7 @@ function ouvreMot() {
 function envoieMot() {
   const m = $('#mot').value.trim().slice(0, LONG_MOT), de = $('#motde').value.trim().slice(0, LONG_NOM);
   if (!m) return $('#mot').focus();
-  S.mots.push({ t: Date.now(), m, de }); sauver(); parent('La bouteille est à la mer');
+  S.mots.push({ t: Date.now(), m, de }); sauver(); $('#mot').value = ''; parent('La bouteille est à la mer');
 }
 const retireMot = t => { S.mots = S.mots.filter(m => m.t !== t); sauver(); parent('Mot retiré'); };
 function formulaireMot() {
