@@ -91,7 +91,7 @@ function ressentis() {
 
 /* ---------- Ses jours actifs, sur 8 semaines ---------- */
 function regularite() {
-  const js = new Set(encore(journal()).map(e => e.j)), debut = [...js].sort()[0], ici = semaineDe(jour());
+  const js = new Set([...encore(journal()), ...sauvegarde().defis].map(e => e.j)), debut = [...js].sort()[0], ici = semaineDe(jour());
   if (!debut) return carteP('Ses jours actifs', '<p>Sa première case se remplira avec sa première activité.</p>');
   const sem = [0, 1, 2, 3, 4, 5, 6, 7].map(n => plusJours(ici, -7 * n)).filter(l => l >= semaineDe(debut)).map(septJours);
   const actifs = s => s.filter(j => js.has(j)).length, n = sem.reduce((t, s) => t + actifs(s), 0), nom = l => l === ici ? 'En cours' : court(l);

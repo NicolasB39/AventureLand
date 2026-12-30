@@ -18,14 +18,15 @@ const CLE = 'gardiens8iles-parents', RIEN = { depot: '', cle: '', S: null, ordre
 let P = { ...RIEN };
 try { P = { ...P, ...JSON.parse(localStorage[CLE] || '{}') }; } catch {}
 const garder = () => { try { localStorage[CLE] = JSON.stringify(P); } catch {} };
-const VIERGE = { maj: 0, max: 1e9, cadeau: '', lus: 0, remis: [], vacances: false, cours: [], ordres: [], log: [], mots: [], bilan: null };
+const VIERGE = { maj: 0, max: 1e9, cadeau: '', lus: 0, remis: [], vacances: false, cours: [], ordres: [], log: [], mots: [], bilan: null, defis: [] };
 const sauvegarde = () => ({ ...VIERGE, ...P.S });
 const bonJour = j => typeof j === 'string' && /^\d{4}-\d\d-\d\d$/.test(j), bonne = a => Number.isInteger(a) && !!ACTIVITES[a];
 const bonCours = c => bonne(c?.a) && Number.isInteger(c.d) && !!LONGS[c.d] && Number.isInteger(c.m) && c.m > 0;
 const propre = o => ({
   maj: +o.maj || 0, max: +o.max || 1e9, cadeau: String(o.cadeau || ''), lus: liste(o.lus).length, remis: liste(o.remis), vacances: o.vacances === true, ordres: liste(o.ordres), mots: lisMots(o.mots), bilan: lisBilan(o.bilan),
   cours: liste(o.cours).filter(bonCours).map(({ a, m, d, s }) => ({ a, m, d, s: String(s || '') })),
-  log: liste(o.log).filter(e => Number.isSafeInteger(e?.id) && bonne(e.a) && Number.isInteger(e.m) && e.m > 0 && bonJour(e.j)).map(({ id, j, a, m, r, o, p, x, d }) => ({ id, j, a, m, r, o, ...(p >= 0 && { p: +p }), x: +x || 0, ...debut(d, id) }))
+  log: liste(o.log).filter(e => Number.isSafeInteger(e?.id) && bonne(e.a) && Number.isInteger(e.m) && e.m > 0 && bonJour(e.j)).map(({ id, j, a, m, r, o, p, x, d }) => ({ id, j, a, m, r, o, ...(p >= 0 && { p: +p }), x: +x || 0, ...debut(d, id) })),
+  defis: liste(o.defis).filter(d => bonJour(d?.j)).map(({ j, b, d }) => ({ j, ...(b && { b: 1 }), ...(typeof d === 'string' && d && { d: d.slice(0, 60) }) }))
 });
 
 /* ---------- GitHub : gardiens.json se lit, parents.json se lit et s'écrit ---------- */
@@ -152,6 +153,16 @@ function va(o) { ONGLET = o; OUVERT = 0; NOTE = PARTIE = null; PROPOSE = null; C
 /* ---------- Sa semaine ---------- */
 const PAR = { chrono: 'Chronomètre', cours: 'Cours', memoire: 'De mémoire', exos: 'Exercices du jeu', parent: 'Ajouté par toi' };
 const REGULIER = n => !n ? 'le bateau<br>est à l’ancre' : `en ${n} jour${s_(n)},<br>${n > 3 ? 'et c’est régulier' : n > 1 ? 'que du bon' : 'et ça compte'}`;
+// Les trois défis d'un combat comptent pour un boss
+function comptes(l) {
+  const b = l.filter(d => d.b).length, n = l.length - b;
+  return [n && `${n} défi${s_(n)}`, b && `${Math.ceil(b / 3)} boss`].filter(Boolean);
+}
+const ETOILE = `<svg width="42" height="42" viewBox="0 0 24 24" fill="#FFDE8E" stroke="#3B2436" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 3l2.7 5.8 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3.1 1.2-6.2L3 9.6l6.3-.8z"/></svg>`;
+function ligneDefis(l, plus) {
+  const noms = [...new Set(l.map(d => d.d).filter(Boolean))];
+  return `<div class="ligne row defis">${ETOILE}<span class="plein"><b style="display:block">Défis</b>${noms.map(n => `<span class="gris">${esc(n)}</span>`).join('')}</span><span class="f">${plus ? '+ ' : ''}${comptes(l).join('<br>')}</span></div>`;
+}
 const heure = t => { const d = new Date(t); return `${d.getHours()}\u00a0h\u00a0${String(d.getMinutes()).padStart(2, '0')}`; };
 function recu() {
   const m = sauvegarde().maj;
@@ -164,18 +175,18 @@ function semaine() {
   const js = septJours(plusJours(semaineDe(jour()), 7 * SEM));
   const tout = journal(), log = tout.filter(e => js.includes(e.j)), som = l => somme(encore(l));
   const mins = js.map(j => som(log.filter(e => e.j === j))), haut = Math.max(90, ...mins), vues = JOUR < 0 ? log : log.filter(e => e.j === js[JOUR]);
-  const s = sauvegarde(), remis = attente().filter(o => o.t === 'remis'), dus = Array.from({ length: Math.floor(s.lus / 2) }, (_, k) => k).filter(k => !s.remis.includes(k));
+  const s = sauvegarde(), defis = s.defis.filter(d => js.includes(d.j)), total = comptes(defis), faits = js.map(j => comptes(defis.filter(d => d.j === j))), remis = attente().filter(o => o.t === 'remis'), dus = Array.from({ length: Math.floor(s.lus / 2) }, (_, k) => k).filter(k => !s.remis.includes(k));
   const fleche = (n, ok, t, d) => `<button class="fleche" ${ok ? '' : 'disabled'} onclick="SEM+=${n};JOUR=-1;OUVERT=0;peindre()" aria-label="${t}"><svg width="22" height="22" viewBox="0 0 24 24" stroke="#FFF6DE" stroke-width="3" ${TRAIT}><path d="${d}"/></svg></button>`;
-  return `<main><header class="une"><img src="../img/bg_large.webp" alt="">
-    <div class="row" style="justify-content:space-between">${fleche(-1, tout.some(e => e.j < js[0]), 'Semaine précédente', 'M15 5l-7 7 7 7')}<span class="quand">Semaine du ${leJour(date(js[0]))}</span>${fleche(1, SEM < 0, 'Semaine suivante', 'M9 5l7 7-7 7')}</div>
-    <div class="row total"><h1>${duree(som(log))}</h1><p>${REGULIER(mins.filter(Boolean).length)}</p></div>
-    <div class="barres">${js.map((j, i) => `<button class="${j === jour() ? 'auj' : ''}" aria-pressed="${JOUR === i}" aria-label="${LONGS[SEMAINE_[i]]}, ${mins[i] ? duree(mins[i]) : 'rien de noté'}" onclick="JOUR=JOUR===${i}?-1:${i};OUVERT=0;peindre()"><small>${mins[i] ? duree(mins[i]) : j > jour() ? '' : '–'}</small><i style="height:${mins[i] ? 8 + 78 * mins[i] / haut : 4}px"></i>${LONGS[SEMAINE_[i]].slice(0, 3)}</button>`).join('')}</div></header>
+  return `<main><header class="une ${total.length ? 'avec' : ''}"><img src="../img/bg_large.webp" alt="">
+    <div class="row" style="justify-content:space-between">${fleche(-1, [...tout, ...s.defis].some(e => e.j < js[0]), 'Semaine précédente', 'M15 5l-7 7 7 7')}<span class="quand">Semaine du ${leJour(date(js[0]))}</span>${fleche(1, SEM < 0, 'Semaine suivante', 'M9 5l7 7-7 7')}</div>
+    <div class="row total">${total.length && !som(log) ? `<h1 class="seuls">${total.join('<br>')}</h1>` : `<div><h1>${duree(som(log))}</h1>${total.length ? `<b>+ ${total.join(', ')}</b>` : ''}</div>`}<p>${REGULIER(js.filter((_, i) => mins[i] || faits[i].length).length)}</p></div>
+    <div class="barres">${js.map((j, i) => `<button class="${j === jour() ? 'auj' : ''}" aria-pressed="${JOUR === i}" aria-label="${LONGS[SEMAINE_[i]]}, ${[mins[i] && duree(mins[i]), ...faits[i]].filter(Boolean).join(', ') || 'rien de noté'}" onclick="JOUR=JOUR===${i}?-1:${i};OUVERT=0;peindre()"><small>${mins[i] ? duree(mins[i]) : j > jour() || faits[i].length ? '' : '–'}</small><i style="height:${mins[i] ? 8 + 78 * mins[i] / haut : 4}px"></i>${LONGS[SEMAINE_[i]].slice(0, 3)}${total.length ? `<small class="nbd">${faits[i].length && mins[i] ? '+\u202f' : ''}${faits[i].map(t => t.replace(' ', '\u00a0')).join('<br>')}</small>` : ''}</button>`).join('')}</div></header>
   <div class="col dessous">
     ${P.S ? '' : LUE ? '<section class="col carte"><h2 style="font-size:21px">C’est relié !</h2><p>L’iPad n’a encore rien envoyé. Sur l’iPad : Espace parent, puis « Relier un dépôt GitHub », avec ce même dépôt.</p></section>' : ''}
     ${dus.map(i => { const o = remis.find(o => o.i === i); return `<section class="row cadeau"><img class="pack" src="../img/booster.webp" alt=""><div class="plein"><h2>${esc(s.cadeau || 'Un booster')}</h2><p style="margin-top:3px">${o ? 'C’est noté' : 'À lui donner'}</p>${o ? EN_ROUTE : ''}</div><button class="clair" onclick="${o ? `annule(${o.id})` : `remettre(${i})`}">${o ? 'Annuler' : 'C’est fait'}</button></section>`; }).join('')}
     ${SEM ? '' : prochain(dus.length)}
     <div class="row" style="justify-content:space-between;min-height:44px"><h2 style="font-size:23px">Ce qu’elle a fait</h2>${JOUR < 0 ? '' : '<button class="lien" onclick="JOUR=-1;peindre()">Toute la semaine</button>'}</div>
-    <div class="col" style="gap:8px">${js.map((j, i) => { const l = vues.filter(e => e.j === j); return l.length ? `<div class="row jourT"><h3>${[jour(), jour(-1)].includes(j) ? quand(j) : `${LONGS[date(j).getDay()]} ${date(j).getDate()}`}</h3><b class="f">${duree(mins[i])}</b></div>${groupes(l).map(g => g.length > 1 ? groupe(g) : ligne(g[0])).join('')}` : ''; }).reverse().join('') || `<p class="gris">${JOUR < 0 && !SEM ? 'La semaine commence. Ses activités arriveront ici.' : 'Rien de noté. Les jours de repos comptent aussi.'}</p>`}</div>
+    <div class="col" style="gap:8px">${js.map((j, i) => { const l = vues.filter(e => e.j === j), df = JOUR < 0 || JOUR === i ? defis.filter(d => d.j === j) : []; return l.length || df.length ? `<div class="row jourT"><h3>${[jour(), jour(-1)].includes(j) ? quand(j) : `${LONGS[date(j).getDay()]} ${date(j).getDate()}`}</h3>${l.length ? `<b class="f">${duree(mins[i])}</b>` : ''}</div>${groupes(l).map(g => g.length > 1 ? groupe(g) : ligne(g[0])).join('')}${df.length ? ligneDefis(df, l.length) : ''}` : ''; }).reverse().join('') || `<p class="gris">${JOUR < 0 && !SEM ? 'La semaine commence. Ses activités arriveront ici.' : 'Rien de noté. Les jours de repos comptent aussi.'}</p>`}</div>
     <div class="col" style="align-items:center;gap:8px;text-align:center"><p class="gris">${recu()}</p><div class="row" style="gap:10px;flex-wrap:wrap;justify-content:center"><button class="clair" onclick="actualiser(1)">Mettre à jour</button><button class="clair" onclick="REGLE=true;dis('');peindre()">Dépôt et clé</button></div></div>
     ${place()}
   </div></main>`;
