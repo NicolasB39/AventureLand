@@ -107,9 +107,9 @@ const boostersPrets = C => Math.max(0, 1 + Math.floor(C.total / BOOSTER) - S.boo
 // Points qui manquent avant le prochain booster
 const resteBooster = total => Math.max(0, S.boosters.length * BOOSTER - total);
 const partBooster = total => Math.max(0, 1 - resteBooster(total) / BOOSTER);
-// Ultra rares encore à trouver, celles du jeu et les préférées
+// Super rares encore à trouver, celles du jeu et les préférées
 const ultrasRestantes = eu => CARTES.filter(k => k.ultra && !eu.has(k.id) && (!k.pref || PREF[k.id]));
-// Nombre de boosters, au plus, avant une ultra rare. u : le booster en contenait une au moment du tirage
+// Nombre de boosters, au plus, avant une super rare. u : le booster en contenait une au moment du tirage
 const avantUltra = () => BOOSTERS_ULTRA - S.boosters.slice(1 + S.boosters.findLastIndex(b => b.u || b.c.some(k => k in ULTRAS))).length;
 function tirage(eu = eues()) {
   const t0 = S.boosters.at(-1)?.t || 0, recent = S.log.filter(e => e.id > t0);
@@ -129,7 +129,7 @@ function tirage(eu = eues()) {
   }
   return c;
 }
-// Mini booster d'un défi : une carte de l'île du défi, ou une préférée. Jamais d'ultra rare
+// Mini booster d'un défi : une carte de l'île du défi, ou une préférée. Jamais d'super rare
 function tirageMini(eu, type) {
   const rare = Math.random() < .25, l = CARTES.filter(k => !k.ultra), pref = l.filter(k => k.pref && PREF[k.id]), base = pref.length && Math.random() < .5 ? pref : l.filter(k => !k.pref && k.type === type), bonnes = base.filter(k => !!k.rare === rare);
   return hasard((bonnes.length ? bonnes : base).flatMap(k => Array(eu.has(k.id) ? 1 : 3).fill(k.id)));
@@ -233,7 +233,7 @@ function dessin(k, w, mys) {
   const normale = k.b ? k.id.slice(0, -1) : k.id, il = ILLUS.includes(k.id) ? k.id : ILLUS.includes(normale) ? normale : '';
   return il && !mys ? `<img class="illu ${k.b && il === normale ? 'teinte' : ''}" src="cartes/${il}.webp" alt="">` : k.ultra && !mys ? `<img class="illu" src="${src(k.id)}" alt="">` : `<img class="${mys && !k.ultra ? 'mys' : ''}" src="${src(k.ultra ? 'couronne' : k.id)}" alt="" style="width:${w}">`;
 }
-// Reflets : or pour les rares, arc-en-ciel pour les brillantes, étoiles en plus pour les ultra rares
+// Reflets : or pour les rares, arc-en-ciel pour les brillantes, étoiles en plus pour les super rares
 const eclat = k => k.ultra ? 'ultra' : k.b ? 'arc' : k.rare ? 'dore' : '';
 const FOIL = '<i class="ref foil"></i><i class="ref etoiles e1"></i><i class="ref etoiles e2"></i>', LUEUR = '<i class="ref lueur"></i><i class="ref point"></i>';
 // Pastille de rareté. Une brillante sort parmi les rares (tirage) : R
@@ -253,7 +253,7 @@ function carteDe(id, l, mys = '') {
   }
   return `<div class="ct t-${k.type || k.page} ${ec && `br ${ec}`}" style="--l:${l}px"><div class="ct-h"><b class="f" style="${nom.length > 16 ? 'font-size:1.2em' : nom.length > 11 ? 'font-size:1.45em' : ''}">${nom}</b>${img(ONGLETS[k.page][1], Math.round(l * .115))}</div>
   <div class="ct-a" style="background-image:url(${src('c_' + k.fond)})">${dessin(k, '92%', mys)}${foil}</div>
-  <div class="ct-e"><span>${[1, 2, 3].map(n => `<i class="${n > et || mys ? 'non' : ''}">★</i>`).join('')}${k.b ? ' Brillante' : k.ultra ? ' Ultra rare' : ''}</span>n° ${CARTES.indexOf(k) + 1} / ${CARTES.length}</div>
+  <div class="ct-e"><span>${[1, 2, 3].map(n => `<i class="${n > et || mys ? 'non' : ''}">★</i>`).join('')}${k.b ? ' Brillante' : k.ultra ? ' Super rare' : ''}</span>n° ${CARTES.indexOf(k) + 1} / ${CARTES.length}</div>
   <div class="ct-t"><b>${mys ? 'Carte mystère' : k.coup}</b>${mys || k.txt}</div>${mys ? '' : pastilleRare(k)}${lueur}</div>`;
 }
 // Reflets de la carte en grand : dessinés une seule fois, puis seulement déplacés, pour que ça reste fluide
@@ -540,7 +540,7 @@ function declarer(dit) {
   <div class="col" style="flex:1;padding:${sem ? '26px 44px 32px' : '34px 44px 44px'};justify-content:space-between">
     <div class="row" style="justify-content:space-between"><h1 style="font-size:26px;white-space:nowrap">Qu’est-ce que tu as fait ?</h1><div class="seg">${QUAND.slice(0, debut ? 2 : 3).map((x, i) => `<button aria-pressed="${D.hier === i}" onclick="choisir('hier',${i})">${x}</button>`).join('')}</div></div>
     ${hab.length ? `<div class="row" style="gap:10px"><h2 style="font-size:20px;width:122px">Comme d’habitude\u00a0?</h2>${hab.map(([a, m]) => `<button class="tuile row hab-r" onclick="rapide(${a},${m})">${img('t_' + ACTIVITES[a].type, 32)}<span>${ACTIVITES[a].nom}<br>${duree(m)}</span></button>`).join('')}</div>` : ''}
-    <div class="${cible(0)}" style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px">${ACTIVITES.map((x, i) => t('a', i, `<span class="col" style="align-items:center;gap:${sem ? 3 : 8}px">${img('t_' + x.type, sem ? 40 : 50)}${x.nom}${eclairs(x.effort)}</span>`, `height:${sem ? 110 : 132}px`)).join('')}</div>
+    <div class="${cible(0)}" style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px">${ACTIVITES.map((x, i, _, long = x.nom.length > 14) => t('a', i, `<span class="col" style="align-items:center;line-height:1.12;gap:${sem ? 3 : long ? 5 : 8}px">${img('t_' + x.type, (sem ? 40 : 50) - 12 * long)}${x.nom}${eclairs(x.effort)}</span>`, `height:${sem ? 110 : 132}px`)).join('')}</div>
     <div class="col ${cible(1)} ${apres(1)}" style="gap:12px"><div class="row" style="justify-content:space-between"><h2>Pendant combien de temps ?</h2><span class="row" style="gap:8px;font-size:17px">Plus d’éclairs, plus de points !</span></div><div class="row" style="gap:10px">${[5, 10, 20, 30, 45, 60, 90, 120].map(m => t('m', m, duree(m), `flex:1;height:${sem ? 52 : 60}px`)).join('')}</div></div>
     ${sem ? semaine(cible(2)) : ''}
     <div class="row" style="justify-content:space-between;align-items:flex-end"><div class="col ${cible(3)} ${apres(3)}" style="gap:12px"><h2>Et tu te sens…</h2><div class="row" style="gap:12px">${VISAGES.map((v, i) => t('r', i, `<span class="col" style="align-items:center;gap:5px;font-size:17px"><svg width="${sem ? 40 : 50}" height="${sem ? 40 : 50}" viewBox="0 0 50 50" stroke="#3B2436" stroke-width="3.5" stroke-linecap="round"><circle cx="25" cy="25" r="22" fill="${v[1]}"/><path d="${v[2]}" stroke-width="4.5"/><path d="${v[3]}" fill="none"/></svg>${v[0]}</span>`, `width:112px;height:${sem ? 92 : 104}px`)).join('')}</div></div>
@@ -635,7 +635,7 @@ function retourne() {
   rayons(...(u ? ['#35204F', '#5B3A80'] : n === 5 || nb === 1 ? ['#9A6430', '#B27C3E'] : ['#2F4468', '#3D587E']), u ? titre('Attends… elle tremble ?!', 'Même Pincette a reculé de dix pattes.') : nb === 1 ? titre('Ta carte', 'Touche-la pour la retourner.') : titre(`Carte ${n + 1} sur 6`, n === 5 ? 'La dernière est toujours rare…' : 'Touche-la pour la retourner.'),
     `<button id="tiree" class="${u ? 'tremble' : n === 5 ? 'secoue' : 'pop'}" aria-label="Retourner la carte" onclick="montre()"><span class="dos-ct ${u ? 'or' : ''}" style="--l:330px"></span></button>`, u || n > nb - 2 || S.boosters.length < 2 ? '' : '<button class="btn sec" onclick="toutes()">Tout retourner</button>');
 }
-// Tout retourner d'un coup, sauf une ultra rare : celle-là se savoure
+// Tout retourner d'un coup, sauf une super rare : celle-là se savoure
 function toutes() {
   const u = B.c.findIndex((id, i) => i > B.n && CARTE[id].ultra);
   if (u > 0) { B.n = u; return retourne(); }
@@ -654,7 +654,7 @@ async function montre() {
   t.innerHTML = carteDe(id, 330);
   t.setAttribute('aria-label', `${k.nom}, ${rarete(k)[1]}`);
   if (!calme) t.animate([{ transform: 'scaleX(0)' }, { transform: 'scale(1.08)' }, { transform: 'none' }], 320);
-  t.parentNode.firstChild.innerHTML = titre(k.ultra ? 'ULTRA RARE !' : q === null ? k.b ? 'Une brillante !' : 'Nouvelle carte !' : 'Encore elle !', q === null ? k.pref ? `Dans ton album : « ${k.nom} »` : `${k.nom} rejoint ton album.` : q ? `Doublon : +10 points d’énergie pour ${q}.` : 'Tu l’as déjà.');
+  t.parentNode.firstChild.innerHTML = titre(k.ultra ? 'SUPER RARE !' : q === null ? k.b ? 'Une brillante !' : 'Nouvelle carte !' : 'Encore elle !', q === null ? k.pref ? `Dans ton album : « ${k.nom} »` : `${k.nom} rejoint ton album.` : q ? `Doublon : +10 points d’énergie pour ${q}.` : 'Tu l’as déjà.');
   t.parentNode.lastChild.innerHTML = seule ? (EV.length ? '' : '<button class="btn sec" onclick="defi(1)">Encore un défi !</button>') + encore() : `<button class="btn" onclick="montre()">${B.n < 5 ? 'Carte suivante' : 'Voir mes 6 cartes'}</button>`;
   bip(k.ultra ? [523, 659, 784, 1047, 784, 1047, 1319, 1568, 2093] : k.b ? [659, 784, 988, 1319, 1568, 1976] : k.rare ? [523, 659, 784, 1047] : [659, 880]);
   if (k.rare) lance(590, 420, 60); if (k.b || k.ultra) lance(590, 420, k.ultra ? 34 : 14, 'etoile'); if (k.ultra) lance(590, 420, 120);
@@ -780,7 +780,7 @@ const TRESOR = 'Un vrai trésor ! Et moi, on me félicite quand ?';
 
 /* ---------- Album ---------- */
 let VU;
-const actDe = type => ACTIVITES.find(a => a.type === type).nom.toLowerCase();
+const actDe = type => { const n = ACTIVITES.find(a => a.type === type).nom; return n[0].toLowerCase() + n.slice(1); };
 function album(id) {
   const C = calcul(), eu = eues(C.xp), ami = S.ami in C.xp && im(S.ami, stade(C.xp[S.ami]));
   VU = id || (prefLa().find(c => eu.has(c.id))?.id) || (eu.has(ami) ? ami : [...eu][0] || CARTES[0].id);
@@ -808,12 +808,12 @@ function album(id) {
   <div class="row" style="gap:18px;color:#FFF6DE">${retour()}<h1 style="font-size:36px">Mon album</h1>${db > 0 ? `<button class="btn sec ${db >= PRIX ? 'or appel' : ''}" style="height:52px;padding:0 20px;font-size:18px;color:var(--k)" onclick="coffre()">Coffre des doublons : ${db}</button>` : ''}<span class="f" style="margin-left:auto;font-size:28px">${eu.size} / ${CARTES.length}</span></div>
   <div class="onglets">${Object.entries(ONGLETS).filter(([p]) => p !== 'pref' || prefLa().length).map(([p, [t, i]]) => { const [a, b] = nb(p); return `<button aria-pressed="${p === pg}" aria-label="${t} : ${a} sur ${b}" data-p="${p}" onclick="album('${ouvre(p)}')">${img(i, 40)}<span>${a}/${b}</span></button>`; }).join('')}</div>
   <div class="alb a-${ile ? 'ile' : pg}" data-etat="${etat}">${cel}${ile ? `<div class="page f">${n === tot ? 'Page complète !' : `<span>${n}/${tot}</span>`}</div>` : ''}</div>
-  <p style="color:#fff">${ile ? `${ONGLETS[pg][0]}. Plus tu fais ${ACTIVITES.find(a => a.type === pg).de}, plus tes boosters contiennent de cartes ${TYPES[pg]}.` : pg === 'ultra' ? !ur ? 'Toutes les ultra rares ! Même Pincette applaudit.' : `${n === tot ? `Page complète ! Il en reste ${ur} parmi tes préférées.` : prefLa().some(k => k.ultra) ? 'Cachées dans les boosters. D’autres sont parmi tes préférées.' : 'Cachées dans les boosters.'} Tu en trouveras une dans ${avantUltra() > 1 ? `les ${avantUltra()} prochains, au plus tard` : 'le prochain, c’est sûr'} !` : pg === 'pref' ? n === tot ? 'Toutes tes cartes préférées sont là !' : 'Tes préférées ! Il y en a dans tous les boosters. Quelques-unes sont ultra rares…' : pg === 'objets' ? 'La garde-robe : dans les boosters et dans les cadeaux du jour.' : 'Les héros sont rares. On les trouve seulement dans les boosters.'}</p></div>
+  <p style="color:#fff">${ile ? `${ONGLETS[pg][0]}. Plus tu fais ${ACTIVITES.find(a => a.type === pg).de}, plus tes boosters contiennent de cartes ${TYPES[pg]}.` : pg === 'ultra' ? !ur ? 'Toutes les super rares ! Même Pincette applaudit.' : `${n === tot ? `Page complète ! Il en reste ${ur} parmi tes préférées.` : prefLa().some(k => k.ultra) ? 'Cachées dans les boosters. D’autres sont parmi tes préférées.' : 'Cachées dans les boosters.'} Tu en trouveras une dans ${avantUltra() > 1 ? `les ${avantUltra()} prochains, au plus tard` : 'le prochain, c’est sûr'} !` : pg === 'pref' ? n === tot ? 'Toutes tes cartes préférées sont là !' : 'Tes préférées ! Il y en a dans tous les boosters. Quelques-unes sont super rares…' : pg === 'objets' ? 'La garde-robe : dans les boosters et dans les cadeaux du jour.' : 'Les héros sont rares. On les trouve seulement dans les boosters.'}</p></div>
   <div class="carte col" id="vue" style="width:376px;flex:none;margin:24px 24px 24px 0;padding:22px 18px 22px;justify-content:space-between;align-items:center">${vue}</div></div>`);
   pastilles();
   $('.a-pref [aria-pressed=true]')?.scrollIntoView({ block: 'nearest' });
 }
-const indice = k => k.ultra ? 'Ultra rare ! Bouge pour gagner des boosters, elle finira par sortir.' : k.crea && !k.b && k.st > 1 ? 'Fais évoluer sa créature en bougeant, ou trouve-la dans un booster.' : k.crea && !k.b && !creature(k.crea).booster ? `Elle adore : ${actDe(k.type)}. Ou cherche dans les boosters !` : k.page === 'objets' ? 'Dans un booster ou un cadeau du jour.' : 'Cachée dans un booster. Bouge pour en gagner !';
+const indice = k => k.ultra ? 'Super rare ! Bouge pour gagner des boosters, elle finira par sortir.' : k.crea && !k.b && k.st > 1 ? 'Fais évoluer sa créature en bougeant, ou trouve-la dans un booster.' : k.crea && !k.b && !creature(k.crea).booster ? `Elle adore : ${actDe(k.type)}. Ou cherche dans les boosters !` : k.page === 'objets' ? 'Dans un booster ou un cadeau du jour.' : 'Cachée dans un booster. Bouge pour en gagner !';
 // Sous la carte : énergie de la créature et choix du compagnon
 function fiche(k, C, eue, fois) {
   if (!k.crea) return eue && k.page === 'objets' && S.ami in C.xp ? '<button class="btn sec large" onclick="cabine()">Aller à la garde-robe</button>' : `<p style="font-size:18px;text-align:center">${eue ? fois > 1 ? `Tu l’as ${fois} fois !` : 'Touche la carte pour la faire tourner.' : 'Pincette sait ce que c’est. Il ne dira rien.'}</p>`;

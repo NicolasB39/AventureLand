@@ -12,7 +12,7 @@ const ACTIVITES = [
   { nom: 'Marche', effort: 1, de: 'de la marche', type: 'plante', mot: 'Tout droit ? Quelle drôle d’idée. Essaie sur le côté.' },
   { nom: 'Course, jeux', effort: 3, de: 'de la course', type: 'feu', mot: 'Tu courais après quoi ? Ça avait l’air urgent.' },
   { nom: 'Trampoline', effort: 2, de: 'du trampoline', type: 'foudre', mot: 'Tu montes, tu descends, tu remontes. Décide-toi !' },
-  { nom: 'Vélo, roller', effort: 2, de: 'du vélo ou du roller', type: 'roche', mot: 'Des roues ? Tricheuse. J’ai dix pattes et zéro roue.' },
+  { nom: 'Courir/jouer avec Bucky', effort: 2, de: 'des jeux avec Bucky', type: 'roche', mot: 'Qui a gagné, Bucky ou toi ? Ne mens pas, je lui demanderai.' },
   { nom: 'Étirements', effort: 1, de: 'des étirements', type: 'lune', mot: 'Toucher ses pieds, facile. Moi, il faut que j’en touche dix.' }
 ];
 
@@ -248,7 +248,7 @@ const TXT_OBJETS = {
   d_ballons: ['Décollage en douceur', 'Éviter les cactus. Désolé, Cactounet.'], d_fusee: ['Trois, deux, un…', 'Le frein est en option.']
 };
 
-// Cartes ultra rares : [nom, coup, texte]
+// Cartes super rares : [nom, coup, texte]
 const ULTRAS = {
   u_acier: ['Fer et Fleuret', 'Estoc à la marmite', 'L’un pique, l’autre assomme. Ils s’excusent ensemble.'], u_air: ['Le Grand Ballet', 'Tempête de plumes', 'L’une danse, l’autre éternue. Le public est debout.'],
   u_eau: ['Fureur des Mers', 'Câlin tsunami', 'Huit bras et une vague. Personne ne repart sec.'], u_plante: ['Épines et Sagesse', 'Crochet du vieux chêne', 'Un sage et un boxeur. Devine qui a le dernier mot.'],
@@ -261,7 +261,7 @@ const ULTRAS = {
 const CHANCE_ULTRA = .15, BOOSTERS_ULTRA = 8;
 
 // Pages de l'album : [titre, icône]
-const ONGLETS = { pref: ['Mes préférés', 'coeur'], ...Object.fromEntries(Object.keys(TYPES).map(t => [t, [ILES.find(i => i.type === t).nom, 't_' + t]])), ultra: ['Les ultra rares', 'couronne'], heros: ['Les héros', 'av1'], objets: ['La garde-robe', 'h_pirate'] };
+const ONGLETS = { pref: ['Mes préférés', 'coeur'], ...Object.fromEntries(Object.keys(TYPES).map(t => [t, [ILES.find(i => i.type === t).nom, 't_' + t]])), ultra: ['Les super rares', 'couronne'], heros: ['Les héros', 'av1'], objets: ['La garde-robe', 'h_pirate'] };
 const CARTES = [
   ...Object.keys(TYPES).flatMap(type => [
     ...CREATURES.filter(c => c.type === type).flatMap(c => ['', 'b'].flatMap(b => [1, 2, 3].map(st => ({ id: c.id + st + b, page: type, type, fond: type, crea: c.id, st, b: !!b, rare: !!b || st === 3, nom: c.noms[st - 1], coup: c.coup, txt: c.txt })))),
