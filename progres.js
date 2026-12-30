@@ -121,6 +121,6 @@ function noter(n) {
   ambiance('');
   rayons('#54406F', '#6B5688', titre(!autres.length ? 'Premier fanion planté !' : record ? 'Nouveau record !' : 'C’est noté !', !autres.length ? 'On recommence dans une semaine, pour voir ?' : record ? `${compte(n - top, T)} de plus que ton ancien record.` : n > dernier.n ? `${compte(n - dernier.n, T)} de plus que la dernière fois.` : 'Il y a des jours avec et des jours sans. Même pour les crabes.'),
     `<div class="row pop" style="gap:40px"><span class="saute3" style="display:block">${dessinHote(X.h, 300)}</span><span class="f titre" style="font-size:130px;--o:6px;white-space:nowrap">${compte(n, T)}</span></div>`,
-    `<button class="btn sec" onclick="S.tests=X.avant;sauver();${T.chrono ? 'test(X.test)' : 'saisie()'}">${T.chrono ? 'Raté, je recommence' : 'Je me suis trompée'}</button><button class="btn" onclick="records()">Voir mes fanions</button>`);
+    `<button class="btn sec" onclick="S.tests=X.avant;sauver();${T.chrono ? 'test(X.test)' : 'saisie()'}">${T.chrono ? 'Je recommence' : 'Je me suis trompée'}</button><button class="btn" onclick="records()">Voir mes fanions</button>`);
   bip(record ? [523, 659, 784, 1047, 784, 1047, 1319] : [523, 659, 784]); lance(590, 420, record ? 90 : 30);
 }

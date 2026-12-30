@@ -33,9 +33,9 @@ const COURAGE = { moitie: ['La moitié ! On ne s’arrête pas là.', 'Déjà la
 // Une bulle à la fois, au-dessus de celui qui parle
 function bavarde(qui, t) {
   const e = $('#bavarde');
-  if (!e || e.dataset.t > performance.now()) return;
+  if (!e || e.dataset.t > performance.now() || qui === 'boss' && $('#piste.lis')) return;
   e.dataset.t = performance.now() + 2600; e.dataset.de = qui === 'boss' ? '#boss img' : '#hero img';
-  e.style.cssText = qui === 'boss' ? 'right:24px;bottom:504px;width:250px' : X.boss ? 'left:14px;bottom:410px;width:176px' : 'left:848px;bottom:545px;width:250px';
+  e.style.cssText = qui === 'boss' ? 'right:24px;bottom:504px;width:250px' : X.boss ? 'left:14px;bottom:410px;width:176px' : 'left:580px;bottom:330px;width:226px';
   dire(nomme(t), e);
   if (!calme) e.animate([{ transform: 'scale(.6)', opacity: 0 }, { transform: 'none', opacity: 1 }], 220);
   clearTimeout(bavarde.t); bavarde.t = setTimeout(() => { if (e.isConnected) e.style.display = 'none'; }, 3000);

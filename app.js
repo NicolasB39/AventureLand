@@ -11,7 +11,7 @@ const s_ = n => n > 1 ? 's' : '';
 
 /* ---------- Sauvegarde ---------- */
 const CLE = 'gardiens8iles';
-const VIDE = { nom: '', av: 1, code: '', log: [], lus: [], duels: [], remis: [], ami: '', boosters: [], minis: [], mots: [], trouv: [], brille: [], objets: [], tenue: {}, defis: [], tests: [], troc: [], vues: null, oups: null, rdv: '', scenes: [], muet: false, max: 450, v: 7, mb: 0, pas: 2 * SEMAINE, avance: 0, boss: 0, cadeau: 'Un vrai booster', duree: 150, chrono: null, cours: [], vacances: false, ordres: [], maj: 0 };
+const VIDE = { nom: '', av: 1, code: '', log: [], lus: [], duels: [], remis: [], ami: '', boosters: [], minis: [], mots: [], trouv: [], brille: [], objets: [], tenue: {}, defis: [], tests: [], troc: [], vues: null, oups: null, rdv: '', scenes: [], muet: false, max: 450, v: 7, mb: 0, pas: 2 * SEMAINE, avance: 0, boss: 0, combat: null, cadeau: 'Un vrai booster', duree: 150, chrono: null, cours: [], vacances: false, ordres: [], maj: 0 };
 const neuf = () => structuredClone(VIDE);
 let S = neuf(), GH = { depot: '', cle: '', etat: '' };
 try {
@@ -456,7 +456,7 @@ function carte(bulle) {
   const C = calcul(), n = suite(C), fini = S.boss >= NB_BOSS, b = C.bloque && boss(), chapitres = Math.min(CHAPITRES.length - 1, C.ouverts - 1);
   PAS_VU ??= C.pos;
   const ici = Math.floor(chapitres / 3), quai = ILES[ici].b;
-  const pret = n >= 0 ? `Le chapitre ${n + 1} est prêt à lire !` : b ? `${b.nom} te barre la route !` : '';
+  const pret = n >= 0 ? `Le chapitre ${n + 1} est prêt à lire !` : b ? barre(b) : '';
   const aller = n >= 0 ? `chapitre(${n})` : 'chemin()', nv = nouvelles(eues(C.xp)).length;
   const reste = Math.ceil(C.ouverts * S.pas - C.voyage), pas = Math.ceil(reste / BOOSTER), chap = 2 - finis() % 2;
   const txt = pret || (fini ? 'Les 8 îles sont libres !' : `Encore ${pas > 1 ? `${pas} étapes` : `${reste} point${s_(reste)}`} avant le chapitre ${C.ouverts + 1}`);
@@ -960,7 +960,8 @@ function charger(t) {
   const boosters = lots(o.boosters), minis = lots(o.minis);
   const defis = l(o.defis).filter(d => estJour(d?.j)).map(d => ({ j: d.j, id: creature(d.id) ? d.id : '', ...(d.b && { b: 1 }), ...(DEFIS.some(x => x.nom === d.d) && { d: d.d }) })), troc = l(o.troc).filter(e => connue(e?.c)).map(e => ({ t: +e.t || 1, c: e.c }));
   const eu = new Set([...objets, ...recues({ boosters, minis, troc }).map(e => e.c)]), tenue = Object.fromEntries(['h', 'v', 'd'].map(k => [k, o.tenue?.[k]]).filter(([k, x]) => eu.has(x) && x[0] === k));
-  S = { ...neuf(), boosters, minis, trouv: l(o.trouv).filter(e => estJour(e?.j) && Object.hasOwn(TROUVES, e.k)).map(e => ({ j: e.j, k: e.k })), mots: l(o.mots).filter(m => typeof m?.m === 'string' && m.m).map(m => ({ t: +m.t || 1, m: m.m.slice(0, LONG_MOT), de: String(m.de || '').slice(0, LONG_NOM), ...(m.b && { b: 1 }), ...(m.lu && { lu: String(m.lu).slice(0, 10) }) })), objets, tenue, defis, tests: l(o.tests).filter(e => estJour(e?.j) && TESTS[e.t] && e.n >= 0).map(e => ({ j: e.j, t: +e.t, n: +e.n })), troc, rdv: String(o.rdv || '').slice(0, 11), scenes: l(o.scenes).filter(i => Number.isInteger(i) && SCENES[i]), vues: Array.isArray(o.vues) ? o.vues.filter(k => typeof k === 'string') : null, muet: S.muet, brille: l(o.brille).filter(creature), nom: o.nom.slice(0, 12), av: [1, 2, 3, 4].includes(o.av) ? o.av : 1, code: S.code, log, lus: o.lus.map(c => String(c).replace(/[^a-z]/g, '')), duels: o.duels.map(Number), remis: o.remis.map(Number), ami: creature(o.ami) ? o.ami : '', max: +o.max || 300, pas: +o.pas || 150, avance: +o.avance || 0, boss: Math.min(NB_BOSS, Math.max(0, Math.floor(+o.boss) || 0)), v: +o.v || 1, mb: Math.max(0, Math.floor(+o.mb) || 0), cadeau: String(o.cadeau || VIDE.cadeau), duree: DUREES.includes(+o.duree) ? +o.duree : S.duree,
+  COMBAT = null;
+  S = { ...neuf(), boosters, minis, combat: o.combat ? { j: +o.combat.j, n: +o.combat.n || 0, d: l(o.combat.d).slice(0, 3).map(String) } : null, trouv: l(o.trouv).filter(e => estJour(e?.j) && Object.hasOwn(TROUVES, e.k)).map(e => ({ j: e.j, k: e.k })), mots: l(o.mots).filter(m => typeof m?.m === 'string' && m.m).map(m => ({ t: +m.t || 1, m: m.m.slice(0, LONG_MOT), de: String(m.de || '').slice(0, LONG_NOM), ...(m.b && { b: 1 }), ...(m.lu && { lu: String(m.lu).slice(0, 10) }) })), objets, tenue, defis, tests: l(o.tests).filter(e => estJour(e?.j) && TESTS[e.t] && e.n >= 0).map(e => ({ j: e.j, t: +e.t, n: +e.n })), troc, rdv: String(o.rdv || '').slice(0, 11), scenes: l(o.scenes).filter(i => Number.isInteger(i) && SCENES[i]), vues: Array.isArray(o.vues) ? o.vues.filter(k => typeof k === 'string') : null, muet: S.muet, brille: l(o.brille).filter(creature), nom: o.nom.slice(0, 12), av: [1, 2, 3, 4].includes(o.av) ? o.av : 1, code: S.code, log, lus: o.lus.map(c => String(c).replace(/[^a-z]/g, '')), duels: o.duels.map(Number), remis: o.remis.map(Number), ami: creature(o.ami) ? o.ami : '', max: +o.max || 300, pas: +o.pas || 150, avance: +o.avance || 0, boss: Math.min(NB_BOSS, Math.max(0, Math.floor(+o.boss) || 0)), v: +o.v || 1, mb: Math.max(0, Math.floor(+o.mb) || 0), cadeau: String(o.cadeau || VIDE.cadeau), duree: DUREES.includes(+o.duree) ? +o.duree : S.duree,
     cours: Array.isArray(o.cours) ? bonsCours(o.cours) : S.cours, vacances: 'vacances' in o ? o.vacances === true : S.vacances, ordres: l(o.ordres).filter(Number.isSafeInteger).slice(-500) };
   reprendre();
   sauver();

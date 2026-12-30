@@ -15,7 +15,7 @@ const SIGNES = {
 };
 const signe = s => s ? `<svg viewBox="0 0 24 24">${SIGNES[s]}</svg>` : '';
 
-const pisteHTML = () => `<div id="piste" style="--cx:${cibleX()}px"><div id="lueur"></div><div id="tapis"></div><i class="visee"><b></b></i><i class="visee"><b></b></i>
+const pisteHTML = () => `<div id="piste" class="${X.boss ? 'duel' : ''}" style="--cx:${cibleX()}px"><div id="lueur"></div><div id="tapis"></div><i class="visee"><b></b></i><i class="visee"><b></b></i>
   <div id="modele"><svg viewBox="-12 -50 256 256" width="520" height="520" aria-hidden="true"></svg></div><div id="jets">${'<div class="jet"></div>'.repeat(NB_JETS)}</div><p id="aide"></p></div>`;
 
 /* Tout ce qui arrive pendant une étape, à l'heure de X.t : les jetons, les coups (à l'image) et les sons */
@@ -34,7 +34,7 @@ function partition(e) {
       let h = g, s;
       if (k === 'o') {
         // Elle n'avance pas deux fois, et ne recule que si elle a avancé
-        const o = hasard(ORDRES.filter(o => o !== q.ordres[i - 1]?.o && o[4] !== la)), [f, m, f2] = CALE.avance;
+        const o = hasard(ORDRES.filter(o => X.d.ordres.includes(o[2]) && o !== q.ordres[i - 1]?.o && o[4] !== la)), [f, m, f2] = CALE.avance;
         [, , h, s] = o;
         // Reculer, c'est la deuxième moitié du geste ; sur place, elle reste là où elle a avancé
         q.ordres.push({ o, debut: o[4] === 0 ? m + f2 - f : 0, dx: la && o[4] === undefined ? 26 : 0 }); la = o[4] ?? la;
@@ -48,7 +48,7 @@ function partition(e) {
       bruit(t, w => tac(w, h, der && !fin, vif));
     }
   } else if (cad) {
-    P = fin ? 1 / Math.round(v / cad[0]) : cad[0] / v;
+    P = fin ? 1 / Math.ceil(v / cad[0]) : cad[0] / v;
     vit = (pied ? 86 : cad[0] > 1 ? 224 : 104) / P;
     for (let i = 0, t; (t = i * P) < total - .1; i++) {
       const b = i % 2;
@@ -80,6 +80,12 @@ function partition(e) {
   // 3, 2, 1, à la vitesse du geste
   const but = k === 'v' ? T0 : 0, Q = Math.min(cad ? P < .7 ? 2 * P : P > 1 ? P / 2 : P : P, (lire + but - .1) / 3);
   for (const r of [3, 2, 1]) { coup(but - r * Q, () => ecrit(r)); bruit(but - r * Q, w => joue(440, w, .13, .13)); }
+  // Au premier tour, la voix dit aussi comment faire : avant le 3, 2, 1 si elle a le temps, sinon une fois partie
+  const court = X.e < X.d.et.length && !fin && BREF[g], enLisant = court && dureeVoix(`${e[1]} ${court}`) <= lire + but - 3 * Q;
+  if (court && !enLisant) {
+    const un = coups.find(c => c.t === .15), f = () => parle(court);
+    if (un) un.f = f; else if (!fois) coup(.5, f);
+  }
   if (k === 's') coup(0, () => { ecrit(''); X.mouv = calme ? 'repos' : 'danse'; });
   if (!fois && !cad) bruit(0, w => joue(784, w, .5, .1));
   // L'air de l'île, calé sur la pulsation
@@ -88,7 +94,7 @@ function partition(e) {
   X.air = a0 + Math.ceil(total / pas) - m0;
   for (const l of [coups, sons]) l.sort((a, b) => a.t - b.t);
   const dit = but - 3 * Q - .15;
-  return Object.assign(q, { P, T0, per: fois ? per : cad ? P : 0, vit, cad, pied, vif, lit: dit + lire > .9 ? dit : -99, demo: fois && k !== 'o' && !fin ? but - 4 * Q : 0, saut: k === 's' ? .5 : P });
+  return Object.assign(q, { bref: enLisant && court, P, T0, per: fois ? per : cad ? P : 0, vit, cad, pied, vif, lit: X.e < X.d.et.length && !fin ? 4.5 : dit + lire > .9 ? dit : -99, demo: fois && k !== 'o' && !fin ? but - 4 * Q : 0, saut: k === 's' ? .5 : P });
 }
 
 /* ---------- Les sons : préparés un quart de seconde d'avance, à l'heure de la carte son ---------- */
@@ -163,7 +169,7 @@ function montrePose() {
   const [g, u, dx] = pose();
   if (e.dataset.g !== g) { e.dataset.g = g; $('#modele').style.left = cibleX() - (G[g].e && G[g].v !== 'f' ? 176 : 236) + 'px'; }
   e.style.transform = dx ? `translateX(${dx * 2.03}px)` : '';
-  const dessin = dessinGeste(g, (calme ? Math.round(u) + .001 : u) * G[g].t, X.t + 20);
+  const dessin = dessinGeste(X.et[X.e][5] === 'fente' && Math.floor(X.e / X.d.et.length) % 2 ? 'fente2' : g, (calme ? Math.round(u) + .001 : u) * G[g].t, X.t + 20);
   if (e.dessin !== dessin) e.innerHTML = e.dessin = dessin;
 }
 function montreJets() {
@@ -208,8 +214,8 @@ function installe(e) {
   coupe();
   const q = X.q = partition(e), p = $('#piste');
   Object.assign(q, { large: (app.offsetWidth + 1180) / 2 + 70, boites: $('#jets').children, visees: p.querySelectorAll('.visee') });
-  p.className = (q.pied ? 'deux' : '') + (vitesse(e) > 1 ? ' vite' : '');
-  $('#aide').textContent = nomme(G[e[5]].dit); X.vu = 0;
+  p.className = (X.boss ? 'duel ' : '') + (q.pied ? 'deux' : '') + (vitesse(e) > 1 ? ' vite' : '');
+  $('#aide').textContent = X.aide = nomme(explique(e[5], Math.floor(X.e / X.d.et.length))); X.vu = 0;
   for (const j of q.boites) { j.i = -1; j.style.visibility = 'hidden'; }
   montrePose();
 }

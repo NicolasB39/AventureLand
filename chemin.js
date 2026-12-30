@@ -9,6 +9,7 @@ function boss(j = S.boss) {
   const [id, st, debut] = BOSS[o.type][m];
   return { nom: creature(id).noms[st - 1], img: id + st, ile: o, fond: o.fond, debut, touche: [...AIE].sort(() => Math.random() - .5), fin: hasard(BRAVO) };
 }
+const barre = (b = boss()) => nomme(b.appel || `${b.nom} te barre la route !`);
 
 let PAS_VU; // là où elle a vu son personnage la dernière fois
 let CH;
@@ -38,7 +39,7 @@ function chemin(mot) {
   // Les boosters pas encore ouverts attendent sur les dernières pierres atteintes
   const nb = boostersPrets(C), la = Math.floor(t + 1e-6) - (C.bloque ? 1 : 0), boo = k => k > la - nb, reste = Math.ceil((Math.floor(C.pos) + 1) * BOOSTER - C.voyage);
   const fond = decor(o.fond), haut = /\/c_/.test(fond), h = hote(), milieux = [milieu(n), n], debut = debute();
-  const txt = b ? b.appel || `${b.nom} te barre la route !` : fini ? 'Les 8 îles sont libres !' : `Encore ${reste} point${s_(reste)} avant le booster`;
+  const txt = b ? barre(b) : fini ? 'Les 8 îles sont libres !' : `Encore ${reste} point${s_(reste)} avant le booster`;
   const gard = !fini && S.boss % 6 === 4 && t < 1 && (o.gardien === 'Pincette' ? 'Je t’attends au bout du chemin. Oui, moi. Ne ris pas.' : `${o.gardien} s’échauffe au bout du chemin. Avec ses vieux os, on a le temps.`);
   const dit = [mot, nb && la > 0 ? nb > 1 ? `${nb} boosters à ouvrir ! Touche les paquets.` : 'Un booster à ouvrir ! Touche le paquet.' : ''].filter(Boolean).join(' ');
   const lui = c === CHAPITRES.length - 1; // au dernier chapitre, Pincette attend au bout du chemin
@@ -47,7 +48,7 @@ function chemin(mot) {
     const [x, y] = courbe(k), e = recul(y) * CH.k, g = milieux.indexOf(k), z = Math.round(y), ici = k <= la, pack = boo(k) ? `<button class="chose" style="left:${x}px;top:${y + 4}px;z-index:${z}" data-b="${k}" onclick="${ici ? `surprises([{boo:1}],'')` : `murmure('Celui-là, c’est l’étape ${k}. Encore ${Math.max(1, Math.ceil((c * n + k) * BOOSTER - C.voyage))} points. Il ne s’envolera pas.')`}" aria-label="Booster de l’étape ${k}"><span class="pk ${ici ? 'pret' : ''}"><span class="halo"></span>${paquet(Math.round((g < 0 ? 46 : 58) * e))}</span></button>` : '';
     if (g < 0) return pack;
     const j = 2 * c + g, B = boss(j), battu = S.boss > j, w = Math.round(158 * (g ? Math.max(.84, e) : e)), la2 = b && S.boss === j;
-    return `<button class="chose garde ${battu ? 'vaincu' : la2 ? 'defie' : ''}" style="left:${x + (battu ? 74 * e : 0)}px;top:${y + 8}px;z-index:${z}" onclick="${la2 ? 'combat()' : `murmure('${battu ? `${B.nom} fait semblant de ne pas te voir.` : `${B.nom} t’attend à l’étape ${k}. Ses boucliers sont déjà enfilés.`}')`}" aria-label="${B.nom}">${img(B.img, w)}<span class="plaque">${battu ? 'Battu !' : B.nom}</span></button>${battu ? pack : ''}`;
+    return `<button class="chose garde ${battu ? 'vaincu' : la2 ? 'defie' : ''}" style="left:${x + (battu ? 74 * e : 0)}px;top:${y + 8}px;z-index:${z}" onclick="${la2 ? 'combat()' : `murmure('${battu ? `${B.nom} fait semblant de ne pas te voir.` : `${B.nom} t’attend à l’étape ${k}. Ses boucliers sont déjà enfilés.`}')`}" aria-label="${B.nom}">${img(B.img, w)}<span class="plaque">${battu ? 'Duel gagné !' : B.nom}</span></button>${battu ? pack : ''}`;
   }).join('');
   montrer(`<div id="lieu"><img src="${fond}" alt="" style="left:-30px;top:${haut ? -455 : -102}px;width:1239px">
     <svg viewBox="0 0 1180 820"><path d="${ruban(31, 5)}" fill="${CH.route[0]}" opacity=".6"/><path d="${ruban(27)}" fill="${CH.route[1]}"/><path d="${ruban(15, -2)}" fill="${CH.route[2]}" opacity=".55"/></svg>
@@ -91,13 +92,17 @@ function marcher(de, a, b) {
 /* ---------- Le boss : trois duels de suite, du plus léger au plus combatif ---------- */
 let COMBAT;
 const MANCHES = ['Premier assaut : on s’échauffe', 'Deuxième assaut : ça se corse', 'Dernier assaut : à toi de jouer !'];
-// Force d'un duel, de 1 à 3 selon ses attaques et ses esquives ; 0 : pas un duel
-const forceDuel = d => { const n = d.type === 'acier' ? d.et.reduce((s, e) => s + (e[0] === 'o' ? 2 : G[e[5]].f ? 1 : 0), 0) : 0; return n < 2 ? n : d.elan + 1; };
-const tireDuel = (n, pris) => tireDefi(d => forceDuel(d) === n + 1, pris);
+const tireDuel = (n, pris) => tireDefi(d => d.boss === n + 1, pris);
+// Certains boss sont des dames
+const accorde = (t, b = X?.boss && COMBAT.B) => b && /^(Comtesse|Professeure|Cheffe)|ette$/.test(b.nom) ? t.replace(/\bIl\b/g, 'Elle').replace(/\bil\b/g, 'elle') : t;
+// Le combat en cours reste dans la sauvegarde jusqu'à la victoire
+const garderCombat = () => { S.combat = { j: COMBAT.j, n: COMBAT.n, d: COMBAT.pris.map(d => d.nom) }; sauver(); };
 function combat() {
   if (COMBAT?.j !== S.boss) {
-    const B = boss(), pris = [0, 1, 2].map(n => tireDuel(n));
-    COMBAT = { j: S.boss, n: 0, B, pris, dit: B.debut };
+    const B = boss(), c = S.combat?.j === S.boss ? S.combat : {}, n = borne(Math.floor(c.n) || 0, 0, 2);
+    const pris = [0, 1, 2].map(i => DEFIS.find(d => d.boss === i + 1 && d.nom === c.d?.[i]) || tireDuel(i));
+    COMBAT = { j: S.boss, n, B, pris, dit: n ? 'Où en étions-nous ? Ah oui. Je perdais.' : B.debut };
+    garderCombat();
   }
   arene();
 }
@@ -107,22 +112,22 @@ function arene(choc) {
   ambiance(fini ? '' : B.ile.type);
   montrer(`<img class="abs" src="${decor(B.fond)}" alt="" style="width:100%;height:100%;object-fit:cover"><div class="abs" style="inset:0;background:linear-gradient(#2B2140C0,#2B214050 45%,#2B2140A0)"></div>
   <div class="abs row" style="left:28px;right:28px;top:24px;justify-content:space-between;color:#FFF6DE">${fini ? '<span style="width:144px"></span>' : `<button class="btn sec" style="height:54px;font-size:18px" onclick="chemin('On reviendra. Rien ne presse.')">Revenir plus tard</button>`}<h1 class="titre" style="font-size:42px">${B.nom}</h1>${ecus()}</div>
-  <div class="scene" style="pointer-events:none"><div class="abs" style="left:44px;bottom:40px">${img('garde' + S.av, 300)}</div><div class="abs ${choc ? 'choc' : fini ? '' : 'bob'}" id="gardien" style="right:36px;bottom:40px">${img(B.img, 330)}</div>
+  <div class="scene" style="pointer-events:none"><div class="abs" style="left:44px;bottom:40px">${img('garde' + S.av, 300)}</div><div class="abs ${choc ? 'choc' : fini ? '' : 'bob'}" id="gardien" style="right:36px;bottom:40px">${img(fini && B.img === 'pincette' ? 'pincettedort' : B.img, 330)}</div>
   <div class="abs bulle" data-de="#gardien img" role="status" style="right:36px;bottom:392px;width:276px;font-size:18px">${nomme(COMBAT.dit)}</div></div>
   <div class="abs carte col pop" style="left:50%;top:142px;width:430px;margin-left:-215px;padding:22px 24px;gap:12px;align-items:center;text-align:center"><div class="row" style="gap:10px">${[0, 1, 2].map(i => `<i class="rang f ${i < n ? 'fait' : i === n ? 'la' : ''}">${i < n ? '✓' : i + 1}</i>`).join('')}</div>
   ${fini ? `<h1 style="font-size:36px">${B.gardien >= 0 ? `${B.ile.nom} libérée !` : fin ? 'Chapitre terminé !' : 'Victoire !'}</h1><b>${B.gardien >= 0 ? B.bilan || `${B.nom} a retrouvé la mémoire, et l’île ses couleurs.` : fin ? 'La suite de l’histoire s’ouvre.' : 'Le chemin est libre, et son booster est à toi.'} +${3 * DEFI} points d’énergie !</b><button class="btn" onclick="surprises(EV,'${fin ? '' : 'Le chemin est libre !'}')">Continuer</button>`
-    : `<h2 class="row" style="font-size:27px;gap:10px">${img('t_' + d.type, 40)}${d.nom}</h2><b>${d.mot}</b><b style="color:#8A5A32">${MANCHES[n]}<br>${txtDuree()}</b><button class="btn" onclick="X={d:COMBAT.pris[COMBAT.n],h:hote(),boss:1};gestes()">${n ? 'Je suis prête !' : 'C’est parti !'}</button>${n ? '<span style="font-size:15px">Souffle un peu, bois de l’eau. On t’attend.</span>' : '<span style="font-size:15px">Pose l’iPad bien en vue et fais de la place.</span>'}<button class="btn sec" style="height:54px;font-size:17px" onclick="autreDefi()">Un autre défi</button>`}</div>`);
+    : `<h2 class="row" style="font-size:27px;gap:10px">${img('t_' + d.type, 40)}${d.nom}</h2><b>${accorde(d.mot, B)}</b><b style="color:#8A5A32">${MANCHES[n]}<br>${txtDuree()}</b><button class="btn" onclick="X={d:COMBAT.pris[COMBAT.n],h:hote(),boss:1};gestes()">${n ? 'Je suis prête !' : 'C’est parti !'}</button>${n ? '<span style="font-size:15px">Souffle un peu, bois de l’eau. On t’attend.</span>' : '<span style="font-size:15px">Pose l’iPad bien en vue et fais de la place.</span>'}<button class="btn sec" style="height:54px;font-size:17px" onclick="autreDefi()">Un autre duel</button>`}</div>`);
   if (!fini) eveil(app.firstElementChild);
 }
 function autreDefi() {
-  COMBAT.pris[COMBAT.n] = tireDuel(COMBAT.n, COMBAT.pris); arene();
+  COMBAT.pris[COMBAT.n] = tireDuel(COMBAT.n, COMBAT.pris); garderCombat(); arene();
 }
 // Un défi réussi casse un bouclier ; au troisième, le boss laisse passer
 function touche() {
   COMBAT.n++; ambiance('');
-  if (COMBAT.n < 3) { COMBAT.dit = COMBAT.B.touche[COMBAT.n - 1]; arene(1); parle('Touché !'); return bip([880, 1175, 220]); }
+  if (COMBAT.n < 3) { garderCombat(); COMBAT.dit = COMBAT.B.touche[COMBAT.n - 1]; arene(1); parle('Touché !'); return bip([880, 1175, 220]); }
   const av = calcul(), g = COMBAT.B.gardien, id = hote().id || '';
-  S.boss++;
+  S.boss++; S.combat = null;
   for (const d of COMBAT.pris) S.defis.push({ j: jour(), id, b: 1, d: d.nom });
   if (g >= 0 && !S.duels.includes(g)) S.duels.push(g);
   sauver();

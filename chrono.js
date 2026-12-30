@@ -75,7 +75,7 @@ const panneau = (dos, gros, sous, mot, plus = '') => `<div class="col" style="po
 // Les points de la ligne en cours, et la jauge du prochain booster
 function gain() {
   const av = calcul(autres()), plein = D.a >= 0 && D.m, ap = plein ? calcul([...autres(), ligne()]) : av, pts = ap.total - av.total, nb = boostersPrets(ap), nm = minisPrets(ap);
-  return [pts, `${barreBooster(partBooster(ap), { h: 26, gros: 18, c: 'rouge' })}<b>${nb + nm ? `${aOuvrir(nm, nb)} à ouvrir !` : avantPaquet(ap.total)}</b>${ap.bloque && !nb ? `<b>${boss().nom} te barre la route !</b>` : ''}${plein && gagne(D.a, D.m) > pts ? '<b>Tu as fait le plein pour cette journée !</b>' : ''}`];
+  return [pts, `${barreBooster(partBooster(ap), { h: 26, gros: 18, c: 'rouge' })}<b>${nb + nm ? `${aOuvrir(nm, nb)} à ouvrir !` : avantPaquet(ap.total)}</b>${ap.bloque && !nb ? `<b>${barre()}</b>` : ''}${plein && gagne(D.a, D.m) > pts ? '<b>Tu as fait le plein pour cette journée !</b>' : ''}`];
 }
 const motDe = () => D.r === 2 ? 'Fatiguée ? Repose-toi bien. Même les crabes font la sieste. Surtout les crabes.' : ACTIVITES[D.a].mot;
 // Les activités ; à côté, les deux qui se comptent toutes seules

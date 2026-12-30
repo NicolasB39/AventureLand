@@ -136,7 +136,7 @@ function lire() {
   parle(''); suite();
 }
 addEventListener('click', () => { try { audio(); lanceAmb(); } catch {} }, true);
-document.addEventListener('visibilitychange', () => { if (document.hidden) { coupe(); son?.suspend(); tais(); parle(''); } else if (son) audio(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if ($('#piste') && (!X.pause || X.rep)) fige(3); coupe(); son?.suspend(); tais(); parle(''); } else if (son) audio(); });
 const boutonSon = (cl = 'ligne') => `<button class="${cl}" id="son" onclick="S.muet=!S.muet;sauver();audio();parle('');this.outerHTML=boutonSon('${cl}')" aria-label="${S.muet ? 'Remettre le son' : 'Couper le son'}"><svg width="24" height="22" viewBox="0 0 24 22" fill="none" stroke="#3B2436" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8h4l6-5v16l-6-5H2Z" fill="#3B2436"/>${S.muet ? '<path d="M16 8l6 6M22 8l-6 6"/>' : '<path d="M16 7q3 4 0 8M19 4q5.500 7 0 14"/>'}</svg>${cl === 'ligne' ? S.muet ? 'Son coupé' : 'Son' : ''}</button>`;
 
 /* ---------- L'heure qu'il est ---------- */
@@ -342,7 +342,7 @@ const hote = (id = S.ami, xp = calcul().xp) => { const st = stade(xp[id]); retur
 const criAmi = (h = hote()) => h.id && cri(h.id, h.st);
 const dessinHote = (h, w) => h.id ? perso(h.id, h.st, w) : img('pincette', w);
 // Le tirage : un défi pas réussi parmi les 8 derniers et pas montré juste avant ; sinon, le plus ancien
-let TRIO = [], MONTRES = [], BIS = []; // BIS : réussis pour le plaisir, sans ligne dans la sauvegarde
+let TRIO = [], MONTRES = [], BIS = []; // TRIO : reste le même jusqu'à un défi réussi ou « D'autres défis » ; BIS : réussis pour le plaisir, sans ligne dans la sauvegarde
 function tireDefi(bon, sauf = [], mieux = () => 1) {
   const faits = [...S.defis.map(d => d.d), ...BIS].filter(Boolean).slice(-8);
   const age = d => (faits.lastIndexOf(d.nom) + 1) * 100 + (mieux(d) ? 0 : 50) + MONTRES.lastIndexOf(d.nom) + 1;
@@ -356,16 +356,15 @@ const leDefiDe = h => `Le défi ${/^[AEIOUYÉ]/.test(h.nom) ? 'd’' : 'de '}${h
 const dureeDefi = h => defisJour() < DEFIS_JOUR ? `${txtDuree()} pour bouger avec ${h.nom} : ${DEFI} points et un mini booster à gagner.` : 'Tes points du jour sont déjà gagnés. Celui-là, c’est pour le plaisir !';
 const AVIS = ['Mon préféré est juste en dessous. Je dis ça, je ne dis rien.', 'Choisis. Moi, c’est fait. Regarde sous moi.', 'Trois défis. Un seul bon choix : le mien. Mais tu fais comme tu veux.'], SANS_AVIS = ['Trois défis. Aucun piège. Enfin, je crois.', 'Choisis. Moi, je tiens les serviettes.'];
 function defi(autre, d) {
-  const h = hote(), type = h.id && creature(h.id).type, vu = X?.d;
+  const h = hote(), type = h.id && creature(h.id).type;
   X = { h };
   ambiance('');
   if (!autre) criAmi(h);
-  if (debute()) return seulDefi(d || tireDefi(() => 1, autre ? [vu] : []));
-  if (!d || !TRIO.includes(d)) {
+  if (autre || !TRIO.length || d && !TRIO.includes(d)) {
     const sauf = autre ? TRIO : [], a = d || tireDefi(x => !type || x.type === type, sauf), b = tireDefi(x => x.type !== a.type, sauf);
     TRIO = [a, b, tireDefi(x => x.type !== a.type && x.type !== b.type, sauf, x => a.elan !== b.elan || x.elan !== a.elan)];
   }
-  troisDefis();
+  debute() ? seulDefi(d || TRIO[0]) : troisDefis();
 }
 // Le tout premier jour : un seul défi, rien à choisir
 function seulDefi(d) {
@@ -402,7 +401,7 @@ function reste(id, s, total) {
   if (e.textContent !== t) e.textContent = t;
 }
 // Une étape : type, texte, nombre ou secondes, période, mouvement, geste, puis secondes pour lire et vitesse du modèle (rien : 5 s, vitesse 1)
-const LIRE = 5, LIRE_VITE = 3, PLUS_VITE = 1.25, FINAL = 10;
+const LIRE = 5, LIRE_VITE = 4, PLUS_VITE = 1.25, FINAL = 10;
 const lecture = e => e[6] ?? LIRE, prend = e => lecture(e) + dure(e), vitesse = e => e[7] || 1;
 const nbTours = () => Math.round(S.duree / 75);
 // Les 10 dernières secondes, à fond ; pour un défi tout doux, deux respirations au rythme habituel
@@ -412,12 +411,16 @@ const finalDe = d => { const [texte, , mouv, g, s = FINAL, per = 0, v = PLUS_VIT
 const lieuDefi = () => X.boss ? COMBAT.B.ile : ileDe(X.d.type), typeDefi = () => lieuDefi().type;
 // La durée réglée donne le nombre de tours. Dès le deuxième, on lit moins longtemps et les gestes vifs s'enchaînent plus vite : le temps gagné va aux répétitions
 function toursDefi(d) {
-  const tours = nbTours(), n = d.et.length, fin = finalDe(d), un = (S.duree - prend(fin)) / tours, base = d.et.reduce((s, e) => s + dure(e), 0), et = [];
+  const tours = nbTours(), n = d.et.length, fin = finalDe(d), base = d.et.reduce((s, e) => s + dure(e), 0), et = [];
+  // Après un geste au sol, elle a le temps de se relever
+  const lis = i => i < n || G[d.et[(i - 1) % n][5]].sol ? LIRE : LIRE_VITE, tour = i => d.et.reduce((s, _, j) => s + lis(i - i % n + j), 0);
+  fin[6] = lis(tours * n);
+  const un = (S.duree - prend(fin)) / tours;
   let du = 0; // ce que l'arrondi laisse passe au geste suivant, et le dernier reste au final
   for (let i = 0; i < tours * n; i++) {
-    const [k, texte, nb, per, mouv, g] = d.et[i % n], lit = i < n ? LIRE : LIRE_VITE, v = i >= n && G[g].vif ? PLUS_VITE : 1, p = per && per / v;
-    du += (un - lit * n) * dure(d.et[i % n]) / base;
-    const x = (du - (k === 'v' ? .8 : 0)) / (p || 1), e = [k, texte, Math.max(1, i < tours * n - 1 ? Math.round(x) : Math.floor(x + .5 / (p || 1))), p, mouv, g, lit, v];
+    const [k, texte, nb, per, mouv, g] = d.et[i % n], lit = lis(i), v = i >= n && G[g].vif ? PLUS_VITE : 1, p = per && per / v;
+    du += (un - tour(i)) * dure(d.et[i % n]) / base;
+    const x = (du - (k === 'v' ? .8 : 0)) / (p || 1), e = [k, texte, borne(i < tours * n - 1 ? Math.round(x) : Math.floor(x + .5 / (p || 1)), 1, G[g].max || 999), p, mouv, g, lit, v];
     du -= dure(e); et.push(e);
   }
   fin[6] += du;
@@ -440,20 +443,44 @@ function defiVa() {
   ambiance(typeDefi(), essai ? 1 : 2);
   eveil($('#hero'));
   t.fin = () => { moi.p = null; coupe(); };
+  // Les trois premiers défis, la voix donne la règle avant le départ
+  X.regle = !essai && !S.muet && S.defis.length + BIS.length + (X.boss ? COMBAT.n : 0) < 3 ? loiDuJeu(d).join(' ') : '';
   etape(); if (essai) mimer();
+  if (X.regle) { avance(0); fige(dureeVoix(X.regle) + .5); $('#aide').textContent = X.regle; $('#piste').classList.add('lis'); parle(X.regle); }
   t.boucle = (_, s, g, ox, oy) => {
-    const m = performance.now(), dt = Math.min(.5, (m - av) / 1000);
+    const m = performance.now();
+    if (m - av > 1500 && $('#piste') && (!moi.pause || moi.rep)) { fige(3); av = m; } // l'iPad s'est endormi
+    const dt = Math.min(.5, (m - av) / 1000);
     av = m;
     if (dt === .5) coupe();
     sourdine(!!(moi.pause || moi.gel));
     if (moi.p) moi.p.mouv = moi.pause ? 'repos' : moi.mouv;
+    if (moi.rep && !document.hidden) repart(dt);
     if (!moi.pause) { avance(dt); if ($('#hero')) vitDefi(dt); }
     if (!essai && $('#hero')) surPiste(g, ox, oy);
   };
 }
 function defiPause() {
-  X.pause = !X.pause; $('#dp').textContent = X.pause ? 'Reprendre' : 'Pause'; $('#elan').classList.toggle('fige', !!X.pause);
-  coupe(); parle(X.pause ? 'Pause !' : 'On reprend !');
+  const va = X.pause && !X.rep;
+  fige(va ? 3 : 0); parle(va ? 'On reprend !' : 'Pause !');
+}
+// Tout s'arrête ; rep : secondes avant de repartir, 0 pour attendre qu'elle le demande
+function fige(rep) {
+  const [haut, tour, , chiffre] = X.haut = [$('#haut'), ...$('#haut').children];
+  if (!X.pause) X.ecrit = [haut.className, tour.textContent, chiffre.className, chiffre.textContent];
+  else { X.regle = ''; $('#aide').textContent = X.aide; }
+  X.pause = 1; X.rep = rep;
+  $('#dp').textContent = rep ? 'Pause' : 'Reprendre'; $('#elan').classList.add('fige'); coupe();
+  if (!X.regle) { haut.classList.toggle('cri', !!rep); tour.textContent = rep ? 'On reprend dans…' : 'Pause'; }
+}
+function repart(dt) {
+  X.rep = Math.max(0, X.rep - dt);
+  if (X.rep) { if (!X.regle && ecrit(Math.ceil(X.rep))) note(440, 0, .13, .13); return; }
+  X.pause = 0; X.regle = '';
+  const [haut, tour, , chiffre] = X.haut;
+  [haut.className, tour.textContent, chiffre.className, chiffre.textContent] = X.ecrit;
+  $('#aide').textContent = X.aide; $('#elan').classList.remove('fige');
+  if (X.t <= -lecture(X.et[X.e])) parle(X.dire);
 }
 const bougeHote = (m, per) => { X.mouv = calme ? 'repos' : m; if (X.p) Object.assign(X.p, { per, ph: 0 }); };
 // Étape suivante : quelques secondes pour lire, puis on y va
@@ -463,14 +490,17 @@ function etape() {
   const k = X.d.et.length, fin = e[0] === 'f', doux = fin && finDouce(), tours = X.test >= 0 ? 1 : nbTours(), tour = Math.floor(X.e / k) + 1;
   X.t = -lecture(e); X.gel = 0;
   // « Plus vite » s'annonce au premier geste vif du tour, jamais sur un geste d'équilibre
-  const plus = vitesse(e) > 1, vite = plus && !X.et.slice(k * (tour - 1), X.e).some(e => vitesse(e) > 1), nom = tour === tours && tours > 2 ? 'Dernier' : ['Deuxième', 'Troisième'][tour - 2];
+  const plus = tour === 2 && vitesse(e) > 1, vite = plus && !X.et.slice(k * (tour - 1), X.e).some(e => vitesse(e) > 1), nom = tour === tours && tours > 2 ? 'Dernier' : ['Deuxième', 'Troisième'][tour - 2];
   const cri = doux ? 'Pour finir, tout doux' : fin ? 'Le final !' : tour > 1 && X.e % k === 0 ? `${nom} tour${vite ? ', plus vite' : ''} !` : vite ? 'Et là, plus vite !' : '';
-  $('#consigne').textContent = e[1]; $('#chiffre').textContent = '';
+  $('#consigne').textContent = accorde(e[1]); $('#chiffre').textContent = '';
   X.tour = fin ? cri : tours > 1 ? `Tour ${tour} sur ${tours}${plus ? ' · plus vite' : ''}` : '';
   $('#tour').textContent = cri || X.tour; $('#haut').className = 'abs col' + (cri ? ' cri' : '') + (doux ? ' doux' : fin ? ' fin' : '');
   bougeHote('repos'); if (X.test >= 0) montreGeste(e[5]); else installe(e);
-  parle([cri, e[1], fin && quelFinal(X.d)[1]].filter(Boolean).join(' '));
-  if (fin) leFinal(); else { note(523, 0, .2, .12); note(784, .12, .3, .12); }
+  X.dire = [cri, accorde(e[1]), fin ? quelFinal(X.d)[1] : X.q?.bref].filter(Boolean).join(' ');
+  if (!X.regle) parle(X.dire);
+  // Deux coups de cloche : ce geste-là est fini, même sans regarder l'écran
+  if (fin) leFinal(); else if (X.e) for (const i of [0, 1]) { note(1047, i * .22, .7, .3); note(2093, i * .22, .4, .1); }
+  else { note(523, 0, .2, .12); note(784, .12, .3, .12); }
 }
 function avance(dt) {
   const [k, , n, per, mouv] = X.et[X.e], avant = X.t;
@@ -490,6 +520,7 @@ function defiFin() {
   if (X.boss) return touche();
   const gagne = defisJour() < DEFIS_JOUR, av = calcul(), h = X.h;
   if (gagne) { S.defis.push({ j: jour(), id: h.id || '', d: X.d.nom }); sauver(); } else BIS.push(X.d.nom);
+  TRIO = [];
   EV = suites(av, calcul());
   if (gagne) EV = [{ mini: 1 }, ...EV, ...tirer(X.d.type)];
   ambiance('');
