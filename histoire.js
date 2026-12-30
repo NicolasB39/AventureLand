@@ -328,8 +328,8 @@ d: C’est elle. C’est ma chanson.
 [tourbillon|moi|g_bourrasque]
 g: Alors venez la finir.
 d: Et si je me trompe devant tout le monde ?
-g: Vous vous tromperez en musique. Trois danses. Je vous suis.
-? Par quoi on commence ?
+g: En escrime, une erreur, ça s’appelle une feinte. Prenez votre baguette. Trois assauts.
+? Sur quelle musique ?
 > Une valse
 [tourbillon|moi|g_bourrasque]
 g: Aïe. C’était mon pied.
@@ -337,12 +337,12 @@ d: Pardon. Je me trompe toujours au même… Au même endroit ! Je m’en souvie
 g: C’est la première fois qu’on me marche dessus avec autant de joie.
 > Du hip-hop
 [tourbillon|moi|g_bourrasque]
-d: C’est de la danse, ça ? On dirait que vous combattez une guêpe.
+d: C’est une garde, ça ? On dirait que vous combattez une guêpe.
 g: Essayez, avant de critiquer.
 d: … Oh. Oh ! Mais c’est qu’elle est féroce, cette guêpe !
 <
 [tourbillon||g_bourrasque]
-d: Musique ! Et si quelqu’un voit que j’ai peur, qu’il ait la gentillesse d’applaudir !
+d: Musique ! En garde ! Et si quelqu’un voit que j’ai peur, qu’il ait la gentillesse d’applaudir !
 
 # La mer est partie
 [tourbillon|moi|g_bourrasque] À l’aube, il ne restait que nous deux, et des confettis.
@@ -506,7 +506,7 @@ d: Je ne me souviens pas de vous. Mais chaque soir, à sept heures, je mets deux
 [lagon] La mer n’a pas répondu avec des mots.
 * SPLAAASH
 [jaune|moi]
-g: Trois longueurs, Comtesse. Vos nageoires se rappellent. Laissez-les faire.
+g: On tremble avant l’assaut, Comtesse. Pendant, on n’a plus le temps. Trois touches. En garde !
 
 # La forêt qui tourne en rond
 [lagon|moi|g_hippolyte]
@@ -681,9 +681,9 @@ d: … Merci.
 <
 [foret|moi|g_racine] Il restait la place du milieu.
 d: J’ai marché si longtemps que je ne sais plus m’arrêter. C’est bête, non ?
-g: Non. On va marcher avec vous. Un tour, puis un tour plus lent, puis un dernier.
+g: Non. Mais une place, ça se défend. En garde ! Trois assauts, et interdiction de reculer.
 [jaune|mousseron1]
-g: Et cette fois, si on tourne en rond, c’est exprès !
+g: Un duel ! Enfin quelque chose, sur cette île, qui ne tourne pas en rond !
 
 # L’éclair en pause
 [foret|moi|g_racine] Papi Racine s’est endormi debout, au milieu de ses arbres. Il a parlé en dormant.
@@ -851,7 +851,7 @@ d: Vous avez sauté sur les talons. Personne ne saute sur les… Oh, poussez-vou
 d: Et l’éclair ? Si je bouge, il va repartir.
 g: On a vérifié, il n’y a qu’un champ dessous. Et il attend depuis cent ans.
 [jaune||g_kangowatt|zoom]
-d: Trois sauts. Et cette fois, Ampoulot, notez-le. Même si c’est réussi.
+d: Alors, autant bouger pour de bon. Un duel, trois assauts ! Ampoulot, notez tout. Même ce qui est réussi.
 
 # Dormir à la belle étoile
 [orage|moi|g_kangowatt] L’éclair est tombé dans le champ. Il y a un joli trou. Elle l’a mesuré en riant.
@@ -1021,11 +1021,11 @@ g: Oui. Je suis furieuse, mais je dis « on ».
 [roche|g_granit|moi] Le lendemain matin.
 g: Alors ? C’était haut ?
 d: Très. Et je suis mal tombée.
-g: Et pourtant, vous voilà. … Bon. Rocaillou ! Mon casque ! Celui avec les flammes !
+g: Et pourtant, vous voilà. … Bon. En garde ! Cette fois, je recule. Rocaillou, mon casque à flammes !
 [jaune|foncargot1]
-g: Trois descentes, Baron ! En cas de chute, on applaudit !
+g: Un duel en descente, Baron ! Trois assauts ! En cas de chute, on applaudit !
 [roche||pincette]
-d: Je vais tenir les freins. Au moins, ça, ça ne fait de mal à personne.
+d: Je vais tenir les manteaux. Au moins, ça, ça ne fait de mal à personne.
 
 # Le volcan a le hoquet
 [roche|moi|g_granit]
@@ -1200,7 +1200,7 @@ g: Et ça vous réchauffe ?
 d: Énormément. Cours.
 <
 [volcan|braisette1|moi|gel]
-g: En trois manches ! Les tartines au vainqueur !
+g: Et maintenant, un duel ! En trois manches ! Les tartines au vainqueur !
 d: Pincette, tu viens ?
 [violet||pincette]
 d: J’arrive. Je mets la table. … Pour neuf.
@@ -1375,10 +1375,10 @@ d: Très bien, m… Non. Attends. Je recommence.
 d: Pas encore. Mais ça vient.
 g: Voilà. Tu vois que tu progresses.
 <
-[nuit|g_bourrasque|pincette] Les sept se sont installés autour de lui.
-g: Trois berceuses. Doucement, tout le monde. Il a un siècle de retard.
-d: Vous n’allez quand même pas chanter…
-g: Dors, Pincette.
+[nuit|g_bourrasque|pincette] Les sept se sont installés autour de lui. Alors il a commencé à négocier.
+g: Une berceuse, et au lit. Il a un siècle de retard.
+d: Pardon ? Vous avez tous eu votre duel contre elle. J’exige le mien.
+g: Trois assauts, pour rire. Pas un de plus. Et après, tu dors.
 
 # Le lendemain matin
 [nuit||pincettedort] Il a dormi trois jours et trois nuits.

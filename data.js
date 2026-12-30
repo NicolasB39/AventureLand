@@ -238,39 +238,41 @@ const DUELS = [
     fin: 'Piquoti. La petite épée, le plateau devant la porte… Je me souviens. Pardonnez-moi, tous.'
   }, {
     fond: 'tourbillon',
-    debut: 'Je préfère vous prévenir : je tremble. Faites comme si c’était du style.',
-    touche: ['Ce pas-là, je l’ai inventé un soir où j’avais encore plus peur.', 'Ils applaudissent. Ils m’ont vu me tromper, et ils applaudissent !'],
-    fin: 'Je me souviens de la fin ! Et vous savez quoi ? Elle n’est pas parfaite. Je la garde.'
+    debut: 'Ma baguette contre votre épée. Attention, je tremble. Faites comme si c’était du style.',
+    touche: ['Cette parade, je l’ai inventée un soir de trac. Elle n’avait pas marché non plus.', 'Ils applaudissent. Ils m’ont vu me tromper, et ils applaudissent !'],
+    fin: 'Trois touches, et je me souviens de la fin ! Vous savez quoi ? Elle n’est pas parfaite. Je la garde.'
   }, {
     fond: 'lagon',
-    debut: 'Si je crie, ce sera par élégance. Pas par peur.',
-    touche: ['J’ai de l’eau dans les oreilles. J’avais oublié à quel point c’est désagréable. Continuons.', 'Je ne coule pas ! {n}, regardez, je ne coule pas !'],
-    fin: 'Ma vieille amie… Deux tasses, à sept heures. C’était donc toi.'
+    debut: 'Mon miroir contre votre épée. Et si je crie, ce sera par élégance. Pas par peur.',
+    touche: ['Touchée, et trempée. J’avais oublié à quel point c’est désagréable. Continuons.', 'Tout un assaut, et j’ai oublié d’avoir peur ! {n}, vous avez vu ça ?'],
+    fin: 'Je m’incline. Et je me souviens… Deux tasses, à sept heures. Ma vieille amie, c’était donc toi.'
   }, {
     fond: 'foret',
-    debut: 'Un tour. Puis un tour plus lent. Vous me direz quand je peux m’arrêter ?',
-    touche: ['Mes racines ralentissent. Ça fait cent ans que j’attends ça.', 'Là. Non. Là ! Je n’ai pas froid, ici.'],
-    fin: 'C’est ma place. Je le sais, parce que je n’ai plus envie de la chercher.'
+    debut: 'Ma canne contre votre épée. Si je recule, dites-le-moi. Je ne m’en rends plus compte.',
+    touche: ['Touché, et toujours là. D’habitude, je serais déjà parti.', 'Je défends un rond d’herbe comme un château. C’est que j’y tiens, alors ?'],
+    fin: 'Vous avez gagné, et je n’ai pas bougé. C’est ma place. Je n’ai plus envie de la chercher.'
   }, {
     fond: 'orage',
-    debut: 'Il y a dix-sept façons de se blesser en sautant. J’ai la liste. J’y vais quand même.',
-    touche: ['Ampoulot, note : « Elle est retombée. » Et souligne : « Tout va bien. »', 'Plus haut ! Au diable la liste !'],
-    fin: 'L’éclair est tombé, et rien n’a cassé ! Je me rappelle pourquoi j’aime mon métier.'
+    debut: 'Il y a dix-sept façons de perdre un duel. J’ai la liste. En garde quand même !',
+    touche: ['Ampoulot, notez : « Touchée. » Et soulignez : « Tout va bien. »', 'Touchée en plein saut ! Ce n’est pas dans la liste. J’en commence une autre !'],
+    fin: 'J’ai perdu, l’éclair est tombé, et rien n’a cassé ! Je me rappelle pourquoi j’aime mon métier.'
   }, {
     fond: 'roche',
-    debut: 'Bien. Je vais descendre. Que personne ne regarde. Ou plutôt si, regardez.',
-    touche: ['Je suis tombé. Voilà, c’est fait. C’était donc ça, le pire ?', 'Le vent ! Les virages ! Rocaillou, essaie de me suivre !'],
-    fin: 'On voit moins loin, d’en bas. Mais il y a beaucoup plus de monde. Je me souviens de vous tous.'
+    debut: 'Bien. Je vais me battre en descendant. Que personne ne regarde. Ou plutôt si, regardez.',
+    touche: ['Touché, et tombé. Voilà, c’est fait. C’était donc ça, le pire ?', 'Encore tombé ! Et ils applaudissent ! Vite, on n’est pas tout à fait en bas !'],
+    fin: 'Battu, et tout en bas. On voit moins loin, mais il y a plus de monde. Je me souviens de vous tous.'
   }, {
     fond: 'volcan',
-    debut: 'Je n’ai pas fait de feu depuis cent ans. Reculez un peu, au cas où. Et ne riez pas.',
-    touche: ['Ça chatouille, là, derrière les côtes. Je connais cette sensation.', 'Une flamme ! Toute petite, mais c’est la mienne !'],
-    fin: 'Elle est revenue ! À table, tout le monde. Et personne ne mange seul, ce soir.'
+    debut: 'Ma louche contre ton épée. Et recule un peu : je n’ai pas fait de feu depuis cent ans.',
+    touche: ['Touchée ! Et ça chatouille, là, derrière les côtes. Je connais cette sensation.', 'Une flamme ! Toute petite, mais c’est la mienne !'],
+    fin: 'Battue, et rallumée ! À table, tout le monde. Et personne ne mange seul, ce soir.'
   }, {
     fond: 'nuit',
-    debut: 'Je vous préviens, je n’ai pas dormi depuis cent ans. Je n’ai plus la technique.',
-    touche: ['Je ferme un œil. Juste un. L’autre surveille.', 'Vous êtes toujours là ? … Bon. Alors, je ferme l’autre.'],
-    fin: 'Merci, {n}. Réveille-moi si… Non. Ne me réveille pas.'
+    debut: 'Mes deux pinces contre ton épée. C’est presque équitable. Et je ne bâille pas : je rugis.',
+    touche: ['Touché. J’avais fermé un œil. C’était pour viser.', 'Encore un ! Et après, un verre d’eau. Et une histoire. Et… ouaaah.'],
+    fin: 'Battu… C’est merveilleux. Merci, {n}. Réveille-moi si… Non. Ne me réveille pas.',
+    appel: 'Pincette réclame son duel !',
+    bilan: 'Pincette dort enfin, et l’île a retrouvé ses couleurs.'
   }
 ];
 
@@ -329,10 +331,10 @@ const BOSS = {
   foudre: [['ampoulot', 1, 'J’ai une idée ! On dirait que la route est fermée.'], ['boingrelot', 2, 'Boing. Halte. Boing.'], ['ampoulot', 2, 'Eurêka ! Un péage !'], ['boingrelot', 3, 'Essaie de passer dessous. Je plaisante : BOING !'], ['ampoulot', 3, 'Ma centième idée du jour : te barrer la route.']],
   roche: [['foncargot', 1, 'Stop ! Contrôle de vitesse. Moi, j’en ai trop.'], ['rocaillou', 2, 'Je ne bloque pas la route. Je SUIS la route.'], ['foncargot', 2, 'Tu me vois ? Non ? C’est que je vais très vite.'], ['rocaillou', 3, 'Une montagne, ça ne se pousse pas. Ça se mérite.'], ['foncargot', 3, 'Le mur du son ? C’est moi qui l’ai garé là.']],
   feu: [['pimentin', 1, 'Je ne pique pas. Demande à tout le monde.'], ['braisette', 2, 'Tu veux passer ? Tu as du beurre, pour les tartines ?'], ['pimentin', 2, 'Recule, je vais parler. Voilà. C’était chaud ?'], ['braisette', 3, 'Ma queue est allumée. La route, elle, est barrée.'], ['pimentin', 3, 'Un pas de plus, et j’éternue des flammes.']],
-  lune: [['chouettoile', 1, 'Chut. Gérard dort. C’est une étoile.'], ['dodolune', 2, 'Je garde le chemin. Zzz. Je garde, j’ai dit.'], ['chouettoile', 2, 'J’en étais à mille étoiles. Ou à douze. Zut.'], ['dodolune', 3, 'On me réveille pour ça ? Alors, ça va bouger.'], ['chouettoile', 3, 'La nuit, c’est moi qui décide. Et je décide : défi !']]
+  lune: [['chouettoile', 1, 'Chut. Gérard dort. C’est une étoile.'], ['dodolune', 2, 'Je garde le chemin. Zzz. Je garde, j’ai dit.'], ['chouettoile', 2, 'J’en étais à mille étoiles. Ou à douze. Zut.'], ['dodolune', 3, 'On me réveille pour ça ? Alors, ça va bouger.'], ['chouettoile', 3, 'La nuit, c’est moi qui décide. Et je décide : duel !']]
 };
-const AIE = ['Aïe ! Enfin, non. Même pas mal.', 'Hé ! Qui t’a appris ça ?', 'Un bouclier en moins. J’en avais trop, de toute façon.', 'Ouille. C’était très élégant.', 'Attends, je n’étais pas prêt !', 'Oh ! Tu peux refaire ? Au ralenti ?', 'Mon bouclier ! Il était tout neuf.', 'Bon. Celui-là, il compte à moitié.'];
-const BRAVO = ['D’accord, d’accord ! Passe. Et prends ce booster, il me gênait.', 'Tu es trop forte. Je vais m’asseoir. Longtemps.', 'Bravo ! Je raconterai que vous étiez douze.', 'J’abandonne. Mais avec beaucoup de classe.', 'Passe, championne. Je n’ai rien vu.', 'Trois défis ! Moi, j’ai mal rien qu’en regardant.'];
+const AIE = ['Aïe ! Enfin, non. Même pas mal.', 'Hé ! Qui t’a appris ça ?', 'Un bouclier en moins. J’en avais trop, de toute façon.', 'Ouille. C’était très élégant.', 'Attends, je n’étais pas prêt !', 'Oh ! Tu peux refaire ? Au ralenti ?', 'Mon bouclier ! Il était tout neuf.', 'Bon. Celui-là, il était déjà fêlé.'];
+const BRAVO = ['D’accord, d’accord ! Passe. Et prends ce booster, il me gênait.', 'Tu es trop forte. Je vais m’asseoir. Longtemps.', 'Bravo ! Je raconterai que vous étiez douze.', 'J’abandonne. Mais avec beaucoup de classe.', 'Passe, championne. Je n’ai rien vu.', 'Trois assauts ! Moi, j’ai mal rien qu’en regardant.'];
 
 // Le chemin : départ, puis 14 points jusqu'au bout ; loin : hauteur où tout paraît petit ; route : bord, sol, reflet
 const CHEMIN = [[70, 782], [220, 776], [395, 752], [570, 768], [745, 748], [885, 690], [735, 652], [550, 670], [360, 662], [215, 612], [360, 574], [505, 594], [630, 572], [725, 540], [835, 520]];

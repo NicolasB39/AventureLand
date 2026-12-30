@@ -22,8 +22,8 @@ const HEROS = 590, BOSS_X = 1000, BOSS_Y = 455;
 const plusTard = (s, fin) => seme('rond', 0, 0, { s: 0, d: s, fin });
 const PIQUE = {
   debut: ['Tout ça pour moi ? Je peux tenir deux ans.', 'Je t’attendais. J’ai même mis mon plus beau bouclier.', 'Commence. Je te regarde. De haut.'],
-  att: ['Raté ! … Non. Pas raté.', 'Hé, doucement !', 'Mon bouclier est neuf !', 'Ça, c’était un coup de chance.', 'Aïe. Je veux dire : pfff.'],
-  esq: ['Attrape !', 'Et celle-là ?', 'Baisse-toi, ça vole !', 'Quoi ? Encore raté ?'],
+  att: ['Je n’ai rien senti ! … Si. Un peu.', 'Hé, doucement !', 'Mon bouclier est neuf !', 'Celle-là, je ne l’ai pas vue venir.', 'Aïe. Je veux dire : pfff.'],
+  esq: ['Attrape !', 'Et celle-là ?', 'Baisse-toi, ça vole !', 'Encore à côté ? Je vise pourtant bien.'],
   saut: ['Et hop, dans les pieds !', 'Saute, si tu peux.', 'Attention, ça roule !', 'Comment tu fais ça ?'],
   autre: ['Tu fais quoi, là ? Ça a l’air bien.', 'Je me repose. C’est une ruse.', 'Continue, je n’ai pas peur. Pas trop.', 'Tu ne t’arrêtes jamais ?'],
   fatigue: ['Une seconde… je refais mon lacet.', 'Je n’ai pas soif. C’est mon bouclier qui a soif.', 'On avait dit… combien de temps ?', 'Tu n’es même pas décoiffée. C’est vexant.'],
@@ -36,7 +36,7 @@ function bavarde(qui, t) {
   if (!e || e.dataset.t > performance.now()) return;
   e.dataset.t = performance.now() + 2600; e.dataset.de = qui === 'boss' ? '#boss img' : '#hero img';
   e.style.cssText = qui === 'boss' ? 'right:24px;bottom:504px;width:250px' : X.boss ? 'left:14px;bottom:410px;width:176px' : 'left:848px;bottom:545px;width:250px';
-  dire(t, e);
+  dire(nomme(t), e);
   if (!calme) e.animate([{ transform: 'scale(.6)', opacity: 0 }, { transform: 'none', opacity: 1 }], 220);
   clearTimeout(bavarde.t); bavarde.t = setTimeout(() => { if (e.isConnected) e.style.display = 'none'; }, 3000);
 }
