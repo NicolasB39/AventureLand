@@ -18,14 +18,14 @@ const CLE = 'gardiens8iles-parents', RIEN = { depot: '', cle: '', S: null, ordre
 let P = { ...RIEN };
 try { P = { ...P, ...JSON.parse(localStorage[CLE] || '{}') }; } catch {}
 const garder = () => { try { localStorage[CLE] = JSON.stringify(P); } catch {} };
-const VIERGE = { maj: 0, max: 1e9, cadeau: '', lus: 0, remis: [], vacances: false, cours: [], ordres: [], log: [] };
-const sauvegarde = () => P.S || VIERGE;
+const VIERGE = { maj: 0, max: 1e9, cadeau: '', lus: 0, remis: [], vacances: false, cours: [], ordres: [], log: [], mots: [], bilan: null };
+const sauvegarde = () => ({ ...VIERGE, ...P.S });
 const bonJour = j => typeof j === 'string' && /^\d{4}-\d\d-\d\d$/.test(j), bonne = a => Number.isInteger(a) && !!ACTIVITES[a];
 const bonCours = c => bonne(c?.a) && Number.isInteger(c.d) && !!LONGS[c.d] && Number.isInteger(c.m) && c.m > 0;
 const propre = o => ({
-  maj: +o.maj || 0, max: +o.max || 1e9, cadeau: String(o.cadeau || ''), lus: liste(o.lus).length, remis: liste(o.remis), vacances: o.vacances === true, ordres: liste(o.ordres),
+  maj: +o.maj || 0, max: +o.max || 1e9, cadeau: String(o.cadeau || ''), lus: liste(o.lus).length, remis: liste(o.remis), vacances: o.vacances === true, ordres: liste(o.ordres), mots: lisMots(o.mots), bilan: lisBilan(o.bilan),
   cours: liste(o.cours).filter(bonCours).map(({ a, m, d, s }) => ({ a, m, d, s: String(s || '') })),
-  log: liste(o.log).filter(e => Number.isSafeInteger(e?.id) && bonne(e.a) && Number.isInteger(e.m) && e.m > 0 && bonJour(e.j)).map(({ id, j, a, m, o, p, x, d }) => ({ id, j, a, m, o, ...(p >= 0 && { p: +p }), x: +x || 0, ...debut(d, id) }))
+  log: liste(o.log).filter(e => Number.isSafeInteger(e?.id) && bonne(e.a) && Number.isInteger(e.m) && e.m > 0 && bonJour(e.j)).map(({ id, j, a, m, r, o, p, x, d }) => ({ id, j, a, m, r, o, ...(p >= 0 && { p: +p }), x: +x || 0, ...debut(d, id) }))
 });
 
 /* ---------- GitHub : gardiens.json se lit, parents.json se lit et s'écrit ---------- */
@@ -128,7 +128,7 @@ function pointsDe(a, m, j) {
 let ONGLET = 'semaine', SEM = 0, JOUR = -1, OUVERT = 0, GROUPE = 0, MIN = 0, REGLE = false;
 let AJ = { a: 3, j: 0, m: 60 }, NOTE = null, PARTIE = null, CHOIX = false;
 const TRAIT = 'fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
-const ONGLETS_P = { semaine: ['Semaine', 'M4 20V11M10 20V4M16 20v-6M22 20H2'], ajouter: ['Ajouter', 'M12 7.500v9M7.500 12h9M21.500 12a9.500 9.500 0 1 1-19 0a9.500 9.500 0 1 1 19 0'], mot: ['Un mot', 'M3 5.500h18v13H3zM3 6l9 7 9-7'], cours: ['Ses cours', 'M3 5h18v16H3zM3 10h18M8 2.500V7M16 2.500V7'] };
+const ONGLETS_P = { semaine: ['Semaine', 'M4 20V11M10 20V4M16 20v-6M22 20H2'], progres: ['Progrès', 'M12 3l2.700 5.800 6.300.800-4.600 4.300 1.200 6.200L12 17l-5.600 3.100 1.200-6.200L3 9.600l6.300-.800z'], ajouter: ['Ajouter', 'M12 7.500v9M7.500 12h9M21.500 12a9.500 9.500 0 1 1-19 0a9.500 9.500 0 1 1 19 0'], mot: ['Un mot', 'M3 5.500h18v13H3zM3 6l9 7 9-7'], cours: ['Ses cours', 'M3 5h18v16H3zM3 10h18M8 2.500V7M16 2.500V7'] };
 const EN_ROUTE = '<span class="route">En route vers l’iPad</span>';
 const enRoute = l => l.every(e => e.att === 'retrait') ? EN_ROUTE.replace('En', 'Retrait en') : l.some(e => e.att) ? EN_ROUTE : '';
 const tete = (t, s) => `<header class="tete"><h1>${t}</h1><p>${s}</p></header>`;
@@ -139,7 +139,7 @@ const borne = (m, a, z) => Math.max(a, Math.min(z, m));
 
 function peindre() {
   const la = document.activeElement?.getAttribute('onclick'), haut = $('main')?.scrollTop, meme = $('#page').dataset.o === ONGLET;
-  const h = !P.cle || REGLE ? liaison() : ({ semaine, ajouter, mot, cours })[ONGLET]();
+  const h = !P.cle || REGLE ? liaison() : ({ semaine, progres, ajouter, mot, cours })[ONGLET]();
   $('#page').innerHTML = typo(h); $('#page').dataset.o = ONGLET;
   $('#nav').innerHTML = !P.cle || REGLE ? '' : Object.entries(ONGLETS_P).map(([k, [n, d]]) => `<button ${k === ONGLET ? 'aria-current="page"' : ''} onclick="va('${k}')"><svg width="25" height="25" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.200" ${TRAIT}><path d="${d}"/></svg>${n}</button>`).join('');
   if ($('#mot')) { $('#mot').value = P.mot; $('#de').value = P.de; }
@@ -147,7 +147,7 @@ function peindre() {
   if (meme && haut) $('main').scrollTop = haut;
   if (la) [...document.querySelectorAll('[onclick]')].find(b => b.getAttribute('onclick') === la)?.focus({ preventScroll: true });
 }
-function va(o) { ONGLET = o; OUVERT = 0; NOTE = PARTIE = null; CHOIX = false; $('#page').dataset.o = ''; if (!P.cours) dis(''); peindre(); }
+function va(o) { ONGLET = o; OUVERT = 0; NOTE = PARTIE = null; PROPOSE = ''; CHOIX = false; $('#page').dataset.o = ''; if (!P.cours) dis(''); peindre(); }
 
 /* ---------- Sa semaine ---------- */
 const PAR = { chrono: 'Chronomètre', cours: 'Cours', memoire: 'De mémoire', exos: 'Exercices du jeu', parent: 'Ajouté par toi' };
@@ -173,6 +173,7 @@ function semaine() {
   <div class="col dessous">
     ${P.S ? '' : LUE ? '<section class="col carte"><h2 style="font-size:21px">C’est relié !</h2><p>L’iPad n’a encore rien envoyé. Sur l’iPad : Espace parent, puis « Relier un dépôt GitHub », avec ce même dépôt.</p></section>' : ''}
     ${dus.map(i => { const o = remis.find(o => o.i === i); return `<section class="row cadeau"><img class="pack" src="../img/booster.webp" alt=""><div class="plein"><h2>${esc(s.cadeau || 'Un booster')}</h2><p style="margin-top:3px">${o ? 'C’est noté' : 'À lui donner'}</p>${o ? EN_ROUTE : ''}</div><button class="clair" onclick="${o ? `annule(${o.id})` : `remettre(${i})`}">${o ? 'Annuler' : 'C’est fait'}</button></section>`; }).join('')}
+    ${SEM ? '' : prochain(dus.length)}
     <div class="row" style="justify-content:space-between;min-height:44px"><h2 style="font-size:23px">Ce qu’elle a fait</h2>${JOUR < 0 ? '' : '<button class="lien" onclick="JOUR=-1;peindre()">Toute la semaine</button>'}</div>
     <div class="col" style="gap:8px">${js.map((j, i) => { const l = vues.filter(e => e.j === j); return l.length ? `<div class="row jourT"><h3>${[jour(), jour(-1)].includes(j) ? quand(j) : `${LONGS[date(j).getDay()]} ${date(j).getDate()}`}</h3><b class="f">${duree(mins[i])}</b></div>${groupes(l).map(g => g.length > 1 ? groupe(g) : ligne(g[0])).join('')}` : ''; }).reverse().join('') || `<p class="gris">${JOUR < 0 && !SEM ? 'La semaine commence. Ses activités arriveront ici.' : 'Rien de noté. Les jours de repos comptent aussi.'}</p>`}</div>
     <div class="col" style="align-items:center;gap:8px;text-align:center"><p class="gris">${recu()}</p><div class="row" style="gap:10px;flex-wrap:wrap;justify-content:center"><button class="clair" onclick="actualiser(1)">Mettre à jour</button><button class="clair" onclick="REGLE=true;dis('');peindre()">Dépôt et clé</button></div></div>
@@ -214,17 +215,17 @@ const FLACON = '<svg width="170" height="210" viewBox="0 0 170 210" role="img" a
 function mot() {
   const t = `<img class="fond" src="../img/bg_large.webp" alt="">${tete('Une bouteille à la mer', 'Elle la trouvera sur la carte des îles.')}`;
   if (PARTIE) return `${t}<main class="col partie">${FLACON}<div class="col papier"><h2 style="font-size:26px">La bouteille est partie</h2><p style="font-size:17px">Elle trouvera ton mot${PARTIE.b ? ' et son booster' : ''} en ouvrant le jeu.</p></div><button class="bleu nuit" onclick="repeche(PARTIE.id)">Reprendre la bouteille</button><button class="clair" style="align-self:stretch;min-height:52px" onclick="PARTIE=null;peindre()">Écrire un autre mot</button></main>`;
-  return `${t}<main class="col etale">${attente().filter(o => o.t === 'mot').map(o => `<div class="row enmer"><div class="plein"><q>${esc(o.m)}</q>${EN_ROUTE}</div><button class="clair" onclick="repeche(${o.id})">Reprendre</button></div>`).join('')}
+  return `${t}<main class="col etale">${proposition()}
     <div class="col papier"><label for="mot"><b>Ton mot</b></label><textarea id="mot" maxlength="${LONG_MOT}" rows="4" placeholder="Quelques lignes, rien que pour elle." oninput="ecris()"></textarea><div class="row"><label for="de">Signé</label><input id="de" maxlength="${LONG_NOM}" placeholder="ton petit nom" autocomplete="off" oninput="ecris()"><span id="reste" class="gris">${P.mot.length}/${LONG_MOT}</span></div></div>
     <div class="col idees"><b>En panne d’idée ?</b>${IDEES.map((x, i) => `<button onclick="P.mot=IDEES[${i}];garder();peindre()">${x}</button>`).join('')}</div>
     <button class="row glisse" aria-pressed="${P.b}" onclick="P.b=!P.b;garder();peindre()"><img class="pack p" src="../img/booster.webp" alt=""><span class="plein"><b>Y glisser un booster</b>${P.b ? 'Il sera dans la bouteille.' : 'Grande occasion'}</span><span class="case"><svg width="22" height="22" viewBox="0 0 24 24" stroke="#A8432F" stroke-width="4" ${TRAIT}><path d="M4 13l5 5L20 6"/></svg></span></button>
-    <button class="bleu nuit" onclick="envoieMot()">Mettre à la mer</button></main>`;
+    <button class="bleu nuit" onclick="envoieMot()">Mettre à la mer</button>${bouteilles()}</main>`;
 }
 function ecris() { P.mot = $('#mot').value; P.de = $('#de').value; garder(); $('#reste').textContent = `${P.mot.length}/${LONG_MOT}`; }
 function envoieMot() {
   if (!P.mot.trim()) { dis('Écris d’abord quelques mots.'); return $('#mot').focus(); }
   const o = { id: P.brouillon ||= nouvelId(), t: 'mot', m: P.mot.trim(), de: P.de.trim(), b: P.b };
-  fais(t => [...t.filter(x => x.id !== o.id), o], () => { PARTIE = o; Object.assign(P, { mot: '', b: false, brouillon: 0 }); });
+  fais(t => [...t.filter(x => x.id !== o.id), o], () => { PARTIE = o; PROPOSE = ''; Object.assign(P, { mot: '', b: false, brouillon: 0 }); });
 }
 function repeche(id) {
   const o = attente().find(o => o.id === id);
@@ -318,7 +319,7 @@ async function relier() {
 
 /* ---------- Toujours la dernière version ---------- */
 const versions = t => (t.match(/\?v=\w+/g) || []).join();
-const ICI = versions(document.documentElement.outerHTML);
+let ICI;
 // La page se recharge une seule fois par nouvelle version, après les envois, et jamais pendant qu'on écrit
 async function version() {
   if (document.hidden) return;
@@ -332,7 +333,6 @@ async function version() {
   } catch {}
 }
 
-peindre();
-actualiser();
-version();
+// Une fois toute la page lue, progres.js compris
+document.addEventListener('DOMContentLoaded', () => { ICI = versions(document.documentElement.outerHTML); peindre(); actualiser(); version(); });
 ['visibilitychange', 'online'].forEach(e => (e === 'online' ? window : document).addEventListener(e, () => { actualiser(); version(); }));

@@ -501,7 +501,6 @@ function ouvrirPaquets() {
 
 /* ---------- Une activité notée (les écrans sont dans chrono.js) ---------- */
 const eclairs = n => `<span class="ecl" role="img" aria-label="Effort ${n} sur 3">${[1, 2, 3].map(k => `<svg width="19" height="22" viewBox="0 0 18 22"><path d="M11.500 1L2 12.500h5L5 21 16 8.500h-5.500Z" fill="${k > n ? '#fff' : '#FFC93C'}" stroke="#3B2436" stroke-width="1.3" stroke-linejoin="round" opacity="${k > n ? .3 : 1}"/></svg>`).join('')}</span>`;
-const VISAGES = [['Super', '#FFC93C', 'M17 20v2M33 20v2', 'M14 29Q25 42 36 29'], ['Bien', '#9BE0A8', 'M17 20v2M33 20v2', 'M16 32Q25 37 34 32'], ['Fatiguée', '#C8B6F5', 'M14 22h7M29 22h7', 'M18 34Q25 31 32 34']];
 // Créatures arrivées ou qui évoluent entre deux calculs
 function arrivees(av, ap) {
   const ev = [];
@@ -1035,15 +1034,16 @@ addEventListener('online', ghAuto);
 document.addEventListener('visibilitychange', ghAuto);
 async function ghEnvoyer(essai) {
   let ko = '';
-  const partie = JSON.stringify({ ...S, code: '' }, null, 1);
+  const partie = JSON.stringify({ ...S, code: '' }, null, 1), envoi = JSON.stringify({ ...S, code: '', bilan: pourParents() }, null, 1);
   try {
     const v = await ghApi();
     if (!v.ok && v.status !== 404) throw v.status;
     const sha = v.ok ? (await v.json()).sha : undefined;
-    const r = await ghApi({ method: 'PUT', body: JSON.stringify({ message: 'Sauvegarde', sha, content: btoa(Array.from(new TextEncoder().encode(partie), o => String.fromCharCode(o)).join('')) }) });
+    const r = await ghApi({ method: 'PUT', body: JSON.stringify({ message: 'Sauvegarde', sha, content: btoa(Array.from(new TextEncoder().encode(envoi), o => String.fromCharCode(o)).join('')) }) });
     if (r.status === 409 && !essai) { await new Promise(o => setTimeout(o, 1500)); return ghEnvoyer(1); }
     if (!r.ok) throw r.status;
     GH.du = partie !== JSON.stringify({ ...S, code: '' }, null, 1);
+    GH.b = 1; // le résumé est parti au moins une fois
     GH.etat = `Dernière copie GitHub : ${new Date().toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })}`;
   } catch (e) { GH.etat = ko = ghErreur(e); }
   GH.ko = !!ko;
@@ -1081,4 +1081,5 @@ addEventListener('load', async () => {
 });
 const revoir = () => { if ($('.a-pref') && !$('.voile')) album(VU); };
 prefOuvrir().then(() => { revoir(); return prefSync(); }).then(revoir);
+if (!GH.b) GH.du = true;
 ghAuto();

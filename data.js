@@ -30,6 +30,8 @@ const debut = (d, id) => Number.isSafeInteger(d) && datee(d) && d <= id && { d }
 // Les heures du premier et du dernier instant de saisie : aucune si tout n'a pas été noté le jour même, une seule si elles sont égales
 const plage = l => { const t = l.flatMap(e => [e.d || e.id, e.id]); return t.every(x => datee(x) && iso(new Date(x)) === l[0].j) ? [...new Set([Math.min(...t), Math.max(...t)].map(heure))] : []; };
 
+const VISAGES = [['Super', '#FFC93C', 'M17 20v2M33 20v2', 'M14 29Q25 42 36 29'], ['Bien', '#9BE0A8', 'M17 20v2M33 20v2', 'M16 32Q25 37 34 32'], ['Fatiguée', '#C8B6F5', 'M14 22h7M29 22h7', 'M18 34Q25 31 32 34']];
+
 // besoin : énergie du type nécessaire pour attirer la créature
 const CREATURES = [
   { id: 'piquoti', type: 'acier', besoin: 0, noms: ['Piquoti', 'Piquanto', 'Piquissime'], coup: 'Mille lames polies', txt: 'Salue toujours avant de piquer. Question de politesse.' },
@@ -128,6 +130,7 @@ const NIVEAUX = [
   { nom: 'rubis', h: 40, ile: 'un feu d’artifice, chaque soir', c: ['#D8486A', '#8E1F3F', '#FFB3C4'] },
   { nom: 'diamant', h: 80, ile: 'une pluie d’or', c: ['#8FDDF0', '#4A8FC4', '#F2FCFF'] }
 ];
+const deN = n => (/^[ao]/.test(NIVEAUX[n].nom) ? 'd’' : 'de ') + NIVEAUX[n].nom;
 const ESCALES = [[1, 'La toute première heure !'], [5, 'Une matinée entière d’aventures !'], [10, 'Aussi long qu’une journée de crabe au soleil !'], [24, 'Une journée entière d’aventures, nuit comprise !'], [48, 'Deux jours et deux nuits. Sans dormir !'], [72, 'Trois jours pleins. Le tour de l’archipel !'], [100, 'Cent heures. Pincette n’a pas assez de pattes pour compter !'], [168, 'Une semaine entière, jours et nuits !'], [250, 'Bien plus loin que la carte !'], [400, 'Le tour du monde, ou presque !']];
 const ANCRES = ['Semaine à l’ancre. Même le bateau a fait la sieste.', 'Semaine à l’ancre. Les mouettes ont gardé le bateau.', 'Semaine à l’ancre. La mer était toute plate.'];
 const TESTS = [
@@ -135,6 +138,7 @@ const TESTS = [
   { type: 'lune', nom: 'Équilibre', titre: 'Mon équilibre sur un pied', unite: 'secondes', chrono: 1, s: 180, mouv: 'tangue', geste: 'pied', consigne: 'Sur un pied !', but: 'Combien de temps tiens-tu sur un pied ?', aide: 'Lève un pied quand ça commence. Dès qu’il touche le sol, appuie sur le gros bouton. Prends toujours le même pied !', place: 'garde l’iPad à portée de main, et pas de meuble pointu à côté.' },
   { type: 'foudre', nom: 'Petits bonds', titre: 'Mes petits bonds en 30 secondes', unite: 'bonds', s: 30, mouv: 'bond', geste: 'bonds', consigne: 'Bondis ! Compte bien', but: 'Combien de petits bonds en 30 secondes ?', aide: 'Des petits bonds, pieds joints, légers comme une grenouille. Compte dans ta tête. À la fin, tu mets ton nombre.', place: 'pose l’iPad bien en vue, et pense aux voisins du dessous !' }
 ];
+const compte = (n, T) => T.chrono ? `${n} s` : `${n} ${n > 1 ? T.unite : T.unite.slice(0, -1)}`;
 const ORDRES = [['Avance !', 'marche', 'avance'], ['Recule !', 'marche', 'avance'], ['Touche !', 'fente', 'touche'], ['Saute !', 'bond', 'saut'], ['Ne bouge plus !', 'statue', 'garde']];
 // Trois gestes simples au plus par défi, à faire en un ou plusieurs tours. Étapes : c = compter (nombre, secondes chacune), d = durée, v = vagues, s = statues, o = ordres au hasard ; puis le mouvement du compagnon et le geste montré (gestes.js)
 const DEFIS = [

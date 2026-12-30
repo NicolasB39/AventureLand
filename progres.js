@@ -39,7 +39,6 @@ function carnet(p = 0) {
 /* Les blasons : un par activité, selon le temps passé */
 const temps = (a, l = S.log) => somme(l.filter(e => e.a === a));
 const niveau = m => NIVEAUX.findLastIndex(n => m >= n.h * 60);
-const deN = n => (/^[ao]/.test(NIVEAUX[n].nom) ? 'd’' : 'de ') + NIVEAUX[n].nom;
 function blason(type, n, w) {
   const [a, b, c] = n < 0 ? ['#D8CDB8', '#A89A86', '#EDE5D3'] : NIVEAUX[n].c, u = `g${type}${w}`, nb = n > 3 ? n - 3 : n + 1;
   return `<span style="position:relative;display:block;width:${w}px;height:${w * 1.16}px"><svg width="${w}" height="${w * 1.16}" viewBox="0 0 100 116"><defs><linearGradient id="${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c}"/><stop offset=".45" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><path d="M50 4Q70 16 95 13V58Q92 94 50 112 8 94 5 58V13Q30 16 50 4Z" fill="url(#${u})" stroke="#3B2436" stroke-width="4" stroke-linejoin="round"/><path d="M50 15Q68 25 85 23V57Q82 86 50 101 18 86 15 57V23Q32 25 50 15Z" fill="#FFF6DE" fill-opacity="${n < 0 ? .35 : .5}" stroke="${b}" stroke-width="2.5" stroke-linejoin="round" ${n < 0 ? 'stroke-dasharray="5 5"' : ''}/>${n < 0 ? '' : Array.from({ length: nb }, (_, i) => `<path transform="translate(${50 + (i - (nb - 1) / 2) * (n > 3 ? 22 : 15)} ${n > 3 ? 86 : 88}) scale(${n > 3 ? .56 : .36})" d="M0-17l4.500 10 11 1-8.500 7 3 11-10-6-10 6 3-11-8.500-7 11-1Z" fill="${n > 3 ? '#FFC93C' : '#C9503F'}" stroke="#3B2436" stroke-width="5" stroke-linejoin="round"/>`).join('')}</svg><img src="${src('t_' + type)}" alt="" style="position:absolute;left:25%;top:${n > 3 ? 17 : 21}%;width:50%;${n < 0 ? 'filter:grayscale(1);opacity:.5' : ''}"></span>`;
@@ -63,7 +62,6 @@ const blasonsGagnes = (avant, apres) => ACTIVITES.flatMap((a, i) => { const n = 
 
 /* Les records : elle ne se mesure qu'à elle-même */
 const essais = t => S.tests.filter(e => e.t === t).sort((a, b) => a.j.localeCompare(b.j));
-const compte = (n, T) => T.chrono ? `${n} s` : `${n} ${n > 1 ? T.unite : T.unite.slice(0, -1)}`;
 function records(t = records.t || 0) {
   records.t = t;
   const J = plusGros(range(faites(), e => e.j)), W = plusGros(range(faites(), e => semaineDe(e.j))), lundi = semaineDe(jour()), nd = S.defis.filter(d => semaineDe(d.j) === lundi).length;

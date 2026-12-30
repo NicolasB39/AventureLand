@@ -41,6 +41,33 @@ async function lireOrdres(vite) {
   const pts = calcul().total - av;
   carte(pts > 0 ? `+${pts} point${s_(pts)}. Un parent l’a noté. J’ai vérifié avec les deux pinces.` : '');
 }
+
+/* ---------- Le résumé pour la page parents, ajouté à la copie envoyée ---------- */
+function resumeParents() {
+  const C = calcul(), lus = S.lus.length, but = 2 * Math.floor(lus / 2) + 2, l = faites().sort((a, b) => a.j.localeCompare(b.j) || a.id - b.id), pts = {}, fetes = [];
+  for (const [j, p] of [...Object.entries(C.parJour), ...S.defis.map(d => [d.j, DEFI])]) if (j >= jour(-13)) pts[j] = (pts[j] || 0) + p;
+  const jours = range(l, e => e.j), semaines = range(l, e => semaineDe(e.j));
+  if (Object.keys(semaines).length > 1) { const [, m, x] = plusGros(semaines); fetes.push({ k: 'semaine', m, j: x.at(-1).j }); }
+  if (Object.keys(jours).length > 2) { const [j, m] = plusGros(jours); fetes.push({ k: 'jour', m, j }); }
+  ACTIVITES.forEach((_, a) => {
+    const n = niveau(temps(a));
+    let t = 0;
+    if (n >= 0) fetes.push({ k: 'blason', a, n, j: l.find(e => e.a === a && (t += e.m) >= NIVEAUX[n].h * 60).j });
+  });
+  for (const e of Object.values(longues(S.log))) {
+    const av = longues(S.log.filter(x => x.id < e.id))[e.a]?.m || 0;
+    if (av || e.m >= 10) fetes.push({ k: 'seance', a: e.a, m: e.m, av, j: e.j });
+  }
+  TESTS.forEach((_, t) => {
+    const x = essais(t), n = Math.max(...x.map(e => e.n));
+    if (x.length) fetes.push({ k: 'test', t, n, de: x[0].n, nb: x.length, j: x.find(e => e.n === n).j });
+  });
+  // but : le chapitre qui donne la prochaine vraie récompense ; reste, boss, lire : ce qui l'en sépare
+  return { v: 1, chap: Math.min(C.ouverts, CHAPITRES.length), part: +C.part.toFixed(2), but, fini: but > CHAPITRES.length, reste: Math.max(0, Math.ceil((but - 1) * S.pas - C.voyage)), boss: Math.max(0, 2 * (but - 1) - S.boss), mur: C.bloque ? boss().nom : '', lire: Math.max(0, Math.min(but, C.ouverts) - lus), pts, fetes };
+}
+// La copie part même si le résumé échoue
+function pourParents() { try { return resumeParents(); } catch {} }
+
 document.addEventListener('DOMContentLoaded', () => lireOrdres(1));
 document.addEventListener('visibilitychange', () => lireOrdres(1));
 addEventListener('online', () => lireOrdres(1));
