@@ -146,17 +146,17 @@ function rencontre(n = 0, r = rendezVous(calcul().xp)) {
 }
 
 /* ---------- La bouteille à la mer : un mot écrit dans l'espace parent ---------- */
-const LONG_MOT = 220, LONG_NOM = 24;
-const motNeuf = () => S.mots.find(m => !m.lu);
+// b : un booster est glissé dedans ; la bouteille reste là tant qu'il n'est pas ouvert
+const motNeuf = () => S.mots.find(m => !m.lu || m.b && !S.boosters.some(b => b.g === m.t));
 const BOUTEILLE = `<svg viewBox="0 0 70 60" width="74" height="64" aria-hidden="true"><ellipse cx="35" cy="50" rx="31" ry="6" fill="#F4FBEF" opacity=".6"/><g transform="rotate(-24 35 32)"><path d="M12 20H42Q48 20 51 25H60V37H51Q48 42 42 42H12Q5 42 5 31T12 20Z" fill="#A9E2D2CC" stroke="#3B2436" stroke-width="3" stroke-linejoin="round"/><path d="M60 26h7v10h-7Z" fill="#B9814E" stroke="#3B2436" stroke-width="2.500" stroke-linejoin="round"/><path d="M14 25H37V37H14Z" fill="#FFF3D2" stroke="#8A5A32" stroke-width="2"/><path d="M18 29H33M18 33H28" stroke="#8A5A32" stroke-width="1.600"/><path d="M11 25Q9 29 10 33" fill="none" stroke="#FFFFFF" stroke-width="2.500" stroke-linecap="round"/></g></svg>`;
 const bouteille = () => motNeuf() ? `<button class="abs bouteille roulis" style="left:436px;top:352px" onclick="ouvreMot()" aria-label="Une bouteille à la mer">${BOUTEILLE}</button>` : '';
 const papierMot = (m, l = 620) => `<div class="mot" style="width:${l}px"><p>${esc(m.m)}</p>${m.de ? `<b>${esc(m.de)}</b>` : ''}</div>`;
 function ouvreMot() {
   const m = motNeuf();
   if (!m) return carte();
-  m.lu = jour(); sauver();
+  m.lu ||= jour(); sauver();
   bip([784, 659, 784, 1047]);
-  rayons('#2F6F84', '#3D8296', titre('Une bouteille à la mer !', 'Il y a un mot dedans. Il est pour toi.'), `<div class="pop">${papierMot(m)}</div>`, `<button class="btn" onclick="${motNeuf() ? 'ouvreMot()' : `carte('Je n’ai pas lu ton mot. Enfin, juste le début. Et la fin.')`}">Je le garde</button>`);
+  rayons('#2F6F84', '#3D8296', titre('Une bouteille à la mer !', 'Il y a un mot dedans. Il est pour toi.'), `<div class="pop">${papierMot(m)}</div>`, `<button class="btn" onclick="${m.b ? `surprises([{don:${m.t}}])` : motNeuf() ? 'ouvreMot()' : `carte('Je n’ai pas lu ton mot. Enfin, juste le début. Et la fin.')`}">${m.b ? 'Il y a autre chose au fond…' : 'Je le garde'}</button>`);
   lance(590, 420, 14, 'etoile');
 }
 function envoieMot() {

@@ -2,15 +2,26 @@
 const duree = m => m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + String(m % 60).padStart(2, 0) : '');
 const semaineDe = j => { const d = new Date(j + 'T12:00'); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return iso(d); };
 
-// Les grands moments : 2 h d'un coup, plus grosse journée, 3 jours dans la semaine
+// Les records se lisent dans le journal : rien n'est rangé. La plus longue séance au chrono de chaque activité
+const longues = l => l.reduce((o, e) => (e.o === 'chrono' && !(o[e.a]?.m >= e.m) && (o[e.a] = e), o), {});
+const deRecord = a => { const n = ACTIVITES[a].de.replace(/^(de l’|de la |des )/, ''); return (/^[aeéiou]/i.test(n) ? 'd’' : 'de ') + n; };
+// Ce que la ligne e bat, par rapport au journal d'avant : sa séance (l'ancien record), sa semaine (le nouveau total)
+function battus(avant, e) {
+  const r = longues(avant)[e.a], lundi = semaineDe(e.j), s = range(avant, x => semaineDe(x.j)), ici = somme(s[lundi] || []), top = Math.max(0, ...Object.keys(s).filter(k => k < lundi).map(k => somme(s[k])));
+  return { seance: e.o === 'chrono' && r && e.m > r.m ? r.m : 0, semaine: top && ici <= top && ici + e.m > top ? ici + e.m : 0 };
+}
+
+// Les grands moments : les records, 3 jours dans la semaine, 2 h d'un coup. Trois au plus
 function exploits(avant, e) {
   const mins = l => l.reduce((o, e) => (o[e.j] = (o[e.j] || 0) + e.m, o), {}), a = mins(avant), b = mins([...avant, e]);
   const jours = o => Object.keys(o).reduce((s, j) => (s[semaineDe(j)] = (s[semaineDe(j)] || 0) + 1, s), {}), ja = jours(a), jb = jours(b);
-  const max = Math.max(...Object.values(b)), l = [];
-  if (Object.keys(a).length >= 3 && max > Math.max(...Object.values(a))) l.push(['Nouveau record !', `${duree(max)} dans la même journée`]);
+  const max = Math.max(...Object.values(b)), l = [], r = battus(avant, e);
+  if (r.seance) l.push(['Nouveau record !', `Ton record ${deRecord(e.a)} : ${duree(e.m)}`, `Record ${deRecord(e.a)} : ${duree(e.m)}`]);
+  if (Object.keys(a).length >= 3 && max > Math.max(...Object.values(a))) l.push(['Nouveau record !', `${duree(max)} dans la même journée`, `Record en un jour : ${duree(max)}`]);
+  if (r.semaine) l.push(['Ta plus belle semaine !', `Ta plus belle semaine : ${duree(r.semaine)}`]);
   if (Object.keys(jb).some(s => jb[s] >= 3 && (ja[s] || 0) < 3)) l.push(['3 jours dans la semaine !', '3 jours dans la semaine']);
   if (e.m >= 120) l.push(['2 heures d’un coup !', '2 heures d’un coup']);
-  return l;
+  return l.slice(0, 3);
 }
 
 /* Particules */
@@ -182,7 +193,7 @@ function boum() {
   if (h) h.mouv = 'saut', h.ph = 0;
   // L'équipage : le compagnon d'abord, puis les créatures les plus entraînées
   const amis = Object.keys(xp).sort((a, b) => (b === S.ami) - (a === S.ami) || xp[b] - xp[a]).slice(0, 4);
-  $('#tit').innerHTML = `<span class="f titre pop">${bravo.length ? bravo[0][0] : amis.length ? 'L’équipage fait la fête !' : 'Quelle énergie !'}</span><div class="row pop" style="gap:12px">${bravo.map((b, i) => i || b[1] !== b[0].replace(' !', '') ? `<span class="pan f" style="font-size:20px">${b[1]}</span>` : '').join('')}</div>`;
+  $('#tit').innerHTML = `<span class="f titre pop">${bravo.length ? bravo[0][0] : amis.length ? 'L’équipage fait la fête !' : 'Quelle énergie !'}</span><div class="row pop bravos">${bravo.map((b, i) => i || b[1] !== b[0].replace(' !', '') ? `<span class="pan f">${b[1]}</span>` : '').join('')}</div>`;
   const place = (html, cx, sol, w, avant) => { const e = document.createElement('span'); e.className = 'abs perso danseur'; e.style.cssText = `left:${cx - w / 2}px;top:${sol - w}px;width:${w}px;height:${w}px`; e.innerHTML = html; $('#hero')[avant ? 'after' : 'before'](e); return e; };
   const venus = [...(S.duels.includes(0) ? [[place(img('rouille', 330), 130, 640, 330), 0]] : []),
     ...amis.map((id, i) => { const [x, y, w, av] = [[250, 716, 235, 1], [880, 716, 235, 1], [400, 612, 190], [765, 600, 190]][i]; return [place(perso(id, stade(xp[id]), w), x, y, w, av), i + 1]; }), [place(img('pincette', 190), 1080, 730, 190, 1), 6]];
@@ -227,7 +238,7 @@ function energie({ av, ap, pts, ev, bravo }) {
   <div id="bat" class="abs" style="left:0;top:270px;transform:translateX(${x(p0)}px);transition:transform 1.7s ease-in-out"><div class="flotte"><div class="roulis" style="position:relative;width:300px;height:300px">${img('bateau', 300)}<span class="abs" style="left:22px;top:92px">${ami}</span></div></div></div>
   <div class="abs f gros" style="left:0;right:0;top:34px;text-align:center"><span class="vh">+${pts}</span><span id="cpt" class="row" aria-hidden="true">+${roule}</span><div style="font-size:30px">points d’énergie</div></div>
   <div id="tombe"></div>
-  ${calme && bravo.length ? `<div class="abs row" style="left:0;right:0;top:190px;gap:12px;justify-content:center">${bravo.map(b => `<span class="pan f" style="font-size:20px">${b[0]}</span>`).join('')}</div>` : ''}
+  ${calme && bravo.length ? `<div class="abs row bravos" style="left:0;right:0;top:190px">${bravo.map(b => `<span class="pan f">${b[2] || b[0]}</span>`).join('')}</div>` : ''}
   </div><div id="tirelire" class="abs carte row" style="left:28px;right:28px;bottom:28px;padding:20px 26px 24px;gap:34px">${fini ? '' : jauge(ap.bloque ? `${boss().nom} te barre la route !` : `Vers le chapitre ${ap.ouverts + 1}`, c0, 'jc', 'rouge')}<div class="col" style="flex:1;gap:8px"><b style="font-size:20px">${nm ? `${aOuvrir(nm, boostersPrets(ap))} gagné${s_(nm + nb)} !` : nb > 1 ? `${nb} boosters gagnés !` : nb ? 'Booster gagné !' : avantPaquet(ap.total)}</b>${barreBooster(o0, { h: 28, gros: 22, id: 'jo' })}</div><button class="btn" style="flex:none" onclick="surprises(EV,${pts})">Continuer</button></div>${derniere() ? '<button class="btn sec abs" style="left:28px;top:28px;height:58px;font-size:18px" onclick="oups()">Oups, je me suis trompée</button>' : ''}`);
   EV = ev;
   const bat = $('#bat'), vu = () => bat.isConnected;

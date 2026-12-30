@@ -1,0 +1,311 @@
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const typo = t => t.replace(/ (?=[?!:;»])|(?<=«) /g, '\u00a0');
+const s_ = n => n > 1 ? 's' : '';
+const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const jour = (dec = 0) => { const d = new Date(); d.setDate(d.getDate() + dec); return iso(d); };
+const date = j => { const [a, m, d] = j.split('-').map(Number); return new Date(a, m - 1, d); };
+const LONGS = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'], SEMAINE_ = [1, 2, 3, 4, 5, 6, 0];
+const leJour = d => `${d.getDate() === 1 ? '1er' : d.getDate()} ${d.toLocaleDateString('fr-FR', { month: 'long' })}`;
+const quand = j => j === jour() ? 'Aujourd’hui' : j === jour(-1) ? 'Hier' : j > jour(-7) ? LONGS[date(j).getDay()] : 'Le ' + leJour(date(j));
+const duree = m => m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + String(m % 60).padStart(2, '0') : '');
+const liste = t => Array.isArray(t) ? t : [];
+const icone = (a, l) => `<img src="../img/t_${ACTIVITES[a].type}.webp" alt="" width="${l}" height="${l}">`;
+
+/* ---------- Ce que le téléphone garde ---------- */
+// S : dernière sauvegarde de l'iPad ; ordres : demandes en attente ; mot, de, b : bouteille pas encore partie ; cours : réglages pas encore envoyés
+const CLE = 'gardiens8iles-parents', RIEN = { depot: '', cle: '', S: null, ordres: [], id: 0, mot: '', de: '', b: false, cours: null };
+let P = { ...RIEN };
+try { P = { ...P, ...JSON.parse(localStorage[CLE] || '{}') }; } catch {}
+const garder = () => { try { localStorage[CLE] = JSON.stringify(P); } catch {} };
+const VIERGE = { maj: 0, max: 1e9, cadeau: '', lus: 0, remis: [], vacances: false, cours: [], ordres: [], log: [] };
+const sauvegarde = () => P.S || VIERGE;
+const bonJour = j => typeof j === 'string' && /^\d{4}-\d\d-\d\d$/.test(j), bonne = a => Number.isInteger(a) && !!ACTIVITES[a];
+const bonCours = c => bonne(c?.a) && Number.isInteger(c.d) && !!LONGS[c.d] && Number.isInteger(c.m) && c.m > 0;
+const propre = o => ({
+  maj: +o.maj || 0, max: +o.max || 1e9, cadeau: String(o.cadeau || ''), lus: liste(o.lus).length, remis: liste(o.remis), vacances: o.vacances === true, ordres: liste(o.ordres),
+  cours: liste(o.cours).filter(bonCours).map(({ a, m, d, s }) => ({ a, m, d, s: String(s || '') })),
+  log: liste(o.log).filter(e => Number.isSafeInteger(e?.id) && bonne(e.a) && Number.isInteger(e.m) && e.m > 0 && bonJour(e.j)).map(({ id, j, a, m, o, p, x }) => ({ id, j, a, m, o, ...(p >= 0 && { p: +p }), x: +x || 0 }))
+});
+
+/* ---------- GitHub : gardiens.json se lit, parents.json se lit et s'écrit ---------- */
+const api = (f, o, brut) => fetch(`https://api.github.com/repos/${P.depot}/contents/${f}`, { ...o, cache: 'no-store', signal: AbortSignal.timeout?.(2e4), headers: { Authorization: 'Bearer ' + P.cle, Accept: `application/vnd.github${brut ? '.raw' : ''}+json` } });
+let BRUT = [], SHA; // le contenu de parents.json, et sa version
+async function lireFile() {
+  const r = await api('parents.json');
+  if (!r.ok && r.status !== 404) throw r.status;
+  BRUT = []; SHA = undefined;
+  if (!r.ok) return false;
+  const f = await r.json();
+  SHA = f.sha;
+  try { BRUT = liste(JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(f.content), c => c.charCodeAt(0)))).ordres); } catch {}
+  return true;
+}
+async function lire() {
+  const r = await api('gardiens.json', {}, true);
+  if (!r.ok && r.status !== 404) throw r.status;
+  const t = r.ok && await r.text(), la = await lireFile();
+  if (!t && !la) throw 404;
+  P.S = t ? propre(JSON.parse(t)) : null;
+  P.ordres = attente(BRUT);
+  garder();
+}
+// Les demandes que l'iPad n'a pas encore appliquées
+const attente = (l = P.ordres) => l.filter(o => Number.isSafeInteger(o?.id) && !sauvegarde().ordres.includes(o.id));
+async function poser(l) {
+  const r = await api('parents.json', { method: 'PUT', body: JSON.stringify({ message: 'Demandes des parents', sha: SHA, content: btoa(Array.from(new TextEncoder().encode(JSON.stringify({ ordres: l }, null, 1)), o => String.fromCharCode(o)).join('')) }) });
+  if (r.ok) BRUT = l;
+  return r;
+}
+// Lectures et écritures passent l'une après l'autre
+let FILE = Promise.resolve();
+const enFile = f => { const p = FILE.then(f); FILE = p.catch(() => {}); return p; };
+// f reçoit les demandes en attente et rend la nouvelle liste ; en cas de conflit, on relit et on recommence
+const envoyer = f => enFile(async () => {
+  await lire();
+  for (let i = 0; ; i++) {
+    const l = f(attente(BRUT));
+    if (JSON.stringify(l) === JSON.stringify(BRUT)) return;
+    const r = await poser(l);
+    if (r.ok) { P.ordres = l; return garder(); }
+    if (![409, 422].includes(r.status) || i > 4) throw r.status;
+    await new Promise(o => setTimeout(o, 300 * 2 ** i * (1 + Math.random())));
+    await lireFile();
+  }
+});
+const erreur = e => ({
+  401: 'Clé refusée : elle est mal copiée, supprimée ou expirée.',
+  403: 'Cette clé ne peut pas écrire : mets « Contents » sur « Read and write ».',
+  404: 'Dépôt introuvable : vérifie son nom, et que la clé est bien faite pour ce dépôt.',
+  409: 'L’iPad écrit en même temps. Réessaie dans un instant.'
+})[e] || (typeof e === 'number' ? `GitHub ne répond pas bien (erreur ${e}). Réessaie.` : e instanceof SyntaxError ? 'La sauvegarde de l’iPad est illisible pour l’instant.' : 'Pas de réseau. Rien n’est perdu, réessaie quand il revient.');
+const dis = (t, ms) => { $('#info').textContent = typo(t); clearTimeout(dis.t); if (ms) dis.t = setTimeout(dis, ms, ''); };
+
+let OCCUPE = false, LUE = false;
+async function fais(f, fin) {
+  if (OCCUPE) return;
+  OCCUPE = true; dis('Envoi…'); peindre();
+  try { await envoyer(f); dis(''); fin?.(); garder(); } catch (e) { dis(erreur(e)); }
+  OCCUPE = false; peindre();
+}
+async function actualiser(clic) {
+  if (!P.cle || document.hidden) return;
+  if (clic) dis('Je regarde…');
+  if (P.cours) return envoieCours();
+  try { await enFile(lire); LUE = true; dis(clic ? 'C’est à jour.' : '', 2500); } catch (e) { dis(erreur(e)); }
+  // Pas pendant qu'on écrit
+  if (!/INPUT|TEXTAREA/.test(document.activeElement.tagName)) peindre();
+}
+const nouvelId = () => P.id = Math.max(Date.now(), P.id + 1);
+
+/* ---------- Les demandes ---------- */
+// Une ligne ajoutée d'ici porte le numéro de sa demande : on peut la corriger ou la retirer sans savoir si elle est arrivée
+const corrige = (l, m) => fais(t => [...t.filter(o => o.t !== 'duree' || o.l !== l), { id: nouvelId(), t: 'duree', l, m }], () => { OUVERT = 0; });
+const retire = (l, fin = () => { OUVERT = 0; }) => fais(t => [...t.filter(o => o.id !== l && o.l !== l), { id: nouvelId(), t: 'retrait', l }], fin);
+const annule = (id, fin) => fais(t => t.filter(o => o.id !== id), fin);
+const remettre = i => fais(t => t.some(o => o.t === 'remis' && o.i === i) ? t : [...t, { id: nouvelId(), t: 'remis', i }]);
+// Le journal de l'iPad, avec les demandes en attente
+function journal() {
+  const log = sauvegarde().log.map(e => ({ ...e }));
+  for (const o of attente()) {
+    const e = log.find(e => e.id === o.l);
+    if (o.t === 'sortie' && bonne(o.a) && Number.isInteger(o.m) && o.m > 0 && bonJour(o.j)) log.push({ id: o.id, j: o.j, a: o.a, m: o.m, o: 'parent', att: 'sortie' });
+    if (o.t === 'duree' && e && Number.isInteger(o.m) && o.m > 0) { e.m = o.m; e.att ||= 'duree'; e.ordre = o.id; delete e.p; }
+    if (o.t === 'retrait' && e) { e.att = 'retrait'; e.ordre = o.id; }
+  }
+  return log.sort((a, b) => b.j.localeCompare(a.j) || b.id - a.id);
+}
+const encore = l => l.filter(e => e.att !== 'retrait');
+// Comme dans le jeu : le maximum du jour s'applique
+function pointsDe(a, m, j) {
+  const max = sauvegarde().max, pts = (a, m, x) => Math.max(0, Math.min(Math.round(m * EFFORT[ACTIVITES[a].effort]), x - t));
+  let t = 0;
+  for (const e of encore(journal()).filter(e => e.j === j).reverse()) t += e.p ?? pts(e.a, e.m, e.x || max);
+  return pts(a, m, max);
+}
+
+/* ---------- Affichage ---------- */
+let ONGLET = 'semaine', SEM = 0, JOUR = -1, OUVERT = 0, MIN = 0, REGLE = false;
+let AJ = { a: 3, j: 0, m: 60 }, NOTE = null, PARTIE = null, CHOIX = false;
+const TRAIT = 'fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
+const ONGLETS_P = { semaine: ['Semaine', 'M4 20V11M10 20V4M16 20v-6M22 20H2'], ajouter: ['Ajouter', 'M12 7.500v9M7.500 12h9M21.500 12a9.500 9.500 0 1 1-19 0a9.500 9.500 0 1 1 19 0'], mot: ['Un mot', 'M3 5.500h18v13H3zM3 6l9 7 9-7'], cours: ['Ses cours', 'M3 5h18v16H3zM3 10h18M8 2.500V7M16 2.500V7'] };
+const EN_ROUTE = '<span class="route">En route vers l’iPad</span>';
+const tete = (t, s) => `<header class="tete"><h1>${t}</h1><p>${s}</p></header>`;
+const choix = (on, clic, h, plus = '') => `<button class="choix" aria-pressed="${!!on}" onclick="${clic}" ${plus}>${h}</button>`;
+const plusMoins = (n, clic, temps, cl = '') => `<button class="rond ${cl}" onclick="${clic(-n)}" aria-label="${n} minutes de moins">−</button>${temps}<button class="rond ${cl}" onclick="${clic(n)}" aria-label="${n} minutes de plus">+</button>`;
+const ORDRE = [3, 2, 4, 6, 0, 1, 5, 7];
+const borne = (m, a, z) => Math.max(a, Math.min(z, m));
+
+function peindre() {
+  const la = document.activeElement?.getAttribute('onclick'), haut = $('main')?.scrollTop, meme = $('#page').dataset.o === ONGLET;
+  const h = !P.cle || REGLE ? liaison() : ({ semaine, ajouter, mot, cours })[ONGLET]();
+  $('#page').innerHTML = typo(h); $('#page').dataset.o = ONGLET;
+  $('#nav').innerHTML = !P.cle || REGLE ? '' : Object.entries(ONGLETS_P).map(([k, [n, d]]) => `<button ${k === ONGLET ? 'aria-current="page"' : ''} onclick="va('${k}')"><svg width="25" height="25" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.200" ${TRAIT}><path d="${d}"/></svg>${n}</button>`).join('');
+  if ($('#mot')) { $('#mot').value = P.mot; $('#de').value = P.de; }
+  if (OCCUPE) $('#page').querySelectorAll('button').forEach(b => { b.disabled = true; });
+  if (meme && haut) $('main').scrollTop = haut;
+  if (la) [...document.querySelectorAll('[onclick]')].find(b => b.getAttribute('onclick') === la)?.focus({ preventScroll: true });
+}
+function va(o) { ONGLET = o; OUVERT = 0; NOTE = PARTIE = null; CHOIX = false; $('#page').dataset.o = ''; if (!P.cours) dis(''); peindre(); }
+
+/* ---------- Sa semaine ---------- */
+const PAR = { chrono: 'chronomètre', cours: 'cours', memoire: 'de mémoire', exos: 'exercices du jeu', parent: 'ajouté par toi' };
+const REGULIER = n => !n ? 'le bateau<br>est à l’ancre' : `en ${n} jour${s_(n)},<br>${n > 3 ? 'et c’est régulier' : n > 1 ? 'que du bon' : 'et ça compte'}`;
+function recu() {
+  const m = sauvegarde().maj;
+  if (!m) return '';
+  const d = new Date(m), q = quand(iso(d));
+  return `Reçu de l’iPad ${q[0].toLowerCase() + q.slice(1)} à ${d.getHours()} h ${String(d.getMinutes()).padStart(2, '0')}`;
+}
+function semaine() {
+  const lundi = new Date(); lundi.setDate(lundi.getDate() - (lundi.getDay() + 6) % 7 + SEM * 7);
+  const js = [0, 1, 2, 3, 4, 5, 6].map(i => { const d = new Date(lundi); d.setDate(d.getDate() + i); return iso(d); });
+  const tout = journal(), log = tout.filter(e => js.includes(e.j)), som = l => encore(l).reduce((t, e) => t + e.m, 0);
+  const mins = js.map(j => som(log.filter(e => e.j === j))), haut = Math.max(90, ...mins), vues = JOUR < 0 ? log : log.filter(e => e.j === js[JOUR]);
+  const s = sauvegarde(), remis = attente().filter(o => o.t === 'remis'), dus = Array.from({ length: Math.floor(s.lus / 2) }, (_, k) => k).filter(k => !s.remis.includes(k));
+  const fleche = (n, ok, t, d) => `<button class="fleche" ${ok ? '' : 'disabled'} onclick="SEM+=${n};JOUR=-1;OUVERT=0;peindre()" aria-label="${t}"><svg width="22" height="22" viewBox="0 0 24 24" stroke="#FFF6DE" stroke-width="3" ${TRAIT}><path d="${d}"/></svg></button>`;
+  return `<main><header class="une"><img src="../img/bg_large.webp" alt="">
+    <div class="row" style="justify-content:space-between">${fleche(-1, tout.some(e => e.j < js[0]), 'Semaine précédente', 'M15 5l-7 7 7 7')}<span class="quand">Semaine du ${leJour(lundi)}</span>${fleche(1, SEM < 0, 'Semaine suivante', 'M9 5l7 7-7 7')}</div>
+    <div class="row total"><h1>${duree(som(log))}</h1><p>${REGULIER(mins.filter(Boolean).length)}</p></div>
+    <div class="barres">${js.map((j, i) => `<button class="${j === jour() ? 'auj' : ''}" aria-pressed="${JOUR === i}" aria-label="${LONGS[SEMAINE_[i]]}, ${mins[i] ? duree(mins[i]) : 'rien de noté'}" onclick="JOUR=JOUR===${i}?-1:${i};OUVERT=0;peindre()"><small>${mins[i] || (j > jour() ? '' : '–')}</small><i style="height:${mins[i] ? 8 + 78 * mins[i] / haut : 4}px"></i>${LONGS[SEMAINE_[i]].slice(0, 3)}</button>`).join('')}</div></header>
+  <div class="col dessous">
+    ${P.S ? '' : LUE ? '<section class="col carte"><h2 style="font-size:21px">C’est relié !</h2><p>L’iPad n’a encore rien envoyé. Sur l’iPad : Espace parent, puis « Relier un dépôt GitHub », avec ce même dépôt.</p></section>' : ''}
+    ${dus.map(i => { const o = remis.find(o => o.i === i); return `<section class="row cadeau"><img class="pack" src="../img/booster.webp" alt=""><div class="plein"><h2>${esc(s.cadeau || 'Un booster')}</h2><p style="margin-top:3px">${o ? 'C’est noté' : 'À lui donner'}</p>${o ? EN_ROUTE : ''}</div><button class="clair" onclick="${o ? `annule(${o.id})` : `remettre(${i})`}">${o ? 'Annuler' : 'C’est fait'}</button></section>`; }).join('')}
+    <div class="row" style="justify-content:space-between;min-height:44px"><h2 style="font-size:23px">${JOUR < 0 ? 'Ce qu’elle a fait' : LONGS[SEMAINE_[JOUR]]}</h2>${JOUR < 0 ? '' : '<button class="lien" onclick="JOUR=-1;peindre()">Toute la semaine</button>'}</div>
+    <div class="col" style="gap:8px">${vues.map(ligne).join('') || `<p class="gris">${JOUR < 0 && !SEM ? 'La semaine commence. Ses activités arriveront ici.' : 'Rien de noté. Les jours de repos comptent aussi.'}</p>`}</div>
+    <div class="col" style="align-items:center;gap:8px;text-align:center"><p class="gris">${recu()}</p><div class="row" style="gap:10px;flex-wrap:wrap;justify-content:center"><button class="clair" onclick="actualiser(1)">Mettre à jour</button><button class="clair" onclick="REGLE=true;dis('');peindre()">Dépôt et clé</button></div></div>
+  </div></main>`;
+}
+function ligne(e) {
+  const ouvert = OUVERT === e.id, m = ouvert ? MIN : e.m, q = quand(e.j);
+  const outils = e.att && e.att !== 'sortie' ? `<button class="clair plein" onclick="annule(${e.ordre},()=>{OUVERT=0})">${e.att === 'duree' ? 'Annuler la correction' : 'Ne plus la retirer'}</button>`
+    : `${plusMoins(5, n => `MIN=borne(MIN+${n},1,SORTIE_MAX);peindre()`, '', 'p')}<button class="clair" onclick="retire(${e.id})">Retirer</button><button class="bleu" onclick="${m === e.m ? 'OUVERT=0;peindre()' : `corrige(${e.id},${m})`}">${m === e.m ? 'Fermer' : 'Corriger'}</button>`;
+  return `<div class="ligne"><button class="row ${e.att === 'retrait' ? 'ote' : ''}" aria-expanded="${ouvert}" onclick="OUVERT=${ouvert ? 0 : e.id};MIN=${e.m};peindre()">${icone(e.a, 42)}<span class="plein"><b style="display:block">${ACTIVITES[e.a].nom}</b><span class="gris">${[q, Object.hasOwn(PAR, e.o) && PAR[e.o]].filter(Boolean).join(', ')}</span>${e.att ? `<span class="route">${e.att === 'retrait' ? 'Retrait en' : 'En'} route vers l’iPad</span>` : ''}</span><span class="f">${duree(m)}</span></button>${ouvert ? `<div class="row outils">${outils}</div>` : ''}</div>`;
+}
+
+/* ---------- Ajouter une sortie ---------- */
+function ajouter() {
+  const jours = [0, 1, 2, 3].map(i => i < 2 ? quand(jour(-i)) : LONGS[date(jour(-i)).getDay()]), pts = pointsDe(AJ.a, AJ.m, jour(-AJ.j)), t = tete('Ajouter une sortie', 'Pour les moments passés loin de l’iPad.');
+  if (NOTE) return `${t}<main class="col fini"><img src="../img/t_${ACTIVITES[NOTE.a].type}.webp" alt="" width="104" height="104"><h2 style="font-size:34px">C’est noté !</h2><p style="font-size:19px"><b>${ACTIVITES[NOTE.a].nom}, ${quand(NOTE.j).toLowerCase()}, ${duree(NOTE.m)}</b></p><p style="font-size:17px;max-width:300px">${NOTE.pts ? `Ses ${NOTE.pts} points l’attendent. Elle les recevra en ouvrant le jeu.` : 'Elle la trouvera en ouvrant le jeu.'}</p>${EN_ROUTE}
+    <div class="col" style="align-self:stretch;margin-top:18px;gap:10px"><button class="bleu" onclick="NOTE=null;peindre()">En ajouter une autre</button><button class="clair" style="min-height:52px" onclick="retire(NOTE.id,()=>{NOTE=null})">Annuler cet ajout</button></div></main>`;
+  return `${t}<main class="col etale"><div class="acts">${ORDRE.map(i => choix(AJ.a === i, `AJ.a=${i};peindre()`, `${icone(i, 36)}<span>${ACTIVITES[i].nom}</span>`)).join('')}</div>
+    <div class="col" style="gap:8px"><h2 style="font-size:20px">Quel jour ?</h2><div class="puces">${jours.map((n, i) => choix(AJ.j === i, `AJ.j=${i};peindre()`, n)).join('')}</div></div>
+    <div class="col" style="gap:10px"><h2 style="font-size:20px">Combien de temps, à peu près ?</h2><div class="row temps">${plusMoins(15, n => `AJ.m=borne(AJ.m+${n},15,SORTIE_MAX);peindre()`, `<b class="f" aria-live="polite">${duree(AJ.m)}</b>`)}</div><div class="puces">${[30, 60, 90, 120, 180].map(m => choix(AJ.m === m, `AJ.m=${m};peindre()`, duree(m))).join('')}</div></div>
+    <div class="col" style="gap:8px"><p style="text-align:center">${pts ? `Pour elle : <b>${pts} point${s_(pts)} d’énergie</b>` : 'Le plein de points est fait pour ce jour-là. Son temps comptera quand même.'}</p><button class="bleu" onclick="ajoute()">Ajouter</button></div></main>`;
+}
+function ajoute() {
+  const o = { id: AJ.id ||= nouvelId(), t: 'sortie', j: jour(-AJ.j), a: AJ.a, m: AJ.m }, pts = pointsDe(o.a, o.m, o.j);
+  fais(t => [...t.filter(x => x.id !== o.id), o], () => { NOTE = { ...o, pts }; AJ.id = 0; });
+}
+
+/* ---------- Un mot dans une bouteille ---------- */
+const IDEES = ['Ce soir, c’est toi qui choisis le film.', 'Montre-moi ta meilleure botte.', 'J’ai pensé à toi à midi. C’est tout.'];
+const FLACON = '<svg width="170" height="210" viewBox="0 0 170 210" role="img" aria-label="Une bouteille avec un mot dedans" stroke="#3B2436" stroke-width="5" stroke-linejoin="round"><g transform="rotate(16 85 105)"><path d="M68 44V20h34v24c0 16 26 20 26 44v84a16 16 0 0 1-16 16H58a16 16 0 0 1-16-16V88c0-24 26-28 26-44Z" fill="#BFE3DC"/><path d="M60 92h50v72H60z" fill="#FFF3D6"/><path d="M70 108h30M70 123h30M70 138h18" fill="none" stroke-width="4"/><path d="M71 6h28v20H71z" fill="#B98552"/></g></svg>';
+function mot() {
+  const t = `<img class="fond" src="../img/bg_large.webp" alt="">${tete('Une bouteille à la mer', 'Elle la trouvera sur la carte des îles.')}`;
+  if (PARTIE) return `${t}<main class="col partie">${FLACON}<div class="col papier"><h2 style="font-size:26px">La bouteille est partie</h2><p style="font-size:17px">Elle trouvera ton mot${PARTIE.b ? ' et son booster' : ''} en ouvrant le jeu.</p></div><button class="bleu nuit" onclick="repeche(PARTIE.id)">Reprendre la bouteille</button><button class="clair" style="align-self:stretch;min-height:52px" onclick="PARTIE=null;peindre()">Écrire un autre mot</button></main>`;
+  return `${t}<main class="col etale">${attente().filter(o => o.t === 'mot').map(o => `<div class="row enmer"><div class="plein"><q>${esc(o.m)}</q>${EN_ROUTE}</div><button class="clair" onclick="repeche(${o.id})">Reprendre</button></div>`).join('')}
+    <div class="col papier"><label for="mot"><b>Ton mot</b></label><textarea id="mot" maxlength="${LONG_MOT}" rows="4" placeholder="Quelques lignes, rien que pour elle." oninput="ecris()"></textarea><div class="row"><label for="de">Signé</label><input id="de" maxlength="${LONG_NOM}" placeholder="ton petit nom" autocomplete="off" oninput="ecris()"><span id="reste" class="gris">${P.mot.length}/${LONG_MOT}</span></div></div>
+    <div class="col idees"><b>En panne d’idée ?</b>${IDEES.map((x, i) => `<button onclick="P.mot=IDEES[${i}];garder();peindre()">${x}</button>`).join('')}</div>
+    <button class="row glisse" aria-pressed="${P.b}" onclick="P.b=!P.b;garder();peindre()"><img class="pack p" src="../img/booster.webp" alt=""><span class="plein"><b>Y glisser un booster</b>${P.b ? 'Il sera dans la bouteille.' : 'Grande occasion'}</span><span class="case"><svg width="22" height="22" viewBox="0 0 24 24" stroke="#A8432F" stroke-width="4" ${TRAIT}><path d="M4 13l5 5L20 6"/></svg></span></button>
+    <button class="bleu nuit" onclick="envoieMot()">Mettre à la mer</button></main>`;
+}
+function ecris() { P.mot = $('#mot').value; P.de = $('#de').value; garder(); $('#reste').textContent = `${P.mot.length}/${LONG_MOT}`; }
+function envoieMot() {
+  if (!P.mot.trim()) { dis('Écris d’abord quelques mots.'); return $('#mot').focus(); }
+  const o = { id: P.brouillon ||= nouvelId(), t: 'mot', m: P.mot.trim(), de: P.de.trim(), b: P.b };
+  fais(t => [...t.filter(x => x.id !== o.id), o], () => { PARTIE = o; Object.assign(P, { mot: '', b: false, brouillon: 0 }); });
+}
+function repeche(id) {
+  const o = attente().find(o => o.id === id);
+  annule(id, () => {
+    PARTIE = null;
+    if (sauvegarde().ordres.includes(id)) return dis('La bouteille est déjà sur l’iPad.');
+    if (o && !P.mot) Object.assign(P, { mot: o.m, de: o.de, b: o.b === true });
+  });
+}
+
+/* ---------- Ses cours ---------- */
+const DE_COURS = ['cours', 'vacances', 'saut'], saute = c => c.s >= jour();
+const dimanche = () => jour((7 - new Date().getDay()) % 7);
+function reglages() {
+  if (P.cours) return P.cours;
+  const c = { l: structuredClone(sauvegarde().cours), v: sauvegarde().vacances };
+  for (const o of attente()) {
+    if (o.t === 'cours') c.l = structuredClone(liste(o.l).filter(bonCours));
+    if (o.t === 'vacances') c.v = o.v === true;
+    if (o.t === 'saut') c.l.filter(x => x.a === o.a && x.d === o.d).forEach(x => { x.s = o.s; });
+  }
+  return c;
+}
+// Chaque réglage part tout seul, une seconde après le dernier toucher
+function change(f) {
+  P.cours = structuredClone(reglages()); f(P.cours); garder(); dis(''); peindre();
+  clearTimeout(change.t); change.t = setTimeout(envoieCours, 1000);
+}
+async function envoieCours() {
+  const c = P.cours;
+  if (!c) return;
+  try {
+    await envoyer(t => {
+      // Une demande d'avant est peut-être déjà sur l'iPad : alors on renvoie tout
+      const s = sauvegarde(), deja = t.some(o => DE_COURS.includes(o.t)), nu = l => JSON.stringify(l.map(({ a, d, m }) => [a, d, m])), r = t.filter(o => !DE_COURS.includes(o.t));
+      if (deja || c.v !== s.vacances) r.push({ id: nouvelId(), t: 'vacances', v: c.v });
+      if (deja || nu(c.l) !== nu(s.cours)) r.push({ id: nouvelId(), t: 'cours', l: c.l.map(x => ({ a: x.a, m: x.m, d: x.d, ...(saute(x) && { s: x.s }) })) });
+      else c.l.forEach((x, i) => { if (saute(x) !== saute(s.cours[i])) r.push({ id: nouvelId(), t: 'saut', a: x.a, d: x.d, s: saute(x) ? x.s : '' }); });
+      return r;
+    });
+    if (P.cours === c) P.cours = null;
+    LUE = true; garder(); dis('');
+  } catch (e) { dis(erreur(e)); }
+  if (!/INPUT|TEXTAREA/.test(document.activeElement.tagName)) peindre();
+}
+function cours() {
+  const { l, v } = reglages(), route = !P.cours && attente().some(o => DE_COURS.includes(o.t)), t = tete(`Ses cours ${P.cours ? '<span class="route">Pas encore envoyé</span>' : route ? EN_ROUTE : ''}`, 'Elle les compte d’un seul toucher.');
+  if (CHOIX) return `${t}<main class="col"><h2 style="font-size:20px">Quel cours ?</h2><div class="acts">${ORDRE.filter(i => A_LA_MAIN.includes(i)).map(i => `<button class="choix" onclick="CHOIX=false;change(c=>c.l.push({a:${i},m:60,d:new Date().getDay()}))">${icone(i, 36)}<span>${ACTIVITES[i].nom}</span></button>`).join('')}</div><button class="clair" onclick="CHOIX=false;peindre()">Annuler</button></main>`;
+  return `${t}<main class="col ${v ? 'repos' : ''}" style="gap:12px"><button class="row vac" aria-pressed="${v}" onclick="change(c=>{c.v=!c.v})"><span class="plein"><span class="f">Vacances</span>${v ? 'Tous les cours sont en pause.' : 'Tout mettre en pause.'}</span><span class="rail"><i></i></span></button>
+    ${l.map((c, i) => { const nom = ACTIVITES[c.a].nom, q = saute(c); return `<section class="col cours"><div class="row" style="gap:12px">${icone(c.a, 46)}<div class="plein"><h2 style="font-size:22px">${nom}</h2><p style="margin-top:3px">${v ? 'En pause' : q ? 'Pas de cours cette semaine' : 'Le ' + LONGS[c.d].toLowerCase()}</p></div><button class="croix" aria-label="Enlever le cours : ${nom}" onclick="change(c=>c.l.splice(${i},1))"><svg width="20" height="20" viewBox="0 0 24 24" stroke="#8E3323" stroke-width="3.500" ${TRAIT}><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
+      <div class="jours">${SEMAINE_.map(d => choix(c.d === d, `change(c=>{c.l[${i}].d=${d}})`, LONGS[d][0], `aria-label="${nom}, le ${LONGS[d].toLowerCase()}"`)).join('')}</div>
+      <div class="row" style="gap:10px">${plusMoins(15, n => `change(c=>{c.l[${i}].m=borne(c.l[${i}].m+${n},30,120)})`, `<span class="f" style="flex:none;width:74px;text-align:center;font-size:21px;white-space:nowrap">${duree(c.m)}</span>`, 'p')}<button class="clair plein choix" style="border-color:var(--k);font-size:15px;padding:4px 8px" aria-pressed="${q}" onclick="change(c=>{c.l[${i}].s=${q ? `''` : 'dimanche()'}})">${q ? 'Remettre cette semaine' : 'Pas cette semaine'}</button></div></section>`; }).join('')}
+    ${l.length < COURS_MAX ? '<button class="bleu" onclick="CHOIX=true;peindre()">Ajouter un cours</button>' : `<p style="text-align:center">${COURS_MAX} cours au plus.</p>`}
+    ${P.cours ? '<button class="lien" onclick="envoieCours()">Envoyer maintenant</button>' : route ? '<button class="lien" onclick="fais(t=>t.filter(o=>!DE_COURS.includes(o.t)))">Annuler les changements en route</button>' : ''}<p class="gris" style="text-align:center">Un cours manqué ne lui est jamais signalé.</p></main>`;
+}
+
+/* ---------- Relier le dépôt ---------- */
+function liaison() {
+  return `<img class="fond" src="../img/bg_large.webp" alt=""><main class="col lier"><h1>${P.cle ? 'Dépôt et clé' : 'La page des parents'}</h1><p>${P.cle ? 'Tout reste dans ce téléphone.' : 'Sa semaine, ses cours, et de quoi lui écrire un mot. Il suffit de relier le dépôt privé de l’iPad.'}</p>
+  <form class="col carte" onsubmit="event.preventDefault();relier()"><label>Dépôt<input id="depot" placeholder="moncompte/mon-depot" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" value="${esc(P.depot)}"></label>
+  ${P.cle ? `<b style="color:#3F6B2E">Clé enregistrée (elle finit par ${esc(P.cle.slice(-4))})</b>` : ''}
+  <label>${P.cle ? 'Changer de clé (vide : garder la même)' : 'Clé d’accès'}<span class="row" style="gap:8px"><input id="cle" type="password" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="github_pat_…"><button type="button" class="clair" style="min-height:50px" onclick="voir(this)">Voir</button></span></label>
+  <p class="gris">La clé doit avoir le droit « Contents : Read and write », sur ce seul dépôt. Elle reste dans ce téléphone et ne part que vers GitHub. <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">Créer une clé</a></p>
+  <p id="ko" role="alert"></p><button class="bleu">${P.cle ? 'Enregistrer' : 'Relier'}</button>
+  ${P.cle ? `<div class="row" style="gap:10px"><button type="button" class="clair plein" onclick="oublier()">Oublier la clé</button><button type="button" class="clair plein" onclick="REGLE=false;peindre()">Fermer</button></div>` : ''}</form></main>`;
+}
+function voir(b) { const c = $('#cle'), v = c.type === 'password'; c.type = v ? 'text' : 'password'; b.textContent = v ? 'Cacher' : 'Voir'; }
+function oublier() { clearTimeout(change.t); P = { ...RIEN }; localStorage.removeItem(CLE); REGLE = LUE = false; ONGLET = 'semaine'; dis(''); peindre(); }
+// La clé n'est gardée que si elle sait lire et écrire
+async function relier() {
+  const ko = t => { $('#ko').textContent = typo(t); }, boutons = v => document.querySelectorAll('form button').forEach(b => { b.disabled = v; });
+  const depot = $('#depot').value.trim().replace(/^https?:\/\/github\.com\//, '').replace(/(\.git)?\/*$/, ''), cle = $('#cle').value.replace(/\s/g, '') || P.cle;
+  if (!/^[\w.-]+\/[\w.-]+$/.test(depot)) return ko('Écris le dépôt comme ceci : moncompte/mon-depot');
+  if (!/^[\w-]{3,}$/.test(cle)) return ko(cle ? 'Cette clé contient un caractère en trop. Copie-la de nouveau.' : 'Colle ta clé.');
+  ko('Vérification…'); boutons(true);
+  const e = await enFile(async () => {
+    const avant = P;
+    P = { ...P, depot, cle, ...(depot !== P.depot && { S: null, ordres: [], cours: null }) };
+    try {
+      await lireFile();
+      let r = await poser(BRUT);
+      if (r.status === 409) { await lireFile(); r = await poser(BRUT); }
+      if (!r.ok) throw r.status;
+      await lire();
+    } catch (e) { P = avant; return erreur(e); }
+  });
+  if (e) { ko(e); return boutons(false); }
+  REGLE = false; LUE = true; dis(''); peindre();
+  navigator.storage?.persist?.().catch(() => {});
+}
+
+peindre();
+actualiser();
+['visibilitychange', 'online'].forEach(e => (e === 'online' ? window : document).addEventListener(e, () => actualiser()));

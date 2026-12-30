@@ -16,7 +16,12 @@ const ACTIVITES = [
   { nom: 'Étirements', effort: 1, de: 'des étirements', type: 'lune', mot: 'Toucher ses pieds, facile. Moi, il faut que j’en touche dix.' }
 ];
 
-// besoin : énergie du type nécessaire pour attirer la créature
+// Celles que le chrono, un cours ou un parent comptent ; les deux autres se comptent toutes seules (exos.js)
+const A_LA_MAIN = [...ACTIVITES.keys()].filter(i => !['foudre', 'lune'].includes(ACTIVITES[i].type));
+// Limites communes au jeu et à la page parents
+const DUREES_COURS = [30, 45, 60, 75, 90, 105, 120], COURS_MAX = 8, SORTIE_MAX = 180, LONG_MOT = 220, LONG_NOM = 24;
+
+// besoin : énergie du type nécessaire pour attirer la créature
 const CREATURES = [
   { id: 'piquoti', type: 'acier', besoin: 0, noms: ['Piquoti', 'Piquanto', 'Piquissime'], coup: 'Mille lames polies', txt: 'Salue toujours avant de piquer. Question de politesse.' },
   { id: 'valsouris', type: 'air', besoin: 0, noms: ['Valsouris', 'Tangouris', 'Balletouris'], coup: 'Pirouette cyclone', txt: 'Danse sur les nuages, surtout ceux qui voudraient dormir.' },

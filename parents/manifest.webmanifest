@@ -1,0 +1,15 @@
+{
+  "name": "8 îles, parents",
+  "short_name": "8 îles, parents",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#24405A",
+  "theme_color": "#24405A",
+  "icons": [
+    { "src": "../bd/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "../bd/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

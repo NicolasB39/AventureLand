@@ -1,6 +1,5 @@
 /* ---------- Compter le temps : le chrono, un cours, ou de mémoire ---------- */
-// Étirements et musculation se comptent tout seuls, pendant les exercices (exos.js)
-const A_LA_MAIN = [...ACTIVITES.keys()].filter(i => !Object.values(COINS).some(o => o.type === ACTIVITES[i].type)), MEMOIRE = 30, OUBLI = 120;
+const MEMOIRE = 30, OUBLI = 120;
 // L'activité en cours : a, m, r, j = jour, o = compté par, k = activité du cours, c = ligne corrigée
 let D;
 
@@ -11,6 +10,7 @@ const GESTE = l => `<svg width="${l}" height="${l}" viewBox="0 0 40 40" style="f
 const COURONNE = '<svg viewBox="0 0 66 48" width="66" height="48" aria-hidden="true"><path d="M6 42L3 14l15 12L33 5l15 21 15-12-3 28Z" fill="#FFD23E" stroke="#3B2436" stroke-width="4" stroke-linejoin="round"/><circle cx="33" cy="31" r="4.500" fill="#C9503F" stroke="#3B2436" stroke-width="2"/></svg>';
 const horloge = (h, m) => { const l = (a, r) => `${30 + r * Math.sin(a * Math.PI / 180)} ${30 - r * Math.cos(a * Math.PI / 180)}`; return `<svg width="66" height="66" viewBox="0 0 60 60" aria-hidden="true" stroke="#3B2436" stroke-linecap="round"><circle cx="30" cy="30" r="26" fill="#FFF8E6" stroke-width="4"/>${[0, 90, 180, 270].map(a => `<path d="M${l(a, 21)}L${l(a, 22)}" stroke-width="3"/>`).join('')}<path d="M30 30L${l(h % 12 * 30 + m / 2, 12)}" stroke-width="5"/><path d="M30 30L${l(m * 6, 19)}" stroke="#C9503F" stroke-width="3.500"/></svg>`; };
 const PLUME = l => `<svg width="${l}" height="${l}" viewBox="0 0 40 40" style="flex:none" aria-hidden="true" stroke="#3B2436" stroke-width="3" stroke-linejoin="round"><path d="M6 34l3-11L27 5l8 8-18 18Z" fill="#E9A84E"/><path d="M9 23l8 8M22 10l8 8" fill="none"/></svg>`;
+const MEDAILLE = '<svg width="78" height="92" viewBox="0 0 60 70" aria-hidden="true" stroke="#3B2436" stroke-width="3.500" stroke-linejoin="round"><path d="M17 38L9 66l11-5 7 8 5-28ZM43 38l8 28-11-5-7 8-5-28Z" fill="#C9503F"/><circle cx="30" cy="27" r="23" fill="#FFD23E"/><path d="M30 12l4.500 10 11 1-8.500 7 3 11-10-6-10 6 3-11-8.500-7 11-1Z" fill="#FFF6DE"/></svg>';
 // Qui a compté le temps d'une ligne du journal ; rien pour les anciennes lignes
 const MARQUES = { chrono: [CHRONO(22), 'Chronomètre'], cours: [AGENDA(24), 'Cours'], memoire: [PENSEE(24), 'De mémoire'], exos: [GESTE(24), 'Exercices'], parent: [PLUME(24), 'Ajouté par toi'] };
 // De quoi se représenter la durée
@@ -44,10 +44,12 @@ function coureur(l, d) {
   const h = hote();
   return `<div class="marche" style="position:relative;--d:${d}px"><i class="ombre2"></i>${h.id ? dessinHote(h, l) : `<span class="perso">${img('garde' + S.av, l)}</span>`}</div>`;
 }
-// Les cours d'aujourd'hui pas encore comptés
+// Les cours d'aujourd'hui, sauf en vacances ; s : dimanche jusqu'auquel un cours est sauté
+const pause = c => c.s >= jour(), coursPrevus = () => S.vacances ? [] : S.cours.map((c, i) => ({ ...c, i })).filter(c => c.d === new Date().getDay() && !pause(c));
+// Ceux pas encore comptés
 function coursDuJour() {
-  const faits = S.log.filter(e => e.o === 'cours' && e.j === jour()).map(e => e.k), d = new Date().getDay();
-  return S.cours.map((c, i) => ({ ...c, i })).filter(c => c.d === d && (!faits.includes(c.a) || !faits.splice(faits.indexOf(c.a), 1)));
+  const faits = S.log.filter(e => e.o === 'cours' && e.j === jour()).map(e => e.k);
+  return coursPrevus().filter(c => (!faits.includes(c.a) || !faits.splice(faits.indexOf(c.a), 1)));
 }
 function entrees() {
   D = { a: -1, m: 0, r: -1, j: jour() };
@@ -56,7 +58,7 @@ function entrees() {
   <div class="entrees">
     <button class="carte or col" id="direct" onclick="choix()"><span class="vitre" style="background-image:url(${src('bg_plage')}),${flou(src('bg_plage'))}"><span class="abs" style="left:50%;bottom:4px;margin-left:-105px">${coureur(210, 110)}</span><span class="abs" style="right:16px;top:14px">${CHRONO(92, 1)}</span></span>
       <span class="f">Je commence maintenant</span><span>Le chrono compte à ta place. Toi, tu files.</span><span class="btn f">Lancer le chrono</span></button>
-    <div class="carte col" id="cours"><div class="row" style="gap:18px">${AGENDA(68)}<div><h2 class="f">Mon cours</h2><p>${l.length ? 'Un seul toucher, et c’est compté.' : S.cours.some(c => c.d === new Date().getDay()) ? 'C’est compté pour aujourd’hui. L’agenda peut refermer l’œil.' : `Pas de cours aujourd’hui. Même les épées font la grasse matinée.${S.cours.length ? '' : ' Un parent peut ajouter les tiens dans son espace.'}`}</p></div></div>
+    <div class="carte col" id="cours"><div class="row" style="gap:18px">${AGENDA(68)}<div><h2 class="f">Mon cours</h2><p>${l.length ? 'Un seul toucher, et c’est compté.' : coursPrevus().length ? 'C’est compté pour aujourd’hui. L’agenda peut refermer l’œil.' : `Pas de cours aujourd’hui. Même les épées font la grasse matinée.${S.cours.length ? '' : ' Un parent peut ajouter les tiens dans son espace.'}`}</p></div></div>
       ${l.length ? `<div class="row seances">${l.map(({ a, m, i }) => { const { nom, type } = ACTIVITES[a], long = nom.length > 9; return `<button class="tuile row seance ${long ? 'long' : ''}" style="${petit ? 'height:64px' : ''}" onclick="seance(${i})">${img('t_' + type, long ? 36 : petit ? 40 : 48)}<span><b>${nom}</b>${duree(m)}</span><em>+${gagne(a, m)}</em></button>`; }).join('')}</div>` : ''}</div>
     <button class="carte row" id="dejaB" onclick="deja()">${PENSEE(124)}<span class="col" style="gap:6px"><span class="f">C’est déjà fait</span><span>Pas de chrono cette fois ? Raconte de mémoire, de 5 à 30 minutes.</span></span></button>
   </div>
@@ -164,10 +166,10 @@ function pari() {
 function revelation() {
   // Sans pari (elle a passé), p est absent : ni repère pour elle, ni couronne
   const v = D.m, p = D.p, a = p > 0, [q, dq] = D.q, ep = Math.abs(p - v), eq = Math.abs(q - v), pres = ep <= Math.max(3, v * .2), toi = a && ep <= eq, lui = a && eq <= ep;
-  const [pts] = gain(), f = EFFORT[ACTIVITES[D.a].effort];
+  const [pts] = gain(), f = EFFORT[ACTIVITES[D.a].effort], vieux = battus(autres(), ligne()).seance;
   const calcule = pts === gagne(D.a, v) ? `${duree(v)} × ${String(f).replace('.', ',')} point${s_(f)} par minute = <span style="white-space:nowrap">+${pts}</span>` : pts ? `+${pts} point${s_(pts)} : tu as fait le plein pour cette journée !` : 'Tu avais déjà fait le plein pour cette journée. Quelle forme !';
   const max = [30, 60, 90, 120].find(m => m >= Math.max(p || 0, v)), pas = { 30: 5, 60: 10, 90: 15, 120: 30 }[max], X = m => 840 * m / max, hors = q > max, cache = calme ? '' : 'apres';
-  const mot = !a ? 'Tu passes ? Moi, je parie quand même. J’adore avoir raison tout seul.' : pres ? 'Tu as avalé une horloge ? Penche-toi, j’écoute. Oui, ça fait tic-tac.' : p > v ? 'Le temps s’étire quand on saute. C’est scientifique.' : 'Le temps a filé pendant que tu t’amusais. Il me fait ça à chaque sieste.';
+  const mot = vieux ? 'Un record battu ! Je le grave sur un coquillage. Il n’avait rien demandé.' : !a ? 'Tu passes ? Moi, je parie quand même. J’adore avoir raison tout seul.' : pres ? 'Tu as avalé une horloge ? Penche-toi, j’écoute. Oui, ça fait tic-tac.' : p > v ? 'Le temps s’étire quand on saute. C’est scientifique.' : 'Le temps a filé pendant que tu t’amusais. Il me fait ça à chaque sieste.';
   const prix = !a ? '' : toi && lui ? 'Égalité. On coupe la couronne en deux.' : toi ? 'La couronne est pour toi. Elle est en carton, ne la mouille pas.' : 'La couronne est pour moi. Enfin un peu de justice.';
   const croix = y => `<span class="couronne fin ${cache}" style="top:${y}px">${COURONNE}</span>`, vague = 'M4 20h20l8-14 12 28 12-28 12 28 8-14h66';
   parle('');
@@ -179,8 +181,10 @@ function revelation() {
   <div class="abs repere pop" id="rlui" style="left:${hors ? 1070 : 110 + X(q)}px;top:${hors ? 386 : 444}px"><span class="tige" style="height:${hors ? 50 : 104}px;top:${hors ? 46 : -8}px"></span><span class="tetex" style="top:86px;background:#8FC4CF url(${src('pincette')}) 50% 40%/108%"></span><span class="eti" style="top:176px">Pincette : ${dq}</span>${lui ? croix(46) : ''}</div>
   <div class="abs repere fin ${cache}" id="rvrai" style="left:${110 + X(v)}px;top:364px"><span style="top:0;margin-left:-32px">${CHRONO(64)}</span><span class="eti" style="top:92px;background:#FBD98A">Vrai temps</span></div>
   <div class="abs" style="left:26px;bottom:14px">${img('pincette', 136)}</div><div class="abs bulle fin ${cache}" data-de="img[src*=pincette]" style="left:184px;bottom:24px;width:560px;font-size:18px;color:var(--k)" role="status">${mot} ${prix}</div>
-  <div class="abs col" style="right:28px;bottom:24px;width:380px;gap:10px;align-items:center;text-align:center"><b id="calc" class="f fin ${cache}" style="font-size:22px;line-height:1.3;text-wrap:balance">${calcule}</b><button class="btn" style="width:320px;height:82px" onclick="valider()">Continuer</button></div>`);
-  if (calme) return;
+  <div class="abs col" style="right:28px;bottom:24px;width:380px;gap:10px;align-items:center;text-align:center"><b id="calc" class="f fin ${cache}" style="font-size:22px;line-height:1.3;text-wrap:balance">${calcule}</b><button class="btn" style="width:320px;height:82px" onclick="valider()">Continuer</button></div>
+  ${vieux ? `<div class="abs ruban fin ${cache}" role="status"><div>${MEDAILLE}<b class="f">Nouveau record !</b><span>${duree(v - vieux)} de mieux que ton ancien record ${deRecord(D.a)}</span></div></div>` : ''}`);
+  const fanfare = () => { if (!vieux || !$('.ruban')) return; bip([784, 1047, 1319, 1047, 1568]); lance(1000, 130, 70); };
+  if (calme) return fanfare();
   // Le vrai temps avance sur la ligne, puis tout le reste apparaît
   const e = $('#vrai'), t0 = performance.now() + 700;
   requestAnimationFrame(function avance_(n) {
@@ -188,8 +192,8 @@ function revelation() {
     const u = Math.max(0, Math.min(1, (n - t0) / 1700)), k = 1 - (1 - u) ** 2;
     $('#or').style.width = X(v) * k + 'px'; e.textContent = duree(Math.max(1, Math.round(v * k)));
     if (u < 1) return requestAnimationFrame(avance_);
-    app.querySelectorAll('.fin').forEach(x => { x.classList.remove('apres'); if (x.matches('.couronne')) x.classList.add('tombe'); });
-    queues(); bip([523, 659, 784, 1047]);
+    app.querySelectorAll('.fin').forEach(x => { x.classList.remove('apres'); if (x.matches('.couronne, .ruban')) x.classList.add('tombe'); });
+    queues(); bip([523, 659, 784, 1047]); setTimeout(fanfare, 600);
   });
 }
 
@@ -254,13 +258,15 @@ function recolte() {
 }
 
 /* ---------- Espace parent : ses cours, et une activité à ajouter ---------- */
-const DUREES_COURS = [30, 45, 60, 75, 90, 105, 120], COURS_MAX = 8;
+const bonsCours = l => l.filter(c => A_LA_MAIN.includes(c?.a) && DUREES_COURS.includes(c.m) && [0, 1, 2, 3, 4, 5, 6].includes(c.d)).slice(0, COURS_MAX).map(({ a, m, d, s }) => ({ a, m, d, ...(jourVrai(s, 0, 6) && { s }) }));
+const dimanche = () => jour((7 - new Date().getDay()) % 7);
 const menuP = (nom, l, v, plus, st = '') => `<select aria-label="${nom}" style="${st}" ${plus}>${l.map(([k, t]) => `<option value="${k}" ${k === v ? 'selected' : ''}>${t}</option>`).join('')}</select>`;
 function sesCours() {
   const chg = (i, k) => `onchange="S.cours[${i}].${k}=+this.value;sauver();parent('Enregistré')"`;
   return `<div class="col nouv" style="flex:none"><h2>Ses cours</h2><span>Le bon jour, un toucher suffit pour les compter, avec cette durée.</span>
-    ${S.cours.map((c, i) => `<div class="cours1">${img('t_' + ACTIVITES[c.a].type, 34)}${menuP('Activité', A_LA_MAIN.map(k => [k, ACTIVITES[k].nom]), c.a, chg(i, 'a'), 'grid-column:2/4')}<button class="b" aria-label="Enlever ce cours" onclick="S.cours.splice(${i},1);sauver();parent('Cours enlevé')">✕</button><i></i>${menuP('Jour', [1, 2, 3, 4, 5, 6, 0].map(d => [d, LONGS[d]]), c.d, chg(i, 'd'))}${menuP('Durée', DUREES_COURS.map(m => [m, duree(m)]), c.m, chg(i, 'm'))}</div>`).join('') || '<b>Aucun cours pour l’instant.</b>'}
-    ${S.cours.length < COURS_MAX ? `<button class="b n" onclick="S.cours.push({a:0,m:60,d:new Date().getDay()});sauver();parent('Cours ajouté')">Ajouter un cours</button>` : `<span>${COURS_MAX} cours au plus.</span>`}</div>`;
+    ${S.cours.map((c, i) => `<div class="cours1">${img('t_' + ACTIVITES[c.a].type, 34)}${menuP('Activité', A_LA_MAIN.map(k => [k, ACTIVITES[k].nom]), c.a, chg(i, 'a'), 'grid-column:2/4')}<button class="b" aria-label="Enlever ce cours" onclick="S.cours.splice(${i},1);sauver();parent('Cours enlevé')">✕</button><i></i>${menuP('Jour', [1, 2, 3, 4, 5, 6, 0].map(d => [d, LONGS[d]]), c.d, chg(i, 'd'))}${menuP('Durée', DUREES_COURS.map(m => [m, duree(m)]), c.m, chg(i, 'm'))}<i></i><i></i><button class="b ${pause(c) ? 'n' : ''}" style="grid-column:2/4;width:auto;font-size:15px" onclick="S.cours[${i}].s=${pause(c) ? `''` : 'dimanche()'};sauver();parent('Enregistré')">${pause(c) ? 'Remettre cette semaine' : 'Pas cette semaine'}</button></div>`).join('') || '<b>Aucun cours pour l’instant.</b>'}
+    ${S.cours.length < COURS_MAX ? `<button class="b n" onclick="S.cours.push({a:0,m:60,d:new Date().getDay()});sauver();parent('Cours ajouté')">Ajouter un cours</button>` : `<span>${COURS_MAX} cours au plus.</span>`}
+    ${S.cours.length || S.vacances ? `<button class="b ${S.vacances ? 'n' : ''}" onclick="S.vacances=!S.vacances;sauver();parent('Enregistré')">${S.vacances ? 'Vacances : reprendre les cours' : 'Vacances : tout mettre en pause'}</button>` : ''}</div>`;
 }
 function ajoute() {
   const js = [0, 1, 2, 3, 4, 5, 6].map(i => { const j = jour(-i), d = date(j); return [j, i ? `${LONGS[d.getDay()]} ${d.getDate()}/${d.getMonth() + 1}` : 'Aujourd’hui']; });

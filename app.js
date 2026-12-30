@@ -11,7 +11,7 @@ const s_ = n => n > 1 ? 's' : '';
 
 /* ---------- Sauvegarde ---------- */
 const CLE = 'gardiens8iles';
-const VIDE = { nom: '', av: 1, code: '', log: [], lus: [], duels: [], remis: [], ami: '', boosters: [], minis: [], mots: [], trouv: [], brille: [], objets: [], tenue: {}, defis: [], tests: [], troc: [], vues: null, oups: null, rdv: '', scenes: [], muet: false, max: 450, v: 7, mb: 0, pas: 2 * SEMAINE, avance: 0, boss: 0, cadeau: 'Un vrai booster', duree: 150, chrono: null, cours: [], maj: 0 };
+const VIDE = { nom: '', av: 1, code: '', log: [], lus: [], duels: [], remis: [], ami: '', boosters: [], minis: [], mots: [], trouv: [], brille: [], objets: [], tenue: {}, defis: [], tests: [], troc: [], vues: null, oups: null, rdv: '', scenes: [], muet: false, max: 450, v: 7, mb: 0, pas: 2 * SEMAINE, avance: 0, boss: 0, cadeau: 'Un vrai booster', duree: 150, chrono: null, cours: [], vacances: false, ordres: [], maj: 0 };
 const neuf = () => structuredClone(VIDE);
 let S = neuf(), GH = { depot: '', cle: '', etat: '' };
 try {
@@ -110,14 +110,16 @@ const paquets = (s = S) => [...s.boosters, ...s.minis];
 const recues = (s = S) => [...paquets(s).flatMap(b => b.c.map(c => ({ c, t: b.t }))), ...s.troc];
 // Toutes les cartes gagnées : boosters, cadeaux, créatures arrivées et leurs évolutions
 const eues = (xp = calcul().xp) => new Set([...recues().map(e => e.c), ...S.objets, ...Object.entries(xp).flatMap(([id, x]) => [1, 2, 3].slice(0, stade(x)).map(k => id + k))]);
+// Les boosters de la barre ; g : glissé dans une bouteille, en plus
+const gagnes = () => S.boosters.filter(b => !b.g).length;
 // Ceux qui sont derrière un boss attendent qu'il soit battu
-const boostersPrets = C => Math.max(0, 1 + Math.floor(C.total / BOOSTER) - S.boosters.length - C.retenus);
+const boostersPrets = C => Math.max(0, 1 + Math.floor(C.total / BOOSTER) - gagnes() - C.retenus);
 // Mini boosters de la barre : au quart, à la moitié et aux trois quarts. S.mb : ceux des barres d’avant la règle
 const QUART = BOOSTER / 4;
 const minisDonnes = () => S.mb + S.minis.filter(m => m.b).length;
 const minisPrets = C => { const q = Math.floor(C.total / QUART); return Math.max(0, q - Math.floor(q / 4) - minisDonnes()); };
 // Points qui manquent avant le prochain booster, et avant le prochain mini
-const resteBooster = total => Math.max(0, S.boosters.length * BOOSTER - total);
+const resteBooster = total => Math.max(0, gagnes() * BOOSTER - total);
 const resteMini = total => { const k = minisDonnes() + 1; return (k + Math.floor((k - 1) / 3)) * QUART - total; };
 function avantPaquet(total) {
   const b = resteBooster(total), m = resteMini(total), [n, quoi] = b && b <= m ? [b, 'booster'] : [m, 'mini booster'];
@@ -134,7 +136,7 @@ const ultrasRestantes = eu => CARTES.filter(k => k.ultra && !eu.has(k.id) && (!k
 const avantUltra = () => BOOSTERS_ULTRA - S.boosters.slice(1 + S.boosters.findLastIndex(b => b.u || b.c.some(k => k in ULTRAS))).length;
 // Les types des activités depuis le dernier booster, au prorata du temps
 function typesRecents() {
-  const t0 = S.boosters.at(-1)?.t || 0, recent = faites().filter(e => e.id > t0);
+  const t0 = S.boosters.findLast(b => !b.g)?.t || 0, recent = faites().filter(e => e.id > t0);
   return (recent.length ? recent : faites().slice(-5)).flatMap(e => Array(Math.ceil(e.m / 10)).fill(ACTIVITES[e.a].type));
 }
 function tirage(eu = eues()) {
@@ -428,9 +430,9 @@ function regle() {
   const etape = (n, dessin, t) => `<div class="carte col regle"><span class="rang f la">${n}</span><div>${dessin}</div><b>${t}</b></div>`;
   montrer(`<img class="abs" src="${src('bg_mer')}" alt="" style="width:100%;height:100%;object-fit:cover"><div class="abs" style="inset:0;background:#2B214066"></div><div class="col" style="position:relative;height:100%;padding:52px 56px 48px;align-items:center;justify-content:space-between;text-align:center"><h1 class="titre" style="font-size:46px">Le bateau avance quand tu bouges</h1>
   <div class="row" style="gap:26px;align-self:stretch">${etape(1, img('garde' + S.av, 230), 'Tu bouges, dans la vraie vie')}${etape(2, '<span class="btn" style="display:grid;place-items:center;font-size:32px;height:92px;padding:0 26px">J’ai bougé !</span>', 'Tu le dis à Pincette')}${etape(3, paquet(150), 'Tu avances : des cartes à chaque quart de barre')}</div>
-  <button class="btn" onclick="${S.boosters.length ? 'chemin()' : 'surprises([{boo:1}],0)'}">Compris !</button></div>`);
+  <button class="btn" onclick="${gagnes() ? 'chemin()' : 'surprises([{boo:1}],0)'}">Compris !</button></div>`);
 }
-const depart = () => !S.lus.length ? chapitre(0) : !S.boosters.length ? regle() : chemin();
+const depart = () => !S.lus.length ? chapitre(0) : !gagnes() ? regle() : chemin();
 
 /* ---------- Carte ---------- */
 const LIVRE = `<svg width="84" height="67" viewBox="0 0 100 80" stroke="#3B2436" stroke-width="4" stroke-linejoin="round"><path d="M50 20Q30 4 6 12v54q24-8 44 6 20-14 44-6V12Q70 4 50 20Z" fill="#A8432F"/><path d="M50 18Q32 6 12 12v46q20-5 38 7 18-12 38-7V12Q68 6 50 18Z" fill="#FFF3D6"/><path d="M50 18v47M20 24q12-3 22 3M20 36q12-3 22 3M58 27q10-6 22-3M58 39q10-6 22-3" fill="none" stroke-width="3"/></svg>`;
@@ -488,6 +490,7 @@ function carte(bulle) {
   cadrer();
   vieCarte();
   ambiance(ILES[ici].type);
+  lireOrdres();
 }
 
 // Depuis la carte : les minis de la barre d’abord, puis le booster
@@ -545,11 +548,11 @@ const tard = () => { EV = EV.filter(e => !lot(e)); surprise(); };
 const encore = () => `${EV.filter(lot).length > 1 ? '<button class="btn sec" onclick="tard()">Garder le reste pour plus tard</button>' : ''}<button class="btn" onclick="surprise()">${EV.length ? 'Et ce n’est pas tout !' : 'Continuer'}</button>`;
 /* ---------- Boosters ---------- */
 const paquet = (l, n = 6) => `<span class="pack" style="--l:${l}px"><span class="pack-h"></span><span class="pack-c"><b>Les 8 îles</b><i>${n} carte${s_(n)}</i></span></span>`;
-let B, DE_BARRE; // DE_BARRE : le paquet à l’écran est un mini de la barre
-function booster(mini, quart) {
+let B, DE_BARRE, DON; // DE_BARRE : le paquet à l’écran est un mini de la barre ; DON : il vient de ce mot
+function booster(mini, quart, don) {
   if (!mini) B = null;
-  DE_BARRE = quart;
-  rayons('#2F4468', '#3D587E', quart ? titre(['Un quart de barre !', 'La moitié de la barre !', 'Les trois quarts !'][minisDonnes() % 3], 'Un mini booster : une carte dedans. Déchire le haut avec ton doigt.') : mini ? titre('Un mini booster !', 'Une carte t’attend dedans. Déchire le haut avec ton doigt.') : S.boosters.length ? titre('Un booster !', 'Déchire le haut du paquet avec ton doigt.') : titre('Cadeau de bienvenue !', 'Ton premier booster, offert par Pincette. Déchire le haut avec ton doigt.'),
+  DE_BARRE = quart; DON = don;
+  rayons('#2F4468', '#3D587E', quart ? titre(['Un quart de barre !', 'La moitié de la barre !', 'Les trois quarts !'][minisDonnes() % 3], 'Un mini booster : une carte dedans. Déchire le haut avec ton doigt.') : mini ? titre('Un mini booster !', 'Une carte t’attend dedans. Déchire le haut avec ton doigt.') : don ? titre('Un booster dans la bouteille !', 'Un cadeau, en plus des autres. Déchire le haut avec ton doigt.') : gagnes() ? titre('Un booster !', 'Déchire le haut du paquet avec ton doigt.') : titre('Cadeau de bienvenue !', 'Ton premier booster, offert par Pincette. Déchire le haut avec ton doigt.'),
     `<button id="paquet" class="secoue" aria-label="Ouvrir le booster" onclick="dechirer()">${mini || quart ? paquet(250, 1) : paquet(325)}</button>`, '');
   const p = $('#paquet');
   let x0 = null;
@@ -562,7 +565,7 @@ function booster(mini, quart) {
   };
 }
 // Tire les cartes et les garde tout de suite dans l'album ; mini : île du défi réussi, ou type d'un mini de la barre
-function tirer(mini, barre) {
+function tirer(mini, barre, don) {
   const av = calcul(), eu = eues(av.xp), c = mini ? [tirageMini(eu, mini)] : tirage(eu), x = {};
   B = { c, n: 0, qui: c.map(id => {
     if (!eu.has(id)) return null;
@@ -570,13 +573,13 @@ function tirer(mini, barre) {
     if (q) x[q] = (x[q] || 0) + 10;
     return q && creature(q).noms[stade(av.xp[q]) - 1];
   }) };
-  (mini ? S.minis : S.boosters).push({ t: Date.now(), c, x, d: c.filter(k => eu.has(k)).length, ...(barre && { b: 1 }), ...(c.some(k => CARTE[k].ultra) && { u: 1 }) });
+  (mini ? S.minis : S.boosters).push({ t: Date.now(), c, x, d: c.filter(k => eu.has(k)).length, ...(barre && { b: 1 }), ...(don && { g: don }), ...(c.some(k => CARTE[k].ultra) && { u: 1 }) });
   sauver();
   return arrivees(av, calcul());
 }
 function dechirer() {
   if (B?.ouvert) return;
-  if (!B) EV.unshift(...DE_BARRE ? tirer(hasard(typesRecents()) || hasard(Object.keys(TYPES)), 1) : tirer());
+  if (!B) EV.unshift(...DE_BARRE ? tirer(hasard(typesRecents()) || hasard(Object.keys(TYPES)), 1) : tirer(0, 0, DON));
   B.ouvert = 1;
   sauver();
   B.c.forEach(id => { new Image().src = src(id); });
@@ -637,6 +640,7 @@ function surprise() {
   // Déjà ouvert depuis la carte entre-temps
   if (e.quart && !minisPrets(calcul())) return surprise();
   if (e.boo || e.mini || e.quart) return booster(e.mini, e.quart);
+  if (e.don) return booster(0, 0, e.don);
   if (e.cad) return cadeau();
   if (e.obj) return trouvaille(e.obj);
   if (e.tresor) lance(590, 420, 60);
@@ -921,7 +925,12 @@ const boite = h => app.insertAdjacentHTML('beforeend', `<div class="voile par"><
 function corriger(id) {
   const e = S.log.find(e => e.id === id);
   boite(`<h2>${ACTIVITES[e.a].nom}</h2><label>Durée${menuP('Durée', [...new Set([...DUREES_P, e.m])].sort((a, b) => a - b).map(m => [m, m + ' min']), e.m, 'id="dur"')}</label>
-  <div class="row" style="gap:10px"><button class="b n" style="flex:1" onclick="const e=S.log.find(e=>e.id===${id}),m=+$('#dur').value;if(m!==e.m){e.m=m;delete e.p;if(e.s)e.s=0}sauver();parent('Corrigé')">Enregistrer</button><button class="b" onclick="S.log=S.log.filter(e=>e.id!==${id});sauver();parent('Supprimé')">Supprimer</button><button class="b" onclick="parent()">Annuler</button></div>`);
+  <div class="row" style="gap:10px"><button class="b n" style="flex:1" onclick="changeDuree(${id},+$('#dur').value);sauver();parent('Corrigé')">Enregistrer</button><button class="b" onclick="S.log=S.log.filter(e=>e.id!==${id});sauver();parent('Supprimé')">Supprimer</button><button class="b" onclick="parent()">Annuler</button></div>`);
+}
+function changeDuree(id, m) {
+  const e = S.log.find(e => e.id === id);
+  if (!e || e.m === m) return;
+  e.m = m; delete e.p; if (e.s) e.s = 0;
 }
 async function exporter() {
   const nom = `gardiens-${jour()}.json`, f = new File([JSON.stringify(S, null, 1)], nom, { type: 'application/json' });
@@ -936,12 +945,12 @@ function charger(t) {
   if (typeof o.nom !== 'string' || ![o.log, o.lus, o.duels, o.remis].every(Array.isArray)) throw 0;
   const log = o.log.map(e => ({ id: +e.id, j: String(e.j), a: +e.a, m: +e.m, r: +e.r, x: +e.x || 90, ami: creature(e.ami) ? e.ami : '', ...(e.p >= 0 && { p: +e.p }), ...(Object.hasOwn(MARQUES, e.o) && { o: e.o }), ...(e.o === 'cours' && ACTIVITES[e.k] && { k: +e.k }), ...(e.o === 'exos' && { s: +e.s % 60 || 0 }) }));
   if (!log.every(e => e.id && estJour(e.j) && ACTIVITES[e.a] && (e.m > 0 || e.o === 'exos' && e.m === 0) && (VISAGES[e.r] || e.r === -1))) throw 0;
-  const l = t => Array.isArray(t) ? t : [], lots = t => l(t).map(b => ({ t: +b.t || 1, c: l(b.c).filter(connue), x: Object.fromEntries(Object.entries(b.x || {}).filter(([id, x]) => creature(id) && x > 0).map(([id, x]) => [id, +x])), ...(b.d >= 0 && { d: +b.d }), ...(b.u && { u: 1 }), ...(b.b && { b: 1 }) })), connue = k => Object.hasOwn(CARTE, k) || prefConnue(k), objets = l(o.objets).filter(x => Object.hasOwn(OBJETS, x));
+  const l = t => Array.isArray(t) ? t : [], lots = t => l(t).map(b => ({ t: +b.t || 1, c: l(b.c).filter(connue), x: Object.fromEntries(Object.entries(b.x || {}).filter(([id, x]) => creature(id) && x > 0).map(([id, x]) => [id, +x])), ...(b.d >= 0 && { d: +b.d }), ...(b.u && { u: 1 }), ...(b.b && { b: 1 }), ...(b.g > 0 && { g: +b.g }) })), connue = k => Object.hasOwn(CARTE, k) || prefConnue(k), objets = l(o.objets).filter(x => Object.hasOwn(OBJETS, x));
   const boosters = lots(o.boosters), minis = lots(o.minis);
   const defis = l(o.defis).filter(d => estJour(d?.j)).map(d => ({ j: d.j, id: creature(d.id) ? d.id : '', ...(d.b && { b: 1 }) })), troc = l(o.troc).filter(e => connue(e?.c)).map(e => ({ t: +e.t || 1, c: e.c }));
   const eu = new Set([...objets, ...recues({ boosters, minis, troc }).map(e => e.c)]), tenue = Object.fromEntries(['h', 'v', 'd'].map(k => [k, o.tenue?.[k]]).filter(([k, x]) => eu.has(x) && x[0] === k));
-  S = { ...neuf(), boosters, minis, trouv: l(o.trouv).filter(e => estJour(e?.j) && Object.hasOwn(TROUVES, e.k)).map(e => ({ j: e.j, k: e.k })), mots: l(o.mots).filter(m => typeof m?.m === 'string' && m.m).map(m => ({ t: +m.t || 1, m: m.m.slice(0, LONG_MOT), de: String(m.de || '').slice(0, LONG_NOM), ...(m.lu && { lu: String(m.lu).slice(0, 10) }) })), objets, tenue, defis, tests: l(o.tests).filter(e => estJour(e?.j) && TESTS[e.t] && e.n >= 0).map(e => ({ j: e.j, t: +e.t, n: +e.n })), troc, rdv: String(o.rdv || '').slice(0, 11), scenes: l(o.scenes).filter(i => Number.isInteger(i) && SCENES[i]), vues: Array.isArray(o.vues) ? o.vues.filter(k => typeof k === 'string') : null, muet: S.muet, brille: l(o.brille).filter(creature), nom: o.nom.slice(0, 12), av: [1, 2, 3, 4].includes(o.av) ? o.av : 1, code: S.code, log, lus: o.lus.map(c => String(c).replace(/[^a-z]/g, '')), duels: o.duels.map(Number), remis: o.remis.map(Number), ami: creature(o.ami) ? o.ami : '', max: +o.max || 300, pas: +o.pas || 150, avance: +o.avance || 0, boss: Math.min(NB_BOSS, Math.max(0, Math.floor(+o.boss) || 0)), v: +o.v || 1, mb: Math.max(0, Math.floor(+o.mb) || 0), cadeau: String(o.cadeau || VIDE.cadeau), duree: DUREES.includes(+o.duree) ? +o.duree : S.duree,
-    cours: Array.isArray(o.cours) ? o.cours.filter(c => A_LA_MAIN.includes(c?.a) && DUREES_COURS.includes(c.m) && [0, 1, 2, 3, 4, 5, 6].includes(c.d)).slice(0, COURS_MAX).map(({ a, m, d }) => ({ a, m, d })) : S.cours };
+  S = { ...neuf(), boosters, minis, trouv: l(o.trouv).filter(e => estJour(e?.j) && Object.hasOwn(TROUVES, e.k)).map(e => ({ j: e.j, k: e.k })), mots: l(o.mots).filter(m => typeof m?.m === 'string' && m.m).map(m => ({ t: +m.t || 1, m: m.m.slice(0, LONG_MOT), de: String(m.de || '').slice(0, LONG_NOM), ...(m.b && { b: 1 }), ...(m.lu && { lu: String(m.lu).slice(0, 10) }) })), objets, tenue, defis, tests: l(o.tests).filter(e => estJour(e?.j) && TESTS[e.t] && e.n >= 0).map(e => ({ j: e.j, t: +e.t, n: +e.n })), troc, rdv: String(o.rdv || '').slice(0, 11), scenes: l(o.scenes).filter(i => Number.isInteger(i) && SCENES[i]), vues: Array.isArray(o.vues) ? o.vues.filter(k => typeof k === 'string') : null, muet: S.muet, brille: l(o.brille).filter(creature), nom: o.nom.slice(0, 12), av: [1, 2, 3, 4].includes(o.av) ? o.av : 1, code: S.code, log, lus: o.lus.map(c => String(c).replace(/[^a-z]/g, '')), duels: o.duels.map(Number), remis: o.remis.map(Number), ami: creature(o.ami) ? o.ami : '', max: +o.max || 300, pas: +o.pas || 150, avance: +o.avance || 0, boss: Math.min(NB_BOSS, Math.max(0, Math.floor(+o.boss) || 0)), v: +o.v || 1, mb: Math.max(0, Math.floor(+o.mb) || 0), cadeau: String(o.cadeau || VIDE.cadeau), duree: DUREES.includes(+o.duree) ? +o.duree : S.duree,
+    cours: Array.isArray(o.cours) ? bonsCours(o.cours) : S.cours, vacances: 'vacances' in o ? o.vacances === true : S.vacances, ordres: l(o.ordres).filter(Number.isSafeInteger).slice(-500) };
   reprendre();
   sauver();
 }
@@ -955,7 +964,7 @@ const ghGarder = () => { try { localStorage[CLE + '-gh'] = JSON.stringify(GH); }
 function aZero() {
   boite(`<h2>Recommencer à zéro ?</h2><span><b>Effacés :</b> le nom, les activités, l’album et l’histoire.</span>
   <span><b>Gardés :</b> ton code, tes réglages, ses cours${GH.cle ? ', la clé GitHub' : ''}${PL.length ? ` et les ${PL.length} cartes préférées, prêtes à être gagnées` : ''}.</span>
-  <div class="row" style="gap:10px"><button class="b n" style="flex:1" onclick="S={...neuf(),code:S.code,muet:S.muet,cadeau:S.cadeau,max:S.max,pas:S.pas,duree:S.duree,cours:S.cours};sauver();location.reload()">Effacer la partie</button><button class="b" style="flex:1" onclick="parent()">Annuler</button></div>`);
+  <div class="row" style="gap:10px"><button class="b n" style="flex:1" onclick="S={...neuf(),code:S.code,muet:S.muet,cadeau:S.cadeau,max:S.max,pas:S.pas,duree:S.duree,cours:S.cours,vacances:S.vacances,ordres:S.ordres};sauver();location.reload()">Effacer la partie</button><button class="b" style="flex:1" onclick="parent()">Annuler</button></div>`);
 }
 const ghErreur = e => ({
   401: 'Clé refusée : elle est mal copiée, supprimée ou expirée.',
