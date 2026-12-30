@@ -888,6 +888,14 @@ function chiffre(x) {
 }
 const JOURS = LONGS.map(j => j.slice(0, 3));
 const date = j => { const [a, m, d] = j.split('-').map(Number); return new Date(a, m - 1, d); };
+// Le journal : les mêmes activités qui se suivent tiennent sur une ligne, à ouvrir
+let GR = 0;
+function lignesP(g) {
+  const k = g.at(-1).id, d = date(g[0].j), ouvert = GR === k, seul = g.length < 2;
+  const l = (nom, m, note, par, vis, clic, mot, cl = '') => `<tr class="${cl}"><th>${nom}</th><td>${nom && `${JOURS[d.getDay()]} ${d.getDate()}/${d.getMonth() + 1}`}</td><td>${m} min</td><td>${note}</td><td>${par}</td><td>${vis}</td><td><button class="lien" onclick="${clic}">${mot}</button></td></tr>`;
+  const une = e => { const n = new Date(e.id); return l(seul ? ACTIVITES[e.a].nom : '', e.m, e.id < 16e11 ? '' : (iso(n) === e.j ? '' : `${n.getDate()}/${n.getMonth() + 1}, `) + heure(n), MARQUES[e.o] ? `<span class="marque">${MARQUES[e.o].join('')}</span>` : '', VISAGES[e.r]?.[0] || 'Non dit', `corriger(${e.id})`, 'Corriger', seul ? '' : 'sous'); };
+  return (seul ? '' : l(ACTIVITES[g[0].a].nom, somme(g), '', g.length + ' fois', '', `GR=${ouvert ? 0 : k};parent()`, ouvert ? 'Fermer' : 'Détail')) + (seul || ouvert ? g.map(une).join('') : '');
+}
 function parent(msg = '') {
   ambiance('');
   const lundi = new Date(); lundi.setDate(lundi.getDate() - (lundi.getDay() + 6) % 7 + SEM * 7);
@@ -903,7 +911,7 @@ function parent(msg = '') {
     <div class="row" style="gap:32px;height:218px;flex:none;align-items:stretch"><div class="row" style="flex:1.1;gap:10px;align-items:flex-end">${mins.map((m, i) => `<div class="col" style="flex:1;align-items:center;gap:4px"><b>${m || '–'}</b><div style="width:100%;height:${3 + 155 * m / haut}px;border-radius:8px 8px 0 0;background:${js[i] === jour() ? '#E08A2E' : 'var(--mer)'}"></div>${JOURS[(i + 1) % 7]}</div>`).join('')}</div>
     <div class="col" style="flex:1;gap:5px;justify-content:${acts.length > 5 ? 'space-between' : 'flex-start'}">${acts.map(([a, m]) => `<div class="row" style="gap:8px;font-size:15px;line-height:1.2">${img('t_' + a.type, acts.length > 5 ? 22 : 30)}<span style="width:92px">${a.nom}</span><div style="flex:1"><div style="width:${100 * m / acts[0][1]}%;height:12px;border-radius:6px;background:var(--mer)"></div></div><span>${m} min</span></div>`).join('') || 'Aucune activité déclarée cette semaine.'}</div></div>
     <div class="row" style="justify-content:space-between"><h2>Journal</h2><button class="b" onclick="ajoute()">Ajouter une activité</button></div>
-    <div id="journal" style="overflow-y:auto;flex:1;min-height:0">${faites().length ? `<table><thead><tr><th>Activité</th><th>Jour</th><th>Durée</th><th>Compté par</th><th>Ressenti</th><th></th></tr></thead><tbody>${faites().sort((a, b) => b.j.localeCompare(a.j) || b.id - a.id).slice(0, 200).map(e => { const d = date(e.j); return `<tr><th>${ACTIVITES[e.a].nom}</th><td>${JOURS[d.getDay()]} ${d.getDate()}/${d.getMonth() + 1}</td><td>${e.m} min</td><td>${MARQUES[e.o] ? `<span class="marque">${MARQUES[e.o].join('')}</span>` : ''}</td><td>${VISAGES[e.r]?.[0] || 'Non dit'}</td><td><button class="lien" onclick="corriger(${e.id})">Corriger</button></td></tr>`; }).join('')}</tbody></table>` : 'Les activités déclarées apparaîtront ici.'}</div>
+    <div id="journal" style="overflow-y:auto;flex:1;min-height:0">${faites().length ? `<table><thead><tr><th>Activité</th><th>Jour</th><th>Durée</th><th>Noté à</th><th>Compté par</th><th>Ressenti</th><th></th></tr></thead><tbody>${groupes(faites().sort((a, b) => b.j.localeCompare(a.j) || b.id - a.id).slice(0, 200)).map(lignesP).join('')}</tbody></table>` : 'Les activités déclarées apparaîtront ici.'}</div>
   </div>
   <div class="col" style="padding:22px 32px;background:var(--clair);gap:18px;overflow-y:auto">
     ${dus().map(i => `<div class="col" style="gap:12px;padding:18px 20px;background:var(--j);border-radius:22px"><h2>Une récompense à remettre</h2><b>${esc(S.cadeau)}, pour les chapitres ${2 * i + 1} et ${2 * i + 2}.</b><button class="b n" onclick="S.remis.push(${i});sauver();parent('Récompense remise')">Marquer comme remise</button></div>`).join('')}

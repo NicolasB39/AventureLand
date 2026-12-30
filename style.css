@@ -225,6 +225,7 @@ button:disabled { cursor: default; }
 .par input, .par select, .champ { height: 48px; width: 100%; padding: 0 14px; border: 2px solid var(--k); border-radius: 14px; background: #FFF8E6; color: var(--k); font: 600 16px Mali; -webkit-user-select: text; user-select: text; }
 .par table { width: 100%; border-collapse: collapse; }
 .par th, .par td { text-align: left; padding: 0 8px 0 0; height: 46px; border-top: 1px solid #D9BE94; }
+.par .sous th, .par .sous td { height: 38px; border-top-style: dotted; } .par td { white-space: nowrap; }
 .par thead th { border: 0; height: 26px; font-size: 14px; color: #6B5160; }
 .par thead { position: sticky; top: 0; background: #F6E6C6; }
 .par td:last-child { text-align: right; padding: 0; }

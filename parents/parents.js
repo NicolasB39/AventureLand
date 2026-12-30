@@ -125,7 +125,7 @@ function pointsDe(a, m, j) {
 }
 
 /* ---------- Affichage ---------- */
-let ONGLET = 'semaine', SEM = 0, JOUR = -1, OUVERT = 0, MIN = 0, REGLE = false;
+let ONGLET = 'semaine', SEM = 0, JOUR = -1, OUVERT = 0, GROUPE = 0, MIN = 0, REGLE = false;
 let AJ = { a: 3, j: 0, m: 60 }, NOTE = null, PARTIE = null, CHOIX = false;
 const TRAIT = 'fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
 const ONGLETS_P = { semaine: ['Semaine', 'M4 20V11M10 20V4M16 20v-6M22 20H2'], ajouter: ['Ajouter', 'M12 7.500v9M7.500 12h9M21.500 12a9.500 9.500 0 1 1-19 0a9.500 9.500 0 1 1 19 0'], mot: ['Un mot', 'M3 5.500h18v13H3zM3 6l9 7 9-7'], cours: ['Ses cours', 'M3 5h18v16H3zM3 10h18M8 2.500V7M16 2.500V7'] };
@@ -149,13 +149,14 @@ function peindre() {
 function va(o) { ONGLET = o; OUVERT = 0; NOTE = PARTIE = null; CHOIX = false; $('#page').dataset.o = ''; if (!P.cours) dis(''); peindre(); }
 
 /* ---------- Sa semaine ---------- */
-const PAR = { chrono: 'chronomètre', cours: 'cours', memoire: 'de mémoire', exos: 'exercices du jeu', parent: 'ajouté par toi' };
+const PAR = { chrono: 'Chronomètre', cours: 'Cours', memoire: 'De mémoire', exos: 'Exercices du jeu', parent: 'Ajouté par toi' };
 const REGULIER = n => !n ? 'le bateau<br>est à l’ancre' : `en ${n} jour${s_(n)},<br>${n > 3 ? 'et c’est régulier' : n > 1 ? 'que du bon' : 'et ça compte'}`;
+const heure = d => `${d.getHours()}\u00a0h\u00a0${String(d.getMinutes()).padStart(2, '0')}`;
 function recu() {
   const m = sauvegarde().maj;
   if (!m) return '';
   const d = new Date(m), q = quand(iso(d));
-  return `Reçu de l’iPad ${q[0].toLowerCase() + q.slice(1)} à ${d.getHours()} h ${String(d.getMinutes()).padStart(2, '0')}`;
+  return `Reçu de l’iPad ${q[0].toLowerCase() + q.slice(1)} à ${heure(d)}`;
 }
 function semaine() {
   const lundi = new Date(); lundi.setDate(lundi.getDate() - (lundi.getDay() + 6) % 7 + SEM * 7);
@@ -167,20 +168,31 @@ function semaine() {
   return `<main><header class="une"><img src="../img/bg_large.webp" alt="">
     <div class="row" style="justify-content:space-between">${fleche(-1, tout.some(e => e.j < js[0]), 'Semaine précédente', 'M15 5l-7 7 7 7')}<span class="quand">Semaine du ${leJour(lundi)}</span>${fleche(1, SEM < 0, 'Semaine suivante', 'M9 5l7 7-7 7')}</div>
     <div class="row total"><h1>${duree(som(log))}</h1><p>${REGULIER(mins.filter(Boolean).length)}</p></div>
-    <div class="barres">${js.map((j, i) => `<button class="${j === jour() ? 'auj' : ''}" aria-pressed="${JOUR === i}" aria-label="${LONGS[SEMAINE_[i]]}, ${mins[i] ? duree(mins[i]) : 'rien de noté'}" onclick="JOUR=JOUR===${i}?-1:${i};OUVERT=0;peindre()"><small>${mins[i] || (j > jour() ? '' : '–')}</small><i style="height:${mins[i] ? 8 + 78 * mins[i] / haut : 4}px"></i>${LONGS[SEMAINE_[i]].slice(0, 3)}</button>`).join('')}</div></header>
+    <div class="barres">${js.map((j, i) => `<button class="${j === jour() ? 'auj' : ''}" aria-pressed="${JOUR === i}" aria-label="${LONGS[SEMAINE_[i]]}, ${mins[i] ? duree(mins[i]) : 'rien de noté'}" onclick="JOUR=JOUR===${i}?-1:${i};OUVERT=0;peindre()"><small>${mins[i] ? duree(mins[i]) : j > jour() ? '' : '–'}</small><i style="height:${mins[i] ? 8 + 78 * mins[i] / haut : 4}px"></i>${LONGS[SEMAINE_[i]].slice(0, 3)}</button>`).join('')}</div></header>
   <div class="col dessous">
     ${P.S ? '' : LUE ? '<section class="col carte"><h2 style="font-size:21px">C’est relié !</h2><p>L’iPad n’a encore rien envoyé. Sur l’iPad : Espace parent, puis « Relier un dépôt GitHub », avec ce même dépôt.</p></section>' : ''}
     ${dus.map(i => { const o = remis.find(o => o.i === i); return `<section class="row cadeau"><img class="pack" src="../img/booster.webp" alt=""><div class="plein"><h2>${esc(s.cadeau || 'Un booster')}</h2><p style="margin-top:3px">${o ? 'C’est noté' : 'À lui donner'}</p>${o ? EN_ROUTE : ''}</div><button class="clair" onclick="${o ? `annule(${o.id})` : `remettre(${i})`}">${o ? 'Annuler' : 'C’est fait'}</button></section>`; }).join('')}
-    <div class="row" style="justify-content:space-between;min-height:44px"><h2 style="font-size:23px">${JOUR < 0 ? 'Ce qu’elle a fait' : LONGS[SEMAINE_[JOUR]]}</h2>${JOUR < 0 ? '' : '<button class="lien" onclick="JOUR=-1;peindre()">Toute la semaine</button>'}</div>
-    <div class="col" style="gap:8px">${vues.map(ligne).join('') || `<p class="gris">${JOUR < 0 && !SEM ? 'La semaine commence. Ses activités arriveront ici.' : 'Rien de noté. Les jours de repos comptent aussi.'}</p>`}</div>
+    <div class="row" style="justify-content:space-between;min-height:44px"><h2 style="font-size:23px">Ce qu’elle a fait</h2>${JOUR < 0 ? '' : '<button class="lien" onclick="JOUR=-1;peindre()">Toute la semaine</button>'}</div>
+    <div class="col" style="gap:8px">${[...js].reverse().map((j, i) => { const l = vues.filter(e => e.j === j); return l.length ? `<div class="row jourT"><h3>${j === jour() ? 'Aujourd’hui' : j === jour(-1) ? 'Hier' : `${LONGS[date(j).getDay()]} ${date(j).getDate()}`}</h3><b class="f">${duree(mins[6 - i])}</b></div>${groupes(l).map(g => g.length > 1 ? groupe(g) : ligne(g[0])).join('')}` : ''; }).join('') || `<p class="gris">${JOUR < 0 && !SEM ? 'La semaine commence. Ses activités arriveront ici.' : 'Rien de noté. Les jours de repos comptent aussi.'}</p>`}</div>
     <div class="col" style="align-items:center;gap:8px;text-align:center"><p class="gris">${recu()}</p><div class="row" style="gap:10px;flex-wrap:wrap;justify-content:center"><button class="clair" onclick="actualiser(1)">Mettre à jour</button><button class="clair" onclick="REGLE=true;dis('');peindre()">Dépôt et clé</button></div></div>
   </div></main>`;
 }
-function ligne(e) {
-  const ouvert = OUVERT === e.id, m = ouvert ? MIN : e.m, q = quand(e.j);
+// Le numéro d'une ligne est l'instant où elle a été notée
+function note({ id, j }) {
+  if (!(id > 16e11 && id < 1e13)) return '';
+  const d = new Date(id), q = iso(d) === j ? '' : quand(iso(d)).toLowerCase() + ' ';
+  return `Noté ${q}à ${heure(d)}`;
+}
+// Fermé : le total ; ouvert : chaque ligne. Son repère est la plus ancienne, qui ne bouge pas quand il en arrive d'autres
+function groupe(g) {
+  const k = g.at(-1).id, ouvert = GROUPE === k, h = g.map(e => new Date(e.id)), t = g.every(e => note(e) && iso(new Date(e.id)) === e.j) ? `De ${heure(h.at(-1))} à ${heure(h[0])}` : '';
+  return `<div class="ligne groupe"><button class="row" aria-expanded="${ouvert}" onclick="GROUPE=${ouvert ? 0 : k};OUVERT=0;peindre()">${icone(g[0].a, 42)}<span class="plein"><b style="display:block">${ACTIVITES[g[0].a].nom}</b><span class="gris">${g.length} fois</span><span class="gris">${t}</span>${g.some(e => e.att) ? EN_ROUTE : ''}</span><span class="f">${duree(encore(g).reduce((s, e) => s + e.m, 0))}</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3" ${TRAIT}><path d="M5 9l7 7 7-7"/></svg></button>${ouvert ? g.map(e => ligne(e, 1)).join('') : ''}</div>`;
+}
+function ligne(e, sous) {
+  const ouvert = OUVERT === e.id, m = ouvert ? MIN : e.m;
   const outils = e.att && e.att !== 'sortie' ? `<button class="clair plein" onclick="annule(${e.ordre},()=>{OUVERT=0})">${e.att === 'duree' ? 'Annuler la correction' : 'Ne plus la retirer'}</button>`
     : `${plusMoins(5, n => `MIN=borne(MIN+${n},1,SORTIE_MAX);peindre()`, '', 'p')}<button class="clair" onclick="retire(${e.id})">Retirer</button><button class="bleu" onclick="${m === e.m ? 'OUVERT=0;peindre()' : `corrige(${e.id},${m})`}">${m === e.m ? 'Fermer' : 'Corriger'}</button>`;
-  return `<div class="ligne"><button class="row ${e.att === 'retrait' ? 'ote' : ''}" aria-expanded="${ouvert}" onclick="OUVERT=${ouvert ? 0 : e.id};MIN=${e.m};peindre()">${icone(e.a, 42)}<span class="plein"><b style="display:block">${ACTIVITES[e.a].nom}</b><span class="gris">${[q, Object.hasOwn(PAR, e.o) && PAR[e.o]].filter(Boolean).join(', ')}</span>${e.att ? `<span class="route">${e.att === 'retrait' ? 'Retrait en' : 'En'} route vers l’iPad</span>` : ''}</span><span class="f">${duree(m)}</span></button>${ouvert ? `<div class="row outils">${outils}</div>` : ''}</div>`;
+  return `<div class="ligne"><button class="row ${e.att === 'retrait' ? 'ote' : ''}" aria-expanded="${ouvert}" onclick="OUVERT=${ouvert ? 0 : e.id};MIN=${e.m};peindre()">${sous ? '' : icone(e.a, 42)}<span class="plein">${sous ? '' : `<b style="display:block">${ACTIVITES[e.a].nom}</b>`}${[Object.hasOwn(PAR, e.o) && PAR[e.o], note(e)].filter(Boolean).map(t => `<span class="gris" style="display:block">${t}</span>`).join('')}${e.att ? `<span class="route">${e.att === 'retrait' ? 'Retrait en' : 'En'} route vers l’iPad</span>` : ''}</span><span class="f">${duree(m)}</span></button>${ouvert ? `<div class="row outils">${outils}</div>` : ''}</div>`;
 }
 
 /* ---------- Ajouter une sortie ---------- */

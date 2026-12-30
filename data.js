@@ -10,7 +10,7 @@ const ACTIVITES = [
   { nom: 'Danse', effort: 2, de: 'de la danse', type: 'air', mot: 'Moi, j’ai le tournis rien qu’à marcher de côté.' },
   { nom: 'Piscine', effort: 2, de: 'de la piscine', type: 'eau', mot: 'Enfin quelqu’un qui sent plus le chlore que moi la vase.' },
   { nom: 'Marche', effort: 1, de: 'de la marche', type: 'plante', mot: 'Tout droit ? Quelle drôle d’idée. Essaie sur le côté.' },
-  { nom: 'Course, jeux', effort: 3, de: 'de la course', type: 'feu', mot: 'Tu courais après quoi ? Ça avait l’air urgent.' },
+  { nom: 'Course, jeux physiques', effort: 3, de: 'de la course', type: 'feu', mot: 'Tu courais après quoi ? Ça avait l’air urgent.' },
   { nom: 'Musculation', effort: 2, de: 'de la musculation', type: 'foudre', mot: 'Tu as soulevé quoi ? Moi, je porte ma carapace toute la journée.' },
   { nom: 'Courir/jouer avec Bucky', effort: 2, de: 'des jeux avec Bucky', type: 'roche', mot: 'Qui a gagné, Bucky ou toi ? Il dit que c’est lui.' },
   { nom: 'Étirements', effort: 1, de: 'des étirements', type: 'lune', mot: 'Toucher ses pieds, facile. Moi, il faut que j’en touche dix.' }
@@ -20,6 +20,8 @@ const ACTIVITES = [
 const A_LA_MAIN = [...ACTIVITES.keys()].filter(i => !['foudre', 'lune'].includes(ACTIVITES[i].type));
 // Limites communes au jeu et à la page parents
 const DUREES_COURS = [30, 45, 60, 75, 90, 105, 120], COURS_MAX = 8, SORTIE_MAX = 180, LONG_MOT = 220, LONG_NOM = 24;
+// Les lignes du journal qui se suivent, même jour et même activité
+const groupes = l => l.reduce((g, e) => { const d = g.at(-1); if (d?.[0].a === e.a && d[0].j === e.j) d.push(e); else g.push([e]); return g; }, []);
 
 // besoin : énergie du type nécessaire pour attirer la créature
 const CREATURES = [
