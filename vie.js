@@ -342,7 +342,7 @@ const hote = (id = S.ami, xp = calcul().xp) => { const st = stade(xp[id]); retur
 const criAmi = (h = hote()) => h.id && cri(h.id, h.st);
 const dessinHote = (h, w) => h.id ? perso(h.id, h.st, w) : img('pincette', w);
 // Le tirage : un défi pas réussi parmi les 8 derniers et pas montré juste avant ; sinon, le plus ancien
-let TRIO = [], MONTRES = [], BIS = []; // TRIO : reste le même jusqu'à un défi réussi ou « D'autres défis » ; BIS : réussis pour le plaisir, sans ligne dans la sauvegarde
+let TRIO = [], MONTRES = [], BIS = []; // TRIO : reste le même jusqu'à un défi réussi, « D'autres défis » ou un nouveau compagnon ; BIS : réussis pour le plaisir, sans ligne dans la sauvegarde
 function tireDefi(bon, sauf = [], mieux = () => 1) {
   const faits = [...S.defis.map(d => d.d), ...BIS].filter(Boolean).slice(-8);
   const age = d => (faits.lastIndexOf(d.nom) + 1) * 100 + (mieux(d) ? 0 : 50) + MONTRES.lastIndexOf(d.nom) + 1;
@@ -360,9 +360,10 @@ function defi(autre, d) {
   X = { h };
   ambiance('');
   if (!autre) criAmi(h);
-  if (autre || !TRIO.length || d && !TRIO.includes(d)) {
+  if (autre || !TRIO.length || TRIO.de !== h.id || d && !TRIO.includes(d)) {
     const sauf = autre ? TRIO : [], a = d || tireDefi(x => !type || x.type === type, sauf), b = tireDefi(x => x.type !== a.type, sauf);
     TRIO = [a, b, tireDefi(x => x.type !== a.type && x.type !== b.type, sauf, x => a.elan !== b.elan || x.elan !== a.elan)];
+    TRIO.de = h.id;
   }
   debute() ? seulDefi(d || TRIO[0]) : troisDefis();
 }

@@ -95,13 +95,13 @@ const MANCHES = ['Premier assaut : on s’échauffe', 'Deuxième assaut : ça se
 const tireDuel = (n, pris) => tireDefi(d => d.boss === n + 1, pris);
 // Certains boss sont des dames
 const accorde = (t, b = X?.boss && COMBAT.B) => b && /^(Comtesse|Professeure|Cheffe)|ette$/.test(b.nom) ? t.replace(/\bIl\b/g, 'Elle').replace(/\bil\b/g, 'elle') : t;
-// Le combat en cours reste dans la sauvegarde jusqu'à la victoire
-const garderCombat = () => { S.combat = { j: COMBAT.j, n: COMBAT.n, d: COMBAT.pris.map(d => d.nom) }; sauver(); };
+// Le combat en cours reste dans la sauvegarde jusqu'à la victoire ; js : le jour de chaque assaut gagné
+const garderCombat = () => { S.combat = { j: COMBAT.j, n: COMBAT.n, d: COMBAT.pris.map(d => d.nom), js: COMBAT.js }; sauver(); };
 function combat() {
   if (COMBAT?.j !== S.boss) {
     const B = boss(), c = S.combat?.j === S.boss ? S.combat : {}, n = borne(Math.floor(c.n) || 0, 0, 2);
     const pris = [0, 1, 2].map(i => DEFIS.find(d => d.boss === i + 1 && d.nom === c.d?.[i]) || tireDuel(i));
-    COMBAT = { j: S.boss, n, B, pris, dit: n ? 'Où en étions-nous ? Ah oui. Je perdais.' : B.debut };
+    COMBAT = { j: S.boss, n, B, pris, js: Array.from({ length: n }, (_, i) => estJour(c.js?.[i]) && c.js[i] <= jour() ? c.js[i] : jour()), dit: n ? 'Où en étions-nous ? Ah oui. Je perdais.' : B.debut };
     garderCombat();
   }
   arene();
@@ -124,11 +124,11 @@ function autreDefi() {
 }
 // Un défi réussi casse un bouclier ; au troisième, le boss laisse passer
 function touche() {
-  COMBAT.n++; ambiance('');
+  COMBAT.js[COMBAT.n++] = jour(); ambiance('');
   if (COMBAT.n < 3) { garderCombat(); COMBAT.dit = COMBAT.B.touche[COMBAT.n - 1]; arene(1); parle('Touché !'); return bip([880, 1175, 220]); }
   const av = calcul(), g = COMBAT.B.gardien, id = hote().id || '';
   S.boss++; S.combat = null;
-  for (const d of COMBAT.pris) S.defis.push({ j: jour(), id, b: 1, d: d.nom });
+  COMBAT.pris.forEach((d, i) => S.defis.push({ j: COMBAT.js[i], id, b: 1, d: d.nom }));
   if (g >= 0 && !S.duels.includes(g)) S.duels.push(g);
   sauver();
   const ap = calcul();

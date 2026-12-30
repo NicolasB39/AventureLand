@@ -33,8 +33,8 @@ function partition(e) {
       const t = T0 + i * per, der = i === n - 1;
       let h = g, s;
       if (k === 'o') {
-        // Elle n'avance pas deux fois, et ne recule que si elle a avancé
-        const o = hasard(ORDRES.filter(o => X.d.ordres.includes(o[2]) && o !== q.ordres[i - 1]?.o && o[4] !== la)), [f, m, f2] = CALE.avance;
+        // À deux ordres, ils alternent en partant du premier. Elle n'avance pas deux fois, et ne recule que si elle a avancé
+        const l = X.d.ordres, o = l.length < 3 && !i ? ORDRES.find(o => o[2] === l[0]) : hasard(ORDRES.filter(o => l.includes(o[2]) && o !== q.ordres[i - 1]?.o && o[4] !== la)), [f, m, f2] = CALE.avance;
         [, , h, s] = o;
         // Reculer, c'est la deuxième moitié du geste ; sur place, elle reste là où elle a avancé
         q.ordres.push({ o, debut: o[4] === 0 ? m + f2 - f : 0, dx: la && o[4] === undefined ? 26 : 0 }); la = o[4] ?? la;
@@ -84,7 +84,7 @@ function partition(e) {
   const court = X.e < X.d.et.length && !fin && BREF[g], enLisant = court && dureeVoix(`${e[1]} ${court}`) <= lire + but - 3 * Q;
   if (court && !enLisant) {
     const un = coups.find(c => c.t === .15), f = () => parle(court);
-    if (un) un.f = f; else if (!fois) coup(.5, f);
+    if (un) un.f = f; else coup(fois ? .15 : .5, f);
   }
   if (k === 's') coup(0, () => { ecrit(''); X.mouv = calme ? 'repos' : 'danse'; });
   if (!fois && !cad) bruit(0, w => joue(784, w, .5, .1));
