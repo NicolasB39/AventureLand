@@ -13,7 +13,7 @@ const pageP = (nom, titre, corps) => montrer(`<div class="col" style="height:100
 /* Le carnet : une ligne par semaine, un tampon par activité */
 const ANCRE = '<svg width="46" height="46" viewBox="0 0 60 60" fill="none" stroke="#5B7E93" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><circle cx="30" cy="11" r="6"/><path d="M30 17v35M19 25h22M9 36q3 16 21 16t21-16M9 36l-3 7M9 36l7 3M51 36l3 7M51 36l-7 3"/></svg>';
 function carnet(p = 0) {
-  const semaines = range(S.log, e => semaineDe(e.j)), ici = semaineDe(jour()), tot = somme(S.log), toutes = [];
+  const semaines = range(faites(), e => semaineDe(e.j)), ici = semaineDe(jour()), tot = somme(S.log), toutes = [];
   const debut = Object.keys(semaines).sort()[0] || ici;
   for (let l = ici; l >= debut; l = plusJours(l, -7)) toutes.push(l);
   const vues = toutes.slice(p * 8, p * 8 + 8);
@@ -67,7 +67,7 @@ const essais = t => S.tests.filter(e => e.t === t).sort((a, b) => a.j.localeComp
 const compte = (n, T) => T.chrono ? `${n} s` : `${n} ${n > 1 ? T.unite : T.unite.slice(0, -1)}`;
 function records(t = records.t || 0) {
   records.t = t;
-  const J = plusGros(range(S.log, e => e.j)), W = plusGros(range(S.log, e => semaineDe(e.j))), lundi = semaineDe(jour()), nd = S.defis.filter(d => semaineDe(d.j) === lundi).length;
+  const J = plusGros(range(faites(), e => e.j)), W = plusGros(range(faites(), e => semaineDe(e.j))), lundi = semaineDe(jour()), nd = S.defis.filter(d => semaineDe(d.j) === lundi).length;
   const rec = (im, t, v, s) => `<div class="carte rec">${im}<span class="col" style="gap:3px;align-items:flex-start"><b style="font-size:17px;white-space:nowrap">${t}</b><span class="f titre" style="font-size:42px;--o:3px;white-space:nowrap">${v}</span><span style="font-size:16px;line-height:1.2">${s}</span></span></div>`;
   const T = TESTS[t], l = essais(t), top = Math.max(...l.map(e => e.n)), rouge = l.findLastIndex(e => e.n === top), plus = top - l[0]?.n;
   // Six fanions au plus : le premier, le record et les derniers

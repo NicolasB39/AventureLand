@@ -12,7 +12,7 @@ const ACTIVITES = [
   { nom: 'Marche', effort: 1, de: 'de la marche', type: 'plante', mot: 'Tout droit ? Quelle drôle d’idée. Essaie sur le côté.' },
   { nom: 'Course, jeux', effort: 3, de: 'de la course', type: 'feu', mot: 'Tu courais après quoi ? Ça avait l’air urgent.' },
   { nom: 'Musculation', effort: 2, de: 'de la musculation', type: 'foudre', mot: 'Tu as soulevé quoi ? Moi, je porte ma carapace toute la journée.' },
-  { nom: 'Courir/jouer avec Bucky', effort: 2, de: 'des jeux avec Bucky', type: 'roche', mot: 'Qui a gagné, Bucky ou toi ? Ne mens pas, je lui demanderai.' },
+  { nom: 'Courir/jouer avec Bucky', effort: 2, de: 'des jeux avec Bucky', type: 'roche', mot: 'Qui a gagné, Bucky ou toi ? Il dit que c’est lui.' },
   { nom: 'Étirements', effort: 1, de: 'des étirements', type: 'lune', mot: 'Toucher ses pieds, facile. Moi, il faut que j’en touche dix.' }
 ];
 

@@ -95,12 +95,12 @@ function cri(id, st = 1) {
     note(a, k * .12, .13, v, a * (h >> k + 2 & 1 ? 1.5 : .68), o);
   }
 }
-function parle(t) {
+function parle(t, ton_ = 1.3) {
   try {
     speechSynthesis.cancel();
     if (S.muet || !t) return;
     const u = new SpeechSynthesisUtterance(t);
-    u.lang = 'fr-FR'; u.pitch = 1.3; u.rate = 1.05;
+    u.lang = 'fr-FR'; u.pitch = ton_; u.rate = 1.05;
     speechSynthesis.speak(u);
   } catch {}
 }
@@ -236,7 +236,7 @@ function vieCarte() {
 const LONGS = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
 function souvenirs() {
   const C = calcul(), auj = jour(), hier = jour(-1), debut = jour(-6), l = [], tot = S.log.reduce((s, e) => s + e.m, 0), eu = eues(C.xp), pref = prefLa().filter(k => eu.has(k.id));
-  for (const e of S.log.filter(e => e.j >= debut && e.j <= auj).slice(-4)) l.push(`${e.j === auj ? 'Aujourd’hui' : e.j === hier ? 'Hier' : LONGS[date(e.j).getDay()]}, ${e.ami === S.ami ? 'on a' : 'tu as'} fait ${ACTIVITES[e.a].de} pendant ${duree(e.m)}. ${VIE.apres[ACTIVITES[e.a].type]}`);
+  for (const e of faites().filter(e => e.j >= debut && e.j <= auj).slice(-4)) l.push(`${e.j === auj ? 'Aujourd’hui' : e.j === hier ? 'Hier' : LONGS[date(e.j).getDay()]}, ${e.ami === S.ami ? 'on a' : 'tu as'} fait ${ACTIVITES[e.a].de} pendant ${duree(e.m)}. ${VIE.apres[ACTIVITES[e.a].type]}`);
   if (tot >= 60) l.push(`Ça fait déjà ${duree(tot)} d’aventures. Je compte sur mes pattes, et sur celles de Pincette.`);
   if (eu.size > 5) l.push(`Il y a ${eu.size} cartes dans ton album. J’ai compté deux fois. J’avais perdu le fil.`);
   if (pref.length) l.push(`J’ai regardé ta carte « ${hasard(pref).nom} ». Elle est presque aussi belle que moi.`);

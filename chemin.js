@@ -57,9 +57,9 @@ function chemin(mot) {
   <button class="abs carte col" style="right:22px;top:18px;padding:8px 18px 6px;gap:2px;align-items:center;font-size:19px" onclick="histoire()" aria-label="Histoire">${LIVRE}<span class="f">Histoire</span></button>
   ${lui ? '' : `<button class="abs" id="pin" style="right:16px;bottom:120px" onclick="murmure(hasard(PINCETTE))" aria-label="Pincette">${img('pincette', 104)}</button>`}
   <div class="abs bulle" role="status" data-de="${lui ? '.garde[aria-label=Pincette]' : '#pin'} img" style="right:22px;bottom:238px;width:222px;padding:9px 14px;font-size:16px" onclick="masquer(this)">${dit || (debut ? 'Une heure d’escrime, et ce paquet est à toi. Tu as déjà bougé aujourd’hui ? Raconte.' : b && lui ? 'Oui, le dernier boss, c’est moi. Trois défis. Je ne suis PAS fatigué.' : b ? derriere > 0 ? `${derriere} points t’attendent derrière lui. Trois défis, et on passe !` : 'Trois défis, et on passe. Moi, je tiens ton écharpe.' : gard || hasard(PINCETTE))}</div>
-  ${b ? `<button class="btn sec abs" style="left:92px;top:176px;height:58px;font-size:20px" onclick="D={a:-1,m:0,r:-1,hier:0};declarer()">J’ai bougé !</button>` : ''}
-  ${debut ? `<button class="btn sec abs" style="right:300px;bottom:22px;height:88px;padding:0 24px;font-size:20px" onclick="defi()">Pas encore ?<br>Bouge ${txtDuree()}</button>` : ''}
-  <button class="btn abs ${b || debut ? 'appel' : ''}" style="right:24px;bottom:22px;height:88px;padding:0 34px;font-size:30px" onclick="${b ? 'combat()' : 'D={a:-1,m:0,r:-1,hier:0};declarer()'}">${b ? 'Au combat !' : 'J’ai bougé !'}</button>`);
+  ${b ? `<button class="btn sec abs" style="left:92px;top:176px;height:58px;font-size:20px" onclick="${bouton()[0]}">${bouton()[1]}</button>` : ''}
+  ${debut && !S.chrono ? `<button class="btn sec abs" style="right:300px;bottom:22px;height:88px;padding:0 24px;font-size:20px" onclick="defi()">Pas encore ?<br>Bouge ${txtDuree()}</button>` : ''}
+  <button class="btn abs ${b || debut ? 'appel' : ''}" style="right:24px;bottom:22px;height:88px;padding:0 34px;font-size:30px" onclick="${b ? 'combat()' : bouton()[0]}">${b ? 'Au combat !' : bouton()[1]}</button>`);
   cadrer(); queues(); ambiance(o.type);
   PAS_VU = C.pos;
   marcher(t0, t, b);
