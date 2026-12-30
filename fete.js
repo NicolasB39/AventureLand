@@ -76,7 +76,7 @@ const MOUVS = {
 };
 function anime(d, dt) {
   if (!d.g) return;
-  d.ph += dt;
+  d.ph += dt * (d.vite || 1);
   const { saut = 0, ey = 1, ex = 1, a = 0, b = 0, dx = 0 } = MOUVS[d.mouv](d.ph, d), { L, g, c } = d, n = c.width, pied = L * 1.56, h = 6, k = d.amp;
   const sy = 1 + (ey - 1) * k, sx = (Math.abs(ex) < .1 ? .1 : ex) / Math.sqrt(sy);
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, n, n);

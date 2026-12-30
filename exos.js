@@ -82,7 +82,7 @@ let COIN = 'etire', FILTRE = 'tous', EXO = null, DUREE = 0, VIENT; // VIENT : l'
 const mots = k => G['e-' + k].mots, tour = k => G['e-' + k].t * G['e-' + k].p.length;
 const dessinExo = (k, l, h, vif = '') => `<svg class="${vif}" data-g="e-${k}" viewBox="${G['e-' + k].vb || '6 -14 206 206'}" width="${l}" height="${h}" aria-hidden="true">${dessinGeste('t-' + k, .3)}</svg>`; // fixe dans la pose parlante ; « geste » : animé par mimer()
 const combien = k => `${FICHES[k][3] ? '2 × ' : ''}${FICHES[k][2]} ${mots(k) ? 'fois' : 's'}`;
-const entreeExos = () => `<div class="col autre"><span class="f">Plutôt autre chose ?</span><div class="row">${Object.entries(COINS).map(([c, { dessin: k, verbe: n }]) => `<button class="carte row" onclick="exos('${c}','tous','defi(0,X.d)')"><span class="socle">${dessinExo(k, 72, 72)}</span><span class="f">${n}</span></button>`).join('')}</div></div>`;
+const entreeExos = () => `<div class="autre row"><span class="f">Ou plutôt</span>${Object.entries(COINS).map(([c, { dessin: k, verbe: n }]) => `<button class="carte row" onclick="exos('${c}','tous','troisDefis()')"><span class="socle">${dessinExo(k, 72, 72)}</span><span class="f">${n}</span></button>`).join('')}</div>`;
 // Prête, on y va, l'autre côté ; et un repos entre deux exercices de musculation
 const plan = (l, d = 0, encore) => l.flatMap((k, i) => {
   const [, , n, deux] = FICHES[k], rep = !d && !!mots(k), va = c => ({ k, c, q: 'va', rep, libre: d < 0, s: d < 0 ? 1e9 : d || (rep ? n * tour(k) : n) });

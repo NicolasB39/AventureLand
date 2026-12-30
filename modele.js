@@ -1,5 +1,6 @@
 /* ---------- Le modèle : l'héroïne choisie, dessinée et animée à partir des poses de gestes.js ---------- */
 const dessinGeste = (() => {
+let DECAL = 0; // De l’heure du geste à la vraie heure : souffle, vent et yeux ne suivent pas le rythme
 const R = Math.PI / 180, ENCRE = '#3B2436', n1 = v => Math.round(v * 10) / 10, borne = (v, a, b) => Math.max(a, Math.min(b, v));
 const os = (o, a, l) => [o[0] + l * Math.sin(a * R), o[1] + l * Math.cos(a * R)], bosse = v => v <= 0 || v >= 1 ? 0 : Math.sin(Math.PI * v) ** 2, doux = v => v * v * (3 - 2 * v);
 const K = { dos: 47, cou: 28, plie: .6, W: [2, 13], tete: .35 };
@@ -59,7 +60,7 @@ function poseVive(g, t) {
     const w = v * v, x = w * v, ma = net((b - q(l[(i + n - 1) % n])) / 2), mb = net((q(l[(i + 2) % n]) - a) / 2);
     return a * (2 * x - 3 * w + 1) + ma * (x - 2 * w + v) + b * (3 * w - 2 * x) + mb * (x - w);
   };
-  const [i, v] = pos(0), a = l[i], b = l[(i + 1) % n], q = pas[i], r1 = Math.min(.07, T * .12), r2 = Math.min(.13, T * .22), souffle = g.tenue ? Math.sin(t * 2.6) : 0;
+  const [i, v] = pos(0), a = l[i], b = l[(i + 1) % n], q = pas[i], r1 = Math.min(.07, T * .12), r2 = Math.min(.13, T * .22), souffle = g.tenue ? Math.sin((t + DECAL) * 2.6) : 0;
   const P = { l: lire(p => p.l, 0, .6) + souffle, a: [0, 1, 2, 3].map(j => lire(p => p.a[j], j % 2 ? r2 : r1) + souffle * 1.6), c: [0, 1, 2, 3].map(j => lire(p => p.c[j], 0, .3)), x: lire(p => p.x, 0, .3), dx: 0, sol: 0 };
   for (const c of 'mkpq') P[c] = lire(p => p[c], 0, 0);
   for (const c of 'iuw') if (a[c] !== undefined) P[c] = lire(p => p[c], 0, 0);
@@ -91,7 +92,7 @@ function poseVive(g, t) {
 // Une chaîne souple (mèche, natte, bout d'écharpe) : chaque maillon vise où était l'attache juste avant
 function chaine(H, attache, dirs, l, t, traine = 1.1, vent = 0) {
   const S = H[0], g = Math.sign(S.s), p = i => S.local(H[i].monde(attache(H[i]))), c = [p(0)];
-  dirs.forEach((a, i) => { const b = (a + vent * Math.sin(t * 5 - i * .9)) * R, q = p(Math.min(i + 1, 5)), x = l * Math.sin(b) + (q[0] - c[0][0]) * traine * .6, y = l * Math.cos(b) + (q[1] - c[0][1]) * traine * .6, d = Math.hypot(x, y) || 1, o = c[i]; c.push([o[0] + x / d * l, Math.min(o[1] + y / d * l, S.sol - S.oy)]); });
+  dirs.forEach((a, i) => { const b = (a + vent * Math.sin((t + DECAL) * 5 - i * .9)) * R, q = p(Math.min(i + 1, 5)), x = l * Math.sin(b) + (q[0] - c[0][0]) * traine * .6, y = l * Math.cos(b) + (q[1] - c[0][1]) * traine * .6, d = Math.hypot(x, y) || 1, o = c[i]; c.push([o[0] + x / d * l, Math.min(o[1] + y / d * l, S.sol - S.oy)]); });
   return c;
 }
 const tombe = (P, d) => d.map(a => a * (1 - .8 * borne((P.l - 20) / 70, 0, 1))); // buste penché : l'écharpe pend
@@ -297,7 +298,7 @@ function figure(g, H, look, t) {
       : forme(Z([q(6, -2.6), q(44, -1.6), q(51, 0), q(44, 1.6), q(6, 2.6)]), '#DCE5EC', 4) + trait(M([q(9, 1.2), q(44, .8)]), '#9FB3C4', 1.4) + trait(M([q(8, -.8), q(46, -.4)]), '#fff', 1.3) + forme(capsule(q(-6, 0), q(-4, 0), 2.8), OR, 3.6) + forme(Z(lisse([q(3, -8), q(7, -8.5), q(9.5, 0), q(7, 8.5), q(3, 8), q(4.5, 0), q(3, -8)])), OR, 4) + trait(M(lisse([q(5, -6.4), q(7.6, -5), q(8.3, -1)])), '#FFE9A8', 1.5) + trait(M(lisse([q(8, 2), q(7.2, 5), q(5, 6.6)])), '#9A6B2C', 1.5) + rond(q(-6.4, .8), 1, '#FFE9A8');
   }
   const mood = humeur(g, P), vx = borne((S.ox + S.n[0] * s - H[3].ox - H[3].n[0] * s) / 9, -1, 1), regard = mood === 'blasee' ? [Math.sin(t * .9) > 0 ? -.9 : 1, -.2] : [f ? vx : .7, P.h > 1 ? -1 : 0];
-  const tete = `<g transform="translate(${n1(S.n[0])} ${n1(S.n[1])}) rotate(${n1(S.inc)})">${dosVu ? forme('M-19-3C-19 12-10 20 0 20C10 20 19 12 19-3C19-17 11-23 0-23C-11-23-19-17-19-3Z', poil, 5) + trait('M-9-15Q0-21 9-15', reflet, 2.4) : tetes(f, look, mood, mood === 'joie' || g.zen || cligne(t), regard)}</g>`;
+  const tete = `<g transform="translate(${n1(S.n[0])} ${n1(S.n[1])}) rotate(${n1(S.inc)})">${dosVu ? forme('M-19-3C-19 12-10 20 0 20C10 20 19 12 19-3C19-17 11-23 0-23C-11-23-19-17-19-3Z', poil, 5) + trait('M-9-15Q0-21 9-15', reflet, 2.4) : tetes(f, look, mood, mood === 'joie' || g.zen || cligne(t + DECAL), regard)}</g>`;
   const brasB = bras(S.B, f ? BLEU : NUIT, P.a[3]), brasA = bras(S.A, BLEU, P.a[1], g.e);
   const hauts = f ? (P.a[2] < -120 ? bras(S.B, BLEU, P.a[3], 0, 1) : '') + (P.a[0] > 120 ? lame + bras(S.A, BLEU, P.a[1], g.e, 1) : '') : ''; // bras levés : l'avant-bras passe devant la tête
   return `<g transform="translate(${n1(S.ox)} ${n1(S.oy)}) scale(${s.toFixed(2)} 1)">${bouts}${dosVu ? '' : derriere}${f ? '' : brasB}${fond}${jambe(S.D, S.pd, !f)}${pan(2, -1, !f)}${jambe(S.C, S.pc)}${pan(0, 1)}${f && !g.croise ? brasB + lame + brasA : ''}${buste}${tete}${col}${dosVu ? derriere : ''}${dessus}${f ? g.croise ? brasA + brasB : hauts : lame + brasA}${tire(g, S, t)}</g>`;
@@ -322,11 +323,12 @@ function reperes(g, t) {
   return temps + (x && x === y ? fleche(x, 1) : v > .6 && y ? fleche(y, (v - .6) / .4) : fleche(x, 1 - v * 1.6));
 }
 
-// Le geste k au temps t ; sans animation, une pose après l'autre
-return (k, t) => {
+// Le geste k au temps t ; sans animation, une pose après l'autre. Sur la piste, la vraie heure est donnée à part : ni repères, ni traits de vitesse
+return (k, t, vrai) => {
   const g = G[k], n = g.p.length;
   if (calme) t = Math.floor(t / g.t) * g.t;
+  DECAL = calme || vrai === undefined ? 0 : vrai - t;
   const H = calme ? Array(6).fill(squelette(g, { ...g.p[Math.round(t / g.t) % n], dx: 0 })) : histoire(g, t), P = H[0].P;
-  return `<g fill="none" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(12 0)"><ellipse cx="${n1(H[0].ox + (g.cx || 0))}" cy="186" rx="${n1((g.ombre || 46) - P.h * .5)}" ry="6" fill="${ENCRE}" opacity=".16"/>${calme ? '' : cailloux(g, P)}${g.tire ? '' : poussiere(H)}<g ${ecrase(H)}>${DECO[g.d] || ''}${figure(g, H, (S.av || 1) - 1, t)}</g>${trainee(g, H)}</g>${g.tire && !g.temps ? '' : reperes(g, calme ? t + g.t * .001 : t)}</g>`;
+  return `<g fill="none" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(12 0)"><ellipse cx="${n1(H[0].ox + (g.cx || 0))}" cy="186" rx="${n1((g.ombre || 46) - P.h * .5)}" ry="6" fill="${ENCRE}" opacity=".16"/>${calme ? '' : cailloux(g, P)}${g.tire ? '' : poussiere(H)}<g ${ecrase(H)}>${DECO[g.d] || ''}${figure(g, H, (S.av || 1) - 1, t)}</g>${vrai === undefined ? trainee(g, H) : ''}</g>${vrai !== undefined || g.tire && !g.temps ? '' : reperes(g, calme ? t + g.t * .001 : t)}</g>`;
 };
 })();

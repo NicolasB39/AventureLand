@@ -88,13 +88,15 @@ function marcher(de, a, b) {
   poser(de, 1, 0); requestAnimationFrame(pas);
 }
 
-/* ---------- Le boss : trois défis de suite ---------- */
+/* ---------- Le boss : trois duels de suite, du plus léger au plus combatif ---------- */
 let COMBAT;
+const MANCHES = ['Premier assaut : on s’échauffe', 'Deuxième assaut : ça se corse', 'Dernier assaut : à toi de jouer !'];
+// Force d'un duel, de 1 à 3 selon ses attaques et ses esquives ; 0 : pas un duel
+const forceDuel = d => { const n = d.type === 'acier' ? d.et.reduce((s, e) => s + (e[0] === 'o' ? 2 : G[e[5]].f ? 1 : 0), 0) : 0; return n < 2 ? n : d.elan + 1; };
+const tireDuel = (n, pris) => tireDefi(d => forceDuel(d) === n + 1, pris);
 function combat() {
   if (COMBAT?.j !== S.boss) {
-    const B = boss(), t = B.ile.type, pris = [];
-    // Un défi de l'île au début et à la fin, un autre au milieu
-    for (const f of [d => d.type === t, d => d.type !== t, d => d.type === t]) pris.push(hasard(DEFIS.filter(d => f(d) && !pris.includes(d))));
+    const B = boss(), pris = [0, 1, 2].map(n => tireDuel(n));
     COMBAT = { j: S.boss, n: 0, B, pris, dit: B.debut };
   }
   arene();
@@ -109,12 +111,11 @@ function arene(choc) {
   <div class="abs bulle" data-de="#gardien img" role="status" style="right:36px;bottom:392px;width:276px;font-size:18px">${nomme(COMBAT.dit)}</div></div>
   <div class="abs carte col pop" style="left:50%;top:142px;width:430px;margin-left:-215px;padding:22px 24px;gap:12px;align-items:center;text-align:center"><div class="row" style="gap:10px">${[0, 1, 2].map(i => `<i class="rang f ${i < n ? 'fait' : i === n ? 'la' : ''}">${i < n ? '✓' : i + 1}</i>`).join('')}</div>
   ${fini ? `<h1 style="font-size:36px">${B.gardien >= 0 ? `${B.ile.nom} libérée !` : fin ? 'Chapitre terminé !' : 'Victoire !'}</h1><b>${B.gardien >= 0 ? `${B.nom} a retrouvé la mémoire, et l’île ses couleurs.` : fin ? 'La suite de l’histoire s’ouvre.' : 'Le chemin est libre, et son booster est à toi.'} +${3 * DEFI} points d’énergie !</b><button class="btn" onclick="surprises(EV,'${fin ? '' : 'Le chemin est libre !'}')">Continuer</button>`
-    : `<h2 class="row" style="font-size:27px;gap:10px">${img('t_' + d.type, 40)}${d.nom}</h2><b>${d.mot}</b><b style="color:#8A5A32">Défi ${n + 1} sur 3 · ${txtDuree()}</b><button class="btn" onclick="X={d:COMBAT.pris[COMBAT.n],h:hote(),boss:1};gestes()">${n ? 'Je suis prête !' : 'C’est parti !'}</button>${n ? '<span style="font-size:15px">Souffle un peu, bois de l’eau. On t’attend.</span>' : '<span style="font-size:15px">Pose l’iPad bien en vue et fais de la place.</span>'}<button class="btn sec" style="height:54px;font-size:17px" onclick="autreDefi()">Un autre défi</button>`}</div>`);
+    : `<h2 class="row" style="font-size:27px;gap:10px">${img('t_' + d.type, 40)}${d.nom}</h2><b>${d.mot}</b><b style="color:#8A5A32">${MANCHES[n]}<br>${txtDuree()}</b><button class="btn" onclick="X={d:COMBAT.pris[COMBAT.n],h:hote(),boss:1};gestes()">${n ? 'Je suis prête !' : 'C’est parti !'}</button>${n ? '<span style="font-size:15px">Souffle un peu, bois de l’eau. On t’attend.</span>' : '<span style="font-size:15px">Pose l’iPad bien en vue et fais de la place.</span>'}<button class="btn sec" style="height:54px;font-size:17px" onclick="autreDefi()">Un autre défi</button>`}</div>`);
   if (!fini) eveil(app.firstElementChild);
 }
 function autreDefi() {
-  const d = COMBAT.pris[COMBAT.n], l = DEFIS.filter(x => !COMBAT.pris.includes(x)), m = l.filter(x => x.type === d.type);
-  COMBAT.pris[COMBAT.n] = hasard(m.length ? m : l); arene();
+  COMBAT.pris[COMBAT.n] = tireDuel(COMBAT.n, COMBAT.pris); arene();
 }
 // Un défi réussi casse un bouclier ; au troisième, le boss laisse passer
 function touche() {
@@ -122,7 +123,7 @@ function touche() {
   if (COMBAT.n < 3) { COMBAT.dit = COMBAT.B.touche[COMBAT.n - 1]; arene(1); parle('Touché !'); return bip([880, 1175, 220]); }
   const av = calcul(), g = COMBAT.B.gardien, id = hote().id || '';
   S.boss++;
-  for (let i = 0; i < 3; i++) S.defis.push({ j: jour(), id, b: 1 });
+  for (const d of COMBAT.pris) S.defis.push({ j: jour(), id, b: 1, d: d.nom });
   if (g >= 0 && !S.duels.includes(g)) S.duels.push(g);
   sauver();
   const ap = calcul();

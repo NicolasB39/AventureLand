@@ -397,13 +397,54 @@ h2 .coll { display: block; font: 700 14px Mali; opacity: .7; }
 .dix { flex: 1; min-height: 0; display: grid; grid-template: repeat(2, minmax(0, 1fr)) / repeat(5, minmax(0, 1fr)); gap: 12px; } .trois { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 .dix .carte, .trois .carte { align-items: center; text-align: center; padding: 10px 8px; gap: 5px; font: 600 16px/1.2 Mali; } .trois .carte { gap: 10px; padding: 12px; font-size: 19px; } .dix .carte:active, .trois .carte:active, .autre .carte:active { transform: translateY(3px); }
 .ecran .socle, .fexo .socle, .autre .socle { overflow: hidden; flex: none; } .socle svg { display: block; } .nomx { font-size: 20px; } .trois .nomx { font-size: 27px; } .ou { color: #6B4A2A; } .fais { flex: 1; display: grid; place-items: center; font-size: 20px; line-height: 1.3; } .dur { color: #A8432F; font-size: 19px; }
-.autre { gap: 8px; } .autre > .f { font-size: 19px; } .autre > .row { gap: 14px; } .autre .carte { flex: 1; padding: 4px 8px; gap: 10px; color: var(--k); font-size: 20px; white-space: nowrap; }
+.autre { flex: 1; justify-content: center; gap: 14px; } .autre > .f { font-size: 19px; color: #FFF6DE; } .autre .carte { width: 224px; height: 84px; padding: 0 6px; gap: 10px; color: var(--k); font-size: 20px; white-space: nowrap; }
 .fexo .tete { position: absolute; left: 28px; right: 28px; top: 22px; } .fexo > img { position: absolute; left: 26px; bottom: 16px; } #pince { left: 162px; bottom: 32px; width: 418px; min-height: 98px; display: flex; align-items: center; font-size: 19px; }
 #grand { left: 28px; top: 122px; width: 552px; height: 520px; } #grand .miroir { transform: scaleX(-1); } #fexo { left: 600px; top: 118px; width: 552px; height: 676px; padding: 26px 30px 28px; justify-content: space-between; } #fexo p { font-size: 20px; } .feu { width: 44px; height: 44px; flex: none; border-radius: 50%; background: #FF7A1A; border: 8px solid #FFD08A; }
 #fexo ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 22px; font-size: 24px; line-height: 1.3; } #fexo li { display: flex; gap: 14px; } #fexo li .rang { flex: none; margin-top: -3px; }
 .temps { gap: 5px; } .temps button { flex: 1 1 54px; height: 60px; padding: 0; } .temps button:first-child { flex-basis: 84px; } .temps small { display: block; font: 600 14px/1.1 Mali; }
 #quoi { font-size: 38px; } #cadran { position: relative; } #cadran svg { display: block; } #chiffrex { position: absolute; inset: 0; display: grid; place-items: center; font-size: 96px; line-height: 1; } #lequel { min-height: 24px; font-size: 19px; color: #8A5A32; } #aidex { height: 60px; display: grid; place-items: center; font-size: 22px; line-height: 1.3; } #tenu { font-size: 32px; line-height: 1; } #tenu small { margin: 0 16px 0 8px; font: 600 17px/1.3 Mali; color: #8A5A32; }
 .dix .socle, .trois .socle { position: relative; } .posi { position: absolute; left: 6px; top: 6px; padding: 3px 9px; border-radius: 14px; background: #FFF6DE; border: 2.5px solid var(--k); color: var(--k); font: 700 15px/1.2 Mali; } .posi.debout { background: #2F6F84; color: #FFF6DE; } #grand .posi { left: 16px; top: 16px; font-size: 22px; padding: 7px 18px; }
+
+/* Trois défis au choix */
+#trio { color: var(--k); } #quel { left: 296px; right: 40px; top: 22px; gap: 6px; color: #FFF6DE; align-items: flex-start; } #quel h1 { font-size: 44px; } #quel p { font-size: 20px; } #quel .bulle { margin-top: 10px; color: var(--k); font-size: 19px; }
+#trio #hero { position: absolute; left: 66px; top: 12px; width: 204px; height: 204px; pointer-events: none; }
+.defi3 { position: absolute; top: 206px; width: 360px; height: 490px; padding: 12px 16px 14px; gap: 9px; text-align: left; color: var(--k); } .defi3:active { transform: translateY(4px); }
+.nomd { height: 58px; gap: 10px; flex: none; } .nomd .f { font-size: 25px; font-weight: 400; line-height: 1.1; } .nomd img { flex: none; }
+.defi3 .socle { height: 242px; overflow: hidden; flex: none; } .defi3 .geste { margin: -6px auto 0; }
+.motd { flex: 1; font: 600 18px/1.3 Mali; } .basd { justify-content: space-between; flex: none; } .basd .rang { width: 42px; height: 42px; }
+.elan { display: flex; align-items: flex-end; gap: 4px; padding: 6px 16px 7px 12px; border: 3px solid var(--k); border-radius: 99px; font: 400 19px/22px 'Chelsea Market'; } .elan i { width: 6px; height: 8px; margin-bottom: 3px; border-radius: 3px; background: #3B243640; } .elan i:nth-child(2) { height: 13px; } .elan i:nth-child(3) { height: 18px; margin-right: 6px; } .elan i:first-child, .elan.e1 i:nth-child(2), .elan.e2 i { background: var(--k); }
+.elan.e0 { background: #CFE3E6; } .elan.e1 { background: #FFDE8E; } .elan.e2 { background: #F0A184; }
+.fav { left: 246px; top: 190px; display: flex; align-items: center; gap: 7px; height: 34px; padding: 0 12px; border: 3px solid var(--k); border-radius: 99px; background: #FFF6DE; font-size: 16px; pointer-events: none; }
+#autres { left: 30px; right: 30px; bottom: 18px; height: 88px; gap: 18px; } #autres .btn { width: 214px; height: 84px; padding: 0; }
+#haut { left: 40px; right: 40px; top: 30px; align-items: center; gap: 4px; text-align: center; z-index: 5; } #consigne { font-size: 46px; }
+/* Deuxième tour, final */
+#tour { font-size: 24px; line-height: 38px; height: 38px; --o: 2.5px; transition: font-size .25s; white-space: nowrap; } .cri #tour { font-size: 34px; color: #FFB347; } #chiffre { margin-top: 6px; font-size: 112px; --o: 6px; }
+#haut.fin #chiffre { font-size: 140px; } #haut.doux #chiffre { font-size: 64px; width: 280px; } #haut.doux #tour { color: #BFD4FF; }
+#elan { inset: 0; overflow: hidden; opacity: 0; transition: opacity 1.4s; pointer-events: none; } #elan.va, #elan.doux { opacity: 1; } #elan.doux { background: linear-gradient(#1B2250E0, #2B2140A0); transition: opacity 6s; }
+#elan i { position: absolute; left: 50%; top: 520px; width: 1900px; height: 1900px; margin: -950px; } #elan.va i { background: radial-gradient(circle, #FFE9B0A0, #FFE9B000 45%), repeating-conic-gradient(#FFDE6B66 0 8deg, #FFDE6B00 12deg 20deg, #FFDE6B66 24deg); animation: elan 9s linear infinite; } #elan.fige i { animation-play-state: paused; } @keyframes elan { to { transform: rotate(360deg); } }
+.tps u.fin { left: 0; margin: 0; background: repeating-linear-gradient(115deg, #C9503F 0 6px, #C9503F00 6px 12px); } .tps u.doux { background: repeating-linear-gradient(115deg, #6B78C8 0 6px, #6B78C800 6px 12px); }
+@media (prefers-reduced-motion: reduce) { #elan.va i { animation: none; } }
+
+/* ---------- La piste ---------- */
+.joue #consigne { font-size: 42px; line-height: 1.15; } .joue #chiffre { position: absolute; left: 445px; width: 220px; top: 128px; margin: 0; line-height: 1.15; } .joue #chiffre.petit { font-size: 46px; --o: 4px; top: 150px; }
+.joue #defi-ecus { right: 34px; top: 128px; }
+#lueur { position: absolute; left: calc(var(--cx) - 260px); top: 130px; width: 520px; height: 480px; border-radius: 50%; background: radial-gradient(closest-side, #FFF3D2D0, #FFF3D280 55%, #FFF3D200); }
+#tapis { position: absolute; left: -1200px; right: -1200px; top: 566px; height: 132px; background: #3A2350E8; border: solid var(--k); border-width: 4px 0; box-shadow: inset 0 6px 0 #D9A650, inset 0 9px 0 #8A5A32, inset 0 -6px 0 #D9A650, inset 0 -9px 0 #8A5A32, 0 8px 14px #241A3380; }
+#piste #modele { position: absolute; top: 99px; width: 520px; height: 520px; } #piste #modele svg { display: block; overflow: visible; }
+.visee { position: absolute; left: var(--cx); top: 632px; width: 136px; height: 136px; margin: -68px; border-radius: 50%; border: 13px solid #FFE9B0; box-shadow: 0 0 0 5px var(--k), inset 0 0 0 5px var(--k); background: #1F1430; will-change: transform; } .visee b { position: absolute; inset: 0; border-radius: 50%; background: #FFF3C4; opacity: 0; }
+.visee + .visee { display: none; } .deux .visee { display: block; width: 70px; height: 70px; margin: -65px -35px; border-width: 8px; } .deux .visee + .visee { margin-top: -4px; }
+#jets { position: absolute; left: 0; top: 632px; }
+.jet { position: absolute; left: 0; top: 0; width: 104px; height: 104px; margin: -52px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--k); background: radial-gradient(circle at 36% 28%, #FFF3C4, #FFC94A 55%, #E8902E); border: 5px solid var(--k); box-shadow: inset 0 0 0 4px #FFF6DE99; will-change: transform, opacity; visibility: hidden; }
+.jet b { font: 400 50px/46px 'Chelsea Market'; } .jet svg { width: 34px; height: 34px; margin-top: -4px; fill: currentColor; } .jet.nu b { font-size: 62px; line-height: 1; }
+.jet.att { color: #FFF; background: radial-gradient(circle at 36% 28%, #E8604A, #C2321F 55%, #8E1C12); } .jet.esq { color: #FFF; background: radial-gradient(circle at 36% 28%, #4C8FE0, #2461B8 55%, #123F86); }
+.jet i { position: absolute; top: 50%; width: 30px; height: 30px; margin: -20px; border-radius: 50%; border: 4px solid var(--k); background: #FFF6DE; }
+.jet.serre { width: 84px; height: 84px; margin: -42px; } .jet.serre svg { width: 48px; height: 48px; margin: 0; }
+.jet.moyen { width: 68px; height: 68px; margin: -34px; } .jet.moyen svg, .jet.pied svg { width: 36px; height: 36px; margin: 0; } .jet.grand svg { width: 60px; height: 60px; margin: 0; }
+.jet.pied { width: 56px; height: 56px; margin: -58px -28px; border-width: 4px; } .jet.pied.d { margin-top: 3px; } .jet.pied.fini { margin-top: -28px; }
+.jet.fini { background: #FFF6DE; } .jet.fini svg { width: 62%; height: 62%; margin: 0; fill: #E8902E; }
+.jet.long { height: 84px; margin: -42px 0; border-radius: 42px; align-items: flex-start; padding-left: 22px; box-sizing: border-box; transform-origin: 0; background: linear-gradient(#C9F2EA, #7FD0C6 50%, #3E9D97); } .jet.long svg { width: 44px; height: 44px; margin: 0; } .jet.long.expire { background: linear-gradient(#DDE4FF, #A9B6EE 50%, #6B78C8); } .jet.long.fige { background: linear-gradient(#FFF6DE, #FFDE8E 50%, #E9B04A); } .jet.mange svg { visibility: hidden; }
+.vite .jet:not(.fini):not(.long)::before { content: ''; position: absolute; z-index: -1; left: 92%; top: 26%; width: 60%; height: 48%; background: linear-gradient(#FFF6DE, #FFF6DE) 0 0/100% 5px no-repeat, linear-gradient(#FFF6DE, #FFF6DE) 14px 50%/70% 5px no-repeat, linear-gradient(#FFF6DE, #FFF6DE) 0 100%/100% 5px no-repeat; opacity: .6; }
+#aide { position: absolute; left: calc(var(--cx) + 290px); top: 288px; width: 232px; padding: 14px 18px; border: 3px solid var(--k); border-radius: 20px; background: #FFF6DE; color: var(--k); font: 600 19px/1.32 Mali; opacity: 0; transition: opacity .25s; pointer-events: none; z-index: 5; } #piste.lis #aide { opacity: 1; }
 
 /* ---------- Le chronomètre ---------- */
 .aiguille { transform-origin: 50px 58px; animation: aiguille 6s linear infinite; } @keyframes aiguille { to { transform: rotate(360deg); } }
