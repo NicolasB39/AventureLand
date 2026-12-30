@@ -101,7 +101,10 @@ const VIE = {
 };
 
 // Défis : points gagnés, et combien par jour en donnent
-const DEFI = 15, DEFIS_JOUR = 3, DUREE_DEFI = '2 min 30';
+const DEFI = 15, DEFIS_JOUR = 3;
+// Durée d’un défi, réglée par le parent (en secondes)
+const DUREES = [60, 90, 120, 150, 180, 240, 300];
+const txtDuree = (s = S.duree) => `${Math.floor(s / 60)}\u00a0min${s % 60 ? `\u00a0${s % 60}` : ''}`;
 // Blasons : heures à passer dans une activité, et ce que gagne son île ; les deux derniers sont secrets
 const NIVEAUX = [
   { nom: 'bois', h: 1, ile: 'un drapeau', c: ['#C08A52', '#8A5A32', '#E0B27C'] },
@@ -119,7 +122,7 @@ const TESTS = [
   { type: 'foudre', nom: 'Petits bonds', titre: 'Mes petits bonds en 30 secondes', unite: 'bonds', s: 30, mouv: 'bond', geste: 'bonds', consigne: 'Bondis ! Compte bien', but: 'Combien de petits bonds en 30 secondes ?', aide: 'Des petits bonds, pieds joints, légers comme une grenouille. Compte dans ta tête. À la fin, tu mets ton nombre.', place: 'pose l’iPad bien en vue, et pense aux voisins du dessous !' }
 ];
 const ORDRES = [['Avance !', 'marche', 'avance'], ['Recule !', 'marche', 'avance'], ['Touche !', 'fente', 'touche'], ['Saute !', 'bond', 'saut'], ['Ne bouge plus !', 'statue', 'garde']];
-// Trois gestes simples au plus par défi, à faire deux fois. Étapes : c = compter (nombre, secondes chacune), d = durée, v = vagues, s = statues, o = ordres au hasard ; puis le mouvement du compagnon et le geste montré (gestes.js)
+// Trois gestes simples au plus par défi, à faire en un ou plusieurs tours. Étapes : c = compter (nombre, secondes chacune), d = durée, v = vagues, s = statues, o = ordres au hasard ; puis le mouvement du compagnon et le geste montré (gestes.js)
 const DEFIS = [
   { type: 'acier', nom: 'Les fentes d’or', mot: 'Avec une épée imaginaire. Une vraie, c’est trop facile.', et: [['d', 'Avance et recule', 24, 0, 'marche', 'avance'], ['c', 'Fente !', 9, 3, 'fente', 'fente'], ['d', 'Salue ton public', 10, 0, 'esquive', 'salut']] },
   { type: 'acier', nom: 'Le duel invisible', mot: 'Ton adversaire est là. Il est juste très discret.', et: [['d', 'Avance et recule', 20, 0, 'marche', 'avance'], ['c', 'Bras tendu, touche !', 9, 2.5, 'fente', 'touche'], ['c', 'Il attaque, baisse-toi !', 6, 3, 'esquive', 'baisse']] },

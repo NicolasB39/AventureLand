@@ -21,7 +21,7 @@ Object.assign(MOUVS, {
 const HEROS = 590, SOL = 700, BOSS_X = 1035, BOSS_Y = 529;
 const plusTard = (s, fin) => seme('rond', 0, 0, { s: 0, d: s, fin });
 const PIQUE = {
-  debut: ['Deux minutes trente ? Je peux tenir deux ans.', 'Je t’attendais. J’ai même mis mon plus beau bouclier.', 'Commence. Je te regarde. De haut.'],
+  debut: ['Tout ça pour moi ? Je peux tenir deux ans.', 'Je t’attendais. J’ai même mis mon plus beau bouclier.', 'Commence. Je te regarde. De haut.'],
   att: ['Raté ! … Non. Pas raté.', 'Hé, doucement !', 'Mon bouclier est neuf !', 'Ça, c’était un coup de chance.', 'Aïe. Je veux dire : pfff.'],
   esq: ['Attrape !', 'Et celle-là ?', 'Baisse-toi, ça vole !', 'Quoi ? Encore raté ?'],
   saut: ['Et hop, dans les pieds !', 'Saute, si tu peux.', 'Attention, ça roule !', 'Comment tu fais ça ?'],
@@ -29,7 +29,7 @@ const PIQUE = {
   fatigue: ['Une seconde… je refais mon lacet.', 'Je n’ai pas soif. C’est mon bouclier qui a soif.', 'On avait dit… combien de temps ?', 'Tu n’es même pas décoiffée. C’est vexant.'],
   fin: ['Mon bouclier fait « crac ». Il ne faisait pas « crac ».', 'Bon. On dit match nul ?', 'Je vois des étoiles. Elles t’applaudissent.']
 };
-const COURAGE = { moitie: ['La moitié ! On ne s’arrête pas là.', 'Déjà un tour ! J’ai à peine transpiré.', 'Mi-chemin. Je garde ta place.'], fin: ['Dernière ligne droite !', 'Encore un peu ! Je te suis.', 'On y est presque. Presque presque.'] };
+const COURAGE = { moitie: ['La moitié ! On ne s’arrête pas là.', 'Déjà la moitié ? J’ai à peine transpiré.', 'Mi-chemin. Je garde ta place.'], fin: ['Dernière ligne droite !', 'Encore un peu ! Je te suis.', 'On y est presque. Presque presque.'] };
 // Une bulle à la fois, au-dessus de celui qui parle
 function bavarde(qui, t) {
   const e = $('#bavarde');

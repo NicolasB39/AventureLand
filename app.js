@@ -11,7 +11,7 @@ const s_ = n => n > 1 ? 's' : '';
 
 /* ---------- Sauvegarde ---------- */
 const CLE = 'gardiens8iles';
-const VIDE = { nom: '', av: 1, code: '', log: [], lus: [], duels: [], remis: [], ami: '', boosters: [], minis: [], mots: [], trouv: [], brille: [], objets: [], tenue: {}, defis: [], tests: [], troc: [], vues: null, oups: null, rdv: '', scenes: [], muet: false, max: 450, v: 6, pas: 2 * SEMAINE, avance: 0, boss: 0, cadeau: 'Un vrai booster', maj: 0 };
+const VIDE = { nom: '', av: 1, code: '', log: [], lus: [], duels: [], remis: [], ami: '', boosters: [], minis: [], mots: [], trouv: [], brille: [], objets: [], tenue: {}, defis: [], tests: [], troc: [], vues: null, oups: null, rdv: '', scenes: [], muet: false, max: 450, v: 6, pas: 2 * SEMAINE, avance: 0, boss: 0, cadeau: 'Un vrai booster', duree: 150, maj: 0 };
 const neuf = () => structuredClone(VIDE);
 let S = neuf(), GH = { depot: '', cle: '', etat: '' };
 try {
@@ -19,6 +19,7 @@ try {
   S = { ...neuf(), ...o, ...(o.log && { v: +o.v || 1 }) };
   GH = { ...GH, ...JSON.parse(localStorage[CLE + '-gh'] || '{}') };
 } catch {}
+if (!DUREES.includes(S.duree)) S.duree = VIDE.duree;
 function sauver() {
   S.maj = Date.now();
   try { localStorage[CLE] = JSON.stringify(S); } catch {}
@@ -452,7 +453,7 @@ function carte(bulle) {
   <button class="abs rond" style="right:22px;top:18px" onclick="$('#menu').hidden=!$('#menu').hidden" aria-label="Menu"><svg width="24" height="24" viewBox="0 0 26 26" fill="none" stroke="#3B2436" stroke-width="3.4" stroke-linecap="round"><path d="M4 6h18M4 13h18M4 20h18"/></svg></button>
   <div class="abs carte col" id="menu" hidden>${boutonSon()}${pleinPossible() ? `<button class="ligne" onclick="plein.call(ecran).then?.(() => carte())" aria-label="Plein écran"><svg width="24" height="22" viewBox="0 0 22 22"><path d="M2 8V2h6M14 2h6v6M20 14v6h-6M8 20H2v-6" fill="none" stroke="#3B2436" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Plein écran</button>` : ''}<button class="ligne" onclick="codeParent()" aria-label="Espace parent"><span style="width:24px;display:grid;place-items:center">${CADENAS}</span>Espace parent</button></div>
   <button class="abs" style="left:14px;bottom:122px" onclick="murmure(hasard(PINCETTE))" aria-label="Pincette">${img('pincette', 126)}</button>
-  <div class="abs bulle" data-de="img[src*=pincette]" style="left:138px;bottom:150px;width:176px;padding:9px 12px;font-size:16px" role="status" onclick="masquer(this)">${bulle || (debut ? S.lus.length ? 'Voilà les 8 îles. On commence par celle du château : touche-la !' : 'Je t’attends. On n’a pas toute la vie.' : ami && !S.defis.some(d => d.id) && S.log.length < 4 ? `${hote().nom} t’attend en bas à droite. L’éclair, c’est son défi de ${DUREE_DEFI}.` : motNeuf() ? 'Il y a une bouteille qui flotte, là-bas. Ce n’est pas la mienne.' : hasard(!debut && Math.random() < .4 && METEO_PINCETTE[meteo()] || PINCETTE))}</div>
+  <div class="abs bulle" data-de="img[src*=pincette]" style="left:138px;bottom:150px;width:176px;padding:9px 12px;font-size:16px" role="status" onclick="masquer(this)">${bulle || (debut ? S.lus.length ? 'Voilà les 8 îles. On commence par celle du château : touche-la !' : 'Je t’attends. On n’a pas toute la vie.' : ami && !S.defis.some(d => d.id) && S.log.length < 4 ? `${hote().nom} t’attend en bas à droite. L’éclair, c’est son défi de ${txtDuree()}.` : motNeuf() ? 'Il y a une bouteille qui flotte, là-bas. Ce n’est pas la mienne.' : hasard(!debut && Math.random() < .4 && METEO_PINCETTE[meteo()] || PINCETTE))}</div>
   <div class="abs carte ${debut ? 'debut' : ''}" id="barre">
     ${outil(EVENTAIL, `Album <small>${eues(C.xp).size}/${CARTES.length}</small>`, 'album()', 'Album', nv ? `<span class="pastille f">${nv}</span>` : '')}
     ${outil(LIVRE, 'Histoire', 'histoire()', 'Histoire', pret ? '<span class="pastille f">!</span>' : '')}
@@ -937,7 +938,8 @@ function parent(msg = '') {
     ${dus().map(i => `<div class="col" style="gap:12px;padding:18px 20px;background:var(--j);border-radius:22px"><h2>Une récompense à remettre</h2><b>${esc(S.cadeau)}, pour les chapitres ${2 * i + 1} et ${2 * i + 2}.</b><button class="b n" onclick="S.remis.push(${i});sauver();parent('Récompense remise')">Marquer comme remise</button></div>`).join('')}
     <div class="col" style="gap:10px"><h2>Réglages</h2><label for="cad">Récompense tous les 2 chapitres</label><input id="cad" maxlength="40" value="${esc(S.cadeau)}" onchange="S.cadeau=this.value.trim()||VIDE.cadeau;sauver();parent('Enregistré')">
     <div class="row" style="gap:12px"><label style="flex:1">Points max par jour<select onchange="S.max=+this.value;sauver();parent('Enregistré')">${PLAFONDS.map(v => `<option ${v === S.max ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
-    <label style="flex:1">Durée d’un chapitre<select onchange="rythme(+this.value);sauver();parent('Enregistré')">${[1, 2, 3, 4].map(n => `<option value="${n * SEMAINE}" ${n * SEMAINE === S.pas ? 'selected' : ''}>${n} semaine${s_(n)}</option>`).join('')}</select></label></div><span>1 semaine = 7 h d’escrime. 1 h d’escrime = 1 booster.</span></div>
+    <label style="flex:1">Durée d’un chapitre<select onchange="rythme(+this.value);sauver();parent('Enregistré')">${[1, 2, 3, 4].map(n => `<option value="${n * SEMAINE}" ${n * SEMAINE === S.pas ? 'selected' : ''}>${n} semaine${s_(n)}</option>`).join('')}</select></label></div><span>1 semaine = 7 h d’escrime. 1 h d’escrime = 1 booster.</span>
+    <label>Durée d’un défi<select onchange="S.duree=+this.value;sauver();parent('Enregistré')">${DUREES.map(v => `<option value="${v}" ${v === S.duree ? 'selected' : ''}>${txtDuree(v)}</option>`).join('')}</select></label><span>Un boss = 3 défis, soit ${txtDuree(3 * S.duree)}.</span></div>
     ${formulaireMot()}
     <div class="col" style="gap:10px"><h2>Sauvegarde</h2><span>Tout reste sur cet iPad. Exporte un fichier de temps en temps.</span>
     <div class="row" style="gap:10px"><button class="b n" style="flex:1" onclick="exporter()">Exporter</button><button class="b" style="flex:1" onclick="$('#fic').click()">Restaurer</button><input id="fic" type="file" accept=".json,application/json" hidden onchange="importer(this.files[0])"></div>
@@ -970,7 +972,7 @@ function charger(t) {
   const boosters = lots(o.boosters), minis = lots(o.minis);
   const defis = l(o.defis).filter(d => estJour(d?.j)).map(d => ({ j: d.j, id: creature(d.id) ? d.id : '', ...(d.b && { b: 1 }) })), troc = l(o.troc).filter(e => connue(e?.c)).map(e => ({ t: +e.t || 1, c: e.c }));
   const eu = new Set([...objets, ...recues({ boosters, minis, troc }).map(e => e.c)]), tenue = Object.fromEntries(['h', 'v', 'd'].map(k => [k, o.tenue?.[k]]).filter(([k, x]) => eu.has(x) && x[0] === k));
-  S = { ...neuf(), boosters, minis, trouv: l(o.trouv).filter(e => estJour(e?.j) && Object.hasOwn(TROUVES, e.k)).map(e => ({ j: e.j, k: e.k })), mots: l(o.mots).filter(m => typeof m?.m === 'string' && m.m).map(m => ({ t: +m.t || 1, m: m.m.slice(0, LONG_MOT), de: String(m.de || '').slice(0, LONG_NOM), ...(m.lu && { lu: String(m.lu).slice(0, 10) }) })), objets, tenue, defis, tests: l(o.tests).filter(e => estJour(e?.j) && TESTS[e.t] && e.n >= 0).map(e => ({ j: e.j, t: +e.t, n: +e.n })), troc, rdv: String(o.rdv || '').slice(0, 11), scenes: l(o.scenes).filter(i => Number.isInteger(i) && SCENES[i]), vues: Array.isArray(o.vues) ? o.vues.filter(k => typeof k === 'string') : null, muet: S.muet, brille: l(o.brille).filter(creature), nom: o.nom.slice(0, 12), av: [1, 2, 3, 4].includes(o.av) ? o.av : 1, code: S.code, log, lus: o.lus.map(c => String(c).replace(/[^a-z]/g, '')), duels: o.duels.map(Number), remis: o.remis.map(Number), ami: creature(o.ami) ? o.ami : '', max: +o.max || 300, pas: +o.pas || 150, avance: +o.avance || 0, boss: Math.min(NB_BOSS, Math.max(0, Math.floor(+o.boss) || 0)), v: +o.v || 1, cadeau: String(o.cadeau || VIDE.cadeau) };
+  S = { ...neuf(), boosters, minis, trouv: l(o.trouv).filter(e => estJour(e?.j) && Object.hasOwn(TROUVES, e.k)).map(e => ({ j: e.j, k: e.k })), mots: l(o.mots).filter(m => typeof m?.m === 'string' && m.m).map(m => ({ t: +m.t || 1, m: m.m.slice(0, LONG_MOT), de: String(m.de || '').slice(0, LONG_NOM), ...(m.lu && { lu: String(m.lu).slice(0, 10) }) })), objets, tenue, defis, tests: l(o.tests).filter(e => estJour(e?.j) && TESTS[e.t] && e.n >= 0).map(e => ({ j: e.j, t: +e.t, n: +e.n })), troc, rdv: String(o.rdv || '').slice(0, 11), scenes: l(o.scenes).filter(i => Number.isInteger(i) && SCENES[i]), vues: Array.isArray(o.vues) ? o.vues.filter(k => typeof k === 'string') : null, muet: S.muet, brille: l(o.brille).filter(creature), nom: o.nom.slice(0, 12), av: [1, 2, 3, 4].includes(o.av) ? o.av : 1, code: S.code, log, lus: o.lus.map(c => String(c).replace(/[^a-z]/g, '')), duels: o.duels.map(Number), remis: o.remis.map(Number), ami: creature(o.ami) ? o.ami : '', max: +o.max || 300, pas: +o.pas || 150, avance: +o.avance || 0, boss: Math.min(NB_BOSS, Math.max(0, Math.floor(+o.boss) || 0)), v: +o.v || 1, cadeau: String(o.cadeau || VIDE.cadeau), duree: DUREES.includes(+o.duree) ? +o.duree : VIDE.duree };
   reprendre();
   sauver();
 }
@@ -984,7 +986,7 @@ const ghGarder = () => { try { localStorage[CLE + '-gh'] = JSON.stringify(GH); }
 function aZero() {
   boite(`<h2>Recommencer à zéro ?</h2><span><b>Effacés :</b> le nom, les activités, l’album et l’histoire.</span>
   <span><b>Gardés :</b> ton code, tes réglages${GH.cle ? ', la clé GitHub' : ''}${PL.length ? ` et les ${PL.length} cartes préférées, prêtes à être gagnées` : ''}.</span>
-  <div class="row" style="gap:10px"><button class="b n" style="flex:1" onclick="S={...neuf(),code:S.code,muet:S.muet,cadeau:S.cadeau,max:S.max,pas:S.pas};sauver();location.reload()">Effacer la partie</button><button class="b" style="flex:1" onclick="parent()">Annuler</button></div>`);
+  <div class="row" style="gap:10px"><button class="b n" style="flex:1" onclick="S={...neuf(),code:S.code,muet:S.muet,cadeau:S.cadeau,max:S.max,pas:S.pas,duree:S.duree};sauver();location.reload()">Effacer la partie</button><button class="b" style="flex:1" onclick="parent()">Annuler</button></div>`);
 }
 const ghErreur = e => ({
   401: 'Clé refusée : elle est mal copiée, supprimée ou expirée.',

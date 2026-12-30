@@ -335,7 +335,7 @@ function defi(autre, d) {
   const l = DEFIS.filter(d => d !== X?.d && (autre || !type || d.type === type || Math.random() < .25));
   X = { d: d || hasard(l), h };
   ambiance('');
-  rayons('#2F6F84', '#3D8296', titre(`Le défi ${/^[AEIOUYÉ]/.test(h.nom) ? 'd’' : 'de '}${h.nom}`, reste > 0 ? `${DUREE_DEFI} pour bouger avec ${h.nom} : ${DEFI} points et un mini booster à gagner.` : 'Tes points du jour sont déjà gagnés. Celui-là, c’est pour le plaisir !'),
+  rayons('#2F6F84', '#3D8296', titre(`Le défi ${/^[AEIOUYÉ]/.test(h.nom) ? 'd’' : 'de '}${h.nom}`, reste > 0 ? `${txtDuree()} pour bouger avec ${h.nom} : ${DEFI} points et un mini booster à gagner.` : 'Tes points du jour sont déjà gagnés. Celui-là, c’est pour le plaisir !'),
     `<div class="row pop" style="gap:34px"><div>${dessinHote(h, 280)}</div><div class="col" style="width:470px;gap:18px"><div class="carte col" style="padding:26px 30px;gap:12px;text-align:left;color:var(--k)"><h2 class="row" style="gap:10px;font-size:29px">${img('t_' + X.d.type, 44)}${X.d.nom}</h2><p style="font-size:19px">${X.d.mot}</p><p style="font-size:17px"><b>Avant de commencer :</b> pose l’iPad bien en vue et fais de la place autour de toi.</p></div>${debute() ? '' : entreeExos()}</div></div>`,
     `<button class="btn sec" onclick="debute()?chemin():carte()">Pas maintenant</button><button class="btn sec" onclick="defi(1)">Un autre</button><button class="btn" onclick="gestes()">C’est parti !</button>`);
   criAmi(h);
@@ -350,12 +350,17 @@ function reste(id, s, total) {
   $('#' + id).style.transform = `scaleX(${v / total})`;
   if (e.textContent !== t) e.textContent = t;
 }
+// Un tour fait environ 75 s : la durée réglée donne le nombre de tours, puis allonge ou raccourcit chaque geste
+function toursDefi(et) {
+  const tours = Math.round(S.duree / 75), lire = LIRE * et.length, f = (S.duree / tours - lire) / (75 - lire);
+  return Array(tours).fill(et.map(([k, texte, n, ...suite]) => [k, texte, Math.max(1, Math.round(n * f)), ...suite])).flat();
+}
 function defiVa() {
   const { d, h } = X;
-  const et = X.test >= 0 ? d.et : [...d.et, ...d.et];
+  const et = X.test >= 0 ? d.et : toursDefi(d.et);
   Object.assign(X, { et, e: -1, fait: 0, pause: 0, total: et.reduce((s, e) => s + LIRE + dure(e), 0) });
   let fin = 0;
-  const traits = et.slice(0, -1).map((e, i) => `<u class="${i + 1 === d.et.length ? 'tour' : ''}" style="left:${100 - 100 * (fin += LIRE + dure(e)) / X.total}%"></u>`).join('');
+  const traits = et.slice(0, -1).map((e, i) => `<u class="${(i + 1) % d.et.length ? '' : 'tour'}" style="left:${100 - 100 * (fin += LIRE + dure(e)) / X.total}%"></u>`).join('');
   montrer(`<img class="abs" id="fond" src="${decor(ileDe(d.type).fond)}" alt="" style="width:100%;height:100%;object-fit:cover"><div class="abs" style="inset:0;background:linear-gradient(#2B2140B0,#2B214000 45% 70%,#2B2140A0)"></div>
   <div class="scene"><span id="hero" class="perso" style="left:${HEROS - 190}px;top:330px;width:380px;height:380px">${dessinHote(h, 380)}</span><div id="modele" class="abs carte col" style="left:20px;top:176px;width:300px;padding:12px 14px 14px;gap:8px;align-items:center"></div>${X.boss ? `<span id="boss" class="perso" style="position:absolute;left:${BOSS_X - 125}px;top:${BOSS_Y - 125}px;width:250px;height:250px">${img(COMBAT.B.img, 250)}</span><div class="abs" id="defi-ecus" style="right:62px;top:664px">${ecus()}</div>` : ''}<div class="abs bulle" id="bavarde" style="display:none"></div></div>
   <div class="abs col" style="left:40px;right:40px;top:34px;align-items:center;gap:4px;text-align:center;z-index:5"><span id="tour" class="f titre" style="font-size:24px;--o:2.5px"></span><span id="consigne" class="f titre" role="status" style="font-size:46px"></span><span id="chiffre" class="f titre" style="font-size:112px;--o:6px"></span></div>
@@ -388,11 +393,11 @@ const bougeHote = (m, per) => { X.mouv = calme ? 'repos' : m; if (X.p) Object.as
 const LIRE = 5;
 function etape() {
   X.e++; X.t = -LIRE; X.n = X.gel = 0; X.prochain = 9;
-  const e = X.et[X.e], tour = X.test >= 0 ? 0 : X.e < X.d.et.length ? 1 : 2;
+  const e = X.et[X.e], k = X.d.et.length, tours = X.test >= 0 ? 1 : X.et.length / k, tour = Math.floor(X.e / k) + 1;
   if (!e) return X.test >= 0 ? testFin() : defiFin();
   $('#consigne').textContent = e[1]; $('#chiffre').textContent = '';
-  bougeHote('repos'); montreGeste(e[5]); parle(tour === 2 && X.e === X.d.et.length ? `Deuxième tour ! ${e[1]}` : e[1]);
-  $('#tour').textContent = tour ? `Tour ${tour} sur 2` : ''; note(523, 0, .2, .12); note(784, .12, .3, .12);
+  bougeHote('repos'); montreGeste(e[5]); parle(tours > 1 && tour > 1 && X.e % k === 0 ? `${tour === tours && tours > 2 ? 'Dernier' : ['Deuxième', 'Troisième'][tour - 2]} tour ! ${e[1]}` : e[1]);
+  $('#tour').textContent = tours > 1 ? `Tour ${tour} sur ${tours}` : ''; note(523, 0, .2, .12); note(784, .12, .3, .12);
 }
 function avance(dt, g, ox, oy) {
   const [k, txt, n, per, mouv] = X.et[X.e], c = $('#chiffre'), ecrit = v => { if (c.textContent !== String(v)) { c.textContent = v; if (!calme) c.animate([{ transform: 'scale(1.35)' }, { transform: 'none' }], 220); return 1; } };
