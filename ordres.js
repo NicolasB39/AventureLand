@@ -43,6 +43,7 @@ async function lireOrdres(vite) {
 }
 
 /* ---------- Le résumé pour la page parents, ajouté à la copie envoyée ---------- */
+const BILAN = 1; // à augmenter quand le résumé change : l'iPad le renverra tout seul
 function resumeParents() {
   const C = calcul(), lus = S.lus.length, but = 2 * Math.floor(lus / 2) + 2, l = faites().sort((a, b) => a.j.localeCompare(b.j) || a.id - b.id), pts = {}, fetes = [];
   for (const [j, p] of [...Object.entries(C.parJour), ...S.defis.map(d => [d.j, DEFI])]) if (j >= jour(-13)) pts[j] = (pts[j] || 0) + p;
@@ -63,7 +64,7 @@ function resumeParents() {
     if (x.length) fetes.push({ k: 'test', t, n, de: x[0].n, nb: x.length, j: x.find(e => e.n === n).j });
   });
   // but : le chapitre qui donne la prochaine vraie récompense ; reste, boss, lire : ce qui l'en sépare
-  return { v: 1, chap: Math.min(C.ouverts, CHAPITRES.length), part: +C.part.toFixed(2), but, fini: but > CHAPITRES.length, reste: Math.max(0, Math.ceil((but - 1) * S.pas - C.voyage)), boss: Math.max(0, 2 * (but - 1) - S.boss), mur: C.bloque ? boss().nom : '', lire: Math.max(0, Math.min(but, C.ouverts) - lus), pts, fetes };
+  return { chap: Math.min(C.ouverts, CHAPITRES.length), part: +C.part.toFixed(2), but, fini: but > CHAPITRES.length, reste: Math.max(0, Math.ceil((but - 1) * S.pas - C.voyage)), boss: Math.max(0, 2 * (but - 1) - S.boss), mur: C.bloque ? boss().nom : '', lire: Math.max(0, Math.min(but, C.ouverts) - lus), pts, fetes };
 }
 // La copie part même si le résumé échoue
 function pourParents() { try { return resumeParents(); } catch {} }

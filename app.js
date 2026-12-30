@@ -1034,7 +1034,7 @@ addEventListener('online', ghAuto);
 document.addEventListener('visibilitychange', ghAuto);
 async function ghEnvoyer(essai) {
   let ko = '';
-  const partie = JSON.stringify({ ...S, code: '' }, null, 1), envoi = JSON.stringify({ ...S, code: '', bilan: pourParents() }, null, 1);
+  const copie = plus => JSON.stringify({ ...S, code: '', ...plus }, null, 1), partie = copie(), envoi = copie({ bilan: pourParents() });
   try {
     const v = await ghApi();
     if (!v.ok && v.status !== 404) throw v.status;
@@ -1042,8 +1042,8 @@ async function ghEnvoyer(essai) {
     const r = await ghApi({ method: 'PUT', body: JSON.stringify({ message: 'Sauvegarde', sha, content: btoa(Array.from(new TextEncoder().encode(envoi), o => String.fromCharCode(o)).join('')) }) });
     if (r.status === 409 && !essai) { await new Promise(o => setTimeout(o, 1500)); return ghEnvoyer(1); }
     if (!r.ok) throw r.status;
-    GH.du = partie !== JSON.stringify({ ...S, code: '' }, null, 1);
-    GH.b = 1; // le résumé est parti au moins une fois
+    GH.du = partie !== copie();
+    GH.b = BILAN;
     GH.etat = `Dernière copie GitHub : ${new Date().toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })}`;
   } catch (e) { GH.etat = ko = ghErreur(e); }
   GH.ko = !!ko;
@@ -1081,5 +1081,5 @@ addEventListener('load', async () => {
 });
 const revoir = () => { if ($('.a-pref') && !$('.voile')) album(VU); };
 prefOuvrir().then(() => { revoir(); return prefSync(); }).then(revoir);
-if (!GH.b) GH.du = true;
+if (GH.b !== BILAN) GH.du = true;
 ghAuto();

@@ -1,6 +1,5 @@
 /* ---------- La fête après une activité ---------- */
 const duree = m => m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + String(m % 60).padStart(2, 0) : '');
-const semaineDe = j => { const d = new Date(j + 'T12:00'); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return iso(d); };
 
 // Les records se lisent dans le journal : rien n'est rangé. La plus longue séance au chrono de chaque activité
 const longues = l => l.reduce((o, e) => (e.o === 'chrono' && !(o[e.a]?.m >= e.m) && (o[e.a] = e), o), {});

@@ -31,6 +31,12 @@ const debut = (d, id) => Number.isSafeInteger(d) && datee(d) && d <= id && { d }
 const plage = l => { const t = l.flatMap(e => [e.d || e.id, e.id]); return t.every(x => datee(x) && iso(new Date(x)) === l[0].j) ? [...new Set([Math.min(...t), Math.max(...t)].map(heure))] : []; };
 
 const VISAGES = [['Super', '#FFC93C', 'M17 20v2M33 20v2', 'M14 29Q25 42 36 29'], ['Bien', '#9BE0A8', 'M17 20v2M33 20v2', 'M16 32Q25 37 34 32'], ['Fatiguée', '#C8B6F5', 'M14 22h7M29 22h7', 'M18 34Q25 31 32 34']];
+const visage = (i, l) => { const v = VISAGES[i]; return `<svg width="${l}" height="${l}" viewBox="0 0 50 50" stroke="#3B2436" stroke-width="3.5" stroke-linecap="round" aria-hidden="true"><circle cx="25" cy="25" r="22" fill="${v[1]}"/><path d="${v[2]}" stroke-width="4.5"/><path d="${v[3]}" fill="none"/></svg>`; };
+// Dates : le lundi d'une semaine, un jour décalé, un jour en court
+const semaineDe = j => { const d = new Date(j + 'T12:00'); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return iso(d); };
+const plusJours = (j, n) => { const d = date(j); d.setDate(d.getDate() + n); return iso(d); };
+const MOIS = ['janv.', 'févr.', 'mars', 'avril', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+const court = j => { const d = date(j); return `${d.getDate() === 1 ? '1er' : d.getDate()} ${MOIS[d.getMonth()]}`; };
 
 // besoin : énergie du type nécessaire pour attirer la créature
 const CREATURES = [
@@ -130,6 +136,7 @@ const NIVEAUX = [
   { nom: 'rubis', h: 40, ile: 'un feu d’artifice, chaque soir', c: ['#D8486A', '#8E1F3F', '#FFB3C4'] },
   { nom: 'diamant', h: 80, ile: 'une pluie d’or', c: ['#8FDDF0', '#4A8FC4', '#F2FCFF'] }
 ];
+const ECU = 'M50 4Q70 16 95 13V58Q92 94 50 112 8 94 5 58V13Q30 16 50 4Z';
 const deN = n => (/^[ao]/.test(NIVEAUX[n].nom) ? 'd’' : 'de ') + NIVEAUX[n].nom;
 const ESCALES = [[1, 'La toute première heure !'], [5, 'Une matinée entière d’aventures !'], [10, 'Aussi long qu’une journée de crabe au soleil !'], [24, 'Une journée entière d’aventures, nuit comprise !'], [48, 'Deux jours et deux nuits. Sans dormir !'], [72, 'Trois jours pleins. Le tour de l’archipel !'], [100, 'Cent heures. Pincette n’a pas assez de pattes pour compter !'], [168, 'Une semaine entière, jours et nuits !'], [250, 'Bien plus loin que la carte !'], [400, 'Le tour du monde, ou presque !']];
 const ANCRES = ['Semaine à l’ancre. Même le bateau a fait la sieste.', 'Semaine à l’ancre. Les mouettes ont gardé le bateau.', 'Semaine à l’ancre. La mer était toute plate.'];

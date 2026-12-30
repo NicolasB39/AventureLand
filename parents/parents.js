@@ -147,7 +147,7 @@ function peindre() {
   if (meme && haut) $('main').scrollTop = haut;
   if (la) [...document.querySelectorAll('[onclick]')].find(b => b.getAttribute('onclick') === la)?.focus({ preventScroll: true });
 }
-function va(o) { ONGLET = o; OUVERT = 0; NOTE = PARTIE = null; PROPOSE = ''; CHOIX = false; $('#page').dataset.o = ''; if (!P.cours) dis(''); peindre(); }
+function va(o) { ONGLET = o; OUVERT = 0; NOTE = PARTIE = null; PROPOSE = null; CHOIX = false; $('#page').dataset.o = ''; if (!P.cours) dis(''); peindre(); }
 
 /* ---------- Sa semaine ---------- */
 const PAR = { chrono: 'Chronomètre', cours: 'Cours', memoire: 'De mémoire', exos: 'Exercices du jeu', parent: 'Ajouté par toi' };
@@ -156,18 +156,18 @@ const heure = t => { const d = new Date(t); return `${d.getHours()}\u00a0h\u00a0
 function recu() {
   const m = sauvegarde().maj;
   if (!m) return '';
-  const d = new Date(m), q = quand(iso(d));
-  return `Reçu de l’iPad ${q[0].toLowerCase() + q.slice(1)} à ${heure(d)}`;
+  const d = new Date(m);
+  return `Reçu de l’iPad ${quand(iso(d)).toLowerCase()} à ${heure(d)}`;
 }
+const septJours = l => SEMAINE_.map((_, i) => plusJours(l, i));
 function semaine() {
-  const lundi = new Date(); lundi.setDate(lundi.getDate() - (lundi.getDay() + 6) % 7 + SEM * 7);
-  const js = [0, 1, 2, 3, 4, 5, 6].map(i => { const d = new Date(lundi); d.setDate(d.getDate() + i); return iso(d); });
+  const js = septJours(plusJours(semaineDe(jour()), 7 * SEM));
   const tout = journal(), log = tout.filter(e => js.includes(e.j)), som = l => somme(encore(l));
   const mins = js.map(j => som(log.filter(e => e.j === j))), haut = Math.max(90, ...mins), vues = JOUR < 0 ? log : log.filter(e => e.j === js[JOUR]);
   const s = sauvegarde(), remis = attente().filter(o => o.t === 'remis'), dus = Array.from({ length: Math.floor(s.lus / 2) }, (_, k) => k).filter(k => !s.remis.includes(k));
   const fleche = (n, ok, t, d) => `<button class="fleche" ${ok ? '' : 'disabled'} onclick="SEM+=${n};JOUR=-1;OUVERT=0;peindre()" aria-label="${t}"><svg width="22" height="22" viewBox="0 0 24 24" stroke="#FFF6DE" stroke-width="3" ${TRAIT}><path d="${d}"/></svg></button>`;
   return `<main><header class="une"><img src="../img/bg_large.webp" alt="">
-    <div class="row" style="justify-content:space-between">${fleche(-1, tout.some(e => e.j < js[0]), 'Semaine précédente', 'M15 5l-7 7 7 7')}<span class="quand">Semaine du ${leJour(lundi)}</span>${fleche(1, SEM < 0, 'Semaine suivante', 'M9 5l7 7-7 7')}</div>
+    <div class="row" style="justify-content:space-between">${fleche(-1, tout.some(e => e.j < js[0]), 'Semaine précédente', 'M15 5l-7 7 7 7')}<span class="quand">Semaine du ${leJour(date(js[0]))}</span>${fleche(1, SEM < 0, 'Semaine suivante', 'M9 5l7 7-7 7')}</div>
     <div class="row total"><h1>${duree(som(log))}</h1><p>${REGULIER(mins.filter(Boolean).length)}</p></div>
     <div class="barres">${js.map((j, i) => `<button class="${j === jour() ? 'auj' : ''}" aria-pressed="${JOUR === i}" aria-label="${LONGS[SEMAINE_[i]]}, ${mins[i] ? duree(mins[i]) : 'rien de noté'}" onclick="JOUR=JOUR===${i}?-1:${i};OUVERT=0;peindre()"><small>${mins[i] ? duree(mins[i]) : j > jour() ? '' : '–'}</small><i style="height:${mins[i] ? 8 + 78 * mins[i] / haut : 4}px"></i>${LONGS[SEMAINE_[i]].slice(0, 3)}</button>`).join('')}</div></header>
   <div class="col dessous">
@@ -217,7 +217,7 @@ function mot() {
   if (PARTIE) return `${t}<main class="col partie">${FLACON}<div class="col papier"><h2 style="font-size:26px">La bouteille est partie</h2><p style="font-size:17px">Elle trouvera ton mot${PARTIE.b ? ' et son booster' : ''} en ouvrant le jeu.</p></div><button class="bleu nuit" onclick="repeche(PARTIE.id)">Reprendre la bouteille</button><button class="clair" style="align-self:stretch;min-height:52px" onclick="PARTIE=null;peindre()">Écrire un autre mot</button></main>`;
   return `${t}<main class="col etale">${proposition()}
     <div class="col papier"><label for="mot"><b>Ton mot</b></label><textarea id="mot" maxlength="${LONG_MOT}" rows="4" placeholder="Quelques lignes, rien que pour elle." oninput="ecris()"></textarea><div class="row"><label for="de">Signé</label><input id="de" maxlength="${LONG_NOM}" placeholder="ton petit nom" autocomplete="off" oninput="ecris()"><span id="reste" class="gris">${P.mot.length}/${LONG_MOT}</span></div></div>
-    <div class="col idees"><b>En panne d’idée ?</b>${IDEES.map((x, i) => `<button onclick="P.mot=IDEES[${i}];garder();peindre()">${x}</button>`).join('')}</div>
+    <div class="col idees"><b>En panne d’idée ?</b>${IDEES.map((x, i) => `<button onclick="propose({mot:IDEES[${i}]})">${x}</button>`).join('')}</div>
     <button class="row glisse" aria-pressed="${P.b}" onclick="P.b=!P.b;garder();peindre()"><img class="pack p" src="../img/booster.webp" alt=""><span class="plein"><b>Y glisser un booster</b>${P.b ? 'Il sera dans la bouteille.' : 'Grande occasion'}</span><span class="case"><svg width="22" height="22" viewBox="0 0 24 24" stroke="#A8432F" stroke-width="4" ${TRAIT}><path d="M4 13l5 5L20 6"/></svg></span></button>
     <button class="bleu nuit" onclick="envoieMot()">Mettre à la mer</button>${bouteilles()}</main>`;
 }
@@ -225,14 +225,14 @@ function ecris() { P.mot = $('#mot').value; P.de = $('#de').value; garder(); $('
 function envoieMot() {
   if (!P.mot.trim()) { dis('Écris d’abord quelques mots.'); return $('#mot').focus(); }
   const o = { id: P.brouillon ||= nouvelId(), t: 'mot', m: P.mot.trim(), de: P.de.trim(), b: P.b };
-  fais(t => [...t.filter(x => x.id !== o.id), o], () => { PARTIE = o; PROPOSE = ''; Object.assign(P, { mot: '', b: false, brouillon: 0 }); });
+  fais(t => [...t.filter(x => x.id !== o.id), o], () => { PARTIE = o; PROPOSE = null; Object.assign(P, { mot: '', b: false, brouillon: 0 }); });
 }
 function repeche(id) {
   const o = attente().find(o => o.id === id);
   annule(id, () => {
     PARTIE = null;
     if (sauvegarde().ordres.includes(id)) return dis('La bouteille est déjà sur l’iPad.');
-    if (o && !P.mot) Object.assign(P, { mot: o.m, de: o.de, b: o.b === true });
+    if (o) propose({ mot: o.m, de: o.de, b: o.b === true });
   });
 }
 
