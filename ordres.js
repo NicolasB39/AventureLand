@@ -2,12 +2,14 @@
 const jourVrai = (j, a, b) => typeof j === 'string' && estJour(j) && iso(date(j)) === j && j >= jour(a) && j <= jour(b);
 const minutes = m => Number.isInteger(m) && m > 0 && m <= SORTIE_MAX;
 const texte = (t, n) => typeof t === 'string' ? t.trim().slice(0, n) : '';
+// La ligne des exercices change de numéro à chaque ajout, pas de début
+const actuelle = (l, d) => S.log.find(e => e.id === l || d && e.o === 'exos' && e.d === d)?.id;
 const FAIRE = {
   sortie({ id, j, a, m }) {
     if (Number.isInteger(a) && ACTIVITES[a] && minutes(m) && jourVrai(j, -60, 1) && !S.log.some(e => e.id === id)) S.log.push({ id, j, a, m, r: -1, x: S.max, ami: S.ami, o: 'parent' });
   },
-  duree({ l, m }) { if (minutes(m)) changeDuree(l, m); },
-  retrait({ l }) { S.log = S.log.filter(e => e.id !== l); },
+  duree({ l, m, d }) { if (minutes(m)) changeDuree(actuelle(l, d), m); },
+  retrait({ l, d }) { const id = actuelle(l, d); S.log = S.log.filter(e => e.id !== id); },
   mot({ id, m, de, b }) { if (texte(m, LONG_MOT)) S.mots.push({ t: id, m: texte(m, LONG_MOT), de: texte(de, LONG_NOM), ...(b === true && { b: 1 }) }); },
   remis({ i }) { if (dus().includes(i)) S.remis.push(i); },
   cours({ l }) { if (Array.isArray(l) && bonsCours(l).length === l.length) S.cours = bonsCours(l); },

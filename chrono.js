@@ -217,7 +217,8 @@ function noteTout() {
 }
 // Noté dès le premier toucher ; la flèche retour l'enlève
 function seance(i) {
-  const { a, m } = S.cours[i];
+  const { a, m, d } = S.cours[i];
+  if (d !== new Date().getDay()) return entrees(); // l'écran est resté ouvert la nuit
   D = { a, m, r: -1, j: jour(), o: 'cours', k: a };
   noteTout(); bip([523, 784]); points();
 }

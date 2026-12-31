@@ -646,9 +646,9 @@ g: À quoi ça ressemblait, votre place ?
 d: Je n’ai pas d’image. Juste une impression : j’étais au milieu, et je n’avais pas froid.
 [jaune|moi]
 g: Alors arrêtez de chercher avec la tête. Fermez les yeux, et marchez.
-[foret||g_racine]
+[foret|moi|g_racine]
 d: Et si mes racines ne savent pas non plus ?
-g: On fera la liste des endroits où on se sera perdus à deux.
+g: On en fera une liste. À deux.
 ---
 [foret] Elles ont hésité. Et puis elles sont parties tout droit.
 * BOUM
@@ -830,7 +830,7 @@ d: J’y pense tous les jours. Enfin, je le relis tous les jours.
 g: Le trou dans le toit, c’est elle. Essai n° 40 du trampoline.
 d: Et le bon, c’était lequel ?
 g: Le deux cent douzième. Le soir du quarantième, elle riait tellement qu’elle n’arrivait plus à écrire.
-[orage||g_kangowatt]
+[orage|boingrelot1|g_kangowatt]
 d: Ce n’est pas dans le carnet, ça.
 g: Non. Je crois que tu ne notes que ce que tu rates.
 ? Elle regarde ses semelles.

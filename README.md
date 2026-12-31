@@ -14,3 +14,5 @@ Tous les 30 points, un mini booster (1 carte) ; tous les 120, un booster (6 cart
 
 Essai en local : `python3 -m http.server`
 
+Test de la sauvegarde, des demandes des parents et du hors ligne : `node tests/sauvegarde.js` (Playwright)
+

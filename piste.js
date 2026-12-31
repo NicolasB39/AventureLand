@@ -84,9 +84,8 @@ function partition(e) {
   // 3, 2, 1, à la vitesse du geste
   const but = k === 'v' ? T0 : 0, Q = Math.min(cad ? P < .7 ? 2 * P : P > 1 ? P / 2 : P : P, (lire + but - .1) / 3);
   for (const r of [3, 2, 1]) { coup(but - r * Q, () => ecrit(r)); bruit(but - r * Q, w => joue(440, w, .13, .13)); }
-  // Au premier tour, la voix dit aussi comment faire : avant le 3, 2, 1 si elle a le temps, sinon une fois partie
+  // Au premier tour, la voix dit aussi comment faire, si elle a le temps avant le 3, 2, 1
   const premier = !tourFait() && !fin, court = premier && BREF[g], enLisant = court && dureeVoix(`${e[1]} ${court}`) <= lire + but - 3 * Q;
-  if (court && !enLisant) coup(fois ? .15 : .5, () => parle(court));
   if (k === 's') coup(0, () => { ecrit(''); X.mouv = calme ? 'repos' : 'danse'; });
   if (!fois && !cad) bruit(0, w => joue(784, w, .5, .1));
   // L'air de l'île, calé sur la pulsation

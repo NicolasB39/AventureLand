@@ -209,7 +209,7 @@ const EVOLUTIONS = [0, 180, 450];
 // Grades : [nombre de chapitres ouverts, nom]
 const GRADES = [[1, 'Moussaillonne'], [2, 'Exploratrice'], [3, 'Navigatrice'], [4, 'Capitaine'], [7, 'Gardienne'], [13, 'Grande Gardienne'], [19, 'Légende des îles']];
 
-// n : nuages quand l’île est verrouillée, b : place du bateau
+// b : place du bateau
 // sol : où marchent ses créatures (x, sol, distance) ; fond : décor des défis
 const ILES = [
   { nom: 'Île Fleuret', b: [64, 566], type: 'acier', sol: [175, 462, 52], fond: 'fleuret', x: 174, y: 472, gardien: 'Sire Rouille', img: 'rouille' },

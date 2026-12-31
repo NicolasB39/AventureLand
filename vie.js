@@ -136,7 +136,7 @@ function lire() {
   parle(''); suite();
 }
 addEventListener('click', () => { try { audio(); lanceAmb(); } catch {} }, true);
-document.addEventListener('visibilitychange', () => { if (document.hidden) { if ($('#piste') && (!X.pause || X.rep)) fige(3); coupe(); son?.suspend(); tais(); parle(''); } else if (son) audio(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if ($('#piste') && (!X.pause || X.rep)) fige(3); coupe(); son?.suspend(); tais(); parle(''); if (X?.test >= 0 && $('#haut')) test(X.test); } else if (son) audio(); });
 const boutonSon = (cl = 'ligne') => `<button class="${cl}" id="son" onclick="S.muet=!S.muet;sauver();audio();parle('');this.outerHTML=boutonSon('${cl}')" aria-label="${S.muet ? 'Remettre le son' : 'Couper le son'}"><svg width="24" height="22" viewBox="0 0 24 22" fill="none" stroke="#3B2436" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8h4l6-5v16l-6-5H2Z" fill="#3B2436"/>${S.muet ? '<path d="M16 8l6 6M22 8l-6 6"/>' : '<path d="M16 7q3 4 0 8M19 4q5.500 7 0 14"/>'}</svg>${cl === 'ligne' ? S.muet ? 'Son coupé' : 'Son' : ''}</button>`;
 
 /* ---------- L'heure qu'il est ---------- */
@@ -324,7 +324,6 @@ const cloche = (p, d) => Math.sin(Math.PI * Math.min(1, p % (d.per || 2.4) / tem
 Object.assign(MOUVS, {
   fente: (p, d) => { const k = cloche(p, d); return { dx: .22 * k, a: .13 * k, ey: 1 - .1 * k }; },
   esquive: (p, d) => ({ ey: 1 - .3 * cloche(p, d) }),
-  esquive2: p => ({ ey: .78 + .03 * Math.sin(p * 2) }),
   bond: (p, d) => { const q = p % (d.per || 2.4) / tempsBond(d.per || 2.4); return q > 1 ? { ey: 1 + .02 * Math.sin(p * 6) } : { saut: 1.3 * q * (1 - q), ey: 1 + .14 * Math.sin(q * 6.28 - .6) }; },
   penche: (p, d) => ({ a: .2 * Math.sin(Math.PI * p / (d.per || 2)) }),
   grandit: (p, d) => ({ ey: 1 + .17 * cloche(p, d) }),
@@ -513,9 +512,9 @@ function avance(dt) {
   if (X.t < 0) { if (X.t > -2.1 && ecrit(Math.min(3, Math.ceil(-X.t / .7)))) note(440, 0, .12, .12); return; }
   if (avant < 0) { note(880, 0, .35, .16); bougeHote(mouv, per); }
   if (X.t >= n) return testFin();
-  if (k === 'q') { const s = Math.floor(X.t); if (ecrit(s) && s && s % 10 === 0) parle(`${s} secondes !`); return; }
+  if (k === 'q') { const s = Math.floor(X.t); if (ecrit(s) && s && s % 10 === 0) note(880, 0, .2, .12); return; }
   const r = Math.ceil(n - X.t);
-  if (ecrit(r)) { if (r <= 3) note(660, 0, .1, .1); if (r === 10) parle('Encore 10 secondes !'); }
+  if (ecrit(r)) { if (r <= 3) note(660, 0, .1, .1); if (r === 10) note(880, 0, .2, .12); }
 }
 function defiFin() {
   if (X.boss) return touche();

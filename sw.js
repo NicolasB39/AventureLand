@@ -1,4 +1,4 @@
-const CACHE = 'iles-201';
+const CACHE = 'iles-204';
 const FILES = ["./", "index.html", "style.css", "cartes/liste.js", "data.js", "histoire.js", "fete.js", "prefere.js", "vie.js", "vivant.js", "progres.js", "iles.js", "trouve.js", "gestes.js", "modele.js", "veille.js", "exos.js", "chrono.js", "chemin.js", "ordres.js", "piste.js", "app.js", "manifest.webmanifest"];
 // Images et polices, avec leur empreinte : seules celles qui changent sont téléchargées à une mise à jour
 const IMAGES = {
@@ -243,13 +243,8 @@ async function repondre(q) {
     if (n.ok) c.put(cle(f), n.clone());
     return n;
   }
-  try {
-    const r = await fetch(q);
-    if (r.ok) { const copie = r.clone(); caches.open(CACHE).then(c => c.put(q, copie)); }
-    return r;
-  } catch (e) {
-    return await caches.match(q, { ignoreSearch: true }) || Response.error();
-  }
+  // La copie d'abord : toujours une seule version à la fois, et rien à attendre. Une mise à jour se voit à l'ouverture suivante
+  return await caches.match(q, { ignoreSearch: true }) || fetch(q);
 }
 
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(installer()); });

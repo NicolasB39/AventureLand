@@ -730,6 +730,9 @@ function chapitre(i, page = 0, choix = '') {
     : `<div class="row" style="justify-content:space-between"><b style="color:#8A5A32;font-size:18px">Page ${page + 1}</b><button class="btn" onclick="${bout ? `finir(${i},'${choix}')` : `chapitre(${i},${page + 1},'${choix}')`}">${!bout ? 'Tourner la page' : CHAPITRES[i] && i === S.lus.length ? 'En route !' : 'Fin du chapitre'}</button></div>`;
   montrer(`<div class="col" style="height:100%;padding:18px 32px 22px;gap:14px"><div class="row" style="gap:18px;flex:none">${retour(page ? `chapitre(${i},${page - 1},'${choix}')` : 'carte()')}<h1 style="font-size:31px">${c.titre}</h1>${'speechSynthesis' in window ? `<button class="btn sec" id="lire" aria-pressed="false" onclick="LIT?tais():lire()">${HP}<span>Écouter</span></button>` : ''}<span class="carte row" style="flex:none;gap:8px;height:48px;padding:0 16px 0 8px;font-weight:700">${img('t_' + ile.type, 32)}${CHAPITRES[i] ? `Chapitre ${i + 1}` : 'Épilogue'}</span></div>
   ${planche(pages[page], page)}<div id="dessous" style="flex:1;display:flex;flex-direction:column;justify-content:center">${bas}</div></div>`);
+  // Un double appui ne saute pas une page
+  const suite = $('#dessous');
+  suite.inert = true; setTimeout(() => suite.inert = false, 350);
   animeBD();
   if (ecoute) lire();
 }
@@ -945,7 +948,7 @@ function changeDuree(id, m) {
   e.m = m; delete e.p; if (e.s) e.s = 0;
 }
 async function exporter() {
-  const nom = `gardiens-${jour()}.json`, f = new File([JSON.stringify(S, null, 1)], nom, { type: 'application/json' });
+  const nom = `gardiens-${jour()}.json`, f = new File([JSON.stringify({ ...S, code: '' }, null, 1)], nom, { type: 'application/json' });
   try {
     if (navigator.canShare?.({ files: [f] })) return await navigator.share({ files: [f] });
   } catch (e) { if (e.name === 'AbortError') return; }
@@ -972,7 +975,7 @@ async function importer(f) {
 }
 
 /* ---------- Copie GitHub ---------- */
-const ghApi = (o = {}, f = 'gardiens.json', brut) => fetch(`https://api.github.com/repos/${GH.depot}/contents/${f}`, { ...o, cache: 'no-store', headers: { Authorization: 'Bearer ' + GH.cle, Accept: `application/vnd.github${brut ? '.raw' : ''}+json` } });
+const ghApi = (o = {}, f = 'gardiens.json', brut) => fetch(`https://api.github.com/repos/${GH.depot}/contents/${f}`, { ...o, cache: 'no-store', signal: AbortSignal.timeout?.(3e4), headers: { Authorization: 'Bearer ' + GH.cle, Accept: `application/vnd.github${brut ? '.raw' : ''}+json` } });
 const ghGarder = () => { try { localStorage[CLE + '-gh'] = JSON.stringify(GH); } catch {} };
 function aZero() {
   boite(`<h2>Recommencer à zéro ?</h2><span><b>Effacés :</b> le nom, les activités, l’album et l’histoire.</span>
@@ -983,15 +986,17 @@ const ghErreur = e => ({
   401: 'Clé refusée : elle est mal copiée, supprimée ou expirée.',
   403: 'Cette clé n’a pas le bon droit : mets « Contents » sur « Read and write ».',
   404: 'Dépôt introuvable : vérifie son nom, et que la clé est bien faite pour ce dépôt.',
+  vieux: 'La copie GitHub est plus récente que cet iPad : touche « Changer la clé ou le dépôt », puis « Récupérer une partie ».',
   json: 'Le fichier cartes.json est mal écrit : les cartes ne changent pas en attendant.'
 })[e] || (typeof e === 'number' ? `GitHub ne répond pas bien (erreur ${e}). Réessaie.` : 'Pas de réseau. Réessaie.');
 function github() {
+  ghRelier.sur = ''; ghReprendre.sur = false;
   boite(`<h2>Mon dépôt GitHub</h2><span>Un seul dépôt privé garde la partie et les cartes préférées. La clé reste sur cet iPad.</span>
   <label>Dépôt<input id="ghd" placeholder="moncompte/mon-depot" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" value="${esc(GH.depot)}"></label>
   ${GH.cle ? `<b style="color:#3F6B2E">Clé enregistrée sur cet iPad (elle finit par ${esc(GH.cle.slice(-4))})</b>` : ''}
   <label>${GH.cle ? 'Changer de clé (laisse vide pour garder la même)' : 'Clé d’accès'}<div class="row" style="gap:8px"><input id="ghk" type="password" style="flex:1;min-width:0" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="github_pat_…"><button class="b" onclick="const k=$('#ghk'),v=k.type==='password';k.type=v?'text':'password';this.textContent=v?'Cacher':'Voir'">Voir</button></div></label>
   <b id="ghm" role="alert" style="color:#A83224"></b>
-  <div class="row" style="gap:10px"><button class="b n" style="flex:1" onclick="ghActiver(ghRelier)">${GH.cle ? 'Enregistrer' : 'Relier cet iPad'}</button><button class="b" style="flex:1" onclick="ghActiver(() => ghLire())">Récupérer une partie</button></div>
+  <div class="row" style="gap:10px"><button class="b n" style="flex:1" onclick="ghActiver(ghRelier)">${GH.cle ? 'Enregistrer' : 'Relier cet iPad'}</button><button class="b" style="flex:1" onclick="ghActiver(ghReprendre)">Récupérer une partie</button></div>
   <div class="row" style="gap:10px">${GH.cle ? `<button class="b" style="flex:1" onclick="GH={depot:'',cle:'',etat:''};ghGarder();parent('Dépôt GitHub oublié')">Oublier la clé</button>` : ''}<button class="b" style="flex:1" onclick="parent()">Fermer</button></div>`);
 }
 // La nouvelle clé n'est gardée que si elle marche
@@ -1006,6 +1011,8 @@ async function ghActiver(f) {
   GH = { depot, cle, etat: '' };
   const ko = await f(avant);
   if (ko) {
+    // Une réponse perdue a pu quand même arriver : l'envoi reste connu
+    if (depot === avant.depot) avant.vu = GH.vu ?? avant.vu;
     GH = avant; ghGarder(); dit(ko);
     document.querySelectorAll('.boite button').forEach(b => b.disabled = false);
     return;
@@ -1014,16 +1021,28 @@ async function ghActiver(f) {
   await prefSync();
   if ($('.par.col')) parent('Dépôt relié');
 }
-// Première liaison : ne pas écraser une partie déjà dans le dépôt
+// Ne pas écraser sans demander une partie que cet iPad ne connaît pas
 async function ghRelier(avant) {
-  if (!avant.cle && !ghRelier.sur) try {
+  const meme = avant.cle && avant.depot === GH.depot, sur = ghRelier.sur === GH.depot;
+  ghRelier.sur = '';
+  if (meme) GH.vu = avant.vu;
+  if (!sur) try {
     const r = await ghApi({}, undefined, true), o = r.ok && JSON.parse(await r.text());
-    if (o && o.maj !== S.maj && (o.log?.length || o.boosters?.length)) {
-      ghRelier.sur = true;
-      return `Ce dépôt contient déjà la partie de ${o.nom || 'quelqu’un'}. Touche « Récupérer une partie » pour la reprendre, ou encore « Relier cet iPad » pour la remplacer.`;
+    if (o && (meme ? o.maj > GH.vu : o.maj !== S.maj) && (o.log?.length || o.boosters?.length)) {
+      ghRelier.sur = GH.depot;
+      return `Ce dépôt contient ${meme ? 'une copie plus récente' : 'déjà la partie'} de ${o.nom || 'quelqu’un'}. Touche « Récupérer une partie » pour la reprendre, ou encore « ${avant.cle ? 'Enregistrer' : 'Relier cet iPad'} » pour la remplacer.`;
     }
-  } catch {}
-  return ghEnvoyer();
+  } catch (e) { if (!(e instanceof SyntaxError)) return ghErreur(e); }
+  return ghEnvoyer(0, sur);
+}
+// Ne pas effacer sans demander ce qui n'est pas encore dans la copie
+function ghReprendre(avant) {
+  if (S.log.length && (avant.du || !avant.cle) && !ghReprendre.sur) {
+    ghReprendre.sur = true;
+    return 'Cet iPad a des activités qui ne sont pas dans la copie. Touche encore « Récupérer une partie » pour les remplacer.';
+  }
+  ghReprendre.sur = false;
+  return ghLire();
 }
 // Copie automatique : après chaque action, et dès que possible si elle n'a pas pu partir
 let ghCours = null;
@@ -1034,15 +1053,18 @@ function ghAuto() {
 }
 addEventListener('online', ghAuto);
 document.addEventListener('visibilitychange', ghAuto);
-async function ghEnvoyer(essai) {
+async function ghEnvoyer(essai, force) {
   let ko = '';
   const copie = plus => JSON.stringify({ ...S, code: '', ...plus }, null, 1), partie = copie(), envoi = copie({ bilan: pourParents() });
   try {
     const v = await ghApi();
     if (!v.ok && v.status !== 404) throw v.status;
-    const sha = v.ok ? (await v.json()).sha : undefined;
+    const { sha, content } = v.ok ? await v.json() : {};
+    // Un iPad revenu en arrière ne remplace pas une copie plus récente que la dernière qu'il a envoyée
+    if (!force && content && +atob(content).match(/"maj": (\d+)/)?.[1] > GH.vu) throw 'vieux';
+    GH.vu = Math.max(GH.vu || 0, S.maj); ghGarder();
     const r = await ghApi({ method: 'PUT', body: JSON.stringify({ message: 'Sauvegarde', sha, content: btoa(Array.from(new TextEncoder().encode(envoi), o => String.fromCharCode(o)).join('')) }) });
-    if (r.status === 409 && !essai) { await new Promise(o => setTimeout(o, 1500)); return ghEnvoyer(1); }
+    if (r.status === 409 && !essai) { await new Promise(o => setTimeout(o, 1500)); return ghEnvoyer(1, force); }
     if (!r.ok) throw r.status;
     GH.du = partie !== copie();
     GH.b = BILAN;
@@ -1057,8 +1079,10 @@ async function ghLire() {
   try {
     const r = await ghApi({}, undefined, true);
     if (!r.ok) throw r.status;
-    charger(await r.text());
+    const t = await r.text();
+    charger(t);
     GH.etat = 'Partie récupérée depuis GitHub';
+    GH.vu = Math.max(S.maj, JSON.parse(t).maj || 0);
   } catch (e) { ko = e === 404 ? 'Aucune partie trouvée : vérifie le dépôt et la clé.' : e === 0 || e instanceof SyntaxError ? 'La sauvegarde est illisible.' : ghErreur(e); }
   GH.ko = false;
   if (!ko) ghGarder();

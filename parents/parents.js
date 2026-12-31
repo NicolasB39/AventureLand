@@ -101,15 +101,16 @@ const nouvelId = () => P.id = Math.max(Date.now(), P.id + 1);
 
 /* ---------- Les demandes ---------- */
 // Une ligne ajoutée d'ici porte le numéro de sa demande : on peut la corriger ou la retirer sans savoir si elle est arrivée
-const corrige = (l, m) => fais(t => [...t.filter(o => o.t !== 'duree' || o.l !== l), { id: nouvelId(), t: 'duree', l, m }], () => { OUVERT = 0; });
-const retire = (l, fin = () => { OUVERT = 0; }) => fais(t => [...t.filter(o => o.id !== l && o.l !== l), { id: nouvelId(), t: 'retrait', l }], fin);
+const debutDe = l => sauvegarde().log.find(e => e.id === l)?.d;
+const corrige = (l, m, d = debutDe(l)) => fais(t => [...t.filter(o => o.t !== 'duree' || o.l !== l), { id: nouvelId(), t: 'duree', l, m, d }], () => { OUVERT = 0; });
+const retire = (l, fin = () => { OUVERT = 0; }, d = debutDe(l)) => fais(t => [...t.filter(o => o.id !== l && o.l !== l), { id: nouvelId(), t: 'retrait', l, d }], fin);
 const annule = (id, fin) => fais(t => t.filter(o => o.id !== id), fin);
 const remettre = i => fais(t => t.some(o => o.t === 'remis' && o.i === i) ? t : [...t, { id: nouvelId(), t: 'remis', i }]);
 // Le journal de l'iPad, avec les demandes en attente
 function journal() {
   const log = sauvegarde().log.map(e => ({ ...e }));
   for (const o of attente()) {
-    const e = log.find(e => e.id === o.l);
+    const e = log.find(e => e.id === o.l || o.d && e.o === 'exos' && e.d === o.d);
     if (o.t === 'sortie' && bonne(o.a) && Number.isInteger(o.m) && o.m > 0 && bonJour(o.j)) log.push({ id: o.id, j: o.j, a: o.a, m: o.m, o: 'parent', att: 'sortie' });
     if (o.t === 'duree' && e && Number.isInteger(o.m) && o.m > 0) { e.m = o.m; e.att ||= 'duree'; e.ordre = o.id; delete e.p; }
     if (o.t === 'retrait' && e) { e.att = 'retrait'; e.ordre = o.id; }
