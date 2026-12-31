@@ -479,11 +479,11 @@ function carte(bulle) {
   <button class="abs rond" style="right:22px;top:18px" onclick="$('#menu').hidden=!$('#menu').hidden" aria-label="Menu"><svg width="24" height="24" viewBox="0 0 26 26" fill="none" stroke="#3B2436" stroke-width="3.4" stroke-linecap="round"><path d="M4 6h18M4 13h18M4 20h18"/></svg></button>
   <div class="abs carte col" id="menu" hidden>${boutonSon()}${pleinPossible() ? `<button class="ligne" onclick="plein.call(ecran).then?.(() => carte())" aria-label="Plein écran"><svg width="24" height="22" viewBox="0 0 22 22"><path d="M2 8V2h6M14 2h6v6M20 14v6h-6M8 20H2v-6" fill="none" stroke="#3B2436" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Plein écran</button>` : ''}<button class="ligne" onclick="codeParent()" aria-label="Espace parent"><span style="width:24px;display:grid;place-items:center">${CADENAS}</span>Espace parent</button></div>
   <button class="abs" style="left:14px;bottom:122px" onclick="murmure(hasard(PINCETTE))" aria-label="Pincette">${img('pincette', 126)}</button>
-  <div class="abs bulle" data-de="img[src*=pincette]" style="left:138px;bottom:150px;width:176px;padding:9px 12px;font-size:16px" role="status" onclick="masquer(this)">${bulle || (S.chrono ? 'Je garde ton chrono. Il me chatouille.' : debut ? S.lus.length ? 'Voilà les 8 îles. On commence par celle du château : touche-la !' : 'Je t’attends. On n’a pas toute la vie.' : ami && !S.defis.some(d => d.id) && faites().length < 4 ? `${hote().nom} t’attend en bas à droite. L’éclair, c’est son défi de ${txtDuree()}.` : motNeuf() ? 'Il y a une bouteille qui flotte, là-bas. Ce n’est pas la mienne.' : hasard(!debut && Math.random() < .4 && METEO_PINCETTE[meteo()] || PINCETTE))}</div>
+  <div class="abs bulle" data-de="img[src*=pincette]" style="left:138px;bottom:150px;width:176px;padding:9px 12px;font-size:16px" role="status" onclick="masquer(this)">${bulle || (S.chrono ? 'Chrono en pause. Il fait semblant de ne pas te regarder jouer.' : debut ? S.lus.length ? 'Voilà les 8 îles. On commence par celle du château : touche-la !' : 'Je t’attends. On n’a pas toute la vie.' : ami && !S.defis.some(d => d.id) && faites().length < 4 ? `${hote().nom} t’attend en bas à droite. L’éclair, c’est son défi de ${txtDuree()}.` : motNeuf() ? 'Il y a une bouteille qui flotte, là-bas. Ce n’est pas la mienne.' : hasard(!debut && Math.random() < .4 && METEO_PINCETTE[meteo()] || PINCETTE))}</div>
   <div class="abs carte ${debut ? 'debut' : ''}" id="barre">
     ${outil(EVENTAIL, `Album <small>${eues(C.xp).size}/${CARTES.length}</small>`, 'album()', 'Album', nv ? `<span class="pastille f">${nv}</span>` : '')}
     ${outil(LIVRE, 'Histoire', 'histoire()', 'Histoire', pret ? '<span class="pastille f">!</span>' : '')}
-    ${S.chrono ? `<button class="abs row badge appel" onclick="route()">${CHRONO(34, 1)}Chrono en route</button>` : ''}<button class="btn" onclick="${bouton()[0]}">${bouton()[1]}</button>
+    ${S.chrono ? `<button class="abs row badge appel" onclick="route()">${CHRONO(34)}Chrono en pause</button>` : ''}<button class="btn" onclick="${bouton()[0]}">${bouton()[1]}</button>
     ${debut ? '' : outil(img('t_foudre', 72), 'Activité', 'defi()', 'Activité')}
     ${debut ? '' : ami ? outil(`<span class="bob" style="position:relative;margin-bottom:-8px">${perso(ami, stade(C.xp[ami]), 112, S.tenue, auLit())}</span>`, hote().nom, 'cabine()', 'Voir ton compagnon') : outil(img('coeur', 60), 'Compagnon', `murmure('Ton compagnon arrivera après ta première activité. Il fait sa valise.')`, 'Compagnon')}
   </div>`);
@@ -1102,7 +1102,7 @@ async function ghLire() {
 /* ---------- Démarrage ---------- */
 recues().forEach(e => prefConnue(e.c));
 reprendre();
-S.nom ? debute() && !S.chrono ? depart() : carte() : accueil();
+S.nom ? S.chrono && !S.chrono.f ? route() : debute() && !S.chrono ? depart() : carte() : accueil();
 // Images préparées d'avance, trois à la fois, après l'écran de départ : les plus utiles d'abord
 const PRE = [], AVANT = [...new Set([CIEL[moment()], ...['bg_' + ILES[Math.min(7, Math.floor(S.boss / 6))].fond, 'garde' + S.av, ...ILES.filter(o => o.type === creature(rendezVous(calcul().xp)?.b)?.type).map(o => 'bg_' + o.fond), 'bg_plage', 'bg_brume', 'bg_mer', 'bg_cabine', 'pincette', 'booster', 'c_dos', 'bateau', 'cadeau', 'coffre', 'rouille', 'balise', 'bg_large', 'bg_grotte', 'bg_fort'], ...ILES.map(o => 'bg_' + o.fond), ...Object.keys(TYPES).map(t => 'c_' + t), ...CREATURES.flatMap(c => [1, 2, 3].map(k => c.id + k)), ...Object.keys(OBJETS)])];
 async function preparer() {

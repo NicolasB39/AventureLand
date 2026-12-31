@@ -14,7 +14,7 @@ const icone = (a, l) => `<img src="../img/t_${ACTIVITES[a].type}.webp" alt="" wi
 
 /* ---------- Ce que le téléphone garde ---------- */
 // S : dernière sauvegarde de l'iPad ; ordres : demandes en attente ; mot, de, b : bouteille pas encore partie ; cours : réglages pas encore envoyés
-const CLE = 'gardiens8iles-parents', RIEN = { depot: '', cle: '', S: null, ordres: [], id: 0, mot: '', de: '', b: false, cours: null };
+const CLE = 'gardiens8iles-parents', RIEN = { depot: '', cle: '', S: null, ordres: [], id: 0, mot: '', de: '', b: false, cours: null, vu: [] };
 let P = { ...RIEN };
 try { P = { ...P, ...JSON.parse(localStorage[CLE] || '{}') }; } catch {}
 const garder = () => { try { localStorage[CLE] = JSON.stringify(P); } catch {} };
@@ -171,6 +171,19 @@ function recu() {
   const d = new Date(m);
   return `Reçu de l’iPad ${quand(iso(d)).toLowerCase()} à ${heure(d)}`;
 }
+// Bien plus de minutes notées que de temps écoulé (au moins 4 lignes après la première, 30 minutes de trop) : la plus grosse fenêtre du jour. Rien ne part du téléphone
+function aVerifier(l, j) {
+  const t = encore(l).filter(e => e.j === j && e.o !== 'cours' && e.o !== 'parent' && iso(new Date(e.id)) === j).sort((a, b) => a.id - b.id), vu = Math.max(0, ...P.vu.filter(v => v.j === j).map(v => v.id));
+  let w;
+  for (let i = 0; i < t.length; i++) for (let k = i + 1, n = 0; k < t.length; k++) {
+    n += t[k].m;
+    const e = (t[k].id - t[i].id) / 6e4;
+    if (k - i >= 4 && n - e >= 30 && t[k].id > vu && !(w && n - e <= w.n - w.e)) w = { j, a: t[i].id, z: t[k].id, n, e };
+  }
+  return w;
+}
+const carteVerif = w => `<section class="col carte"><h2 style="font-size:21px">À vérifier</h2><p>${court(w.j)}, de ${heure(w.a)} à ${heure(w.z)} : ${w.n} min notées en ${Math.round(w.e)} min. Elle a pu noter après coup. Parles-en avec elle, ou corrige une ligne dans la liste.</p><button class="clair" onclick="cestBon('${w.j}',${w.z})">C’est bon</button></section>`;
+function cestBon(j, id) { P.vu = [...P.vu, { j, id }].slice(-30); garder(); peindre(); }
 const septJours = l => SEMAINE_.map((_, i) => plusJours(l, i));
 function semaine() {
   const js = septJours(plusJours(semaineDe(jour()), 7 * SEM));
@@ -185,6 +198,7 @@ function semaine() {
   <div class="col dessous">
     ${P.S ? '' : LUE ? '<section class="col carte"><h2 style="font-size:21px">C’est relié !</h2><p>L’iPad n’a encore rien envoyé. Sur l’iPad : Espace parent, puis « Relier un dépôt GitHub », avec ce même dépôt.</p></section>' : ''}
     ${dus.map(i => { const o = remis.find(o => o.i === i); return `<section class="row cadeau"><img class="pack" src="../img/booster.webp" alt=""><div class="plein"><h2>${esc(s.cadeau || 'Un booster')}</h2><p style="margin-top:3px">${o ? 'C’est noté' : 'À lui donner'}</p>${o ? EN_ROUTE : ''}</div><button class="clair" onclick="${o ? `annule(${o.id})` : `remettre(${i})`}">${o ? 'Annuler' : 'C’est fait'}</button></section>`; }).join('')}
+    ${js.map(j => aVerifier(tout, j)).filter(Boolean).reverse().map(carteVerif).join('')}
     ${SEM ? '' : prochain(dus.length)}
     <div class="row" style="justify-content:space-between;min-height:44px"><h2 style="font-size:23px">Ce qu’elle a fait</h2>${JOUR < 0 ? '' : '<button class="lien" onclick="JOUR=-1;peindre()">Toute la semaine</button>'}</div>
     <div class="col" style="gap:8px">${js.map((j, i) => { const l = vues.filter(e => e.j === j), df = JOUR < 0 || JOUR === i ? defis.filter(d => d.j === j) : []; return l.length || df.length ? `<div class="row jourT"><h3>${[jour(), jour(-1)].includes(j) ? quand(j) : `${LONGS[date(j).getDay()]} ${date(j).getDate()}`}</h3>${l.length ? `<b class="f">${duree(mins[i])}</b>` : ''}</div>${groupes(l).map(g => g.length > 1 ? groupe(g) : ligne(g[0])).join('')}${df.length ? ligneDefis(df, l.length) : ''}` : ''; }).reverse().join('') || `<p class="gris">${JOUR < 0 && !SEM ? 'La semaine commence. Ses activités arriveront ici.' : 'Rien de noté. Les jours de repos comptent aussi.'}</p>`}</div>
@@ -316,7 +330,7 @@ async function relier() {
   ko('Vérification…'); boutons(true);
   const e = await enFile(async () => {
     const avant = P;
-    P = { ...P, depot, cle, ...(depot !== P.depot && { S: null, ordres: [], cours: null }) };
+    P = { ...P, depot, cle, ...(depot !== P.depot && { S: null, ordres: [], cours: null, vu: [] }) };
     try {
       await lireFile();
       let r = await poser(BRUT);

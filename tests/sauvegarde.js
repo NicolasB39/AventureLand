@@ -165,6 +165,69 @@ const essais = {
       ok(`au chrono, mêmes points dans le jeu et chez les parents (maximum ${max})`, jeu === attendu && libre === max - jeu, jeu, libre);
     }
   },
+  // Le chrono n'avance que sur son écran ou écran caché
+  async chrono(b) {
+    const m = await monde(b), p = await m.page('', ipad(1));
+    const lance = () => p.evaluate(() => { S.muet = true; S.chrono = { a: 0, t: Date.now() - 6e5 }; sauver(); route(); });
+    const ecoule = () => p.evaluate(() => Date.now() - S.chrono.t);
+    const avance = async () => { const a = await ecoule(); await attends(2500); return await ecoule() - a; };
+    const cache = v => p.evaluate(v => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => v }); document.dispatchEvent(new Event('visibilitychange')); }, v);
+    await lance(); ok('il avance sur son écran', await avance() > 2000);
+    await p.evaluate(() => carte()); ok('en pause sur la carte', await avance() < 1100);
+    await p.evaluate(() => { test(0); defiVa(); }); ok('et pendant un record', await avance() < 1100);
+    await p.evaluate(() => { X = { h: hote(), d: DEFIS[0] }; defiVa(); }); ok('et pendant un défi', await avance() < 1100);
+    await p.evaluate(() => carte()); await cache(true); ok('il continue écran caché, même parti de la carte', await avance() > 2000);
+    const garde = await p.evaluate(() => JSON.parse(localStorage.gardiens8iles).chrono.t);
+    ok('le décalage est enregistré quand l’écran se cache', garde === await p.evaluate(() => S.chrono.t));
+    await cache(false);
+    // L'iPad endormi : le temps saute, les battements avec
+    let a = await ecoule(); await p.evaluate(() => { const n = window.vraiNow = Date.now; Date.now = () => n() + 6e5; }); await attends(1500);
+    ok('et après un long sommeil', await ecoule() - a > 6e5); await p.evaluate(() => { Date.now = vraiNow; });
+    await lance(); await p.evaluate(() => carte()); await attends(1500);
+    a = await p.evaluate(() => { const a = S.chrono.t; noteExo(7, 600, jour()); return S.chrono.t - a; });
+    ok('les exercices ne sont pas décomptés deux fois', a === 0, a);
+    await lance(); await p.evaluate(() => carte()); await cache(true); await cache(false);
+    a = await ecoule(); await p.reload(); await attends(1500);
+    const d = await ecoule() - a; ok('au rechargement : l’écran du chrono, et le temps est gardé', await p.$('#pincR') && d > 1000 && d < 4000, d);
+  },
+  // De mémoire, plus vite que le temps : Pincette demande une fois par série, sans rien empêcher
+  async question(b) {
+    const m = await monde(b), p = await m.page('', ipad(0));
+    const etat = () => p.evaluate(() => ({ n: S.log.length, q: /voyages dans le temps/.test(app.textContent) }));
+    const note = async (m, plus = 0) => { await p.evaluate(([m, plus]) => { entrees(); deja(); Object.assign(D, { a: 0, m, r: 0 }, plus && { j: jour(-1) }); deja(); }, [m, plus]); await p.click('text=C’est fait !'); return etat(); };
+    // L'horloge avance de « min » minutes
+    const passe = min => p.evaluate(min => { const vrai = window.vraiNow ||= Date.now, d = window.saut = (window.saut || 0) + min * 6e4; Date.now = () => vrai() + d; }, min);
+    await p.evaluate(() => { S.muet = true; S.log = []; });
+    let r = await note(5); ok('la première du jour : pas de question', r.n === 1 && !r.q, r);
+    await passe(6); r = await note(5); ok('assez de temps écoulé : pas de question', r.n === 2 && !r.q, r);
+    r = await note(30, 1); ok('hier : pas de question', r.n === 3 && !r.q, r);
+    await p.evaluate(() => { entrees(); oups(); }); await p.click('text=C’est corrigé'); r = await etat(); ok('une correction : pas de question', r.n === 3 && !r.q, r);
+    r = await note(20); ok('plus de minutes que de temps : la question, rien de noté', r.n === 3 && r.q && /à l’instant, et là tu en ajoutes\s20/.test(await p.textContent('#app')), r);
+    await p.click('text=Je change la durée'); ok('changer la durée : rien de noté, activité et ressenti gardés', await p.evaluate(() => S.log.length === 3 && D.a === 0 && D.r === 0 && !D.m));
+    await note(20); await p.click('[aria-label=Retour]'); ok('retour : rien de perdu', await p.evaluate(() => S.log.length === 3 && D.m === 20 && D.a === 0));
+    const avant = await p.evaluate(() => calcul().total); await p.click('text=C’est fait !'); await p.dblclick('button:has-text("C’était avant")');
+    ok('c’était avant : une ligne, tous les points', await p.evaluate(a => S.log.length === 4 && calcul().total - a === 20 * EFFORT[ACTIVITES[0].effort], avant));
+    await passe(1); r = await note(15); await passe(9); const r2 = await note(30);
+    ok('trois saisies à la suite : une seule question, trois lignes', r.n === 5 && !r.q && r2.n === 6 && !r2.q, [r, r2]);
+    await passe(11); await p.evaluate(() => { S.log.at(-1).id = Date.now() - 18e4; }); r = await note(5);
+    ok('après 10 minutes de calme, elle revient', r.q && /il y a [34]\sminutes/.test(await p.textContent('#app')), r);
+  },
+  // « À vérifier », sur la page des parents seulement
+  async aVerifier(b) {
+    const m = await monde(b), t = await m.page('parents/', {});
+    const r = await t.evaluate(() => {
+      const j = jour(), midi = new Date(j + 'T12:00').getTime(), ligne = (min, duree) => ({ id: midi + min * 6e4, j, a: 0, m: duree, r: 0 });
+      const vue = log => { P.S = propre({ maj: 1, log }); peindre(); return [...document.querySelectorAll('.carte')].map(c => c.innerText).find(x => x.startsWith('À vérifier')) || ''; };
+      P.depot = 'a/b'; P.cle = 'x';
+      const serre = [0, 2, 4, 6, 8].map(i => ligne(i, 15)), soir = vue([0, 1, 2].map(i => ligne(420 + i, 60))), avant = vue(serre);
+      cestBon(j, serre[4].id);
+      return { soir, avant, apres: vue(serre), garde: JSON.parse(localStorage['gardiens8iles-parents']).vu.length, retour: vue([...serre, ligne(10, 15)]) };
+    });
+    ok('une fenêtre trop pleine est signalée', /60 min notées en 8 min/.test(r.avant), r.avant);
+    ok('trois lignes notées le soir, rien', !r.soir, r.soir);
+    ok('« C’est bon » la retire et s’en souvient', !r.apres && r.garde === 1, r);
+    ok('elle revient avec de nouvelles lignes', /75 min notées en 10 min/.test(r.retour), r.retour);
+  },
   async horsLigne(b) {
     const m = await monde(b), p = await m.page('', ipad(1), 'allow');
     await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 40000 }); await p.reload(); await attends(500);

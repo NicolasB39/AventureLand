@@ -97,8 +97,19 @@ function deja(dit, sur) {
     ${grille('deja', manque === 0)}
     <div class="col ${cible(1)} ${apres(1)}" style="gap:12px"><div class="row" style="justify-content:space-between"><h2>Pendant combien de temps ?</h2><span>À peu près, ça suffit</span></div><div class="row" style="gap:10px">${MINUTES.map(m => `<button class="tuile" style="flex:1;height:68px;font-size:20px" aria-pressed="${D.m === m}" onclick="D.m=${m};deja()">${duree(m)}</button>`).join('')}</div></div>
     <div class="row" style="justify-content:space-between;align-items:flex-end"><div class="col ${cible(2)} ${apres(2)}" style="gap:12px"><h2>Et tu te sens…</h2><div class="row" style="gap:12px">${visages('deja')}</div></div>
-    <button class="btn" style="width:290px;height:82px;padding:0;font-size:${manque < 0 ? 32 : 24}px" ${manque < 0 ? '' : 'disabled'} onclick="valider()">${manque < 0 ? D.c ? 'C’est corrigé !' : 'C’est fait !' : ['Choisis une activité', 'Choisis une durée', 'Et tu te sens ?'][manque]}</button></div>
+    <button class="btn" style="width:290px;height:82px;padding:0;font-size:${manque < 0 ? 32 : 24}px" ${manque < 0 ? '' : 'disabled'} onclick="${D.c ? 'valider()' : 'cestFait()'}">${manque < 0 ? D.c ? 'C’est corrigé !' : 'C’est fait !' : ['Choisis une activité', 'Choisis une durée', 'Et tu te sens ?'][manque]}</button></div>
   </div></div>`));
+}
+
+// Plus de minutes à noter qu'il n'en est passé depuis la dernière activité : Pincette demande, sans rien bloquer
+let SERIE = 0; // dernière saisie d'une série déjà expliquée : plus de question avant 10 minutes de calme
+function cestFait() {
+  const t = Date.now(), p = Math.max(0, ...S.log.filter(e => e.j === jour() && e.o !== 'parent').map(e => e.id)), e = Math.ceil((t - p) / 6e4);
+  if (t - SERIE < 6e5) SERIE = t;
+  else if (D.j === jour() && p && D.m > e) return fondPari(`<div class="abs" style="left:28px;top:28px">${retour('deja()')}</div><div class="abs" style="left:56px;bottom:34px">${img('pincette', 290)}</div>
+  <div class="abs bulle" data-de="img[src*=pincette]" style="left:240px;bottom:306px;width:370px;font-size:21px;line-height:1.35;color:var(--k);padding:16px 22px" role="status">Attends. Ta dernière activité, c’était ${t - p < 6e4 ? 'à l’instant' : `il y a ${e}\u00a0minute${s_(e)}`}, et là tu en ajoutes\u00a0${D.m}. Soit tu voyages dans le temps, soit c’était avant.</div>
+  <div class="abs col" style="right:90px;top:300px;width:420px;gap:22px;color:var(--k)"><button class="btn" style="height:104px;font-size:36px" onclick="SERIE=Date.now();valider()">C’était avant</button><button class="btn sec" style="height:70px;font-size:22px" onclick="D.m=0;deja()">Je change la durée</button></div>`);
+  valider();
 }
 
 /* ---------- Le chrono ---------- */
@@ -122,12 +133,21 @@ function route(sur) {
   montrer(nomme(`<img class="abs" src="${decor(ileDe(x.type).fond)}" alt="" style="inset:0;width:100%;height:100%;object-fit:cover"><div class="abs" style="inset:0;background:linear-gradient(#2B2140D0, #2B214070 30%, #2B214000 46% 70%, #2B214090)"></div><div class="scene">
   <div class="abs" style="left:28px;top:28px">${retour()}</div><button class="abs discret" style="right:28px;top:28px" onclick="${sur ? 'annuler()' : 'route(1)'}">${sur ? 'Oui, j’annule' : 'Annuler'}</button>
   <div class="abs row badge" style="left:50%;top:30px;transform:translateX(-50%)">${CHRONO(34, 1)}${x.nom}, c’est parti</div>
-  <div class="abs col" style="left:0;right:0;top:110px;align-items:center;gap:16px;text-align:center;color:#FFF6DE"><h1 class="titre" style="font-size:72px">Pose l’iPad et file !</h1><p style="font-size:23px;text-shadow:0 2px 4px #2B2140">L’écran peut s’éteindre, le chrono continue.</p></div>
+  <div class="abs col" style="left:0;right:0;top:110px;align-items:center;gap:16px;text-align:center;color:#FFF6DE"><h1 class="titre" style="font-size:72px">Pose l’iPad et file !</h1><p style="font-size:23px;text-shadow:0 2px 4px #2B2140">L’écran peut s’éteindre, le chrono continue. Si tu joues ailleurs, il fait une pause.</p></div>
   <div class="abs" style="left:425px;bottom:136px">${coureur(330, 210)}</div>
   <div class="abs" id="pincR" style="left:22px;bottom:14px">${img('pincette', 170)}</div><div class="abs bulle" data-de="#pincR img" style="left:196px;bottom:92px;width:216px;font-size:17px" role="status">${sur ? 'Annuler ? Touche encore une fois, et ce chrono n’a jamais existé.' : 'Le temps ? C’est une surprise. J’adore ne rien dire.'}</div>
   <button class="abs btn" style="left:425px;top:694px;width:350px;height:104px;padding:0;font-size:42px" onclick="fini()">J’ai fini !</button></div>`));
 }
 function annuler() { S.chrono = null; sauver(); carte('Annulé. Je n’ai rien vu. J’ai les yeux trop hauts.'); }
+// Le chrono n'avance que sur son écran (#pincR) ou écran caché : ailleurs dans le jeu, chaque battement décale son départ. Plus de 3 s entre deux : l'iPad dormait
+let BATTU = Date.now(), DECALE;
+function battre() {
+  const m = Date.now(), d = m - BATTU;
+  BATTU = m;
+  if (S.chrono && !S.chrono.f && !document.hidden && !$('#pincR') && d > 0 && d <= 3000) { S.chrono.t = Math.min(m, S.chrono.t + d); DECALE = true; }
+}
+addEventListener('load', () => setInterval(battre, 1000));
+document.addEventListener('visibilitychange', () => { BATTU = Date.now(); if (document.hidden && DECALE) { DECALE = false; sauver(); } });
 // f : l'heure d'arrivée, gardée tant que rien n'est noté (oubli, moins d'une minute)
 function fini() {
   const c = S.chrono;
@@ -241,7 +261,6 @@ function noteExo(a, s, j) {
   s = Math.round(s);
   const t = 60 * v.m + v.s % 60 + s, e = { ...v, id: Date.now(), m: Math.floor(t / 60), s: t % 60 };
   S.log = [...avant.filter(x => x !== v), e];
-  if (S.chrono && !S.chrono.f) S.chrono.t += s * 1000; // pas deux fois le même temps
   const ap = calcul(), pts = ap.total - av.total;
   if (!GAIN.pts) PAS_VU = av.pos;
   GAIN.ev = [...GAIN.ev.filter(x => !x.cad), ...blasonsGagnes(avant, S.log), ...suites(av, ap), ...pts ? trouve() : []];

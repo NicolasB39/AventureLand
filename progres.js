@@ -102,10 +102,10 @@ function testFin() {
   parle(T.chrono ? 'Et voilà !' : `Stop ! Combien de ${T.unite} ?`);
   bip([784, 659, 523]);
   if (T.chrono) return noter(Math.max(0, Math.floor(X.t)));
-  X.n = essais(X.test).at(-1)?.n ?? 10;
+  X.n = Math.min(T.max, essais(X.test).at(-1)?.n ?? 10);
   saisie();
 }
-const plusMoins = d => { X.n = Math.max(0, Math.min(200, X.n + d)); $('#nb').textContent = X.n; bip([d > 0 ? 659 : 494]); };
+const plusMoins = d => { X.n = Math.max(0, Math.min(TESTS[X.test].max, X.n + d)); $('#nb').textContent = X.n; bip([d > 0 ? 659 : 494]); };
 function saisie() {
   const T = TESTS[X.test], b = d => `<button class="btn sec" style="width:96px;height:96px;padding:0;font-size:34px" onclick="plusMoins(${d})" aria-label="${d > 0 ? 'Ajouter' : 'Enlever'} ${Math.abs(d)}">${d > 0 ? '+' : '−'}${Math.abs(d)}</button>`;
   ambiance('');
