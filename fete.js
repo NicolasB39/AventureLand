@@ -50,20 +50,20 @@ function fusee(x, y, t = 0) {
   seme('etincelle', x, 780, { vy: (y - 780) / .8, d: .8, t: -t, c: c[0], s: 6, fin: () => { gerbe('etincelle', x, y, 110, 620, { d: 1.7, g: 190, f: 1.7, s: 6.5 }, c); seme('onde', x, y, { s: 130, d: .4, c: c[0] }); note(110 + Math.random() * 40, 0, .3, .16, 45); } });
 }
 
-/* Un personnage souple : l'image est redessinée tranche par tranche */
+/* Un personnage souple : l'image est redessinée par tranches penchées, qui se suivent sans marche d'escalier ; d'un seul bloc quand il ne plie pas */
 async function vivant(el, mouv) {
   const d = { el, mouv, ph: 0, amp: 1, sens: 1 }, ims = [...el.querySelectorAll('img')], L = el.offsetWidth;
   T.troupe.push(d);
   await Promise.all(ims.map(i => i.decode().catch(() => {})));
   if (!el.isConnected) return d;
-  const R = 1.5, n = Math.round(L * 1.7 * R), a = document.createElement('canvas'), c = document.createElement('canvas');
+  const R = 1.5, n = Math.round(L * 1.7 * R), y = ims.map(i => L * .6 + i.offsetTop), haut = Math.max(0, Math.floor(R * Math.min(...y))), bas = Math.min(n, Math.ceil(R * Math.max(...ims.map((i, k) => y[k] + i.offsetHeight)))), a = document.createElement('canvas'), c = document.createElement('canvas');
   a.width = a.height = c.width = c.height = n;
   const g = a.getContext('2d');
   g.scale(R, R);
   for (const i of ims) { if (i.naturalWidth) g.drawImage(i, L * .35 + i.offsetLeft, L * .6 + i.offsetTop, i.offsetWidth, i.offsetHeight); i.style.visibility = 'hidden'; }
   c.style.cssText = `position:absolute;left:${-L * .35}px;top:${-L * .6}px;width:${L * 1.7}px;height:${L * 1.7}px;pointer-events:none`;
   el.append(c);
-  return Object.assign(d, { a, c, L: L * R, g: c.getContext('2d') });
+  return Object.assign(d, { a, c, haut, bas, L: L * R, g: c.getContext('2d') });
 }
 // Balancements du compagnon, en radians par seconde ; la piste s'en sert pour les caler sur ses temps
 const FREQ = { court: 11, marche: 5, danse: 4.6, vague: 4.6, nage: 4 };
@@ -76,30 +76,44 @@ const MOUVS = {
   tourne(p) { const q = p * .735 % 1; return { ex: q < .5 ? Math.cos(q * 12.57) : 1, saut: q < .5 ? Math.sin(q * 6.28) * .16 : 0, a: q < .5 ? 0 : .08 * Math.sin(q * 25), ey: 1 + .05 * Math.cos(p * 9.2) }; },
   charge: (p, d) => ({ ey: 1 - .13 * T.c, a: (Math.random() - .5) * .035 * T.c, dx: (Math.random() - .5) * .03 * T.c })
 };
-function anime(d, dt) {
+function anime(d) {
   if (!d.g) return;
-  d.ph += dt;
-  const { saut = 0, ey = 1, ex = 1, a = 0, b = 0, dx = 0 } = MOUVS[d.mouv](d.ph, d), { L, g, c } = d, n = c.width, pied = L * 1.56, h = 6, k = d.amp;
+  const { saut = 0, ey = 1, ex = 1, a = 0, b = 0, dx = 0 } = MOUVS[d.mouv](d.ph, d), { L, g, c, haut, bas } = d, n = c.width, pied = L * 1.56, h = a || b ? Math.ceil(L / 14) : bas - haut, k = d.amp;
+  const vu = [saut, ey, ex, a, b && d.ph, dx, k].join();
+  if (vu === d.vu) return;
+  d.vu = vu;
+  const plie = y => { const u = Math.max(0, (pied - y) / L); return L * k * (dx + a * u * u + b * Math.sin(d.ph * 4.6 - 3 * u) * u); };
   const sy = 1 + (ey - 1) * k, sx = (Math.abs(ex) < .1 ? .1 : ex) / Math.sqrt(sy);
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, n, n);
-  for (let y = 0; y < n; y += h) {
-    const u = Math.max(0, (pied - y) / L), x = L * k * (dx + a * u * u + b * Math.sin(d.ph * 4.6 - 3 * u) * u);
-    g.setTransform(sx, 0, 0, 1, n / 2 + x, 0);
-    g.drawImage(d.a, 0, y, n, h, -n / 2, pied - saut * k * L - (pied - y) * sy, n, h * sy + 1);
+  for (let y = haut; y < bas; y += h) {
+    const x = plie(y), pente = (plie(y + h) - x) / h / sy, v = pied - saut * k * L - (pied - y) * sy, m = Math.min(h + 1, n - y);
+    g.setTransform(sx, 0, pente, 1, n / 2 + x - pente * v, 0);
+    g.drawImage(d.a, 0, y, n, m, -n / 2, v, n, m * sy);
   }
 }
 
-// Une seule boucle anime tout, jusqu'au prochain écran
+// Une seule boucle anime tout, jusqu'au prochain écran ; les personnages, 30 fois par seconde, ou un peu moins si l'iPad peine
+const PAS = 24;
 function scene() {
   const c = document.createElement('canvas'), g = c.getContext('2d');
   c.className = 'toile'; c.width = app.offsetWidth; c.height = app.offsetHeight; app.append(c);
-  const moi = T = { p: [], troupe: [], c: 0, boucle: null, sons: [] }, ox = (c.width - 1180) / 2, oy = (c.height - 820) / 2;
-  let t0 = performance.now();
+  const moi = T = { p: [], troupe: [], c: 0, boucle: null, sons: [], pas: PAS }, ox = (c.width - 1180) / 2, oy = (c.height - 820) / 2;
+  let t0 = performance.now(), n = 0, somme = 0, lent = 0, juge = 0;
+  // Si l'iPad peine pendant 2 secondes, on dessine un peu moins souvent ; si ça ne change rien, on revient. Le temps et le son, eux, ne bougent jamais
+  const allege = ms => {
+    somme += Math.min(ms, 100);
+    if (++n < 60) return;
+    const m = somme / n;
+    n = somme = 0;
+    if (lent && !juge) { juge = 1; if (m > lent * .9) moi.pas = PAS; }
+    if (!lent && m > 28) { lent = m; moi.pas = borne(1.5 * m, 45, 70); }
+  };
   requestAnimationFrame(function f(t) {
     if (!c.isConnected) { moi.sons.forEach(o => { try { o.stop(); } catch {} }); moi.fin?.(); if (T === moi) T = null; return; }
-    const dt = Math.min(.04, Math.max(0, t - t0) / 1000);
-    t0 = t;
-    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height);
+    const ms = Math.max(0, t - t0), dt = Math.min(.04, ms / 1000);
+    t0 = t; allege(ms);
+    if (moi.sale) { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); }
+    moi.sale = moi.occupe = 0;
     moi.boucle?.(dt, t / 1000, g, ox, oy);
     for (const p of moi.p.splice(0)) {
       p.t += dt;
@@ -109,9 +123,14 @@ function scene() {
       p.vy += p.g * dt; p.vx *= 1 - p.f * dt; p.vy *= 1 - p.f * dt;
       p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt;
       if (p.sol && p.y > p.sol && p.vy > 0) { p.y = p.sol; p.vy *= -.42; p.vx *= .6; }
-      g.save(); g.setTransform(1, 0, 0, 1, ox, oy); DESSINE[p.k](g, p, 1 - p.t / p.d); g.restore();
+      moi.sale = 1; g.save(); g.setTransform(1, 0, 0, 1, ox, oy); DESSINE[p.k](g, p, 1 - p.t / p.d); g.restore();
     }
-    for (const d of moi.troupe) anime(d, dt);
+    for (const d of moi.troupe) {
+      d.ph += dt;
+      // Quand tout va bien, jamais sur la même image que le modèle de la piste
+      if (t - (d.t || 0) < moi.pas || moi.occupe && ms < 20) continue;
+      d.t = t; anime(d);
+    }
     requestAnimationFrame(f);
   });
   return T;
@@ -168,6 +187,7 @@ function fete(f) {
       if (s - son1 > .11) { son1 = s; note(150 + 620 * c, 0, .14, .08); }
     }
     const a = s * (1.6 + 5 * c), r = 270 - 190 * c, w = 84 - 34 * c;
+    t.sale = 1;
     if (im.complete) g.drawImage(im, ox + 590 + Math.cos(a) * r - w / 2, oy + 500 + Math.sin(a) * r * .75 - w / 2, w, w);
     const v = Math.floor(c * n);
     if (c > 0 && $('#force').textContent !== nom) $('#force').textContent = nom;

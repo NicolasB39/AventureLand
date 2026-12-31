@@ -192,6 +192,7 @@ function taille() {
   const r = document.body.getBoundingClientRect(), w = Math.min(innerWidth, r.width), h = reelle || Math.min(innerHeight, r.height, v && !clavier && v.scale < 1.01 ? v.height : 1e4), k = Math.min(w / 1180, h / 820);
   // La scène fait au moins 1180 x 820 et remplit tout l'écran
   Object.assign(app.style, { width: w / k + 'px', height: h / k + 'px', transform: `scale(${k})` });
+  app.style.setProperty('--large', w / k + 'px');
   cadrer(); queues();
 }
 const mesurer = () => [0, 100, 400, 1000].forEach(t => setTimeout(taille, t));

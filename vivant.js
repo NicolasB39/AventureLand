@@ -86,7 +86,7 @@ function vitDefi(dt) {
   const reste = X.total - X.fait, u = X.fait / X.total, b = X.b, [k, coul, chute] = AIR_ILE[typeDefi()], [type] = X.et[X.e] || [], actif = X.t > 0, fin = type === 'f', doux = fin && finDouce(), m = performance.now();
   $('#djt')?.classList.toggle('presse', fin && !doux && reste < 10);
   if (!calme && !X.gel) {
-    if (Math.random() < dt * (doux ? 1.5 : fin ? 24 : actif ? 7 : 3)) seme(k, Math.random() * 1300 - 60, chute > 0 ? 60 + Math.random() * 200 : 520 + Math.random() * 200, { vx: -30 - Math.random() * 40, vy: chute * (.6 + Math.random() * .8), d: 4, s: k === 'etincelle' ? 3.5 : 5 + Math.random() * 4, c: hasard(coul) });
+    if (Math.random() < dt * PAS / T.pas * (doux ? 1.5 : fin ? 24 : actif ? 7 : 3)) seme(k, Math.random() * 1300 - 60, chute > 0 ? 60 + Math.random() * 200 : 520 + Math.random() * 200, { vx: -30 - Math.random() * 40, vy: chute * (.6 + Math.random() * .8), d: 4, s: k === 'etincelle' ? 3.5 : 5 + Math.random() * 4, c: hasard(coul) });
   }
   for (const [i, s] of [[.5, 'moitie'], [.84, 'fin']]) if (u > i && !(X.dit_ ||= {})[s] && X.t > -4) { X.dit_[s] = 1; bavarde('ami', hasard(COURAGE[s])); if (X.p && !calme) criAmi(X.h); }
   if (!X.boss) return;

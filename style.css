@@ -32,7 +32,7 @@ button:disabled { cursor: default; }
 .jauge { height: 20px; border: 3px solid var(--t); border-radius: 99px; background: #E3C99A; overflow: hidden; }
 .jauge i { display: block; height: 100%; background: linear-gradient(#FFD778, #E08A2E); transition: width .4s; }
 .tps { display: flex; align-items: center; gap: 14px; font-size: 18px; } .tps > b:first-child { min-width: 118px; white-space: nowrap; } .tps > .f { width: 66px; text-align: right; font-size: 26px; line-height: 1; font-weight: 400; }
-.tps .jauge { flex: 1; height: 24px; position: relative; } .tps .jauge i { transform-origin: 0; transition: none; } .tps #gj { background: linear-gradient(#7FD0C6, #2F8A86); } .tps u { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: #3B243680; } .tps u.tour { width: 5px; margin-left: -2px; background: var(--t); }
+.tps .jauge { flex: 1; height: 24px; position: relative; } .tps .jauge i { transform-origin: 0; transition: none; } .tps #gj { will-change: transform; background: linear-gradient(#7FD0C6, #2F8A86); } .tps u { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: #3B243680; } .tps u.tour { width: 5px; margin-left: -2px; background: var(--t); }
 .jauge i.rouge { background: linear-gradient(#E9806A, #B83F33); }
 .quarts { position: relative; } .quarts.gros { margin: 9px 18px 9px 0; } #jo { transition: width 1.6s ease-in-out; }
 .quarts u { position: absolute; top: 0; bottom: 0; width: 4px; margin-left: -2px; background: var(--t); } .quarts:not(.gros) u { width: 2px; margin-left: -1px; }
@@ -426,11 +426,11 @@ h2 .coll { display: block; font: 700 14px Mali; opacity: .7; }
 @media (prefers-reduced-motion: reduce) { #elan.va i { animation: none; } }
 
 /* ---------- La piste ---------- */
-.joue #consigne { font-size: 42px; line-height: 1.15; } .joue #chiffre { position: absolute; left: 445px; width: 220px; top: 128px; margin: 0; line-height: 1.15; } .joue #chiffre.petit { font-size: 46px; --o: 4px; top: 150px; }
+.joue #consigne { font-size: 42px; line-height: 1.15; } #fond, .joue #chiffre { will-change: transform; } .joue #chiffre { position: absolute; left: 445px; width: 220px; top: 128px; margin: 0; line-height: 1.15; } .joue #chiffre.petit { font-size: 46px; --o: 4px; top: 150px; }
 .joue #defi-ecus { right: 34px; top: 128px; }
 #lueur { position: absolute; left: calc(var(--cx) - 260px); top: 130px; width: 520px; height: 480px; border-radius: 50%; background: radial-gradient(closest-side, #FFF3D2D0, #FFF3D280 55%, #FFF3D200); }
-#tapis { position: absolute; left: -1200px; right: -1200px; top: 566px; height: 132px; background: #3A2350E8; border: solid var(--k); border-width: 4px 0; box-shadow: inset 0 6px 0 #D9A650, inset 0 9px 0 #8A5A32, inset 0 -6px 0 #D9A650, inset 0 -9px 0 #8A5A32, 0 8px 14px #241A3380; }
-#piste #modele { position: absolute; top: 99px; width: 520px; height: 520px; } #piste #modele svg { display: block; overflow: visible; }
+#tapis { position: absolute; left: calc(570px - var(--large) / 2); width: calc(var(--large) + 40px); top: 566px; height: 132px; background: #3A2350E8; border: solid var(--k); border-width: 4px 0; box-shadow: inset 0 6px 0 #D9A650, inset 0 9px 0 #8A5A32, inset 0 -6px 0 #D9A650, inset 0 -9px 0 #8A5A32, 0 8px 14px #241A3380; }
+#piste #modele { position: absolute; top: 99px; width: 520px; height: 520px; } #modele canvas { position: absolute; left: -13px; top: 26px; width: 590px; height: 482px; }
 .visee { position: absolute; left: var(--cx); top: 632px; width: 136px; height: 136px; margin: -68px; border-radius: 50%; border: 13px solid #FFE9B0; box-shadow: 0 0 0 5px var(--k), inset 0 0 0 5px var(--k); background: #1F1430; will-change: transform; } .visee b { position: absolute; inset: 0; border-radius: 50%; background: #FFF3C4; opacity: 0; }
 .visee + .visee { display: none; } .deux .visee { display: block; width: 70px; height: 70px; margin: -65px -35px; border-width: 8px; } .deux .visee + .visee { margin-top: -4px; }
 #jets { position: absolute; left: 0; top: 632px; }

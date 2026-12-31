@@ -15,8 +15,11 @@ const SIGNES = {
 };
 const signe = s => s ? `<svg viewBox="0 0 24 24">${SIGNES[s]}</svg>` : '';
 
-const pisteHTML = () => `<div id="piste" class="${X.boss ? 'duel' : ''}" style="--cx:${cibleX()}px"><div id="lueur"></div><div id="tapis"></div><i class="visee"><b></b></i><i class="visee"><b></b></i>
-  <div id="modele"><svg viewBox="-12 -50 256 256" width="520" height="520" aria-hidden="true"></svg></div><div id="jets">${'<div class="jet"></div>'.repeat(NB_JETS)}</div><p id="aide"></p></div>`;
+const pisteHTML = () => {
+  const k = Math.min(2, devicePixelRatio * app.getBoundingClientRect().width / app.offsetWidth);
+  return `<div id="piste" class="${X.boss ? 'duel' : ''}" style="--cx:${cibleX()}px"><div id="lueur"></div><div id="tapis"></div><i class="visee"><b></b></i><i class="visee"><b></b></i>
+  <div id="modele"><canvas width="${Math.round(590 * k)}" height="${Math.round(482 * k)}" aria-hidden="true"></canvas></div><div id="jets">${'<div class="jet"></div>'.repeat(NB_JETS)}</div><p id="aide"></p></div>`;
+};
 
 const tourFait = () => Math.floor(X.e / X.d.et.length); // le nombre de tours déjà faits
 /* Tout ce qui arrive pendant une étape, à l'heure de X.t : les jetons, les coups (à l'image) et les sons */
@@ -164,14 +167,19 @@ function pose() {
   return [h, ((debut + x) % l + l) % l, dx];
 }
 function montrePose() {
-  const e = $('#modele svg'), m = performance.now();
-  if (m - X.vu < (calme ? 90 : 31)) return;
+  const e = $('#modele canvas'), m = performance.now();
+  if (m - X.vu < (calme ? 90 : T.pas)) return;
   X.vu = m;
   const [g, u, dx] = pose();
   if (e.dataset.g !== g) { e.dataset.g = g; $('#modele').style.left = cibleX() - (G[g].e && G[g].v !== 'f' ? 176 : 236) + 'px'; }
   e.style.transform = dx ? `translateX(${dx * 2.03}px)` : '';
   const dessin = dessinGeste(X.et[X.e][5] === 'fente' && tourFait() % 2 ? 'fente2' : g, (calme ? Math.round(u) + .001 : u) * G[g].t, X.t + 20);
-  if (e.dessin !== dessin) e.innerHTML = e.dessin = dessin;
+  if (e.dessin === dessin) return;
+  const c = e.getContext('2d'), k = e.width / 590;
+  e.dessin = dessin; T.occupe = 1;
+  c.setTransform(k, 0, 0, k, 0, 0); c.clearRect(0, 0, 590, 482);
+  c.transform(65 / 32, 0, 0, 65 / 32, 37.375, 75.5625);
+  peintGeste(c, dessin);
 }
 function montreJets() {
   const { jets, vit, saut, T0, large, boites, visees } = X.q, x0 = cibleX(), t = calme ? T0 + Math.floor((X.t - T0) / saut + .02) * saut : X.t, coup = [9, 9];
@@ -191,7 +199,6 @@ function montreJets() {
 // Une vague par jeton : elle arrive avec lui
 function vague(g, a) {
   const y = TAPIS + 6, h = 78, x = cibleX() - a * X.q.vit * 1.2;
-  if (a < -3 || a > .5) return;
   g.globalAlpha = a > 0 ? 1 - a * 2 : Math.min(1, (a + 3) * 2);
   const eau = g.createLinearGradient(0, y - h - 10, 0, y); eau.addColorStop(0, '#8FE3E4'); eau.addColorStop(.6, '#2F9FB5'); eau.addColorStop(1, '#2F9FB500'); g.fillStyle = eau;
   g.beginPath(); g.moveTo(x + 130, y); g.quadraticCurveTo(x + 60, y - 8, x + 34, y - h); g.quadraticCurveTo(x - 40, y - h - 14, x - 46, y - 26); g.quadraticCurveTo(x - 20, y - 48, x - 6, y - 30); g.quadraticCurveTo(x - 24, y, x - 60, y); g.closePath(); g.fill();
@@ -233,8 +240,10 @@ function surPiste(g, ox, oy) {
   g.save(); g.setTransform(1, 0, 0, 1, ox, oy);
   for (const j of X.q.jets) {
     const a = X.t - j.t;
-    if (j.vague) vague(g, a);
+    if (j.vague && a >= -3 && a <= .5) vague(g, a);
     else if (j.tir && !calme && a > -VOL && a < .5) projectile(g, j.tir, a);
+    else continue;
+    T.sale = 1;
   }
   g.restore();
 }

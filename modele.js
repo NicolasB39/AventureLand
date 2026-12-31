@@ -333,3 +333,52 @@ return (k, t, vrai) => {
   return `<g fill="none" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(12 0)"><ellipse cx="${n1(H[0].ox + (g.cx || 0))}" cy="186" rx="${n1((g.ombre || 46) - P.h * .5)}" ry="6" fill="${ENCRE}" opacity=".16"/>${calme ? '' : cailloux(g, P)}${g.tire ? '' : poussiere(H)}<g ${ecrase(H)}>${DECO[g.d] || ''}${figure(g, H, (S.av || 1) - 1, t)}</g>${vrai === undefined ? trainee(g, H) : ''}</g>${vrai !== undefined || g.tire && !g.temps ? '' : reperes(g, calme ? t + g.t * .001 : t)}</g>`;
 };
 })();
+
+/* Le même dessin dans un canvas, bien plus léger qu'un SVG à refaire 30 fois par seconde. Les formes de l'image d'avant resservent, et chaque style n'est lu qu'une fois */
+const peintGeste = (() => {
+  let avant = new Map();
+  const STYLES = new Map(), n = v => +v || 0, TOUR = 2 * Math.PI, ovale = (x, y, r, s) => { const p = new Path2D(); p.ellipse(n(x), n(y), r, s, 0, 0, TOUR); p.closePath(); return p; };
+  const TRACES = {
+    circle: a => ovale(a.cx, a.cy, a.r, a.r), ellipse: a => ovale(a.cx, a.cy, a.rx, a.ry), path: a => new Path2D(a.d),
+    rect({ x, y, width: l, height: h, rx: r }) { const a = `a${r} ${r} 0 0 1 `; return new Path2D(`M${n(x) + n(r)} ${y}h${l - 2 * r}${a}${r} ${r}v${h - 2 * r}${a}-${r} ${r}h${2 * r - l}${a}-${r}-${r}v${2 * r - h}${a}${r}-${r}Z`); }
+  };
+  const lit = b => {
+    if (STYLES.has(b)) return STYLES.get(b);
+    const a = {}, s = b.split('"');
+    for (let i = 1; i < s.length; i += 2) a[s[i - 1].slice(s[i - 1].lastIndexOf(' ') + 1, -1)] = s[i];
+    const e = { a, o: +(a.opacity || 1), fill: a.fill !== 'none' && a.fill, dessous: a['paint-order'], large: +(a['stroke-width'] || 1), bouge: [...(a.transform || '').matchAll(/(\w+)\(([^)]*)\)/g)].map(([, f, v]) => [f, ...v.split(' ').map(Number)]) };
+    if (STYLES.size > 600) STYLES.clear();
+    STYLES.set(b, e);
+    return e;
+  };
+  // Une balise : son style, et sa forme sauf si c'est un groupe
+  const balise = b => {
+    const i = b.startsWith('path d="') ? b.indexOf('"', 8) : 0, s = lit(i ? b.slice(i + 1) : b);
+    return [s, i ? new Path2D(b.slice(8, i)) : TRACES[b.slice(0, b.indexOf(' '))]?.(s.a)];
+  };
+  const place = (g, l) => { for (const [f, x, y = f === 'scale' ? x : 0] of l) f === 'rotate' ? g.rotate(x * Math.PI / 180) : g[f](x, y); };
+  return (g, dessin) => {
+    const vus = new Map(), pile = [];
+    let h = { o: 1 };
+    g.lineCap = g.lineJoin = 'round';
+    for (const b of dessin.split('<')) {
+      if (!b.trim()) continue;
+      if (b[0] === '/') { // un groupe coloré se peint d'un bloc : ses ronds ne se voient pas l'un à travers l'autre
+        if (h.bloc) { g.globalAlpha = h.o; g.fillStyle = h.fill; g.fill(h.bloc); }
+        h = pile.pop(); g.restore(); continue;
+      }
+      const e = avant.get(b) || balise(b), [s, forme] = e, o = h.o * s.o;
+      vus.set(b, e);
+      if (!forme) { pile.push(h); g.save(); place(g, s.bouge); h = { o, fill: s.fill, bloc: s.fill && new Path2D() }; continue; }
+      if (h.bloc) { h.bloc.addPath(forme); continue; }
+      if (s.bouge.length) { g.save(); place(g, s.bouge); }
+      g.globalAlpha = o;
+      const remplit = () => { if (s.fill) { g.fillStyle = s.fill; g.fill(forme); } };
+      if (!s.dessous) remplit();
+      if (s.a.stroke) { g.strokeStyle = s.a.stroke; g.lineWidth = s.large; g.stroke(forme); }
+      if (s.dessous) remplit();
+      if (s.bouge.length) g.restore();
+    }
+    avant = vus;
+  };
+})();

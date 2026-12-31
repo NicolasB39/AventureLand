@@ -398,7 +398,7 @@ const chrono = (id, nom, traits = '') => `<span class="tps"><b>${nom}</b><span c
 function reste(id, s, total) {
   const e = $('#' + id + 't'), v = Math.min(total, Math.max(0, s)), t = mmss(Math.ceil(v));
   if (!e) return;
-  $('#' + id).style.transform = `scaleX(${v / total})`;
+  $('#' + id).style.transform = `scaleX(${(v / total).toFixed(3)})`;
   if (e.textContent !== t) e.textContent = t;
 }
 // Une étape : type, texte, nombre ou secondes, période, mouvement, geste, puis secondes pour lire et vitesse du modèle (rien : 5 s, vitesse 1)
