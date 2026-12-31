@@ -28,7 +28,6 @@ function sauver() {
 
 // Les lignes d'au moins une minute : un tout petit exercice attend d'en faire une
 const faites = () => S.log.filter(e => e.m);
-const gagne = (a, m) => Math.round(m * EFFORT[ACTIVITES[a].effort]);
 
 /* ---------- Calculs : tout se déduit du journal ---------- */
 function calcul(log = S.log) {
@@ -39,7 +38,7 @@ function calcul(log = S.log) {
     if (!e.m) continue;
     for (const [id, t] of nees) if (t < e.id) xp[id] ??= 0;
     const type = ACTIVITES[e.a].type;
-    const pts = e.p ?? Math.max(0, Math.min(gagne(e.a, e.m), (e.x || S.max) - (parJour[e.j] || 0)));
+    const pts = e.p ?? Math.max(0, Math.min(gagne(e.a, e.m, e.o), (e.x || S.max) - (parJour[e.j] || 0)));
     parJour[e.j] = (parJour[e.j] || 0) + pts;
     parType[type] = (parType[type] || 0) + pts;
     total += pts;
@@ -922,6 +921,7 @@ function parent(msg = '') {
   <div id="droite" class="col" style="padding:22px 32px;background:var(--clair);gap:18px;overflow-y:auto">
     ${dus().map(i => `<div class="col" style="gap:12px;padding:18px 20px;background:var(--j);border-radius:22px"><h2>Une récompense à remettre</h2><b>${esc(S.cadeau)}, pour les chapitres ${2 * i + 1} et ${2 * i + 2}.</b><button class="b n" onclick="S.remis.push(${i});sauver();parent('Récompense remise')">Marquer comme remise</button></div>`).join('')}
     ${sesCours()}
+    ${sesRecords()}
     <div class="col" style="gap:10px"><h2>Réglages</h2><label for="cad">Récompense tous les 2 chapitres</label><input id="cad" maxlength="40" value="${esc(S.cadeau)}" onchange="S.cadeau=this.value.trim()||VIDE.cadeau;sauver();parent('Enregistré')">
     <div class="row" style="gap:12px"><label style="flex:1">Points max par jour${menuP('Points max par jour', PLAFONDS.map(v => [v, v]), S.max, `onchange="S.max=+this.value;sauver();parent('Enregistré')"`)}</label>
     <label style="flex:1">Durée d’un chapitre${menuP('Durée d’un chapitre', [1, 2, 3, 4].map(n => [n * SEMAINE, `${n} semaine${s_(n)}`]), S.pas, `onchange="rythme(+this.value);sauver();parent('Enregistré')"`)}</label></div><span>1 semaine = 7 h d’escrime. 1 h d’escrime = 1 booster et 3 mini boosters.</span>
@@ -935,6 +935,16 @@ function parent(msg = '') {
   </div></div></div>`);
   $('#droite').scrollTop = droite;
   $('#journal').scrollTop = defil;
+}
+// Le meilleur essai de chaque test ; à égalité, le dernier, comme le fanion rouge
+function sesRecords() {
+  const l = TESTS.flatMap((T, t) => essais(t).length ? [[T, essais(t).reduce((m, e) => e.n >= m.n ? e : m)]] : []);
+  return l.length ? `<div class="col" style="gap:10px;flex:none"><h2>Ses records</h2>${l.map(([T, e]) => `<div class="row" style="gap:12px"><span style="flex:1"><b>${T.nom}</b><br>${compte(e.n, T)}, le ${court(e.j)}</span><button class="b" onclick="effaceRecord(this,${e.t},'${e.j}')">Effacer</button></div>`).join('')}</div>` : '';
+}
+function effaceRecord(b, t, j) {
+  if (b.textContent === 'Effacer') return b.textContent = 'Oui, effacer';
+  S.tests = S.tests.filter(e => e.t !== t || e.j !== j);
+  sauver(); parent('Record effacé');
 }
 const boite = h => app.insertAdjacentHTML('beforeend', `<div class="voile par"><div class="boite">${h}</div></div>`);
 function corriger(id) {

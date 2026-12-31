@@ -122,6 +122,9 @@ const VIE = {
   apres: { acier: 'J’ai encore envie de crier « Touché ! ».', air: 'Depuis, je tourne même en dormant.', eau: 'J’ai encore de l’eau dans les oreilles.', plante: 'J’ai ramené un caillou. Il s’appelle Bernard.', feu: 'Mes pattes courent encore toutes seules.', foudre: 'J’ai porté mon petit déjeuner d’une seule patte.', roche: 'J’ai encore du vent dans la figure.', lune: 'Je suis souple comme une nouille.' }
 };
 
+// Les points d’une durée ; au chronomètre, un petit bonus
+const BONUS_CHRONO = .1;
+const gagne = (a, m, o) => Math.round(m * EFFORT[ACTIVITES[a].effort] * (o === 'chrono' ? 1 + BONUS_CHRONO : 1));
 // Défis : points gagnés, et combien par jour en donnent
 const DEFI = 15, DEFIS_JOUR = 3;
 // Durée d’un défi, réglée par le parent (en secondes)

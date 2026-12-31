@@ -153,6 +153,18 @@ const essais = {
     await t.evaluate(id => retire(id), id); await attends(600); await recoit();
     ok('écran du téléphone en retard : le retrait arrive quand même', !await exo(), (await exo())?.m);
   },
+  async points(b) {
+    const m = await monde(b), p = await m.page('', ipad(1)), t = await m.page('parents/', { 'gardiens8iles-parents': { depot: 'a/b', cle: 'github_pat_test' } });
+    for (const [max, attendu] of [[450, 44], [120, 120]]) {
+      const [a, log, jeu] = await p.evaluate(([max, n]) => {
+        const a = ACTIVITES.findIndex(x => x.effort === 3);
+        S.max = max; S.log = Array.from({ length: n }, (_, i) => ({ id: i + 1, j: jour(), a, m: 20, r: -1, x: max, o: 'chrono' }));
+        return [a, S.log, calcul().parJour[jour()]];
+      }, [max, max < 450 ? 3 : 1]);
+      const libre = await t.evaluate(([max, log, a]) => { P.S = { max, log }; return pointsDe(a, 999, log[0].j); }, [max, log, a]);
+      ok(`au chrono, mêmes points dans le jeu et chez les parents (maximum ${max})`, jeu === attendu && libre === max - jeu, jeu, libre);
+    }
+  },
   async horsLigne(b) {
     const m = await monde(b), p = await m.page('', ipad(1), 'allow');
     await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 40000 }); await p.reload(); await attends(500);

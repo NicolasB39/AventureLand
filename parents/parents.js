@@ -120,9 +120,9 @@ function journal() {
 const encore = l => l.filter(e => e.att !== 'retrait');
 // Comme dans le jeu : le maximum du jour s'applique
 function pointsDe(a, m, j) {
-  const max = sauvegarde().max, pts = (a, m, x) => Math.max(0, Math.min(Math.round(m * EFFORT[ACTIVITES[a].effort]), x - t));
+  const max = sauvegarde().max, pts = (a, m, x, o) => Math.max(0, Math.min(gagne(a, m, o), x - t));
   let t = 0;
-  for (const e of encore(journal()).filter(e => e.j === j).reverse()) t += e.p ?? pts(e.a, e.m, e.x || max);
+  for (const e of encore(journal()).filter(e => e.j === j).reverse()) t += e.p ?? pts(e.a, e.m, e.x || max, e.o);
   return pts(a, m, max);
 }
 
