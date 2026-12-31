@@ -1,5 +1,5 @@
 /* ---------- Compter le temps : le chrono, un cours, ou de mémoire ---------- */
-const MEMOIRE = 30, OUBLI = 120;
+const OUBLI = 120, MINUTES = [5, 10, 15, 20, 25, 30, 45, 60];
 // L'activité en cours : a, m, r, j = jour, o = compté par, k = activité du cours, c = ligne corrigée
 let D;
 
@@ -21,7 +21,7 @@ const autres = () => S.log.filter(e => e.id !== D.c);
 // La dernière activité notée aujourd'hui peut se corriger : rien ne change avant « C'est corrigé ! »
 const derniere = () => S.oups?.j === jour() ? S.log.find(e => e.id === S.oups.id) : undefined;
 // Seul ce qui est noté de mémoire garde une durée à choisir
-function corrige(dit, sur) { (D.o === 'memoire' && D.m <= MEMOIRE ? deja : choix)(dit, sur); }
+function corrige(dit, sur) { (D.o === 'memoire' && MINUTES.includes(D.m) ? deja : choix)(dit, sur); }
 function oups() {
   const e = derniere();
   if (!e) return carte();
@@ -60,7 +60,7 @@ function entrees() {
       <span class="f">Je commence maintenant</span><span>Le chrono compte à ta place. Toi, tu files.</span><span class="btn f">Lancer le chrono</span></button>
     <div class="carte col" id="cours"><div class="row" style="gap:18px">${AGENDA(68)}<div><h2 class="f">Mon cours</h2><p>${l.length ? 'Un seul toucher, et c’est compté.' : coursPrevus().length ? 'C’est compté pour aujourd’hui. L’agenda peut refermer l’œil.' : `Pas de cours aujourd’hui. Même les épées font la grasse matinée.${S.cours.length ? '' : ' Un parent peut ajouter les tiens dans son espace.'}`}</p></div></div>
       ${l.length ? `<div class="row seances">${l.map(({ a, m, i }) => { const { nom, type } = ACTIVITES[a], long = nom.length > 9; return `<button class="tuile row seance ${long ? 'long' : ''}" style="${petit ? 'height:64px' : ''}" onclick="seance(${i})">${img('t_' + type, long ? 36 : petit ? 40 : 48)}<span><b>${nom}</b>${duree(m)}</span><em>+${gagne(a, m)}</em></button>`; }).join('')}</div>` : ''}</div>
-    <button class="carte row" id="dejaB" onclick="deja()">${PENSEE(124)}<span class="col" style="gap:6px"><span class="f">C’est déjà fait</span><span>Pas de chrono cette fois ? Raconte de mémoire, de 5 à 30 minutes.</span></span></button>
+    <button class="carte row" id="dejaB" onclick="deja()">${PENSEE(124)}<span class="col" style="gap:6px"><span class="f">C’est déjà fait</span><span>Pas de chrono cette fois ? Raconte de mémoire, de 5 minutes à 1 heure.</span></span></button>
   </div>
   <div class="row pied">${img('pincette', 128)}<div class="bulle" data-de=".pied img">Je te conseille le chrono. Il fait tout le travail, et moi je fais semblant de l’aider.</div></div></div>`));
 }
@@ -86,20 +86,18 @@ function grille(f, cible) {
 }
 const visages = (f, cl = '') => VISAGES.map((v, i) => `<button class="tuile ${cl}" style="${cl ? '' : 'width:112px;height:104px'}" aria-pressed="${D.r === i}" onclick="D.r=${i};${f}()"><span class="col" style="align-items:center;gap:5px">${visage(i, cl ? 76 : 50)}${v[0]}</span></button>`).join('');
 
-/* ---------- C'est déjà fait : 30 minutes de mémoire par jour, en tout ---------- */
+/* ---------- C'est déjà fait : de mémoire, autant de fois qu'elle veut ---------- */
 function deja(dit, sur) {
   D.o = 'memoire';
-  const reste = Math.max(0, MEMOIRE - somme(autres().filter(e => e.o === 'memoire' && e.j === D.j)));
-  if (D.m > reste) D.m = 0;
   const manque = D.a < 0 ? 0 : !D.m ? 1 : D.r < 0 ? 2 : -1, cible = i => i === manque ? 'cible' : '', apres = i => debute() && manque >= 0 && manque < i ? 'apres' : '', [pts, jauge] = gain();
-  const mot = dit || (reste < MEMOIRE && !D.m ? reste ? `J’ai encore ${reste} minutes de mémoire pour ce jour-là. Le reste est loué à une mouette.` : 'Ma mémoire est pleine pour ce jour-là. Le chrono, lui, n’oublie jamais. C’est vexant.' : D.m === MEMOIRE || D.a < 0 ? '30 minutes au plus. Ma mémoire aussi s’arrête là. Après, il n’y a plus que des mouettes.' : motDe());
+  const mot = dit || (D.a < 0 ? 'Raconte, je note tout. Enfin, ce qu’on peut noter avec des pinces.' : motDe());
   montrer(nomme(`<div class="row" style="height:100%;align-items:stretch">${panneau(D.c ? 'carte()' : 'entrees()', pts, jauge, mot, supprimer(sur))}
   <div class="col" style="flex:1;padding:34px 44px 44px;justify-content:space-between">
     <div class="row" style="justify-content:space-between"><h1 style="font-size:28px;white-space:nowrap">Qu’est-ce que tu as fait ?</h1><div class="seg">${['Aujourd’hui', 'Hier'].map((x, i) => `<button aria-pressed="${D.j === jour(-i)}" onclick="D.j=jour(${-i});deja()">${x}</button>`).join('')}</div></div>
     ${grille('deja', manque === 0)}
-    <div class="col ${cible(1)} ${apres(1)}" style="gap:12px"><div class="row" style="justify-content:space-between"><h2>Pendant combien de temps ?</h2><span>De mémoire, 30 min au plus</span></div><div class="row" style="gap:10px">${[5, 10, 15, 20, 25, 30].map(m => `<button class="tuile" style="flex:1;height:68px;font-size:20px" ${m > reste ? 'disabled' : ''} aria-pressed="${D.m === m}" onclick="D.m=${m};deja()">${duree(m)}</button>`).join('')}</div></div>
+    <div class="col ${cible(1)} ${apres(1)}" style="gap:12px"><div class="row" style="justify-content:space-between"><h2>Pendant combien de temps ?</h2><span>À peu près, ça suffit</span></div><div class="row" style="gap:10px">${MINUTES.map(m => `<button class="tuile" style="flex:1;height:68px;font-size:20px" aria-pressed="${D.m === m}" onclick="D.m=${m};deja()">${duree(m)}</button>`).join('')}</div></div>
     <div class="row" style="justify-content:space-between;align-items:flex-end"><div class="col ${cible(2)} ${apres(2)}" style="gap:12px"><h2>Et tu te sens…</h2><div class="row" style="gap:12px">${visages('deja')}</div></div>
-    <button class="btn" style="width:290px;height:82px;padding:0;font-size:${manque < 0 ? 32 : 24}px" ${manque < 0 ? '' : 'disabled'} onclick="valider()">${manque < 0 ? D.c ? 'C’est corrigé !' : 'C’est fait !' : reste ? ['Choisis une activité', 'Choisis une durée', 'Et tu te sens ?'][manque] : 'Mémoire pleine !'}</button></div>
+    <button class="btn" style="width:290px;height:82px;padding:0;font-size:${manque < 0 ? 32 : 24}px" ${manque < 0 ? '' : 'disabled'} onclick="valider()">${manque < 0 ? D.c ? 'C’est corrigé !' : 'C’est fait !' : ['Choisis une activité', 'Choisis une durée', 'Et tu te sens ?'][manque]}</button></div>
   </div></div>`));
 }
 
