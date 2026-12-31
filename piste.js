@@ -25,6 +25,7 @@ const tourFait = () => Math.floor(X.e / X.d.et.length); // le nombre de tours d�
 /* Tout ce qui arrive pendant une étape, à l'heure de X.t : les jetons, les coups (à l'image) et les sons */
 function partition(e) {
   const [k, , n, per, , g] = e, v = vitesse(e), lire = lecture(e), fin = k === 'f', doux = fin && finDouce(), vif = G[g].vif, fois = per > 0, cad = !fois && CADENCE[g], pied = cad && cad[1] === 'pas', total = dure(e);
+  // Jamais de nombre à la voix : sur l'iPad, chaque phrase fige l'image un instant
   const jets = [], coups = [], sons = [], q = { jets, coups, sons, ordres: [], gels: [], c: 0, s: 0 };
   const coup = (t, f) => coups.push({ t, f }), bruit = (t, f) => sons.push({ t, f });
   let P = 1, T0 = 0, vit = 56;
@@ -43,7 +44,7 @@ function partition(e) {
         // Reculer, c'est la deuxième moitié du geste ; sur place, elle reste là où elle a avancé
         q.ordres.push({ o, debut: o[4] === 0 ? m + f2 - f : 0, dx: la && o[4] === undefined ? 26 : 0 }); la = o[4] ?? la;
         coup(t - per / 2, () => { $('#consigne').textContent = o[0]; parle(o[0]); });
-      } else if (!fin && (per >= 2.4 || der || per >= 1.2 && i % 2)) coup(t + .15, () => parle(der ? `${n}, dernier !` : String(i + 1)));
+      }
       const f = G[h].f, tir = X.boss && f !== 'att' && f;
       jets.push({ t, h, n: fin ? '' : i + 1, s: s || signeDe(h), c: couleur(h) + (fin ? ' serre' : ''), P: vif && !fin && P, tir, vague: k === 'v' });
       if (tir) { coup(t - VOL, () => bougeBoss('lance', .7)); bruit(t - VOL, w => joue(500, w, .35, .07, 'sine', 160)); }
@@ -77,7 +78,6 @@ function partition(e) {
   jets.push({ t: total, s: 'fin', c: (pied ? 'pied' : cad && cad[0] < 1 ? 'moyen' : '') + ' fini' });
   if (fin && !doux) for (let r = n; r > 0; r--) {
     coup(n - r, () => seconde(r)); bruit(n - r, w => { joue(110, w, .3, .2, 'sine', 45); joue(r > 3 ? 659 : 988, w, .14, .1); });
-    if (r < 6) coup(n - r + .15, () => parle(String(r)));
   }
   // Un geste en secondes garde le temps en petit : ce n'est pas lui qui donne le rythme
   if (k === 'd') for (let r = n; r > 0; r--) coup(Math.max(0, n - r), () => ecrit(Math.ceil(r) + ' s', 0));
@@ -86,10 +86,7 @@ function partition(e) {
   for (const r of [3, 2, 1]) { coup(but - r * Q, () => ecrit(r)); bruit(but - r * Q, w => joue(440, w, .13, .13)); }
   // Au premier tour, la voix dit aussi comment faire : avant le 3, 2, 1 si elle a le temps, sinon une fois partie
   const premier = !tourFait() && !fin, court = premier && BREF[g], enLisant = court && dureeVoix(`${e[1]} ${court}`) <= lire + but - 3 * Q;
-  if (court && !enLisant) {
-    const un = coups.find(c => c.t === .15), f = () => parle(court);
-    if (un) un.f = f; else coup(fois ? .15 : .5, f);
-  }
+  if (court && !enLisant) coup(fois ? .15 : .5, () => parle(court));
   if (k === 's') coup(0, () => { ecrit(''); X.mouv = calme ? 'repos' : 'danse'; });
   if (!fois && !cad) bruit(0, w => joue(784, w, .5, .1));
   // L'air de l'île, calé sur la pulsation

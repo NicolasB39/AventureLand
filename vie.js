@@ -104,7 +104,7 @@ function cri(id, st = 1) {
 }
 function parle(t, ton_ = 1.3) {
   try {
-    speechSynthesis.cancel();
+    if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
     if (S.muet || !t) return;
     const u = new SpeechSynthesisUtterance(t);
     u.lang = 'fr-FR'; u.pitch = ton_; u.rate = 1.05;
