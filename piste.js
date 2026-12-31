@@ -18,6 +18,7 @@ const signe = s => s ? `<svg viewBox="0 0 24 24">${SIGNES[s]}</svg>` : '';
 const pisteHTML = () => `<div id="piste" class="${X.boss ? 'duel' : ''}" style="--cx:${cibleX()}px"><div id="lueur"></div><div id="tapis"></div><i class="visee"><b></b></i><i class="visee"><b></b></i>
   <div id="modele"><svg viewBox="-12 -50 256 256" width="520" height="520" aria-hidden="true"></svg></div><div id="jets">${'<div class="jet"></div>'.repeat(NB_JETS)}</div><p id="aide"></p></div>`;
 
+const tourFait = () => Math.floor(X.e / X.d.et.length); // le nombre de tours déjà faits
 /* Tout ce qui arrive pendant une étape, à l'heure de X.t : les jetons, les coups (à l'image) et les sons */
 function partition(e) {
   const [k, , n, per, , g] = e, v = vitesse(e), lire = lecture(e), fin = k === 'f', doux = fin && finDouce(), vif = G[g].vif, fois = per > 0, cad = !fois && CADENCE[g], pied = cad && cad[1] === 'pas', total = dure(e);
@@ -81,7 +82,7 @@ function partition(e) {
   const but = k === 'v' ? T0 : 0, Q = Math.min(cad ? P < .7 ? 2 * P : P > 1 ? P / 2 : P : P, (lire + but - .1) / 3);
   for (const r of [3, 2, 1]) { coup(but - r * Q, () => ecrit(r)); bruit(but - r * Q, w => joue(440, w, .13, .13)); }
   // Au premier tour, la voix dit aussi comment faire : avant le 3, 2, 1 si elle a le temps, sinon une fois partie
-  const court = X.e < X.d.et.length && !fin && BREF[g], enLisant = court && dureeVoix(`${e[1]} ${court}`) <= lire + but - 3 * Q;
+  const premier = !tourFait() && !fin, court = premier && BREF[g], enLisant = court && dureeVoix(`${e[1]} ${court}`) <= lire + but - 3 * Q;
   if (court && !enLisant) {
     const un = coups.find(c => c.t === .15), f = () => parle(court);
     if (un) un.f = f; else coup(fois ? .15 : .5, f);
@@ -94,7 +95,7 @@ function partition(e) {
   X.air = a0 + Math.ceil(total / pas) - m0;
   for (const l of [coups, sons]) l.sort((a, b) => a.t - b.t);
   const dit = but - 3 * Q - .15;
-  return Object.assign(q, { bref: enLisant && court, P, T0, per: fois ? per : cad ? P : 0, vit, cad, pied, vif, lit: X.e < X.d.et.length && !fin ? 4.5 : dit + lire > .9 ? dit : -99, demo: fois && k !== 'o' && !fin ? but - 4 * Q : 0, saut: k === 's' ? .5 : P });
+  return Object.assign(q, { bref: enLisant && court, P, T0, per: fois ? per : cad ? P : 0, vit, cad, pied, vif, lit: premier ? 4.5 : dit + lire > .9 ? dit : -99, demo: fois && k !== 'o' && !fin ? but - 4 * Q : 0, saut: k === 's' ? .5 : P });
 }
 
 /* ---------- Les sons : préparés un quart de seconde d'avance, à l'heure de la carte son ---------- */
@@ -169,7 +170,7 @@ function montrePose() {
   const [g, u, dx] = pose();
   if (e.dataset.g !== g) { e.dataset.g = g; $('#modele').style.left = cibleX() - (G[g].e && G[g].v !== 'f' ? 176 : 236) + 'px'; }
   e.style.transform = dx ? `translateX(${dx * 2.03}px)` : '';
-  const dessin = dessinGeste(X.et[X.e][5] === 'fente' && Math.floor(X.e / X.d.et.length) % 2 ? 'fente2' : g, (calme ? Math.round(u) + .001 : u) * G[g].t, X.t + 20);
+  const dessin = dessinGeste(X.et[X.e][5] === 'fente' && tourFait() % 2 ? 'fente2' : g, (calme ? Math.round(u) + .001 : u) * G[g].t, X.t + 20);
   if (e.dessin !== dessin) e.innerHTML = e.dessin = dessin;
 }
 function montreJets() {
@@ -215,7 +216,7 @@ function installe(e) {
   const q = X.q = partition(e), p = $('#piste');
   Object.assign(q, { large: (app.offsetWidth + 1180) / 2 + 70, boites: $('#jets').children, visees: p.querySelectorAll('.visee') });
   p.className = (X.boss ? 'duel ' : '') + (q.pied ? 'deux' : '') + (vitesse(e) > 1 ? ' vite' : '');
-  $('#aide').textContent = X.aide = nomme(explique(e[5], Math.floor(X.e / X.d.et.length))); X.vu = 0;
+  $('#aide').textContent = X.aide = nomme(explique(e[5], tourFait())); X.vu = 0;
   for (const j of q.boites) { j.i = -1; j.style.visibility = 'hidden'; }
   montrePose();
 }

@@ -414,13 +414,13 @@ const lieuDefi = () => X.boss ? COMBAT.B.ile : ileDe(X.d.type), typeDefi = () =>
 function toursDefi(d) {
   const tours = nbTours(), n = d.et.length, fin = finalDe(d), base = d.et.reduce((s, e) => s + dure(e), 0), et = [];
   // Après un geste au sol, elle a le temps de se relever
-  const lis = i => i < n || G[d.et[(i - 1) % n][5]].sol ? LIRE : LIRE_VITE, tour = i => d.et.reduce((s, _, j) => s + lis(i - i % n + j), 0);
-  fin[6] = lis(tours * n);
+  const releve = j => G[d.et[(j + n - 1) % n][5]].sol ? LIRE : LIRE_VITE, apres = d.et.reduce((s, _, j) => s + releve(j), 0);
+  fin[6] = releve(0);
   const un = (S.duree - prend(fin)) / tours;
   let du = 0; // ce que l'arrondi laisse passe au geste suivant, et le dernier reste au final
   for (let i = 0; i < tours * n; i++) {
-    const [k, texte, nb, per, mouv, g] = d.et[i % n], lit = lis(i), v = i >= n && G[g].vif ? PLUS_VITE : 1, p = per && per / v;
-    du += (un - tour(i)) * dure(d.et[i % n]) / base;
+    const [k, texte, nb, per, mouv, g] = d.et[i % n], lit = i < n ? LIRE : releve(i % n), v = i >= n && G[g].vif ? PLUS_VITE : 1, p = per && per / v;
+    du += (un - (i < n ? LIRE * n : apres)) * dure(d.et[i % n]) / base;
     const x = (du - (k === 'v' ? .8 : 0)) / (p || 1), e = [k, texte, borne(i < tours * n - 1 ? Math.round(x) : Math.floor(x + .5 / (p || 1)), 1, G[g].max || 999), p, mouv, g, lit, v];
     du -= dure(e); et.push(e);
   }
@@ -467,7 +467,7 @@ function defiPause() {
 }
 // Tout s'arrête ; rep : secondes avant de repartir, 0 pour attendre qu'elle le demande
 function fige(rep) {
-  const [haut, tour, , chiffre] = X.haut = [$('#haut'), ...$('#haut').children];
+  const haut = $('#haut'), tour = $('#tour'), chiffre = $('#chiffre');
   if (!X.pause) X.ecrit = [haut.className, tour.textContent, chiffre.className, chiffre.textContent];
   else { X.regle = ''; $('#aide').textContent = X.aide; }
   X.pause = 1; X.rep = rep;
@@ -478,7 +478,7 @@ function repart(dt) {
   X.rep = Math.max(0, X.rep - dt);
   if (X.rep) { if (!X.regle && ecrit(Math.ceil(X.rep))) note(440, 0, .13, .13); return; }
   X.pause = 0; X.regle = '';
-  const [haut, tour, , chiffre] = X.haut;
+  const haut = $('#haut'), tour = $('#tour'), chiffre = $('#chiffre');
   [haut.className, tour.textContent, chiffre.className, chiffre.textContent] = X.ecrit;
   $('#aide').textContent = X.aide; $('#elan').classList.remove('fige');
   if (X.t <= -lecture(X.et[X.e])) parle(X.dire);

@@ -158,7 +158,7 @@ function comptes(l) {
   const b = l.filter(d => d.b).length, n = l.length - b, a = b % 3;
   return [n && `${n} défi${s_(n)}`, b > 2 && `${Math.floor(b / 3)} boss`, a && `${a} assaut${s_(a)}`].filter(Boolean);
 }
-const ETOILE = `<svg width="42" height="42" viewBox="0 0 24 24" fill="#FFDE8E" stroke="#3B2436" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 3l2.7 5.8 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3.1 1.2-6.2L3 9.6l6.3-.8z"/></svg>`;
+const ETOILE = `<svg width="42" height="42" viewBox="0 0 24 24" fill="#FFDE8E" stroke="#3B2436" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="${ONGLETS_P.progres[1]}"/></svg>`;
 function ligneDefis(l, plus) {
   const noms = [...new Set(l.map(d => d.d).filter(Boolean))];
   return `<div class="ligne row defis">${ETOILE}<span class="plein"><b style="display:block">Défis</b>${noms.map(n => `<span class="gris">${esc(n)}</span>`).join('')}</span><span class="f">${plus ? '+ ' : ''}${comptes(l).join('<br>')}</span></div>`;

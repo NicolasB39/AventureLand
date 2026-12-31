@@ -44,7 +44,7 @@ const CREATURES = [
   { id: 'valsouris', type: 'air', besoin: 0, noms: ['Valsouris', 'Tangouris', 'Balletouris'], coup: 'Pirouette cyclone', txt: 'Danse sur les nuages, surtout ceux qui voudraient dormir.' },
   { id: 'plouffon', type: 'eau', besoin: 0, noms: ['Plouffon', 'Vaguelon', 'Tsunamou'], coup: 'Éclabousse royale', txt: 'Éclabousse d’abord, s’excuse ensuite. Parfois.' },
   { id: 'mousseron', type: 'plante', besoin: 0, noms: ['Mousseron', 'Boletor', 'Champignarque'], coup: 'Regard qui tue', txt: 'Pas fâché. C’est juste sa tête.' },
-  { id: 'braisette', type: 'feu', besoin: 0, noms: ['Braisette', 'Flambette', 'Volcanette'], coup: 'Tartine ardente', txt: 'Fait griller ses tartines avec sa queue.' },
+  { id: 'braisette', elle: 1, type: 'feu', besoin: 0, noms: ['Braisette', 'Flambette', 'Volcanette'], coup: 'Tartine ardente', txt: 'Fait griller ses tartines avec sa queue.' },
   { id: 'boingrelot', type: 'foudre', besoin: 0, noms: ['Boingrelot', 'Rebondor', 'Trampolor'], coup: 'Rebond survolté', txt: 'Rebondit même en dormant. Surtout en dormant.' },
   { id: 'rocaillou', type: 'roche', besoin: 0, noms: ['Rocaillou', 'Rocaillard', 'Rocamont'], coup: 'Dérapage sismique', txt: 'Adore la vitesse. Personne n’ose lui dire la vérité.' },
   { id: 'dodolune', type: 'lune', besoin: 0, noms: ['Dodolune', 'Ronflune', 'Pleinelune'], coup: 'Sieste foudroyante', txt: 'S’étire, bâille, recommence. Un vrai programme.' },
@@ -214,11 +214,11 @@ const GRADES = [[1, 'Moussaillonne'], [2, 'Exploratrice'], [3, 'Navigatrice'], [
 const ILES = [
   { nom: 'Île Fleuret', b: [64, 566], type: 'acier', sol: [175, 462, 52], fond: 'fleuret', x: 174, y: 472, gardien: 'Sire Rouille', img: 'rouille' },
   { nom: 'Île Tourbillon', b: [610, 300], type: 'air', sol: [411, 303, 46], fond: 'tourbillon', x: 423, y: 313, gardien: 'Maestro Bourrasque', img: 'g_bourrasque' },
-  { nom: 'Île Lagon', b: [800, 466], type: 'eau', sol: [566, 468, 30], fond: 'lagon', x: 629, y: 477, gardien: 'Comtesse Hippolyte', img: 'g_hippolyte' },
+  { nom: 'Île Lagon', b: [800, 466], type: 'eau', sol: [566, 468, 30], fond: 'lagon', x: 629, y: 477, gardien: 'Comtesse Hippolyte', elle: 1, img: 'g_hippolyte' },
   { nom: 'Île Racine', b: [196, 640], type: 'plante', sol: [390, 634, 60], fond: 'foret', x: 395, y: 645, gardien: 'Papi Racine', img: 'g_racine' },
-  { nom: 'Île Ressort', b: [520, 654], type: 'foudre', sol: [714, 640, 52], fond: 'orage', x: 708, y: 648, gardien: 'Professeure Kangowatt', img: 'g_kangowatt' },
+  { nom: 'Île Ressort', b: [520, 654], type: 'foudre', sol: [714, 640, 52], fond: 'orage', x: 708, y: 648, gardien: 'Professeure Kangowatt', elle: 1, img: 'g_kangowatt' },
   { nom: 'Île Rocaille', b: [796, 492], type: 'roche', sol: [985, 580, 46], fond: 'roche', x: 999, y: 589, gardien: 'Baron Granit', img: 'g_granit' },
-  { nom: 'Île Braise', b: [672, 306], type: 'feu', sol: [818, 343, 46], fond: 'volcan', x: 820, y: 353, gardien: 'Cheffe Flambine', img: 'g_flambine' },
+  { nom: 'Île Braise', b: [672, 306], type: 'feu', sol: [818, 343, 46], fond: 'volcan', x: 820, y: 353, gardien: 'Cheffe Flambine', elle: 1, img: 'g_flambine' },
   { nom: 'Île Dodo', b: [1000, 330], type: 'lune', sol: [1062, 246, 34], fond: 'nuit', x: 1065, y: 252, gardien: 'Pincette', img: 'pincette' }
 ];
 
@@ -277,7 +277,7 @@ const DUELS = [
     fin: 'Battue, et rallumée ! À table, tout le monde. Et personne ne mange seul, ce soir.'
   }, {
     fond: 'nuit',
-    debut: 'Mes deux pinces contre ton épée. C’est presque équitable. Et je ne bâille pas : je rugis.',
+    imgFin: 'pincettedort', debut: 'Mes deux pinces contre ton épée. C’est presque équitable. Et je ne bâille pas : je rugis.',
     touche: ['Touché. J’avais fermé un œil. C’était pour viser.', 'Encore un ! Et après, un verre d’eau. Et une histoire. Et… ouaaah.'],
     fin: 'Battu… C’est merveilleux. Merci, {n}. Réveille-moi si… Non. Ne me réveille pas.',
     appel: 'Pincette réclame son duel !',

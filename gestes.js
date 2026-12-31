@@ -90,7 +90,8 @@ function mimer() {
 const reveil = e => e[0] === 'c' || e[0] === 'v' ? `${e[2]} fois` : e[0] === 'o' ? `${e[2]} ${e[5] === 'ordres' ? 'ordres' : 'coups'}` : `${e[2]} secondes`;
 const redire = e => { parle(''); parle(`${accorde(e[1])}. ${explique(e[5])}`); };
 // La règle du jeu ; les couleurs, seulement s'il y en a
-const loiDuJeu = d => [d.et[0][0] === 's' ? 'Quand le jeton arrive dans le cercle, ne bouge plus.' : 'Fais le geste quand le jeton arrive dans le cercle.', ...(d.et.some(e => e[0] === 'o' || couleur(e[5])) ? ['Rouge, tu attaques.', 'Bleu, tu esquives.'] : [])];
+const statues = d => d.et[0][0] === 's';
+const loiDuJeu = d => [statues(d) ? 'Quand le jeton arrive dans le cercle, ne bouge plus.' : 'Fais le geste quand le jeton arrive dans le cercle.', ...(d.et.some(e => e[0] === 'o' || couleur(e[5])) ? ['Rouge, tu attaques.', 'Bleu, tu esquives.'] : [])];
 const jeton = (c, s) => `<span class="jet ${c}">${s ? signe(s) : '<b>1</b>'}</span>`;
 // Avant le défi : tous les gestes, pour les essayer tranquillement
 function gestes() {
@@ -98,7 +99,7 @@ function gestes() {
   ambiance('');
   montrer(`<div class="col" style="height:100%;background:var(--fond);padding:24px 28px;gap:14px"><div class="row" style="gap:18px;color:#FFF6DE">${retour(X.boss ? 'arene()' : 'defi(0,X.d)')}<div style="flex:1"><h1 style="font-size:36px">${d.nom}</h1><b style="font-size:17px">${n > 1 ? 'Trois gestes' : 'Un seul geste'}${d.et.some(e => G[e[5]].sol) ? '' : ', debout'}, à faire ${fois} fois${vite ? tours > 2 ? ' et plus vite dès la deuxième' : ', la deuxième plus vite' : ''}.<br>Pose l’iPad en vue, fais de la place. Pieds nus ou baskets, jamais en chaussettes.</b></div><button class="btn" onclick="defiVa()">Je suis prête !</button></div>
   <div style="flex:1;min-height:0;display:grid;grid-template-columns:repeat(${n},minmax(0,${n < 3 ? 400 : 380}px));gap:14px;justify-content:center">${et.slice(0, n).map((e, i) => `<button class="carte col" style="padding:12px 12px 14px;gap:8px;align-items:center;justify-content:flex-start;text-align:center;overflow:hidden" onclick="redire(X.d.et[${i}])"><span class="row" style="gap:8px"><i class="rang f la">${i + 1}</i><b style="color:#8A5A32;font-size:17px">${reveil(e)}</b></span><span class="f" style="font-size:26px;line-height:1.15">${nomme(accorde(e[1]))}</span><span class="socle">${geste(e[5], 240)}</span><span style="font:600 23px/1.35 Mali">${nomme(explique(e[5]))}</span></button>`).join('')}</div>
-  <div class="regle"><i class="visee">${jeton(d.et[0][0] === 's' ? 'fige' : '', d.et[0][0] === 's' && 'pause')}</i><span>${r1}</span>${rouge ? `${jeton('att', 'epee')}<span>${rouge}</span>${jeton('esq', 'bas')}<span>${bleu}</span>` : ''}</div>
+  <div class="regle"><i class="visee">${statues(d) ? jeton('fige', 'pause') : jeton('')}</i><span>${r1}</span>${rouge ? `${jeton('att', 'epee')}<span>${rouge}</span>${jeton('esq', 'bas')}<span>${bleu}</span>` : ''}</div>
   <div class="row" style="color:#FFF6DE;justify-content:space-between;font:700 17px Mali;margin:-4px 4px -8px"><span>Touche une carte pour l’écouter.</span><span>${X.boss ? 'Et pour finir : dix secondes de petites touches rapides. Son bouclier n’aime pas ça.' : d.elan ? 'Et pour finir : dix secondes de final, à fond.' : 'Et pour finir : deux grandes respirations. C’est tout.'}</span></div></div>`);
   mimer(); eveil(app.firstElementChild);
 }

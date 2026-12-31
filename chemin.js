@@ -5,9 +5,9 @@ const mur = () => S.boss >= NB_BOSS ? Infinity : Math.floor(S.boss / 2) * etapes
 // Six boss par île : cinq créatures, puis le gardien
 function boss(j = S.boss) {
   const i = Math.floor(j / 6), o = ILES[i], m = j % 6;
-  if (m === 5) return { nom: o.gardien, img: o.img, ile: o, gardien: i, ...DUELS[i] };
+  if (m === 5) return { nom: o.gardien, elle: o.elle, img: o.img, ile: o, gardien: i, ...DUELS[i] };
   const [id, st, debut] = BOSS[o.type][m];
-  return { nom: creature(id).noms[st - 1], img: id + st, ile: o, fond: o.fond, debut, touche: [...AIE].sort(() => Math.random() - .5), fin: hasard(BRAVO) };
+  return { nom: creature(id).noms[st - 1], elle: creature(id).elle, img: id + st, ile: o, fond: o.fond, debut, touche: [...AIE].sort(() => Math.random() - .5), fin: hasard(BRAVO) };
 }
 const barre = (b = boss()) => nomme(b.appel || `${b.nom} te barre la route !`);
 
@@ -94,7 +94,7 @@ let COMBAT;
 const MANCHES = ['Premier assaut : on s’échauffe', 'Deuxième assaut : ça se corse', 'Dernier assaut : à toi de jouer !'];
 const tireDuel = (n, pris) => tireDefi(d => d.boss === n + 1, pris);
 // Certains boss sont des dames
-const accorde = (t, b = X?.boss && COMBAT.B) => b && /^(Comtesse|Professeure|Cheffe)|ette$/.test(b.nom) ? t.replace(/\bIl\b/g, 'Elle').replace(/\bil\b/g, 'elle') : t;
+const accorde = (t, b = X?.boss && COMBAT.B) => b?.elle ? t.replace(/\bIl\b/g, 'Elle').replace(/\bil\b/g, 'elle') : t;
 // Le combat en cours reste dans la sauvegarde jusqu'à la victoire ; js : le jour de chaque assaut gagné
 const garderCombat = () => { S.combat = { j: COMBAT.j, n: COMBAT.n, d: COMBAT.pris.map(d => d.nom), js: COMBAT.js }; sauver(); };
 function combat() {
@@ -112,7 +112,7 @@ function arene(choc) {
   ambiance(fini ? '' : B.ile.type);
   montrer(`<img class="abs" src="${decor(B.fond)}" alt="" style="width:100%;height:100%;object-fit:cover"><div class="abs" style="inset:0;background:linear-gradient(#2B2140C0,#2B214050 45%,#2B2140A0)"></div>
   <div class="abs row" style="left:28px;right:28px;top:24px;justify-content:space-between;color:#FFF6DE">${fini ? '<span style="width:144px"></span>' : `<button class="btn sec" style="height:54px;font-size:18px" onclick="chemin('On reviendra. Rien ne presse.')">Revenir plus tard</button>`}<h1 class="titre" style="font-size:42px">${B.nom}</h1>${ecus()}</div>
-  <div class="scene" style="pointer-events:none"><div class="abs" style="left:44px;bottom:40px">${img('garde' + S.av, 300)}</div><div class="abs ${choc ? 'choc' : fini ? '' : 'bob'}" id="gardien" style="right:36px;bottom:40px">${img(fini && B.img === 'pincette' ? 'pincettedort' : B.img, 330)}</div>
+  <div class="scene" style="pointer-events:none"><div class="abs" style="left:44px;bottom:40px">${img('garde' + S.av, 300)}</div><div class="abs ${choc ? 'choc' : fini ? '' : 'bob'}" id="gardien" style="right:36px;bottom:40px">${img(fini && B.imgFin || B.img, 330)}</div>
   <div class="abs bulle" data-de="#gardien img" role="status" style="right:36px;bottom:392px;width:276px;font-size:18px">${nomme(COMBAT.dit)}</div></div>
   <div class="abs carte col pop" style="left:50%;top:142px;width:430px;margin-left:-215px;padding:22px 24px;gap:12px;align-items:center;text-align:center"><div class="row" style="gap:10px">${[0, 1, 2].map(i => `<i class="rang f ${i < n ? 'fait' : i === n ? 'la' : ''}">${i < n ? '✓' : i + 1}</i>`).join('')}</div>
   ${fini ? `<h1 style="font-size:36px">${B.gardien >= 0 ? `${B.ile.nom} libérée !` : fin ? 'Chapitre terminé !' : 'Victoire !'}</h1><b>${B.gardien >= 0 ? B.bilan || `${B.nom} a retrouvé la mémoire, et l’île ses couleurs.` : fin ? 'La suite de l’histoire s’ouvre.' : 'Le chemin est libre, et son booster est à toi.'} +${3 * DEFI} points d’énergie !</b><button class="btn" onclick="surprises(EV,'${fin ? '' : 'Le chemin est libre !'}')">Continuer</button>`
