@@ -1,5 +1,5 @@
 /* ---------- Compter le temps : le chrono, un cours, ou de mémoire ---------- */
-const OUBLI = 120, MINUTES = [5, 10, 15, 20, 25, 30, 45, 60];
+const OUBLI = 120, MINUTES = [5, 10, 15, 20, 30, 45, 60];
 // L'activité en cours : a, m, r, j = jour, o = compté par, k = activité du cours, c = ligne corrigée
 let D;
 
@@ -11,6 +11,7 @@ const COURONNE = '<svg viewBox="0 0 66 48" width="66" height="48" aria-hidden="t
 const horloge = (h, m) => { const l = (a, r) => `${30 + r * Math.sin(a * Math.PI / 180)} ${30 - r * Math.cos(a * Math.PI / 180)}`; return `<svg width="66" height="66" viewBox="0 0 60 60" aria-hidden="true" stroke="#3B2436" stroke-linecap="round"><circle cx="30" cy="30" r="26" fill="#FFF8E6" stroke-width="4"/>${[0, 90, 180, 270].map(a => `<path d="M${l(a, 21)}L${l(a, 22)}" stroke-width="3"/>`).join('')}<path d="M30 30L${l(h % 12 * 30 + m / 2, 12)}" stroke-width="5"/><path d="M30 30L${l(m * 6, 19)}" stroke="#C9503F" stroke-width="3.500"/></svg>`; };
 const PLUME = l => `<svg width="${l}" height="${l}" viewBox="0 0 40 40" style="flex:none" aria-hidden="true" stroke="#3B2436" stroke-width="3" stroke-linejoin="round"><path d="M6 34l3-11L27 5l8 8-18 18Z" fill="#E9A84E"/><path d="M9 23l8 8M22 10l8 8" fill="none"/></svg>`;
 const MEDAILLE = '<svg width="78" height="92" viewBox="0 0 60 70" aria-hidden="true" stroke="#3B2436" stroke-width="3.500" stroke-linejoin="round"><path d="M17 38L9 66l11-5 7 8 5-28ZM43 38l8 28-11-5-7 8-5-28Z" fill="#C9503F"/><circle cx="30" cy="27" r="23" fill="#FFD23E"/><path d="M30 12l4.500 10 11 1-8.500 7 3 11-10-6-10 6 3-11-8.500-7 11-1Z" fill="#FFF6DE"/></svg>';
+const COCHE = '<svg width="44" height="44" viewBox="0 0 40 40" style="flex:none" aria-hidden="true" stroke="#3B2436" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="20" r="18" fill="#9CC46A" stroke-width="3"/><path d="M11 21l6 6 12-13" fill="none" stroke-width="5"/></svg>';
 // Qui a compté le temps d'une ligne du journal ; rien pour les anciennes lignes
 const MARQUES = { chrono: [CHRONO(22), 'Chronomètre'], cours: [AGENDA(24), 'Cours'], memoire: [PENSEE(24), 'De mémoire'], exos: [GESTE(24), 'Exercices'], parent: [PLUME(24), 'Ajouté par toi'] };
 // De quoi se représenter la durée
@@ -21,7 +22,7 @@ const autres = () => S.log.filter(e => e.id !== D.c);
 // La dernière activité notée aujourd'hui peut se corriger : rien ne change avant « C'est corrigé ! »
 const derniere = () => S.oups?.j === jour() ? S.log.find(e => e.id === S.oups.id) : undefined;
 // Seul ce qui est noté de mémoire garde une durée à choisir
-function corrige(dit, sur) { (D.o === 'memoire' && MINUTES.includes(D.m) ? deja : choix)(dit, sur); }
+function corrige(dit, sur) { (D.o === 'memoire' && D.m <= 120 ? deja : choix)(dit, sur); }
 function oups() {
   const e = derniere();
   if (!e) return carte();
@@ -60,7 +61,7 @@ function entrees() {
       <span class="f">Je commence maintenant</span><span>Le chrono compte à ta place. Toi, tu files. Et tu gagnes ${100 * BONUS_CHRONO} % de points en plus.</span><span class="btn f">Lancer le chrono</span></button>
     <div class="carte col" id="cours"><div class="row" style="gap:18px">${AGENDA(68)}<div><h2 class="f">Mon cours</h2><p>${l.length ? 'Un seul toucher, et c’est compté.' : coursPrevus().length ? 'C’est compté pour aujourd’hui. L’agenda peut refermer l’œil.' : `Pas de cours aujourd’hui. Même les épées font la grasse matinée.${S.cours.length ? '' : ' Un parent peut ajouter les tiens dans son espace.'}`}</p></div></div>
       ${l.length ? `<div class="row seances">${l.map(({ a, m, i }) => { const { nom, type } = ACTIVITES[a], long = nom.length > 9; return `<button class="tuile row seance ${long ? 'long' : ''}" style="${petit ? 'height:64px' : ''}" onclick="seance(${i})">${img('t_' + type, long ? 36 : petit ? 40 : 48)}<span><b>${nom}</b>${duree(m)}</span><em>+${gagne(a, m)}</em></button>`; }).join('')}</div>` : ''}</div>
-    <button class="carte row" id="dejaB" onclick="deja()">${PENSEE(124)}<span class="col" style="gap:6px"><span class="f">C’est déjà fait</span><span>Pas de chrono cette fois ? Raconte de mémoire, de 5 minutes à 1 heure.</span></span></button>
+    <button class="carte row" id="dejaB" onclick="deja()">${PENSEE(124)}<span class="col" style="gap:6px"><span class="f">C’est déjà fait</span><span>Pas de chrono cette fois ? Raconte de mémoire. À peu près, ça suffit.</span></span></button>
   </div>
   <div class="row pied">${img('pincette', 128)}<div class="bulle" data-de=".pied img">Je te conseille le chrono. Il fait tout le travail, et moi je fais semblant de l’aider.</div></div></div>`));
 }
@@ -70,7 +71,7 @@ function entrees() {
 const panneau = (dos, gros, sous, mot, plus = '') => `<div class="col" style="position:relative;overflow:hidden;width:370px;flex:none;padding:28px;background:linear-gradient(#2B2140C0 30%, #2B214000 46%),url(${src('bg_plage')}) 42% 0/auto 100%,${flou(src('bg_plage'))} 42% 0/auto 100%;border-right:4px solid var(--k);gap:14px;color:#FFF6DE"><img class="abs" src="${src('garde' + S.av)}" alt="" style="left:-10px;top:300px;width:390px">
     <div class="row" style="gap:12px;color:var(--k)">${retour(dos)}${plus}</div>
     <div><div class="f titre" style="font-size:84px;line-height:1">+${gros}</div><div class="f titre" style="font-size:24px;--o:2.5px">points d’énergie</div></div>
-    <div class="col" style="gap:8px">${sous}</div>
+    <div class="col" style="position:relative;gap:8px;text-shadow:0 2px 4px #2B2140,0 0 6px #2B2140">${sous}</div>
     <div style="position:relative;margin:auto -14px -46px;color:var(--k)"><div class="bulle" data-de="img[src*=pincette]" style="font-size:16px;width:fit-content;max-width:310px" role="status">${mot}</div>${img('pincette', 180)}</div></div>`;
 // Les points de la ligne en cours, et la jauge du prochain booster
 function gain() {
@@ -87,15 +88,25 @@ function grille(f, cible) {
 const visages = (f, cl = '') => VISAGES.map((v, i) => `<button class="tuile ${cl}" style="${cl ? '' : 'width:112px;height:104px'}" aria-pressed="${D.r === i}" onclick="D.r=${i};${f}()"><span class="col" style="align-items:center;gap:5px">${visage(i, cl ? 76 : 50)}${v[0]}</span></button>`).join('');
 
 /* ---------- C'est déjà fait : de mémoire, autant de fois qu'elle veut ---------- */
+// La dernière ligne d’aujourd’hui notée sur l’iPad
+const recente = () => S.log.filter(e => e.j === jour() && e.o !== 'parent').sort((a, b) => b.id - a.id)[0];
+const ajuste = d => { D.m = Math.max(1, Math.min(120, D.m + d)); deja(); };
+// Les durées toutes faites, ou le réglage à la minute
+function durees() {
+  const autre = D.m > 0 && !MINUTES.includes(D.m), b = d => `<button class="btn sec" style="width:84px;height:68px;padding:0;font-size:28px" onclick="ajuste(${d})" aria-label="${d > 0 ? 'Ajouter' : 'Enlever'} ${Math.abs(d)}">${d > 0 ? '+' : '−'}${Math.abs(d)}</button>`;
+  if (D.reg) return `${b(-5)}${b(-1)}<span class="f" role="status" style="flex:1;text-align:center;font-size:38px;white-space:nowrap">${duree(D.m)}</span>${b(1)}${b(5)}<button class="btn sec" style="height:68px;padding:0 6px;font-size:15px" onclick="D.reg=0;deja()">Durées<br>toutes faites</button>`;
+  return MINUTES.map(m => `<button class="tuile" style="flex:1;height:68px;font-size:20px" aria-pressed="${D.m === m}" onclick="D.m=${m};deja()">${duree(m)}</button>`).join('') + `<button class="tuile" style="flex:1;height:68px;font-size:${autre ? 17 : 20}px;white-space:nowrap" aria-pressed="${autre}" onclick="D.reg=1;D.m=Math.min(120,D.m||10);deja()">Autre${autre ? '<br>' + duree(D.m) : ''}</button>`;
+}
 function deja(dit, sur) {
   D.o = 'memoire';
+  const x = D.j === jour() && !D.c && recente(), depuis = x && Date.now() - x.id;
   const manque = D.a < 0 ? 0 : !D.m ? 1 : D.r < 0 ? 2 : -1, cible = i => i === manque ? 'cible' : '', apres = i => debute() && manque >= 0 && manque < i ? 'apres' : '', [pts, jauge] = gain();
   const mot = dit || (D.a < 0 ? 'Raconte, je note tout. Enfin, ce qu’on peut noter avec des pinces.' : motDe());
   montrer(nomme(`<div class="row" style="height:100%;align-items:stretch">${panneau(D.c ? 'carte()' : 'entrees()', pts, jauge, mot, supprimer(sur))}
   <div class="col" style="flex:1;padding:34px 44px 44px;justify-content:space-between">
     <div class="row" style="justify-content:space-between"><h1 style="font-size:28px;white-space:nowrap">Qu’est-ce que tu as fait ?</h1><div class="seg">${['Aujourd’hui', 'Hier'].map((x, i) => `<button aria-pressed="${D.j === jour(-i)}" onclick="D.j=jour(${-i});deja()">${x}</button>`).join('')}</div></div>
     ${grille('deja', manque === 0)}
-    <div class="col ${cible(1)} ${apres(1)}" style="gap:12px"><div class="row" style="justify-content:space-between"><h2>Pendant combien de temps ?</h2><span>À peu près, ça suffit</span></div><div class="row" style="gap:10px">${MINUTES.map(m => `<button class="tuile" style="flex:1;height:68px;font-size:20px" aria-pressed="${D.m === m}" onclick="D.m=${m};deja()">${duree(m)}</button>`).join('')}</div></div>
+    <div class="col ${cible(1)} ${apres(1)}" style="gap:12px"><div class="row" style="justify-content:space-between;gap:16px"><h2 style="flex:none">Pendant combien de temps ?</h2>${x ? `<span style="text-align:right;line-height:1.25">Dernière activité : <b style="white-space:nowrap">${ACTIVITES[x.a].nom}, ${depuis < 6e4 ? 'à l’instant' : 'il y a ' + duree(Math.floor(depuis / 6e4))}</b></span>` : '<span>À peu près, ça suffit</span>'}</div><div class="row" style="gap:10px">${durees()}</div></div>
     <div class="row" style="justify-content:space-between;align-items:flex-end"><div class="col ${cible(2)} ${apres(2)}" style="gap:12px"><h2>Et tu te sens…</h2><div class="row" style="gap:12px">${visages('deja')}</div></div>
     <button class="btn" style="width:290px;height:82px;padding:0;font-size:${manque < 0 ? 32 : 24}px" ${manque < 0 ? '' : 'disabled'} onclick="${D.c ? 'valider()' : 'cestFait()'}">${manque < 0 ? D.c ? 'C’est corrigé !' : 'C’est fait !' : ['Choisis une activité', 'Choisis une durée', 'Et tu te sens ?'][manque]}</button></div>
   </div></div>`));
@@ -104,12 +115,18 @@ function deja(dit, sur) {
 // Plus de minutes à noter qu'il n'en est passé depuis la dernière activité : Pincette demande, sans rien bloquer
 let SERIE = 0; // dernière saisie d'une série déjà expliquée : plus de question avant 10 minutes de calme
 function cestFait() {
-  const t = Date.now(), p = Math.max(0, ...S.log.filter(e => e.j === jour() && e.o !== 'parent').map(e => e.id)), e = Math.ceil((t - p) / 6e4);
+  const t = Date.now(), x = recente(), d = t - x?.id;
   if (t - SERIE < 6e5) SERIE = t;
-  else if (D.j === jour() && p && D.m > e) return fondPari(`<div class="abs" style="left:28px;top:28px">${retour('deja()')}</div><div class="abs" style="left:56px;bottom:34px">${img('pincette', 290)}</div>
-  <div class="abs bulle" data-de="img[src*=pincette]" style="left:240px;bottom:306px;width:370px;font-size:21px;line-height:1.35;color:var(--k);padding:16px 22px" role="status">Attends. Ta dernière activité, c’était ${t - p < 6e4 ? 'à l’instant' : `il y a ${e}\u00a0minute${s_(e)}`}, et là tu en ajoutes\u00a0${D.m}. Soit tu voyages dans le temps, soit c’était avant.</div>
-  <div class="abs col" style="right:90px;top:300px;width:420px;gap:22px;color:var(--k)"><button class="btn" style="height:104px;font-size:36px" onclick="SERIE=Date.now();valider()">C’était avant</button><button class="btn sec" style="height:70px;font-size:22px" onclick="D.m=0;deja()">Je change la durée</button><button class="discret" style="height:56px;align-self:center" onclick="carte('Rien entendu. J’ai du sable dans les oreilles.')">Oublie, je n’ai rien dit</button></div>`);
+  // Deux saisies de mémoire à moins de 90 s : rien à demander
+  else if (D.j === jour() && x && D.m > Math.ceil(d / 6e4) && (d >= 9e4 || /chrono|exos/.test(x.o))) return question(x, Math.floor(d / 6e4));
   valider();
+}
+function question(x, f) {
+  const meme = x.o === 'chrono' && x.a === D.a;
+  const trait = (nom, v, dit, fond) => `<div class="row" style="gap:16px"><span style="width:200px;text-align:right;font-size:20px">${nom}</span><i style="width:${Math.max(24, 430 * v / D.m)}px;height:34px;border:4px solid var(--k);border-radius:99px;background:${fond}"></i><b class="f" style="font-size:32px;white-space:nowrap">${dit}</b></div>`;
+  fondPari(`<div class="abs" style="left:28px;top:28px">${retour('deja()')}</div>${meme ? '' : `<div class="abs col" style="left:230px;top:92px;gap:16px">${trait('Temps écoulé', f, f ? duree(f) : 'moins d’1 min', '#FFF6DE')}${trait('Ce que tu notes', D.m, duree(D.m), '#F2A93B')}</div>`}<div class="abs" style="left:56px;bottom:34px">${img('pincette', 290)}</div>
+  <div class="abs bulle" data-de="img[src*=pincette]" style="left:240px;bottom:306px;width:370px;font-size:21px;line-height:1.35;color:var(--k);padding:16px 22px" role="status">${meme ? `${ACTIVITES[x.a].nom}, ${duree(x.m)} : le chrono l’a déjà noté. Tu en as fait encore après ?` : 'Attends. Ça ne rentre pas. Soit tu voyages dans le temps, soit c’était avant.'}</div>
+  <div class="abs col" style="right:90px;top:300px;width:420px;gap:22px;color:var(--k)"><button class="btn" style="height:104px;font-size:36px" onclick="SERIE=Date.now();valider()">${meme ? 'Oui, encore' : 'C’était avant'}</button>${meme ? `<button class="btn sec" style="height:70px;font-size:22px" onclick="carte('Parfait. Moins d’écriture, plus de sieste.')">Ah non, c’est bon</button>` : `<button class="btn sec" style="height:70px;font-size:22px" onclick="${f ? `D.m=${f};SERIE=Date.now();valider()` : 'D.m=D.reg=0;deja()'}">${f ? 'Plutôt ' + duree(f) : 'Je change la durée'}</button><button class="discret" style="height:56px;align-self:center" onclick="carte('Rien entendu. J’ai du sable dans les oreilles.')">Oublie, je n’ai rien dit</button>`}</div>`);
 }
 
 /* ---------- Le chrono ---------- */
@@ -173,7 +190,7 @@ const fondPari = h => montrer(nomme(`<div class="rayons" style="--a:#2F6F84;--b:
 const diPari = () => parle(D.q[2], voix('pincette'));
 function pari() {
   D.q = hasard(PARIS);
-  fondPari(`<div class="abs col" style="left:40px;right:40px;top:44px;gap:12px;align-items:center;text-align:center"><h1 style="font-size:44px">Tu as bougé combien de temps, à ton avis ?</h1><p style="font-size:21px">Dis ce que tu sens. Le pari ne change jamais tes points.</p></div>
+  fondPari(`<div class="abs col" style="left:40px;right:40px;top:44px;gap:12px;align-items:center;text-align:center"><h1 style="font-size:44px">Petit jeu : devine ton temps !</h1><p style="font-size:21px">Ton temps est déjà noté. Le pari ne change rien aux points.</p></div>
   <div class="abs bulle" data-de="img[src*=pincette]" style="left:44px;bottom:306px;width:330px;font-size:21px;line-height:1.35;color:var(--k);padding:16px 22px" role="status"><b style="color:#A8432F">Le pari de Pincette</b><br>${D.q[2]}</div>
   <div class="abs" style="left:56px;bottom:34px">${img('pincette', 290)}</div><button class="abs rond" style="left:352px;bottom:60px" onclick="diPari()" aria-label="Réécouter Pincette">${HP}</button>
   <div class="abs col" style="left:440px;right:48px;top:196px;gap:20px;color:var(--k)"><h2 style="font-size:30px;color:#FFF6DE">Et toi, tu paries…</h2><div class="choix8">${[5, 10, 15, 20, 30, 45, 60, 90].map(m => `<button class="tuile" onclick="D.p=${m};revelation()">${duree(m)}</button>`).join('')}</div>
@@ -200,6 +217,7 @@ function revelation() {
   <div class="abs repere fin ${cache}" id="rvrai" style="left:${110 + X(v)}px;top:364px"><span style="top:0;margin-left:-32px">${CHRONO(64)}</span><span class="eti" style="top:92px;background:#FBD98A">Vrai temps</span></div>
   <div class="abs" style="left:26px;bottom:14px">${img('pincette', 136)}</div><div class="abs bulle fin ${cache}" data-de="img[src*=pincette]" style="left:184px;bottom:24px;width:560px;font-size:18px;color:var(--k)" role="status">${mot} ${prix}</div>
   <div class="abs col" style="right:28px;bottom:24px;width:380px;gap:10px;align-items:center;text-align:center"><b id="calc" class="f fin ${cache}" style="font-size:22px;line-height:1.3;text-wrap:balance">${calcule}</b><button class="btn" style="width:320px;height:82px" onclick="valider()">Continuer</button></div>
+  ${D.o === 'chrono' ? `<div class="abs row carte fin ${cache}" id="note" style="left:22px;top:24px;width:280px;padding:8px 10px;gap:10px;color:var(--k);font:700 18px/1.25 Mali">${COCHE}<span>${ACTIVITES[D.a].nom}, ${duree(v)} : c’est noté. Tu n’as rien à ajouter.</span></div>` : ''}
   ${vieux ? `<div class="abs ruban fin ${cache}" role="status"><div>${MEDAILLE}<b class="f">Nouveau record !</b><span>${duree(v - vieux)} de mieux que ton ancien record ${deRecord(D.a)}</span></div></div>` : ''}`);
   const fanfare = () => { if (!vieux || !$('.ruban')) return; bip([784, 1047, 1319, 1047, 1568]); lance(1000, 130, 70); };
   if (calme) return fanfare();
@@ -234,6 +252,7 @@ function noteTout() {
   const e = ligne();
   S.log.push(e); S.oups = { id: e.id, j: jour(), ami: S.ami }; sauver();
   D.c = e.id;
+  if (D.o === 'chrono') SERIE = 0;
 }
 // Noté dès le premier toucher ; la flèche retour l'enlève
 function seance(i) {
@@ -247,7 +266,7 @@ function points() {
   const x = ACTIVITES[D.a], cours = D.o === 'cours', chrono = D.o === 'chrono', pret = D.r >= 0 || cours || chrono, f = EFFORT[x.effort], [pts, jauge] = gain();
   montrer(nomme(`<div class="row" style="height:100%;align-items:stretch">${panneau(cours ? 'retire();sauver();entrees()' : chrono ? 'valider()' : 'oubli()', pts, jauge, motDe())}
   <div class="col" style="flex:1;padding:34px 44px 44px;justify-content:space-between">
-    <div class="col" style="gap:6px;min-height:54px"><h1 style="font-size:36px">C’est noté !</h1>${cours || chrono ? `<p style="font-size:18px">${cours ? 'Tu peux t’arrêter là, ou dire' : 'Si tu veux, dis'} comment tu te sens.</p>` : ''}</div>
+    <div class="col" style="gap:6px;min-height:54px"><h1 style="font-size:36px">${chrono ? 'Le chrono a tout noté !' : 'C’est noté !'}</h1>${cours || chrono ? `<p style="font-size:18px">${cours ? 'Tu peux t’arrêter là, ou dire' : 'Si tu veux, dis'} comment tu te sens.</p>` : ''}</div>
     <div class="carte row recap">${img('t_' + x.type, 112)}<div class="col" style="gap:8px;flex:1"><span class="f" style="font-size:${x.nom.length > 14 ? 28 : 36}px">${x.nom}</span>${chrono ? '<p style="font-size:21px">Et le temps ? Chut. D’abord, tu devines.</p></div>' : `<div class="row fois2"><b>${duree(D.m)}</b><span>×</span>${eclairs(x.effort)}<span>${String(f).replace('.', ',')} point${s_(f)} par minute</span></div></div><span class="f" style="font-size:54px;color:#A8432F">+${gagne(D.a, D.m, D.o)}</span>`}</div>
     <div class="col ${pret ? '' : 'cible'}" style="gap:18px"><h2 style="font-size:28px">Et tu te sens…</h2><div class="row" style="gap:20px">${visages('points', 'visage')}</div></div>
     <button class="btn" style="width:320px;height:92px;padding:0;align-self:flex-end;font-size:${pret ? 34 : 26}px" ${pret ? '' : 'disabled'} onclick="${chrono ? 'pari()' : 'valider()'}">${chrono ? 'Continuer' : pret ? 'C’est fait !' : 'Et tu te sens ?'}</button>
@@ -265,6 +284,7 @@ function noteExo(a, s, j) {
   if (!GAIN.pts) PAS_VU = av.pos;
   GAIN.ev = [...GAIN.ev.filter(x => !x.cad), ...blasonsGagnes(avant, S.log), ...suites(av, ap), ...pts ? trouve() : []];
   GAIN.pts += pts;
+  SERIE = 0;
   sauver();
   return { e, pts, plein: pts < gagne(a, e.m) - gagne(a, v.m) };
 }
