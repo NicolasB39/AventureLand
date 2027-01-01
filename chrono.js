@@ -17,7 +17,7 @@ const MARQUES = { chrono: [CHRONO(22), 'Chronomètre'], cours: [AGENDA(24), 'Cou
 // De quoi se représenter la durée
 const comme = m => m < 8 ? 'deux chansons' : m < 14 ? 'trois ou quatre chansons' : m < 21 ? 'une bonne récré' : m < 36 ? 'un épisode de série' : m < 51 ? 'une mi-temps de foot' : m < 76 ? 'un cours de danse entier' : 'un petit film';
 /* ---------- La ligne en cours, sa correction ---------- */
-const ligne = (id = D.c || Date.now()) => ({ id, j: D.j, a: D.a, m: D.m, r: D.r, x: S.max, ami: D.ami ?? S.ami, o: D.o, ...(D.k >= 0 && { k: D.k }) });
+const ligne = (id = D.c || Date.now()) => ({ id, j: D.j, a: D.a, m: D.m, r: D.r, x: S.max, ami: D.ami ?? S.ami, o: D.o, ...(D.k >= 0 && { k: D.k }), ...(D.dit && { q: D.dit }) });
 const autres = () => S.log.filter(e => e.id !== D.c);
 // La dernière activité notée aujourd'hui peut se corriger : rien ne change avant « C'est corrigé ! »
 const derniere = () => S.oups?.j === jour() ? S.log.find(e => e.id === S.oups.id) : undefined;
@@ -112,22 +112,30 @@ function deja(dit, sur) {
   </div></div>`));
 }
 
-// Plus de minutes à noter qu'il n'en est passé depuis la dernière activité : Pincette demande, sans rien bloquer
+// Plus de minutes à noter qu'il n'y a eu de temps libre aujourd’hui, ou que depuis ce que l’iPad vient de compter : Pincette demande, sans rien bloquer
 let OUBLIE; // la ligne d'un chrono oublié : de mémoire, mais c'est le chrono qui l'a notée
-let SERIE = 0; // dernière saisie d'une série déjà expliquée : plus de question avant 10 minutes de calme
+// En minutes : depuis chaque ligne, le temps passé moins ce qui est noté ensuite ; une réponse ne prend pas de place
+function tempsLibre(l, t) {
+  // Le chrono et les exercices ont pu commencer avant la fenêtre : seul ce qui tient dedans compte
+  const pris = (e, de) => e.q ? 0 : Math.min(e.m + (e.s || 0) / 60, e.o === 'chrono' || e.o === 'exos' ? (e.id - de) / 6e4 : Infinity);
+  return l.length ? Math.max(0, ...l.map((x, i) => (t - x.id) / 6e4 - l.slice(i + 1).reduce((n, e) => n + pris(e, x.id), 0))) : Infinity;
+}
 function cestFait() {
-  const t = Date.now(), x = recente(), d = Math.max(0, t - x?.id); // l’horloge a pu reculer
-  if (t - SERIE < 6e5) SERIE = t;
+  const t = Date.now(), l = S.log.filter(e => e.j === jour() && e.o !== 'parent').sort((a, b) => a.id - b.id), x = l.at(-1);
+  if (D.j !== jour() || !x) return valider();
+  const depuis = Math.max(0, t - x.id) / 6e4, // l’horloge a pu reculer
+     c = x.a === D.a && (x.o === 'chrono' || x.o === 'exos' || x.id === OUBLIE) && D.m > Math.ceil(depuis) && x, f = tempsLibre(l.filter(e => e.o !== 'cours'), t);
   // Deux saisies de mémoire à moins de 90 s : rien à demander
-  else if (D.j === jour() && x && D.m > Math.ceil(d / 6e4) && (d >= 9e4 || x.o !== 'memoire' || x.id === OUBLIE)) return question(Math.floor(d / 6e4));
+  if (c || D.m > Math.ceil(f) && (t - x.id >= 9e4 || x.o !== 'memoire' || x.id === OUBLIE)) return question(Math.floor(f), Math.floor(c ? Math.min(depuis, f) : f), c);
   valider();
 }
-function question(f) {
-  const c = S.log.filter(e => e.j === jour() && e.a === D.a && (e.o === 'chrono' || e.id === OUBLIE)).sort((a, b) => b.id - a.id)[0], sec = (clic, dit) => `<button class="btn sec" style="height:70px;font-size:22px" onclick="${clic}">${dit}</button>`;
+// f : temps libre ; p : la durée proposée ; c : la ligne déjà comptée
+function question(f, p, c) {
+  const sec = (clic, dit) => `<button class="btn sec" style="height:70px;font-size:22px" onclick="${clic}">${dit}</button>`;
   const trait = (nom, v, dit, fond) => `<div class="row" style="gap:16px"><span style="width:200px;text-align:right;font-size:20px">${nom}</span><i style="width:${Math.max(24, 430 * v / D.m)}px;height:34px;border:4px solid var(--k);border-radius:99px;background:${fond}"></i><b class="f" style="font-size:32px;white-space:nowrap">${dit}</b></div>`;
-  fondPari(`<div class="abs" style="left:28px;top:28px">${retour('deja()')}</div>${c && !f ? '' : `<div class="abs col" style="left:230px;top:92px;gap:16px">${trait('Temps écoulé', f, f ? duree(f) : 'moins d’1 min', '#FFF6DE')}${trait('Ce que tu notes', D.m, duree(D.m), '#F2A93B')}</div>`}<div class="abs" style="left:56px;bottom:34px">${img('pincette', 290)}</div>
+  fondPari(`<div class="abs" style="left:28px;top:28px">${retour('deja()')}</div>${f >= D.m || c && !f ? '' : `<div class="abs col" style="left:230px;top:92px;gap:16px">${trait('Temps libre', f, f ? duree(f) : 'moins d’1 min', '#FFF6DE')}${trait('Ce que tu notes', D.m, duree(D.m), '#F2A93B')}</div>`}<div class="abs" style="left:56px;bottom:34px">${img('pincette', 290)}</div>
   <div class="abs bulle" data-de="img[src*=pincette]" style="left:240px;bottom:306px;width:370px;font-size:21px;line-height:1.35;color:var(--k);padding:16px 22px" role="status">${c ? `${ACTIVITES[c.a].nom}, ${duree(c.m)} : le chrono l’a déjà noté. Tu en as fait encore ?` : 'Attends. Ça ne rentre pas. Soit tu voyages dans le temps, soit c’était avant.'}</div>
-  <div class="abs col" style="right:90px;top:300px;width:420px;gap:22px;color:var(--k)"><button class="btn" style="height:104px;font-size:36px" onclick="SERIE=Date.now();valider()">${c ? 'Oui, encore' : 'C’était avant'}</button>${f ? sec(`D.m=${f};SERIE=Date.now();valider()`, 'Plutôt ' + duree(f)) : c ? '' : sec('D.m=D.reg=0;deja()', 'Je change la durée')}${c ? sec(`carte('Parfait. Moins d’écriture, plus de sieste.')`, 'Ah non, c’est bon') : `<button class="discret" style="height:56px;align-self:center" onclick="carte('Rien entendu. J’ai du sable dans les oreilles.')">Oublie, je n’ai rien dit</button>`}</div>`);
+  <div class="abs col" style="right:90px;top:300px;width:420px;gap:22px;color:var(--k)"><button class="btn" style="height:104px;font-size:36px" onclick="D.dit='${c ? 'encore' : 'avant'}';valider()">${c ? 'Oui, encore' : 'C’était avant'}</button>${p ? sec(`D.m=${p};valider()`, 'Plutôt ' + duree(p)) : c ? '' : sec('D.m=D.reg=0;deja()', 'Je change la durée')}${c ? sec(`carte('Parfait. Moins d’écriture, plus de sieste.')`, 'Ah non, c’est bon') : `<button class="discret" style="height:56px;align-self:center" onclick="carte('Rien entendu. J’ai du sable dans les oreilles.')">Oublie, je n’ai rien dit</button>`}</div>`);
 }
 
 /* ---------- Le chrono ---------- */
@@ -253,7 +261,6 @@ function noteTout() {
   const e = ligne();
   S.log.push(e); S.oups = { id: e.id, j: jour(), ami: S.ami }; sauver();
   D.c = e.id;
-  SERIE = 0;
 }
 // Noté dès le premier toucher ; la flèche retour l'enlève
 function seance(i) {
@@ -270,7 +277,7 @@ function points() {
     <div class="col" style="gap:6px;min-height:54px"><h1 style="font-size:36px">${chrono ? 'Le chrono a tout noté !' : 'C’est noté !'}</h1>${cours || chrono ? `<p style="font-size:18px">${cours ? 'Tu peux t’arrêter là, ou dire' : 'Si tu veux, dis'} comment tu te sens.</p>` : ''}</div>
     <div class="carte row recap">${img('t_' + x.type, 112)}<div class="col" style="gap:8px;flex:1"><span class="f" style="font-size:${x.nom.length > 14 ? 28 : 36}px">${x.nom}</span>${chrono ? '<p style="font-size:21px">Et le temps ? Chut. D’abord, tu devines.</p></div>' : `<div class="row fois2"><b>${duree(D.m)}</b><span>×</span>${eclairs(x.effort)}<span>${String(f).replace('.', ',')} point${s_(f)} par minute</span></div></div><span class="f" style="font-size:54px;color:#A8432F">+${gagne(D.a, D.m, D.o)}</span>`}</div>
     <div class="col ${pret ? '' : 'cible'}" style="gap:18px"><h2 style="font-size:28px">Et tu te sens…</h2><div class="row" style="gap:20px">${visages('points', 'visage')}</div></div>
-    <button class="btn" style="width:320px;height:92px;padding:0;align-self:flex-end;font-size:${pret ? 34 : 26}px" ${pret ? '' : 'disabled'} onclick="${chrono ? 'pari()' : cours ? 'valider()' : 'valider();OUBLIE=S.oups.id;SERIE=0'}">${chrono ? 'Continuer' : pret ? 'C’est fait !' : 'Et tu te sens ?'}</button>
+    <button class="btn" style="width:320px;height:92px;padding:0;align-self:flex-end;font-size:${pret ? 34 : 26}px" ${pret ? '' : 'disabled'} onclick="${chrono ? 'pari()' : cours ? 'valider()' : 'valider();OUBLIE=S.oups.id'}">${chrono ? 'Continuer' : pret ? 'C’est fait !' : 'Et tu te sens ?'}</button>
   </div></div>`));
 }
 
@@ -288,7 +295,6 @@ function noteExo(a, s, j, rattrape) {
   if (!GAIN.pts) PAS_VU = av.pos;
   GAIN.ev = [...GAIN.ev.filter(x => !x.cad), ...blasonsGagnes(avant, S.log), ...suites(av, ap), ...pts && !rattrape ? trouve() : []];
   GAIN.pts += pts;
-  SERIE = 0;
   sauver();
   return { e, pts, plein: pts < plus };
 }

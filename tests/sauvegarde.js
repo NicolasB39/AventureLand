@@ -199,7 +199,7 @@ const essais = {
     a = await ecoule(); await p.reload(); await attends(1500);
     const d = await ecoule() - a; ok('au rechargement : l’écran du chrono, et le temps est gardé', await p.$('#pincR') && d > 1000 && d < 4000, d);
   },
-  // De mémoire, plus vite que le temps : Pincette demande une fois par série, sans rien empêcher
+  // De mémoire, plus que son temps libre : Pincette demande, sans rien empêcher
   async question(b) {
     const m = await monde(b), p = await m.page('', ipad(0)), { etat, note, passe, texte } = memoire(p);
     await p.evaluate(() => { S.muet = true; S.log = []; });
@@ -208,19 +208,19 @@ const essais = {
     r = await note(30, 1); ok('hier : pas de question', r.n === 3 && !r.q, r);
     await p.evaluate(() => { entrees(); oups(); }); await p.click('text=C’est corrigé'); r = await etat(); ok('une correction : pas de question', r.n === 3 && !r.q, r);
     r = await note(20); ok('moins de 90 s après une saisie de mémoire : pas de question', r.n === 4 && !r.q, r);
-    await passe(2); r = await note(20); ok('plus de minutes que de temps : la question, rien de noté', r.n === 4 && r.q && /Temps écoulé2 minCe que tu notes20 min/.test(await texte()), r, await texte());
+    await passe(2); r = await note(20); ok('plus de minutes que de temps : la question, rien de noté', r.n === 4 && r.q && /Temps libre2 minCe que tu notes20 min/.test(await texte()), r, await texte());
     await p.click('text=Oublie, je n’ai rien dit');
     ok('oublier : rien de noté, et la carte avec « Rien entendu »', await p.evaluate(() => S.log.length === 4) && /Rien entendu\. J’ai du sable dans les oreilles\./.test(await texte()));
     await note(20); await p.click('[aria-label=Retour]'); ok('retour : rien de perdu', await p.evaluate(() => S.log.length === 4 && D.m === 20 && D.a === 0 && D.r === 0));
     const avant = await p.evaluate(() => calcul().total); await p.click('text=C’est fait !'); await p.dblclick('button:has-text("C’était avant")');
     ok('c’était avant : une ligne, tous les points', await p.evaluate(a => S.log.length === 5 && calcul().total - a === 20 * EFFORT[ACTIVITES[0].effort], avant));
-    await passe(1); r = await note(15); await passe(9); const r2 = await note(30);
-    ok('trois saisies à la suite : une seule question, trois lignes', r.n === 6 && !r.q && r2.n === 7 && !r2.q, [r, r2]);
-    await passe(11); await p.evaluate(() => { S.log.at(-1).id = Date.now() - 18e4; }); r = await note(5);
-    ok('après 10 minutes de calme, elle revient', r.q && /Temps écoulé3 min/.test(await texte()), r);
-    const t = await p.evaluate(() => calcul().total); await p.click('button:has-text("Plutôt 3 min")');
-    ok('« Plutôt 3 min » : 3 minutes notées, les points qui vont avec', await p.evaluate(t => { const e = S.log.at(-1); return S.log.length === 8 && e.m === 3 && e.o === 'memoire' && calcul().total - t === 3 * EFFORT[ACTIVITES[0].effort]; }, t));
-    await passe(2); r = await note(30); ok('« Plutôt » compte comme une réponse : la série continue', r.n === 9 && !r.q, r);
+    await passe(2); r = await note(15); ok('après une réponse, une autre saisie trop longue redemande', r.n === 5 && r.q && /Temps libre4 min/.test(await texte()), r, await texte());
+    await p.click('button:has-text("C’était avant")'); await passe(9); r = await note(9);
+    ok('les saisies expliquées ne prennent pas de place : 9 min en 9 min', r.n === 7 && !r.q && await p.evaluate(() => S.log.at(-2).q === 'avant' && !('q' in S.log.at(-1))), r);
+    await passe(3); r = await note(30); ok('le temps libre remonte plus loin que la dernière saisie', r.n === 7 && r.q && /Temps libre7 min/.test(await texte()), r, await texte());
+    const t = await p.evaluate(() => calcul().total); await p.click('button:has-text("Plutôt 7 min")');
+    ok('« Plutôt 7 min » : 7 minutes notées, les points qui vont avec, sans réponse gardée', await p.evaluate(t => { const e = S.log.at(-1); return S.log.length === 8 && e.m === 7 && e.o === 'memoire' && !('q' in e) && calcul().total - t === 7 * EFFORT[ACTIVITES[0].effort]; }, t));
+    await passe(2); r = await note(30); ok('après « Plutôt », la question reste possible', r.n === 8 && r.q, r);
   },
   async apresChrono(b) {
     const m = await monde(b), p = await m.page('', ipad(0)), { etat, note, passe, texte } = memoire(p);
@@ -229,25 +229,25 @@ const essais = {
     await chrono(); let r = await note(5);
     ok('moins de 90 s après un chrono : la question', r.n === 1 && r.q && /moins d’1 min/.test(await texte()), r, await texte());
     await p.click('text=Je change la durée'); ok('moins d’une minute : changer la durée, rien de noté', await p.evaluate(() => S.log.length === 1 && D.a === 0 && D.r === 0 && !D.m));
-    r = await note(5, 0, 3); ok('même activité après un chrono : l’autre question', r.n === 1 && !r.q && /Marche, 5\smin : le chrono l’a déjà noté/.test(await texte()) && !/Temps écoulé/.test(await texte()), await texte());
+    r = await note(5, 0, 3); ok('même activité après un chrono : l’autre question', r.n === 1 && !r.q && /Marche, 5\smin : le chrono l’a déjà noté/.test(await texte()) && !/Temps libre/.test(await texte()), await texte());
     await p.click('text=Ah non, c’est bon'); ok('« Ah non » n’enregistre rien', await p.evaluate(() => S.log.length === 1) && /Parfait\. Moins d’écriture/.test(await texte()), await texte());
     await note(5, 0, 3); const t = await p.evaluate(() => calcul().total); await p.click('text=Oui, encore');
     ok('« Oui, encore » enregistre, tous les points', await p.evaluate(t => S.log.length === 2 && calcul().total - t === 5 * EFFORT[ACTIVITES[3].effort], t));
     await chrono(); r = await note(10); ok('un nouveau chrono relance la question', r.n === 3 && r.q, r);
     await p.click('button:has-text("C’était avant")'); await passe(2); await p.evaluate(() => noteExo(7, 60, jour())); r = await note(10);
     ok('un exercice aussi', r.n === 5 && r.q, r);
-    const neuf = o => p.evaluate(o => { SERIE = 0; S.log = o ? [{ id: Date.now() - 12 * 6e4, j: jour(), a: 3, m: 30, r: 1, x: S.max, ami: '', ...o }] : []; }, o);
+    const neuf = o => p.evaluate(o => { S.log = o ? [{ id: Date.now() - 12 * 6e4, j: jour(), a: 3, m: 30, r: 1, x: S.max, ami: '', ...o }] : []; }, o);
     await neuf({ o: 'chrono', id: Date.now() + 1e9 }); r = await note(10);
     ok('horloge reculée : jamais de minutes négatives', r.q && /moins d’1 min/.test(await texte()) && !/Plutôt/.test(await texte()), await texte());
-    await neuf(); await p.evaluate(() => { S.cours = [{ a: 1, m: 60, d: new Date().getDay() }]; SERIE = Date.now(); seance(0); valider(); }); r = await note(60, 0, 1);
-    ok('juste après un cours : la question', r.n === 1 && r.q, r);
-    await neuf(); await p.evaluate(() => { SERIE = Date.now(); S.chrono = { a: 3, t: Date.now() - 180 * 6e4 }; fini(); }); await p.click('text=Je ne sais plus'); await p.evaluate(() => { D.r = 1; points(); }); await p.click('text=C’est fait !');
+    await neuf(); await p.evaluate(() => { S.cours = [{ a: 1, m: 60, d: new Date().getDay() }]; seance(0); valider(); }); r = await note(60, 0, 1);
+    ok('après un cours seul : pas de question', r.n === 2 && !r.q, r);
+    await neuf(); await p.evaluate(() => { S.chrono = { a: 3, t: Date.now() - 180 * 6e4 }; fini(); }); await p.click('text=Je ne sais plus'); await p.evaluate(() => { D.r = 1; points(); }); await p.click('text=C’est fait !');
     await note(30, 0, 3); ok('après un chrono oublié : déjà noté', await nb(p) === 1 && /Marche, 30 min : le chrono l’a déjà noté/.test(await texte()), await texte());
     await neuf({ o: 'chrono' }); await note(30, 0, 3);
-    ok('même activité, 12 minutes plus tard : le temps écoulé aussi', /le chrono l’a déjà noté/.test(await texte()) && /Temps écoulé12 min/.test(await texte()), await texte());
+    ok('même activité, 12 minutes plus tard : le temps écoulé aussi', /le chrono l’a déjà noté/.test(await texte()) && /Temps libre12 min/.test(await texte()), await texte());
     await p.click('button:has-text("Plutôt 12 min")'); ok('et « Plutôt 12 min » les note', await p.evaluate(() => S.log.length === 2 && S.log.at(-1).m === 12));
     await neuf({ o: 'chrono' }); await p.evaluate(() => noteExo(7, 60, jour())); await note(30, 0, 3);
-    ok('un exercice entre les deux ne cache pas le chrono', /Marche, 30 min : le chrono l’a déjà noté/.test(await texte()), await texte());
+    ok('un exercice depuis le chrono : la question ordinaire, son temps décompté', /Ça ne rentre pas/.test(await texte()) && /Temps libre11 min/.test(await texte()), await texte());
   },
   async autreDuree(b) {
     const m = await monde(b), p = await m.page('', ipad(0)), { passe, texte } = memoire(p);

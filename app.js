@@ -961,7 +961,7 @@ function corriger(id) {
 function changeDuree(id, m) {
   const e = S.log.find(e => e.id === id);
   if (!e || e.m === m) return;
-  e.m = m; delete e.p; if (e.s) e.s = 0;
+  e.m = m; delete e.p; delete e.q; if (e.s) e.s = 0;
 }
 async function exporter() {
   const nom = `gardiens-${jour()}.json`, f = new File([JSON.stringify({ ...S, code: '' }, null, 1)], nom, { type: 'application/json' });
@@ -974,7 +974,7 @@ async function exporter() {
 function charger(t) {
   const o = JSON.parse(t);
   if (typeof o.nom !== 'string' || ![o.log, o.lus, o.duels, o.remis].every(Array.isArray)) throw 0;
-  const log = o.log.map(e => ({ id: +e.id, j: String(e.j), a: +e.a, m: +e.m, r: +e.r, x: +e.x || 90, ami: creature(e.ami) ? e.ami : '', ...(e.p >= 0 && { p: +e.p }), ...(Object.hasOwn(MARQUES, e.o) && { o: e.o }), ...(e.o === 'cours' && ACTIVITES[e.k] && { k: +e.k }), ...(e.o === 'exos' && { s: +e.s % 60 || 0 }), ...debut(e.d, +e.id) }));
+  const log = o.log.map(e => ({ id: +e.id, j: String(e.j), a: +e.a, m: +e.m, r: +e.r, x: +e.x || 90, ami: creature(e.ami) ? e.ami : '', ...(e.p >= 0 && { p: +e.p }), ...(Object.hasOwn(MARQUES, e.o) && { o: e.o }), ...(e.o === 'cours' && ACTIVITES[e.k] && { k: +e.k }), ...(e.o === 'exos' && { s: +e.s % 60 || 0 }), ...(['avant', 'encore'].includes(e.q) && { q: e.q }), ...debut(e.d, +e.id) }));
   if (!log.every(e => e.id && estJour(e.j) && ACTIVITES[e.a] && (e.m > 0 || e.o === 'exos' && e.m === 0) && (VISAGES[e.r] || e.r === -1))) throw 0;
   const l = t => Array.isArray(t) ? t : [], lots = t => l(t).map(b => ({ t: +b.t || 1, c: l(b.c).filter(connue), x: Object.fromEntries(Object.entries(b.x || {}).filter(([id, x]) => creature(id) && x > 0).map(([id, x]) => [id, +x])), ...(b.d >= 0 && { d: +b.d }), ...(b.u && { u: 1 }), ...(b.b && { b: 1 }), ...(b.g > 0 && { g: +b.g }) })), connue = k => Object.hasOwn(CARTE, k) || prefConnue(k), objets = l(o.objets).filter(x => Object.hasOwn(OBJETS, x));
   const boosters = lots(o.boosters), minis = lots(o.minis);

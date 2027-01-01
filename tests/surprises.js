@@ -1,4 +1,4 @@
-// node tests/surprises.js [dossier du jeu] : mise à jour, cadeau, records, corrections, grosse copie, doubles touchers, exercices, boosters, restauration
+// node tests/surprises.js [dossier du jeu] : mise à jour, cadeau, records, corrections, grosse copie, doubles touchers, exercices, boosters, question de Pincette, restauration
 const http = require('http'), fs = require('fs'), os = require('os'), path = require('path'), { execFile } = require('child_process'), { chromium } = require('playwright');
 const RACINE = path.resolve(process.argv[2] || path.join(__dirname, '..')), TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml' };
 let rate = 0;
@@ -197,6 +197,30 @@ const essais = {
       return ko;
     });
     ok(`${nom} : 120 points = 1 booster, 6 cartes différentes, sur 20 parties`, !ko.length, ko.length, JSON.stringify(ko.slice(0, 3)));
+  },
+  async '11 question de Pincette'(b, nom) {
+    const m = await monde(b), p = await m.page(nom, ipad(0));
+    // avant : [minutes écoulées, activité, minutes notées, compté par] ; elle note ensuite « n » minutes de « a », de mémoire
+    const note = (avant, a, n) => p.evaluate(([avant, a, n]) => {
+      S.log = avant.map(([il, a, m, o]) => ({ id: Date.now() - il * 6e4, j: jour(), a, m, r: 0, x: 450, ami: 'piquoti', o }));
+      D = { a, m: n, r: 0, j: jour() }; cestFait();
+      return $('#app .bulle')?.textContent.includes('le chrono') ? 'chrono' : $('#app').textContent.includes('Temps libre') ? 'question' : 'notée';
+    }, [avant, a, n]);
+    const r = await note([[10, 3, 1, 'memoire'], [5, 5, 3, 'exos']], 3, 6);
+    ok(`${nom} : marche cohérente, rien à demander`, r === 'notée', r);
+    ok(`${nom} : à moins de 90 s d’une saisie de mémoire, rien`, await note([[1, 3, 5, 'memoire']], 1, 30) === 'notée');
+    ok(`${nom} : renoter ce que le chrono vient de compter`, await note([[60, 3, 5, 'memoire'], [2, 0, 13, 'chrono']], 0, 10) === 'chrono');
+    await p.click('text=Oui, encore');
+    ok(`${nom} : « Oui, encore » gardé`, await p.evaluate(() => S.log.at(-1).q) === 'encore');
+    const q = await note([[12, 3, 5, 'memoire'], [8, 1, 2, 'memoire'], [4, 3, 3, 'memoire']], 0, 16);
+    ok(`${nom} : 16 min dans une série, question`, q === 'question', q);
+    await p.click('button:has-text("C’était avant")');
+    const [garde, copie] = await p.evaluate(() => { const t = JSON.stringify(S); charger(t); return [S.log.at(-1).q, JSON.stringify(S)]; });
+    ok(`${nom} : réponse gardée après export puis import`, garde === 'avant', garde);
+    const P = await (await monde(b, { 'gardiens.json': copie })).page(nom, { 'gardiens8iles-parents': { depot: 'a/b', cle: 'github_pat_test' } });
+    await P.goto(P.url() + 'parents/');
+    await jusqua(P, () => /Elle a dit\s: c’était avant/.test(document.body.innerText), null, 8000).catch(() => {});
+    ok(`${nom} : la page parents le dit`, /Elle a dit\s: c’était avant/.test(await P.evaluate(() => document.body.innerText)));
   },
   async '9 restauration'(b, nom) {
     const p = await ouvre(b, nom, 2);

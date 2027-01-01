@@ -15,10 +15,12 @@ const VIERGE = { maj: 0, max: 1e9, cadeau: '', lus: 0, remis: [], vacances: fals
 const sauvegarde = () => ({ ...VIERGE, ...P.S });
 const bonJour = j => typeof j === 'string' && /^\d{4}-\d\d-\d\d$/.test(j), bonne = a => Number.isInteger(a) && !!ACTIVITES[a];
 const bonCours = c => bonne(c?.a) && Number.isInteger(c.d) && !!LONGS[c.d] && Number.isInteger(c.m) && c.m > 0;
+// Sa réponse à la question de Pincette
+const DIT = { avant: 'c’était avant', encore: 'j’en ai fait encore' };
 const propre = o => ({
   maj: +o.maj || 0, max: +o.max || 1e9, cadeau: String(o.cadeau || ''), lus: liste(o.lus).length, remis: liste(o.remis), vacances: o.vacances === true, ordres: liste(o.ordres), mots: lisMots(o.mots), bilan: lisBilan(o.bilan),
   cours: liste(o.cours).filter(bonCours).map(({ a, m, d, s }) => ({ a, m, d, s: String(s || '') })),
-  log: liste(o.log).filter(e => Number.isSafeInteger(e?.id) && bonne(e.a) && Number.isInteger(e.m) && e.m > 0 && bonJour(e.j)).map(({ id, j, a, m, r, o, p, x, d }) => ({ id, j, a, m, r, o, ...(p >= 0 && { p: +p }), x: +x || 0, ...debut(d, id) })),
+  log: liste(o.log).filter(e => Number.isSafeInteger(e?.id) && bonne(e.a) && Number.isInteger(e.m) && e.m > 0 && bonJour(e.j)).map(({ id, j, a, m, r, o, p, x, d, q }) => ({ id, j, a, m, r, o, ...(p >= 0 && { p: +p }), ...(Object.keys(DIT).includes(q) && { q }), x: +x || 0, ...debut(d, id) })),
   defis: liste(o.defis).filter(d => bonJour(d?.j)).map(({ j, b, d }) => ({ j, ...(b && { b: 1 }), ...(typeof d === 'string' && d && { d: d.slice(0, 60) }) }))
 });
 
@@ -105,7 +107,7 @@ function journal() {
   for (const o of attente()) {
     const e = log.find(e => e.id === o.l || o.d && e.o === 'exos' && e.d === o.d);
     if (o.t === 'sortie' && bonne(o.a) && Number.isInteger(o.m) && o.m > 0 && bonJour(o.j)) log.push({ id: o.id, j: o.j, a: o.a, m: o.m, o: 'parent', att: 'sortie' });
-    if (o.t === 'duree' && e && Number.isInteger(o.m) && o.m > 0) { e.m = o.m; e.att ||= 'duree'; e.ordre = o.id; delete e.p; }
+    if (o.t === 'duree' && e && Number.isInteger(o.m) && o.m > 0) { e.m = o.m; e.att ||= 'duree'; e.ordre = o.id; delete e.p; delete e.q; }
     if (o.t === 'retrait' && e) { e.att = 'retrait'; e.ordre = o.id; }
   }
   return log.sort((a, b) => b.j.localeCompare(a.j) || b.id - a.id);
@@ -211,7 +213,7 @@ function ligne(e, sous) {
   const ouvert = OUVERT === e.id, m = ouvert ? MIN : e.m;
   const outils = e.att && e.att !== 'sortie' ? `<button class="clair plein" onclick="annule(${e.ordre},()=>{OUVERT=0})">${e.att === 'duree' ? 'Annuler la correction' : 'Ne plus la retirer'}</button>`
     : `${plusMoins(5, n => `MIN=borne(MIN+${n},1,SORTIE_MAX);peindre()`, '', 'p')}<button class="clair" onclick="retire(${e.id})">Retirer</button><button class="bleu" onclick="${m === e.m ? 'OUVERT=0;peindre()' : `corrige(${e.id},${m})`}">${m === e.m ? 'Fermer' : 'Corriger'}</button>`;
-  return `<div class="ligne"><button class="row ${e.att === 'retrait' ? 'ote' : ''}" aria-expanded="${ouvert}" onclick="OUVERT=${ouvert ? 0 : e.id};MIN=${e.m};peindre()">${sous ? '' : icone(e.a, 42)}<span class="plein">${sous ? '' : `<b style="display:block">${ACTIVITES[e.a].nom}</b>`}${[Object.hasOwn(PAR, e.o) && PAR[e.o], note(e)].filter(Boolean).map(t => `<span class="gris">${t}</span>`).join('')}${enRoute([e])}</span><span class="f">${duree(m)}</span></button>${ouvert ? `<div class="row outils">${outils}</div>` : ''}</div>`;
+  return `<div class="ligne"><button class="row ${e.att === 'retrait' ? 'ote' : ''}" aria-expanded="${ouvert}" onclick="OUVERT=${ouvert ? 0 : e.id};MIN=${e.m};peindre()">${sous ? '' : icone(e.a, 42)}<span class="plein">${sous ? '' : `<b style="display:block">${ACTIVITES[e.a].nom}</b>`}${[Object.hasOwn(PAR, e.o) && PAR[e.o], note(e), e.q && `Elle a dit : ${DIT[e.q]}`].filter(Boolean).map(t => `<span class="gris">${t}</span>`).join('')}${enRoute([e])}</span><span class="f">${duree(m)}</span></button>${ouvert ? `<div class="row outils">${outils}</div>` : ''}</div>`;
 }
 
 /* ---------- Ajouter une sortie ---------- */
