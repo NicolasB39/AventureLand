@@ -203,6 +203,9 @@ const essais = {
     r = await note(30, 1); ok('hier : pas de question', r.n === 3 && !r.q, r);
     await p.evaluate(() => { entrees(); oups(); }); await p.click('text=C’est corrigé'); r = await etat(); ok('une correction : pas de question', r.n === 3 && !r.q, r);
     r = await note(20); ok('plus de minutes que de temps : la question, rien de noté', r.n === 3 && r.q && /à l’instant, et là tu en ajoutes\s20/.test(await p.textContent('#app')), r);
+    const n3 = await p.evaluate(() => S.log.length); await p.click('text=Oublie, je n’ai rien dit');
+    ok('oublier : rien de noté, et la carte avec « Rien entendu »', await p.evaluate(n => S.log.length === n && /Rien entendu\. J’ai du sable dans les oreilles\./.test(document.querySelector('#app').textContent), n3));
+    await note(20);
     await p.click('text=Je change la durée'); ok('changer la durée : rien de noté, activité et ressenti gardés', await p.evaluate(() => S.log.length === 3 && D.a === 0 && D.r === 0 && !D.m));
     await note(20); await p.click('[aria-label=Retour]'); ok('retour : rien de perdu', await p.evaluate(() => S.log.length === 3 && D.m === 20 && D.a === 0));
     const avant = await p.evaluate(() => calcul().total); await p.click('text=C’est fait !'); await p.dblclick('button:has-text("C’était avant")');

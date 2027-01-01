@@ -108,7 +108,7 @@ function cestFait() {
   if (t - SERIE < 6e5) SERIE = t;
   else if (D.j === jour() && p && D.m > e) return fondPari(`<div class="abs" style="left:28px;top:28px">${retour('deja()')}</div><div class="abs" style="left:56px;bottom:34px">${img('pincette', 290)}</div>
   <div class="abs bulle" data-de="img[src*=pincette]" style="left:240px;bottom:306px;width:370px;font-size:21px;line-height:1.35;color:var(--k);padding:16px 22px" role="status">Attends. Ta dernière activité, c’était ${t - p < 6e4 ? 'à l’instant' : `il y a ${e}\u00a0minute${s_(e)}`}, et là tu en ajoutes\u00a0${D.m}. Soit tu voyages dans le temps, soit c’était avant.</div>
-  <div class="abs col" style="right:90px;top:300px;width:420px;gap:22px;color:var(--k)"><button class="btn" style="height:104px;font-size:36px" onclick="SERIE=Date.now();valider()">C’était avant</button><button class="btn sec" style="height:70px;font-size:22px" onclick="D.m=0;deja()">Je change la durée</button></div>`);
+  <div class="abs col" style="right:90px;top:300px;width:420px;gap:22px;color:var(--k)"><button class="btn" style="height:104px;font-size:36px" onclick="SERIE=Date.now();valider()">C’était avant</button><button class="btn sec" style="height:70px;font-size:22px" onclick="D.m=0;deja()">Je change la durée</button><button class="discret" style="height:56px;align-self:center" onclick="carte('Rien entendu. J’ai du sable dans les oreilles.')">Oublie, je n’ai rien dit</button></div>`);
   valider();
 }
 
