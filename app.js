@@ -142,7 +142,7 @@ function tirage(eu = eues()) {
   const types = typesRecents(), pref = prefTirage(eu), c = [...pref.c], jeu = CARTES.filter(k => !k.ultra && !k.pref);
   const pioche = f => {
     const libres = jeu.filter(k => !c.includes(k.id)), bonnes = libres.filter(f);
-    c.push(hasard((bonnes.length ? bonnes : libres).flatMap(k => Array(eu.has(k.id) ? 1 : 3).fill(k.id))));
+    c.push(hasard((bonnes.length ? bonnes : libres).flatMap(k => Array(eu.has(k.id) ? 2 : 1).fill(k.id))));
   };
   while (c.length < 2) { const t = hasard(types); pioche(k => !k.rare && (!t || k.type === t)); }
   while (c.length < 5) { const r = Math.random() < .35; pioche(k => k.rare === r); }
