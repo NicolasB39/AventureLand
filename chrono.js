@@ -114,26 +114,39 @@ function deja(dit, sur) {
 
 // Plus de minutes à noter qu'il n'y a eu de temps libre aujourd’hui, ou que depuis ce que l’iPad vient de compter : Pincette demande, sans rien bloquer
 let OUBLIE; // la ligne d'un chrono oublié : de mémoire, mais c'est le chrono qui l'a notée
-// En minutes : depuis chaque ligne, le temps passé moins ce qui est noté ensuite ; une réponse ne prend pas de place
-function tempsLibre(l, t) {
-  // Le chrono et les exercices ont pu commencer avant la fenêtre : seul ce qui tient dedans compte
-  const pris = (e, de) => e.q ? 0 : Math.min(e.m + (e.s || 0) / 60, e.o === 'chrono' || e.o === 'exos' ? (e.id - de) / 6e4 : Infinity);
-  return l.length ? Math.max(0, ...l.map((x, i) => (t - x.id) / 6e4 - l.slice(i + 1).reduce((n, e) => n + pris(e, x.id), 0))) : Infinity;
-}
 function cestFait() {
   const t = Date.now(), l = S.log.filter(e => e.j === jour() && e.o !== 'parent').sort((a, b) => a.id - b.id), x = l.at(-1);
   if (D.j !== jour() || !x) return valider();
   const depuis = Math.max(0, t - x.id) / 6e4, // l’horloge a pu reculer
-     c = x.a === D.a && (x.o === 'chrono' || x.o === 'exos' || x.id === OUBLIE) && D.m > Math.ceil(depuis) && x, f = tempsLibre(l.filter(e => e.o !== 'cours'), t);
+     c = x.a === D.a && (sure(x) || x.id === OUBLIE) && D.m > Math.ceil(depuis) && x, w = tempsLibre(l.filter(e => e.o !== 'cours'), t), f = w.libre;
   // Deux saisies de mémoire à moins de 90 s : rien à demander
-  if (c || D.m > Math.ceil(f) && (t - x.id >= 9e4 || x.o !== 'memoire' || x.id === OUBLIE)) return question(Math.floor(f), Math.floor(c ? Math.min(depuis, f) : f), c);
+  if (c || D.m > Math.ceil(f) && (t - x.id >= 9e4 || x.o !== 'memoire' || x.id === OUBLIE)) return question(Math.floor(f), Math.floor(c ? Math.min(depuis, f) : f), c, w);
   valider();
 }
-// f : temps libre ; p : la durée proposée ; c : la ligne déjà comptée
-function question(f, p, c) {
+// Ce qui est déjà noté depuis le début de la fenêtre w, les f minutes libres, et ce qui dépasse « Maintenant »
+function friseQ(f, { de, pris }) {
+  // Une longue série se tasse à gauche : le temps libre et ce qu'elle note gardent la même échelle
+  const X0 = 110, L = 880, tot = somme(pris), lp = Math.min(L * tot / (tot + D.m), L * .45, tot * 60), k = Math.min((L - lp) / D.m, 60), xl = X0 + lp, xm = xl + f * k, xf = xl + D.m * k, xt = Math.max((xm + xf) / 2 + 8, xm + 94);
+  const type = a => ACTIVITES[a].type, T = TEINTES[type(D.a)], large = f * k > 190, libre = f ? `${duree(f)} libre${s_(f < 60 ? f : f / 60)}` : 'moins d’1 min libre';
+  const dessin = (a, x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#FFF6DE"/><image href="${src('t_' + type(a))}" x="${x - r + 2}" y="${y - r + 2}" width="${2 * r - 4}" height="${2 * r - 4}"/>`;
+  let x = X0;
+  const blocs = pris.map(({ a, m }) => {
+    const l = m * lp / tot, c = x + l / 2, dit = l > 74;
+    x += l;
+    return `<rect x="${x - l}" y="138" width="${l}" height="78" fill="${TEINTES[type(a)]}" stroke="#3B2436" stroke-width="3"/>${l > 24 ? dessin(a, c, dit ? 166 : 177, Math.min(l / 2 - 3, 22)) : ''}${dit ? `<text x="${c}" y="207" text-anchor="middle" font-size="18" stroke="#3B2436" stroke-width="4" paint-order="stroke">${duree(Math.round(m))}</text>` : ''}`;
+  }).join('');
+  return `<svg class="abs f" style="left:0;top:0;pointer-events:none" width="1180" height="296" viewBox="0 0 1180 296" fill="#FFF6DE" role="img" aria-label="Depuis ${heure(de)} : ${tot ? duree(Math.round(tot)) + ' déjà notées, ' : ''}${libre}. Tu notes ${duree(D.m)}, dont ${duree(D.m - f)} dans le futur.">
+  <defs><pattern id="fq3" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="14" height="14"/><rect width="6" height="14" fill="${T}"/></pattern><clipPath id="fq1"><rect x="${X0}" y="138" width="${xm - X0}" height="78" rx="9"/></clipPath><clipPath id="fq2"><rect x="${xl}" y="58" width="${xf - xl}" height="70" rx="9"/></clipPath></defs>
+  <g clip-path="url(#fq1)"><rect x="${X0}" y="138" width="${xm - X0}" height="78"/>${blocs}</g><g clip-path="url(#fq2)"><rect x="${xl}" y="58" width="${f * k}" height="70" fill="${T}"/><rect x="${xm}" y="58" width="${xf - xm}" height="70" fill="url(#fq3)"/></g>
+  <g fill="none" stroke="#3B2436" stroke-width="5"><rect x="${X0}" y="138" width="${xm - X0}" height="78" rx="9"/><rect x="${xl}" y="58" width="${xf - xl}" height="70" rx="9"/></g>${dessin(D.a, (f * k > 84 ? xl : xm) + 42, 93, 28)}
+  <path d="M${xm} 52V228" stroke="#3B2436" stroke-width="13" stroke-linecap="round"/><path d="M${xm} 52V228" stroke="#FFDE8E" stroke-width="7" stroke-linecap="round"/>
+  <text x="${xl}" y="43" font-size="30">${nomCourt(ACTIVITES[D.a])}, ${duree(D.m)}</text>${lp > 200 ? `<text x="${X0}" y="124" font-size="21">Déjà noté : ${duree(Math.round(tot))}</text>` : ''}${xm - X0 > 190 ? `<text x="${X0}" y="244" font-size="21">${heure(de)}</text>` : ''}
+  <g text-anchor="middle"><text x="${xm}" y="256" font-size="26" fill="#FFDE8E">Maintenant</text>${large ? `<text x="${(xl + xm) / 2}" y="187" font-size="29" fill="#3B2436">${libre}</text>` : `<text x="${xm}" y="282" font-size="21">${libre}</text>`}<text x="${xt}" y="168" font-size="27">${duree(D.m - f)}</text><text x="${xt}" y="199" font-size="24">dans le futur</text></g></svg>`;
+}
+// f : temps libre ; p : la durée proposée ; c : la ligne déjà comptée ; w : la fenêtre
+function question(f, p, c, w) {
   const sec = (clic, dit) => `<button class="btn sec" style="height:70px;font-size:22px" onclick="${clic}">${dit}</button>`;
-  const trait = (nom, v, dit, fond) => `<div class="row" style="gap:16px"><span style="width:200px;text-align:right;font-size:20px">${nom}</span><i style="width:${Math.max(24, 430 * v / D.m)}px;height:34px;border:4px solid var(--k);border-radius:99px;background:${fond}"></i><b class="f" style="font-size:32px;white-space:nowrap">${dit}</b></div>`;
-  fondPari(`<div class="abs" style="left:28px;top:28px">${retour('deja()')}</div>${f >= D.m || c && !f ? '' : `<div class="abs col" style="left:230px;top:92px;gap:16px">${trait('Temps libre', f, f ? duree(f) : 'moins d’1 min', '#FFF6DE')}${trait('Ce que tu notes', D.m, duree(D.m), '#F2A93B')}</div>`}<div class="abs" style="left:56px;bottom:34px">${img('pincette', 290)}</div>
+  fondPari(`<div class="abs" style="left:28px;top:28px">${retour('deja()')}</div>${f >= D.m || c && !f ? '' : friseQ(f, w)}<div class="abs" style="left:56px;bottom:34px">${img('pincette', 290)}</div>
   <div class="abs bulle" data-de="img[src*=pincette]" style="left:240px;bottom:306px;width:370px;font-size:21px;line-height:1.35;color:var(--k);padding:16px 22px" role="status">${c ? `${ACTIVITES[c.a].nom}, ${duree(c.m)} : le chrono l’a déjà noté. Tu en as fait encore ?` : 'Attends. Ça ne rentre pas. Soit tu voyages dans le temps, soit c’était avant.'}</div>
   <div class="abs col" style="right:90px;top:300px;width:420px;gap:22px;color:var(--k)"><button class="btn" style="height:104px;font-size:36px" onclick="D.dit='${c ? 'encore' : 'avant'}';valider()">${c ? 'Oui, encore' : 'C’était avant'}</button>${p ? sec(`D.m=${p};valider()`, 'Plutôt ' + duree(p)) : c ? '' : sec('D.m=D.reg=0;deja()', 'Je change la durée')}${c ? sec(`carte('Parfait. Moins d’écriture, plus de sieste.')`, 'Ah non, c’est bon') : `<button class="discret" style="height:56px;align-self:center" onclick="carte('Rien entendu. J’ai du sable dans les oreilles.')">Oublie, je n’ai rien dit</button>`}</div>`);
 }

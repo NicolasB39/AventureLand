@@ -1,4 +1,4 @@
-// node tests/surprises.js [dossier du jeu] : mise à jour, cadeau, records, corrections, grosse copie, doubles touchers, exercices, boosters, question de Pincette, restauration
+// node tests/surprises.js [dossier du jeu] : mise à jour, cadeau, records, corrections, grosse copie, doubles touchers, exercices, boosters, question de Pincette, frise, restauration
 const http = require('http'), fs = require('fs'), os = require('os'), path = require('path'), { execFile } = require('child_process'), { chromium } = require('playwright');
 const RACINE = path.resolve(process.argv[2] || path.join(__dirname, '..')), TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml' };
 let rate = 0;
@@ -204,7 +204,7 @@ const essais = {
     const note = (avant, a, n) => p.evaluate(([avant, a, n]) => {
       S.log = avant.map(([il, a, m, o]) => ({ id: Date.now() - il * 6e4, j: jour(), a, m, r: 0, x: 450, ami: 'piquoti', o }));
       D = { a, m: n, r: 0, j: jour() }; cestFait();
-      return $('#app .bulle')?.textContent.includes('le chrono') ? 'chrono' : $('#app').textContent.includes('Temps libre') ? 'question' : 'notée';
+      return $('#app .bulle')?.textContent.includes('le chrono') ? 'chrono' : $('#app').textContent.includes('dans le futur') ? 'question' : 'notée';
     }, [avant, a, n]);
     const r = await note([[10, 3, 1, 'memoire'], [5, 5, 3, 'exos']], 3, 6);
     ok(`${nom} : marche cohérente, rien à demander`, r === 'notée', r);
@@ -221,6 +221,38 @@ const essais = {
     await P.goto(P.url() + 'parents/');
     await jusqua(P, () => /Elle a dit\s: c’était avant/.test(document.body.innerText), null, 8000).catch(() => {});
     ok(`${nom} : la page parents le dit`, /Elle a dit\s: c’était avant/.test(await P.evaluate(() => document.body.innerText)));
+  },
+  async '12 frise'(b, nom) {
+    const m = await monde(b), p = await m.page(nom, { ...ipad(0), 'gardiens8iles-parents': { depot: 'a/b', cle: 'x' } });
+    const f = await p.evaluate(() => {
+      const t = Date.now(), l = (il, m, o, q) => ({ id: t - il * 6e4, j: jour(), a: 3, m, r: 0, x: 450, ami: 'piquoti', o, q }), w = tempsLibre([l(60, 5, 'memoire'), l(30, 50, 'chrono'), l(20, 40, 'memoire', 'avant'), l(10, 4, 'memoire')], t);
+      return [w.libre, (t - w.de) / 6e4, w.pris.map(e => e.m).join()].join(' ');
+    });
+    ok(`${nom} : meilleure fenêtre, son début, et une réponse ne prend pas de place`, f === '26 30 4', f);
+    const q = await p.evaluate(() => {
+      S.log = Array.from({ length: 15 }, (_, i) => ({ id: Date.now() - (150 - i * 9) * 6e4, j: jour(), a: i % 6, m: i ? 6 : 5, r: 0, x: 450, ami: 'piquoti', o: 'memoire' }));
+      D = { a: 0, m: 90, r: 0, j: jour() }; cestFait();
+      const s = $('#app svg[role=img]'), r = s.getBBox();
+      return [s.querySelectorAll('g:first-of-type > rect').length, r.x >= 0 && r.x + r.width <= 1180, s.ariaLabel.replace(/\s/g, ' ')];
+    });
+    ok(`${nom} : 14 activités déjà notées tiennent dans l’écran`, q[0] === 15 && q[1] && /1 h 24 déjà notées, 1 h 06 libres\. Tu notes 1 h 30, dont 24 min/.test(q[2]), q);
+    await p.goto(p.url() + 'parents/'); await attends(300);
+    const r = await p.evaluate(() => {
+      const j = jour(), d = date(j), h = (H, M) => new Date(d.getFullYear(), d.getMonth(), d.getDate(), H, M).getTime(), l = (H, M, a, m, o, plus) => ({ id: h(H, M), j, a, m, o, ...plus });
+      const vue = (log, ordres = []) => { P.S = propre({ log }); P.ordres = ordres; JOUR = (new Date().getDay() + 6) % 7; peindre(); return $('.friseF'); };
+      const texte = f => f.innerText.replace(/\s+/g, ' '), serie = [l(12, 0, 3, 4, 'chrono'), l(12, 20, 1, 30, 'memoire'), l(12, 30, 0, 5, 'memoire', { q: 'avant' })];
+      const a = vue(serie), dit = texte(a), doutes = a.querySelectorAll('.partF i').length, libre = Math.ceil(tempsLibre(serie.slice(0, 1), serie[1].id).libre);
+      const b = vue(serie, [{ id: 1, t: 'retrait', l: serie[1].id }]), retire = b.querySelectorAll('.partF i').length;
+      const vide = [vue([]), vue([l(18, 0, 1, 60, 'cours'), { ...l(9, 0, 1, 20, 'memoire'), id: h(33, 0) }])];
+      const ex = placer([l(16, 0, 5, 19, 'exos', { d: h(12, 0) })], j)[0].seg, nuit = placer([l(24, 10, 1, 20, 'chrono')], j)[0].seg;
+      vue(Array.from({ length: 24 }, (_, i) => l(12, 2 + i * 2, i % 6, 1, 'chrono')));
+      const im = [...$('.friseF').querySelectorAll('image')].map(e => e.getBoundingClientRect()).sort((a, b) => a.x - b.x);
+      return { dit, doutes, libre, retire, vide, ex: ex.join(), nuit: nuit.join(), serres: im.length === 24 && im.every((r, i) => !i || r.x >= im[i - 1].right - 1) };
+    });
+    ok(`${nom} : sans place, le même compte que le jeu ; sa réponse à part, sans « ? »`, r.libre === 20 && r.doutes === 1 && /10 min sans place/.test(r.dit) && /Elle a dit : c’était avant/.test(r.dit), r);
+    ok(`${nom} : retrait en attente, jour vide ou sans heure connue`, !r.retire && !r.vide[0] && !r.vide[1], r);
+    ok(`${nom} : exercices repris, deux traits ; chrono de minuit entier`, r.ex === '719,720,959,960' && r.nuit === '1430,1450', r.ex, r.nuit);
+    ok(`${nom} : 24 dessins dans une heure, aucun ne se recouvre`, r.serres);
   },
   async '9 restauration'(b, nom) {
     const p = await ouvre(b, nom, 2);

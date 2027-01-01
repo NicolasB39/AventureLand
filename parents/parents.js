@@ -20,7 +20,7 @@ const DIT = { avant: 'c’était avant', encore: 'j’en ai fait encore' };
 const propre = o => ({
   maj: +o.maj || 0, max: +o.max || 1e9, cadeau: String(o.cadeau || ''), lus: liste(o.lus).length, remis: liste(o.remis), vacances: o.vacances === true, ordres: liste(o.ordres), mots: lisMots(o.mots), bilan: lisBilan(o.bilan),
   cours: liste(o.cours).filter(bonCours).map(({ a, m, d, s }) => ({ a, m, d, s: String(s || '') })),
-  log: liste(o.log).filter(e => Number.isSafeInteger(e?.id) && bonne(e.a) && Number.isInteger(e.m) && e.m > 0 && bonJour(e.j)).map(({ id, j, a, m, r, o, p, x, d, q }) => ({ id, j, a, m, r, o, ...(p >= 0 && { p: +p }), ...(Object.keys(DIT).includes(q) && { q }), x: +x || 0, ...debut(d, id) })),
+  log: liste(o.log).filter(e => Number.isSafeInteger(e?.id) && bonne(e.a) && Number.isInteger(e.m) && e.m > 0 && bonJour(e.j)).map(({ id, j, a, m, r, o, p, x, d, q, s }) => ({ id, j, a, m, r, o, ...(p >= 0 && { p: +p }), ...(Object.keys(DIT).includes(q) && { q }), x: +x || 0, ...(s > 0 && { s: +s }), ...debut(d, id) })),
   defis: liste(o.defis).filter(d => bonJour(d?.j)).map(({ j, b, d }) => ({ j, ...(b && { b: 1 }), ...(typeof d === 'string' && d && { d: d.slice(0, 60) }) }))
 });
 
@@ -107,7 +107,7 @@ function journal() {
   for (const o of attente()) {
     const e = log.find(e => e.id === o.l || o.d && e.o === 'exos' && e.d === o.d);
     if (o.t === 'sortie' && bonne(o.a) && Number.isInteger(o.m) && o.m > 0 && bonJour(o.j)) log.push({ id: o.id, j: o.j, a: o.a, m: o.m, o: 'parent', att: 'sortie' });
-    if (o.t === 'duree' && e && Number.isInteger(o.m) && o.m > 0) { e.m = o.m; e.att ||= 'duree'; e.ordre = o.id; delete e.p; delete e.q; }
+    if (o.t === 'duree' && e && Number.isInteger(o.m) && o.m > 0) { e.m = o.m; e.att ||= 'duree'; e.ordre = o.id; delete e.p; delete e.q; delete e.s; }
     if (o.t === 'retrait' && e) { e.att = 'retrait'; e.ordre = o.id; }
   }
   return log.sort((a, b) => b.j.localeCompare(a.j) || b.id - a.id);
@@ -196,6 +196,7 @@ function semaine() {
     ${js.map(j => aVerifier(log, j)).filter(Boolean).reverse().map(carteVerif).join('')}
     ${SEM ? '' : prochain(dus.length)}
     <div class="row" style="justify-content:space-between;min-height:44px"><h2 style="font-size:23px">Ce qu’elle a fait</h2>${JOUR < 0 ? '' : '<button class="lien" onclick="JOUR=-1;peindre()">Toute la semaine</button>'}</div>
+    ${JOUR < 0 ? '' : frise(encore(vues), js[JOUR])}
     <div class="col" style="gap:8px">${js.map((j, i) => { const l = vues.filter(e => e.j === j), df = JOUR < 0 || JOUR === i ? defis.filter(d => d.j === j) : []; return l.length || df.length ? `<div class="row jourT"><h3>${[jour(), jour(-1)].includes(j) ? quand(j) : `${LONGS[date(j).getDay()]} ${date(j).getDate()}`}</h3>${l.length ? `<b class="f">${duree(mins[i])}</b>` : ''}</div>${groupes(l).map(g => g.length > 1 ? groupe(g) : ligne(g[0])).join('')}${df.length ? ligneDefis(df, l.length) : ''}` : ''; }).reverse().join('') || `<p class="gris">${JOUR < 0 && !SEM ? 'La semaine commence. Ses activités arriveront ici.' : 'Rien de noté. Les jours de repos comptent aussi.'}</p>`}</div>
     <div class="col" style="align-items:center;gap:8px;text-align:center"><p class="gris">${recu()}</p><div class="row" style="gap:10px;flex-wrap:wrap;justify-content:center"><button class="clair" onclick="actualiser(1)">Mettre à jour</button><button class="clair" onclick="REGLE=true;dis('');peindre()">Dépôt et clé</button></div></div>
     ${place()}
@@ -214,6 +215,62 @@ function ligne(e, sous) {
   const outils = e.att && e.att !== 'sortie' ? `<button class="clair plein" onclick="annule(${e.ordre},()=>{OUVERT=0})">${e.att === 'duree' ? 'Annuler la correction' : 'Ne plus la retirer'}</button>`
     : `${plusMoins(5, n => `MIN=borne(MIN+${n},1,SORTIE_MAX);peindre()`, '', 'p')}<button class="clair" onclick="retire(${e.id})">Retirer</button><button class="bleu" onclick="${m === e.m ? 'OUVERT=0;peindre()' : `corrige(${e.id},${m})`}">${m === e.m ? 'Fermer' : 'Corriger'}</button>`;
   return `<div class="ligne"><button class="row ${e.att === 'retrait' ? 'ote' : ''}" aria-expanded="${ouvert}" onclick="OUVERT=${ouvert ? 0 : e.id};MIN=${e.m};peindre()">${sous ? '' : icone(e.a, 42)}<span class="plein">${sous ? '' : `<b style="display:block">${ACTIVITES[e.a].nom}</b>`}${[Object.hasOwn(PAR, e.o) && PAR[e.o], note(e), e.q && `Elle a dit : ${DIT[e.q]}`].filter(Boolean).map(t => `<span class="gris">${t}</span>`).join('')}${enRoute([e])}</span><span class="f">${duree(m)}</span></button>${ouvert ? `<div class="row outils">${outils}</div>` : ''}</div>`;
+}
+
+/* ---------- La frise d'un jour ---------- */
+// Minutes depuis minuit ; un chrono peut finir le lendemain
+const minutesDe = (t, j) => { const d = new Date(t); return (iso(d) > j ? 1440 : 0) + d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60; };
+// seg : où tombe chaque ligne, sûre ou, de mémoire, dans les trous juste avant l'heure où elle l'a notée ; trop : ce qui n'a pas trouvé de place, comme dans le jeu
+function placer(l, j) {
+  const t = l.filter(e => e.o !== 'cours' && e.o !== 'parent' && datee(e.id) && iso(new Date(e.o === 'chrono' ? e.id - e.m * 6e4 : e.id)) === j).sort((a, b) => a.id - b.id);
+  const r = t.map((e, i) => {
+    const z = minutesDe(e.id, j), x = { e, z, seg: [], garde: 0, trop: 0 };
+    // Exercices repris plus tard : leur total n'a pas d'heure, seules la première et la dernière fois en ont une
+    if (sure(e)) x.seg = e.d < e.id - (e.m + 1) * 6e4 ? [minutesDe(e.d, j), z].map(v => [v - 1, v]) : [[z - e.m, z]];
+    else if (!e.q) { const { libre, de } = tempsLibre(t.slice(0, i), e.id), reste = Math.ceil(libre); Object.assign(x, { de, reste, garde: Math.min(e.m, libre), trop: e.m - reste }); }
+    return x;
+  }), murs = r.flatMap(x => x.seg);
+  let c = Infinity;
+  for (const x of [...r].reverse()) {
+    if (x.garde) c = Math.min(c, x.z);
+    while (x.garde > .01) {
+      const dans = murs.find(w => w[0] < c - .01 && w[1] > c - .01);
+      if (dans) { c = dans[0]; continue; }
+      const bas = Math.max(c - x.garde, ...murs.map(w => w[1]).filter(v => v <= c - .01));
+      x.seg.unshift([bas, c]); x.garde -= c - bas; c = bas;
+    }
+  }
+  return r;
+}
+const MOTIFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${Object.entries({ ...TEINTES, leg: '#6A5058' }).map(([k, c]) => `<pattern id="h_${k}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#FFF8E6"/><rect width="3.2" height="7" fill="${c}"/></pattern>`).join('')}</defs></svg>`;
+const dessinF = (a, l, x, y) => `<image href="../img/t_${ACTIVITES[a].type}.webp" x="${x - l / 2}" y="${y}" width="${l}" height="${l}"/>`;
+const apart = ({ e }, l, titre, dit) => `<div class="partF"><div class="row"><svg width="${l}" height="34" aria-hidden="true"><rect x="1.5" y="3.5" width="${l - 3}" height="27" rx="6" fill="#FFF8E6" stroke="#3B2436" stroke-width="2.5" stroke-dasharray="5 4"/>${dessinF(e.a, 22, l / 2, 6)}</svg><b>${titre}</b></div><p>${dit}</p></div>`;
+function frise(l, j) {
+  const t = placer(l, j), nom = e => nomCourt(ACTIVITES[e.a]), dur = m => duree(m).replaceAll(' ', '\u00a0'), total = l => groupes(l).map(g => `${nom(g[0])} ${dur(somme(g))}`).join(' ; '), blocs = t.flatMap(x => sure(x.e) ? x.seg.map(s => ({ ...x, seg: [s] })) : x.seg[0] ? [x] : []), tous = blocs.flatMap(x => x.seg);
+  if (!tous.length) return '';
+  const G = 40, L = borne($('#page').clientWidth - 64, 200, 556), K = (L - G - 2) / 60, B = 26, trait = 'stroke="#3B2436" stroke-width', fin = Math.max(...tous.map(s => s[1]));
+  let h = '', vide = 0;
+  for (let H = Math.floor((Math.min(...tous.map(s => s[0])) + .25) / 60); H * 60 < fin; H++) {
+    const X = m => G + (m - H * 60) * K, hh = (H + 24) % 24, ici = blocs.map(x => ({ x, s: x.seg.map(([a, z]) => [Math.max(a, H * 60), Math.min(z, H * 60 + 60)]).filter(s => s[1] - s[0] > .25) })).filter(o => o.s.length);
+    if (!ici.length) { vide++; continue; }
+    if (vide) h += `<div class="videF"><b>${(H - vide + 24) % 24} h</b><span>rien de noté${vide > 1 ? ` jusqu’à ${hh} h` : ''}</span></div>`;
+    vide = 0;
+    // Le dessin va une seule fois, sur le plus grand morceau : dedans s'il y tient, sinon au-dessus
+    const large = l => l.reduce((m, s) => s[1] - s[0] > m[1] - m[0] ? s : m), dessins = ici.filter(({ x }) => { const g = large(x.seg); return Math.floor((g[0] + g[1]) / 120) === H; }).map(({ x, s }) => { const [a, z] = large(s); return { a: x.e.a, c: (X(a) + X(z)) / 2, haut: (z - a) * K < 25 }; });
+    const haut = dessins.filter(o => o.haut).sort((a, b) => a.c - b.c), P = Math.min(24, 60 * K / haut.length), tas = [];
+    // Trop serrés, les dessins se poussent et restent centrés sur leurs blocs
+    haut.forEach((o, i) => { let g = [o.c - i * P, 1]; while (tas.length && tas.at(-1)[0] * g[1] > g[0] * tas.at(-1)[1]) { const v = tas.pop(); g = [g[0] + v[0], g[1] + v[1]]; } tas.push(g); });
+    tas.flatMap(([s, n]) => Array(n).fill(s / n)).forEach((p, i) => { haut[i].p = borne(p, G + P / 2, L - P / 2 - (haut.length - 1) * P) + i * P; });
+    const tige = borne(Math.max(...haut.map(o => Math.abs(o.p - o.c))) / 4, 6, 18), y = haut.length ? 25 + tige : 3, doutes = ici.filter(({ x, s }) => x.trop >= 3 && s.at(-1)[1] === x.seg.at(-1)[1]).map(o => X(o.s.at(-1)[1])).filter((c, i, l) => !i || c - l[i - 1] > 18);
+    h += `<svg viewBox="0 0 ${L} ${y + B + 2}"><text y="${y + 19}">${hh} h</text><rect x="${G}" y="${y}" width="${60 * K}" height="${B}" rx="5" fill="#EFE0BC"/>${[15, 30, 45].map(q => `<path d="M${G + q * K} ${y}v${B}" stroke="#C9AE78" stroke-width="1.5"/>`).join('')}
+      ${haut.map(o => `<path d="M${o.p} ${y - tige + 1}L${o.c} ${y + 1}" ${trait}="2" stroke-linecap="round"/>`).join('')}${ici.flatMap(({ x, s }) => s.map(([a, z]) => { const w = (z - a) * K, k = ACTIVITES[x.e.a].type; return `<rect x="${X(a) + .7}" y="${y + 1}" width="${Math.max(3, w - 1.4)}" height="${B - 2}" rx="${w > 12 ? 4 : 1.5}" fill="${sure(x.e) ? TEINTES[k] : `url(#h_${k})`}" ${trait}="1.6"/>`; })).join('')}
+      ${dessins.map(o => o.haut ? dessinF(o.a, P - 1, o.p, y - tige - P + 2) : `<circle cx="${o.c}" cy="${y + B / 2}" r="11.5" fill="#FFF8E6"/>${dessinF(o.a, 20, o.c, y + B / 2 - 10)}`).join('')}${doutes.map(c => `<circle cx="${c}" cy="${y}" r="9" fill="#FFDE8E" ${trait}="2"/><text x="${c}" y="${y + 5}" text-anchor="middle" style="font-size:14px">?</text>`).join('')}</svg>`;
+  }
+  const repris = t.filter(x => sure(x.e) && x.seg[1]).map(x => x.e), hors = l.filter(e => !t.some(x => x.e === e)), leg = (f, dit) => `<span><svg width="30" height="18" aria-hidden="true"><rect x="1" y="1" width="28" height="16" rx="4" fill="${f}" ${trait}="2"/></svg>${dit}</span>`;
+  return `<section class="friseF">${MOTIFS}<h2>Quand elle a bougé</h2><div role="img" aria-label="Frise des heures : ${[[blocs.filter(x => sure(x.e)).length, 'par l’iPad'], [blocs.filter(x => !sure(x.e)).length, 'de mémoire']].filter(([n]) => n).map(([n, q]) => `${n} bloc${s_(n)} noté${s_(n)} ${q}`).join(', ')}. Les heures sont dans la liste plus bas."><div class="regleF">${[0, 15, 30, ...K > 3.4 ? [45] : []].map(q => `<i style="left:${100 * (G + q * K) / L}%">${q}</i>`).join('')}60 min</div>${h}</div>
+    <div class="legF">${leg('#6A5058', 'Compté par l’iPad, à l’heure exacte')}${leg('url(#h_leg)', 'Noté de mémoire, heure à peu près')}</div>
+    ${t.map(x => x.e.q ? apart(x, 44, `${nom(x.e)}, ${dur(x.e.m)}`, `Elle a dit : ${DIT[x.e.q]}.`) : x.trop >= 3 ? apart(x, borne(x.trop * K, 44, L / 3), `${dur(x.trop)} sans place <i>?</i>`, `${nom(x.e)}, ${dur(x.e.m)}, noté à ${heure(x.e.id)}. Temps libre depuis ${heure(x.de)} : à peu près ${dur(x.reste)}. C’était peut-être plus tôt.`) : '').join('')}
+    ${repris.length ? `<p class="gris">En plusieurs fois : ${total(repris)}. Les traits fins montrent la première et la dernière.</p>` : ''}${hors.length ? `<p class="gris">Sans heure connue, hors de la frise : ${total(hors)}.</p>` : ''}</section>`;
 }
 
 /* ---------- Ajouter une sortie ---------- */

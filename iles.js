@@ -6,7 +6,6 @@ const PLACES = {
   foudre: { d: [574, 682], l: [640, 780, 722], b: [900, 742], s: [846, 690], k: 1, f: 440 }, roche: { d: [856, 545], l: [930, 1064, 584], b: [1122, 640], s: [1136, 560], k: .95, f: 320 },
   feu: { d: [702, 328], l: [752, 884, 350], b: [980, 372], s: [936, 322], k: .85, f: 40 }, lune: { d: [978, 222], l: [1012, 1112, 246], b: [962, 282], s: [1148, 222], k: .7, f: 50 }
 };
-const TEINTES = { acier: '#C9503F', air: '#9A6FD0', eau: '#2F9FB5', plante: '#5E9A4A', foudre: '#E9A52E', roche: '#8A6A54', feu: '#E2622B', lune: '#5A5FB0' };
 const taille_ = type => niveau(temps(ACTIVITES.findIndex(a => a.type === type)));
 function decorsIles(xp) {
   const nuit = moment() !== 'jour';

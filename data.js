@@ -12,6 +12,8 @@ const TYPES = {
   feu: 'Feu', foudre: 'Foudre', roche: 'Roche', lune: 'Lune'
 };
 
+const TEINTES = { acier: '#C9503F', air: '#9A6FD0', eau: '#2F9FB5', plante: '#5E9A4A', foudre: '#E9A52E', roche: '#8A6A54', feu: '#E2622B', lune: '#5A5FB0' };
+
 // Points gagnés par minute selon l'effort de l'activité (1, 2 ou 3 éclairs)
 const EFFORT = [0, 1, 1.5, 2];
 const ACTIVITES = [
@@ -33,6 +35,15 @@ const DUREES_COURS = [30, 45, 60, 75, 90, 105, 120], COURS_MAX = 8, SORTIE_MAX =
 const groupes = l => Object.values(l.reduce((m, e) => ((m[e.j + e.a] ||= []).push(e), m), {}));
 const somme = l => l.reduce((s, e) => s + e.m, 0);
 const nomCourt = a => a.court || a.nom;
+// Comptée par l’iPad lui-même : son heure est sûre
+const sure = e => e.o === 'chrono' || e.o === 'exos';
+// Temps libre à l’instant t, en minutes : depuis chaque ligne, le temps passé moins ce qui est noté ensuite (une réponse ne prend pas de place). Rend la meilleure fenêtre : de, son début, et pris, ce qui la remplit
+const tempsLibre = (l, t) => l.reduce((r, x, i) => {
+  // Le chrono et les exercices ont pu commencer avant la fenêtre : seul ce qui tient dedans compte
+  const pris = l.slice(i + 1).filter(e => !e.q).map(e => ({ a: e.a, m: Math.min(e.m + (e.s || 0) / 60, sure(e) ? (e.id - x.id) / 6e4 : Infinity) })), libre = Math.max(0, (t - x.id) / 6e4 - somme(pris));
+  // À égalité, la plus courte : un chrono à cheval sur le début n'y paraît pas raccourci
+  return i && libre < r.libre - 1e-6 ? r : { libre, de: x.id, pris };
+}, { libre: Infinity, de: 0, pris: [] });
 // id : instant où la ligne a été notée ; d : celui du premier exercice du jour
 const datee = id => id > 16e11 && id < 1e13;
 const debut = (d, id) => Number.isSafeInteger(d) && datee(d) && d <= id && { d };
