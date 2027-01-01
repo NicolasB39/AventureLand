@@ -94,7 +94,7 @@ const prefColl = (noms, base) => {
   const c = noms.collections || {}, k = base.split('-')[0], n = Object.hasOwn(c, k) && c[k];
   return typeof n === 'string' ? n.slice(0, 40) : '';
 };
-// Un booster : 4 préférées, puis une préférée rare à la fin. Doublons permis, mais les nouvelles ont 3 fois plus de chances
+// Un booster : une préférée, puis une préférée rare à la fin ; le reste vient du jeu. Doublons permis, mais les nouvelles ont 3 fois plus de chances
 function prefTirage(eu) {
   const pris = [], tire = f => {
     const l = prefLa().filter(k => PREF[k.id] && !k.ultra && !pris.includes(k.id) && f(k)).flatMap(k => Array(eu.has(k.id) ? 1 : 3).fill(k.id));
@@ -102,6 +102,6 @@ function prefTirage(eu) {
     return l.length ? pris.at(-1) : '';
   };
   const fin = tire(k => k.rare);
-  for (let i = 0; i < 4; i++) tire(k => !k.rare) || tire(() => true);
+  tire(k => !k.rare) || tire(() => true);
   return { c: pris.filter(k => k !== fin), fin };
 }
