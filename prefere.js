@@ -1,5 +1,4 @@
 /* ---------- Cartes préférées : images du dossier preferes/ du dépôt privé, gardées sur l'iPad ---------- */
-const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const PREF = {}, CLE_P = 'gardiens8iles-pref', BOITE_P = 'preferes';
 let PL = [];
 try { PL = JSON.parse(localStorage[CLE_P] || '[]').filter(p => /^p_[\w-]{1,60}$/.test(p.id)); } catch {}

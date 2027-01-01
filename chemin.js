@@ -38,7 +38,7 @@ function chemin(mot) {
   CH = { pts: CHEMIN, loin: 420, ...ROUTES[o.type], n, k: Math.min(1, 16 / n) };
   // Les boosters pas encore ouverts attendent sur les dernières pierres atteintes
   const nb = boostersPrets(C), la = Math.floor(t + 1e-6) - (C.bloque ? 1 : 0), boo = k => k > la - nb, reste = Math.ceil((Math.floor(C.pos) + 1) * BOOSTER - C.voyage);
-  const fond = decor(o.fond), haut = /\/c_/.test(fond), h = hote(), milieux = [milieu(n), n], debut = debute();
+  const fond = decor(o.fond), h = hote(), milieux = [milieu(n), n], debut = debute();
   const txt = b ? barre(b) : fini ? 'Les 8 îles sont libres !' : `Encore ${reste} point${s_(reste)} avant le booster`;
   const gard = !fini && S.boss % 6 === 4 && t < 1 && (o.gardien === 'Pincette' ? 'Je t’attends au bout du chemin. Oui, moi. Ne ris pas.' : `${o.gardien} s’échauffe au bout du chemin. Avec ses vieux os, on a le temps.`);
   const dit = [mot, nb && la > 0 ? nb > 1 ? `${nb} boosters à ouvrir ! Touche les paquets.` : 'Un booster à ouvrir ! Touche le paquet.' : ''].filter(Boolean).join(' ');
@@ -50,7 +50,7 @@ function chemin(mot) {
     const j = 2 * c + g, B = boss(j), battu = S.boss > j, w = Math.round(158 * (g ? Math.max(.84, e) : e)), la2 = b && S.boss === j;
     return `<button class="chose garde ${battu ? 'vaincu' : la2 ? 'defie' : ''}" style="left:${x + (battu ? 74 * e : 0)}px;top:${y + 8}px;z-index:${z}" onclick="${la2 ? 'combat()' : `murmure('${battu ? `${B.nom} fait semblant de ne pas te voir.` : `${B.nom} t’attend à l’étape ${k}. Ses boucliers sont déjà enfilés.`}')`}" aria-label="${B.nom}">${img(B.img, w)}<span class="plaque">${battu ? 'Duel gagné !' : B.nom}</span></button>${battu ? pack : ''}`;
   }).join('');
-  montrer(`<div id="lieu"><img src="${fond}" alt="" style="left:-30px;top:${haut ? -455 : -102}px;width:1239px">
+  montrer(`<div id="lieu"><img src="${fond}" alt="" style="left:-30px;top:-102px;width:1239px">
     <svg viewBox="0 0 1180 820"><path d="${ruban(31, 5)}" fill="${CH.route[0]}" opacity=".6"/><path d="${ruban(27)}" fill="${CH.route[1]}"/><path d="${ruban(15, -2)}" fill="${CH.route[2]}" opacity=".55"/></svg>
     <svg viewBox="0 0 1180 820"><path d="M${troncon(0, n)}" fill="none" stroke="${CH.route[0]}" stroke-width="4" stroke-dasharray="1 15" stroke-linecap="round" opacity=".75"/><path id="fait" fill="none" stroke="#C9503F" stroke-width="6" stroke-dasharray="1 15" stroke-linecap="round"/>${Array.from({ length: n }, (_, k) => pierre(k + 1, !debut && milieux.includes(k + 1), k + 1 <= la)).join('')}</svg>
     ${choses}<div class="chose" id="moi">${img('garde' + S.av, 100)}</div>${h.id ? `<div class="chose" id="ami">${perso(h.id, h.st, 78)}</div>` : ''}</div>

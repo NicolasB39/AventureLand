@@ -127,7 +127,7 @@ function lire() {
     if (LIT !== moi) return;
     $('.dite')?.classList.remove('dite');
     const b = moi.l.shift();
-    if (!b) return;
+    if (!b) { moi.fini = 1; return $('#lire')?.setAttribute('aria-pressed', false); }
     b.classList.add('dite');
     const u = moi.u = new SpeechSynthesisUtterance(b.textContent);
     u.lang = 'fr-FR'; u.rate = .95; u.pitch = voix(b.dataset.v); u.onend = u.onerror = suite;

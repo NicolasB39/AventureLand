@@ -1,3 +1,12 @@
+// Petites aides communes au jeu et à la page parents
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const s_ = n => n > 1 ? 's' : '';
+const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const jour = (dec = 0) => { const d = new Date(); d.setDate(d.getDate() + dec); return iso(d); };
+const date = j => { const [a, m, d] = j.split('-').map(Number); return new Date(a, m - 1, d); };
+const duree = m => m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + String(m % 60).padStart(2, '0') : '');
+
 const TYPES = {
   acier: 'Acier', air: 'Air', eau: 'Eau', plante: 'Plante',
   feu: 'Feu', foudre: 'Foudre', roche: 'Roche', lune: 'Lune'

@@ -16,3 +16,5 @@ Essai en local : `python3 -m http.server`
 
 Test de la sauvegarde, des demandes des parents et du hors ligne : `node tests/sauvegarde.js` (Playwright)
 
+Test des surprises, des records, des exercices et des mises à jour : `node tests/surprises.js`
+

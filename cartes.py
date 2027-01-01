@@ -55,7 +55,8 @@ for f in glob.glob(sys.argv[1] + '/*') if len(sys.argv) > 1 else []:
             x, y = i % cols * w, i // cols * h
             garder(rogner(im.crop((round(x), round(y), round(x + w), round(y + h)))), k, (640, 860) if k[:2] == 'u_' else (640, 640))
         continue
-    if not (nom == 'booster' or os.path.exists(f'bd/{nom}.svg')):
+    vrai = re.sub(r'^gard(?=\d)', 'garde', nom)
+    if not (nom == 'booster' or os.path.exists(f'bd/{nom}.svg') or os.path.exists(f'img/{vrai}.webp')):
         print('nom inconnu :', nom)
         continue
     taille = (560, 780) if nom == 'booster' else (640, 860) if nom[:2] == 'u_' else (640, 640)

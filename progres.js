@@ -116,7 +116,7 @@ function saisie() {
   rayons('#2F6F84', '#3D8296', titre(`Combien de ${T.unite} ?`, 'Mets le nombre que tu as compté. Pincette te croit sur parole.'),
     `<div class="row" style="gap:16px;color:var(--k)">${b(-5)}${b(-1)}<span id="nb" class="f titre" role="status" style="font-size:170px;width:330px;--o:7px">${X.n}</span>${b(1)}${b(5)}</div>`, '<button class="btn" onclick="noter(X.n)">C’est mon score !</button>');
 }
-// Un seul fanion par jour : le meilleur. « avant » sert à corriger une erreur de saisie
+// Un seul fanion par jour : le meilleur. « avant » sert à corriger une erreur de saisie, pas à effacer un temps chronométré
 function noter(n) {
   const t = X.test, T = TESTS[t], j = jour(), deja = X.avant.find(e => e.t === t && e.j === j), autres = X.avant.filter(e => e.t === t), top = Math.max(...autres.map(e => e.n)), dernier = autres.sort((a, b) => a.j.localeCompare(b.j)).at(-1);
   S.tests = [...X.avant.filter(e => e !== deja), { j, t, n: Math.max(n, deja?.n || 0) }];
@@ -125,6 +125,6 @@ function noter(n) {
   ambiance('');
   rayons('#54406F', '#6B5688', titre(!autres.length ? 'Premier fanion planté !' : record ? 'Nouveau record !' : 'C’est noté !', !autres.length ? 'On recommence dans une semaine, pour voir ?' : record ? `${compte(n - top, T)} de plus que ton ancien record.` : n > dernier.n ? `${compte(n - dernier.n, T)} de plus que la dernière fois.` : 'Il y a des jours avec et des jours sans. Même pour les crabes.'),
     `<div class="row pop" style="gap:40px"><span class="saute3" style="display:block">${dessinHote(X.h, 300)}</span><span class="f titre" style="font-size:130px;--o:6px;white-space:nowrap">${compte(n, T)}</span></div>`,
-    `<button class="btn sec" onclick="S.tests=X.avant;sauver();${T.chrono ? 'test(X.test)' : 'saisie()'}">${T.chrono ? 'Je recommence' : 'Je me suis trompée'}</button><button class="btn" onclick="records()">Voir mes fanions</button>`);
+    `<button class="btn sec" onclick="${T.chrono ? 'test(X.test)' : 'S.tests=X.avant;sauver();saisie()'}">${T.chrono ? 'Je recommence' : 'Je me suis trompée'}</button><button class="btn" onclick="records()">Voir mes fanions</button>`);
   bip(record ? [523, 659, 784, 1047, 784, 1047, 1319] : [523, 659, 784]); lance(590, 420, record ? 90 : 30);
 }

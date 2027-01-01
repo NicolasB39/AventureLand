@@ -17,7 +17,7 @@ const MARQUES = { chrono: [CHRONO(22), 'Chronomètre'], cours: [AGENDA(24), 'Cou
 // De quoi se représenter la durée
 const comme = m => m < 8 ? 'deux chansons' : m < 14 ? 'trois ou quatre chansons' : m < 21 ? 'une bonne récré' : m < 36 ? 'un épisode de série' : m < 51 ? 'une mi-temps de foot' : m < 76 ? 'un cours de danse entier' : 'un petit film';
 /* ---------- La ligne en cours, sa correction ---------- */
-const ligne = (id = D.c || Date.now()) => ({ id, j: D.j, a: D.a, m: D.m, r: D.r, x: S.max, ami: S.ami, o: D.o, ...(D.k >= 0 && { k: D.k }) });
+const ligne = (id = D.c || Date.now()) => ({ id, j: D.j, a: D.a, m: D.m, r: D.r, x: S.max, ami: D.ami ?? S.ami, o: D.o, ...(D.k >= 0 && { k: D.k }) });
 const autres = () => S.log.filter(e => e.id !== D.c);
 // La dernière activité notée aujourd'hui peut se corriger : rien ne change avant « C'est corrigé ! »
 const derniere = () => S.oups?.j === jour() ? S.log.find(e => e.id === S.oups.id) : undefined;
@@ -276,23 +276,26 @@ function points() {
 
 /* ---------- Le temps des exercices : une ligne par jour et par activité ---------- */
 let GAIN = { ev: [], pts: 0 }; // surprises et points gagnés, fêtés à la sortie des exercices
-function noteExo(a, s, j) {
+function noteExo(a, s, j, rattrape) {
   const av = calcul(), avant = S.log, v = avant.find(e => e.o === 'exos' && e.a === a && e.j === j) || { j, a, m: 0, r: -1, x: S.max, ami: S.ami, o: 'exos', s: 0, d: Date.now() };
   s = Math.round(s);
   const t = 60 * v.m + v.s % 60 + s, e = { ...v, id: Date.now(), m: Math.floor(t / 60), s: t % 60 };
-  S.log = [...avant.filter(x => x !== v), e];
+  const plus = gagne(a, e.m) - gagne(a, v.m), reste = Math.max(0, S.max - (av.parJour[j] || 0));
+  // Jauge pleine : les points de la ligne sont fixés, pour ne rien prendre aux autres créatures
+  if (v.p >= 0 || plus >= reste) e.p = (v.p ?? gagne(a, v.m)) + Math.min(plus, reste);
+  S.log = v.id ? avant.map(x => x === v ? e : x) : [...avant, e];
   const ap = calcul(), pts = ap.total - av.total;
   if (!GAIN.pts) PAS_VU = av.pos;
-  GAIN.ev = [...GAIN.ev.filter(x => !x.cad), ...blasonsGagnes(avant, S.log), ...suites(av, ap), ...pts ? trouve() : []];
+  GAIN.ev = [...GAIN.ev.filter(x => !x.cad), ...blasonsGagnes(avant, S.log), ...suites(av, ap), ...pts && !rattrape ? trouve() : []];
   GAIN.pts += pts;
   SERIE = 0;
   sauver();
-  return { e, pts, plein: pts < gagne(a, e.m) - gagne(a, v.m) };
+  return { e, pts, plein: pts < plus };
 }
 function recolte() {
   const { ev, pts } = GAIN;
   GAIN = { ev: [], pts: 0 };
-  if (!ev.length && !pts) return carte('Tes secondes sont au chaud. Je dors dessus.');
+  if (!ev.length && !pts) { carte('Tes secondes sont au chaud. Je dors dessus.'); return [...app.children].forEach(patiente); }
   surprises(ev, pts ? `+${pts} point${s_(pts)}. Tout seuls. Moi aussi, je veux qu’on me compte.` : '');
 }
 

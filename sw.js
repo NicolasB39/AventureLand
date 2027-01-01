@@ -1,4 +1,4 @@
-const CACHE = 'iles-217';
+const CACHE = 'iles-227';
 const FILES = ["./", "index.html", "style.css", "cartes/liste.js", "data.js", "histoire.js", "fete.js", "prefere.js", "vie.js", "vivant.js", "progres.js", "iles.js", "trouve.js", "gestes.js", "modele.js", "veille.js", "exos.js", "chrono.js", "chemin.js", "ordres.js", "piste.js", "app.js", "manifest.webmanifest"];
 // Images et polices, avec leur empreinte : seules celles qui changent sont téléchargées à une mise à jour
 const IMAGES = {
@@ -10,10 +10,6 @@ const IMAGES = {
  "bd/d_fee.svg": "8ade826f",
  "bd/d_fusee.svg": "db8e8e7f",
  "bd/d_nuit.svg": "725455a5",
- "bd/gard1.svg": "6523c9cb",
- "bd/gard2.svg": "d259b9ac",
- "bd/gard3.svg": "a15b17f9",
- "bd/gard4.svg": "9245678e",
  "bd/h_fete.svg": "c18eed3f",
  "bd/icon-180.png": "76acfbac",
  "bd/nuage.svg": "56a6dde3",
@@ -244,9 +240,10 @@ async function repondre(q) {
     return n;
   }
   // La copie d'abord : toujours une seule version à la fois, et rien à attendre. Une mise à jour se voit à l'ouverture suivante
-  return await caches.match(q, { ignoreSearch: true }) || fetch(q);
+  return await (await caches.open(CACHE)).match(q, { ignoreSearch: true }) || fetch(q);
 }
 
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(installer()); });
 self.addEventListener('activate', e => e.waitUntil(ranger()));
-self.addEventListener('fetch', e => { if (e.request.method === 'GET' && e.request.url.startsWith(self.registration.scope)) e.respondWith(repondre(e.request)); });
+// « ?v= » vient de la page parents : elle a besoin du fichier du moment, pas de la copie du jeu
+self.addEventListener('fetch', e => { if (e.request.method === 'GET' && e.request.url.startsWith(self.registration.scope) && !e.request.url.includes('?v=')) e.respondWith(repondre(e.request)); });

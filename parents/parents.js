@@ -1,14 +1,7 @@
-const $ = s => document.querySelector(s);
-const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const typo = t => t.replace(/ (?=[?!:;»])|(?<=«) /g, '\u00a0');
-const s_ = n => n > 1 ? 's' : '';
-const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-const jour = (dec = 0) => { const d = new Date(); d.setDate(d.getDate() + dec); return iso(d); };
-const date = j => { const [a, m, d] = j.split('-').map(Number); return new Date(a, m - 1, d); };
 const LONGS = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'], SEMAINE_ = [1, 2, 3, 4, 5, 6, 0];
 const leJour = d => `${d.getDate() === 1 ? '1er' : d.getDate()} ${d.toLocaleDateString('fr-FR', { month: 'long' })}`;
 const quand = j => j === jour() ? 'Aujourd’hui' : j === jour(-1) ? 'Hier' : j > jour(-7) ? LONGS[date(j).getDay()] : 'Le ' + leJour(date(j));
-const duree = m => m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + String(m % 60).padStart(2, '0') : '');
 const liste = t => Array.isArray(t) ? t : [];
 const icone = (a, l) => `<img src="../img/t_${ACTIVITES[a].type}.webp" alt="" width="${l}" height="${l}">`;
 

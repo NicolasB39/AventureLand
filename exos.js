@@ -193,8 +193,13 @@ function exoArret() {
   if (l.length > 1) exos(); else exo(l[0], COIN === 'etire' ? 'On s’arrête là. Les muscles ont bonne mémoire.' : 'On s’arrête là. Savoir s’arrêter, c’est du métier.');
 }
 // Tout s'arrête : voix, minuteur, écran allumé
-function exoStop() { if (EXO) { parle(''); eveil(); } EXO = null; }
-document.addEventListener('visibilitychange', () => { if (document.hidden && EXO && !EXO.pause) exoPause(1); });
+function exoStop() { if (EXO) { parle(''); eveil(); if (S.exo) S.exo = null, sauver(); } EXO = null; }
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden || !EXO) return;
+  if (!EXO.pause) exoPause(1);
+  // L'iPad peut fermer l'appli sans prévenir : ce qui est fait attend dans la sauvegarde
+  if (EXO.s >= 1) S.exo = [ACTIVITES.findIndex(x => x.type === COINS[COIN].type), EXO.s, EXO.j], sauver();
+});
 function exoFin(arret) {
   const { l, d, s, j, tenu: [a, b] } = EXO, o = COINS[COIN], m = s => mmss(Math.floor(s)), k = l.at(-1), i = ACTIVITES.findIndex(x => x.type === o.type), f = EFFORT[ACTIVITES[i].effort], libre = d < 0 && a >= 1;
   exoStop();
@@ -209,4 +214,5 @@ function exoFin(arret) {
     <div class="row jourx"><div class="col">${img('t_' + o.type, 54)}<span><b>${j === jour() ? 'Aujourd’hui' : 'Hier'}</b><span class="f">${e.m ? duree(e.m) : e.s + ' s'}</span>${o.de}</span></div><div class="col"><span class="bx">${eclairs(ACTIVITES[i].effort)}</span><span><b>Gagné</b><span class="f">+${pts} point${s_(pts)}</span>${plein ? 'le plein du jour est fait !' : `${String(f).replace('.', ',')} par minute`}</span></div></div>
     ${libre ? `<span class="f" id="tenu">${m(a)}<small>${b < 1 ? 'sans lâcher' : 'premier côté'}</small>${b < 1 ? '' : `${m(b)}<small>deuxième côté</small>`}</span>` : ''}${libre && e.m ? '' : `<p>${e.m ? o.fini : `Encore ${60 - e.s} seconde${s_(60 - e.s)} aujourd’hui, et ça fera une minute. Les petits exercices s’additionnent.`}</p>`}
     <div class="row" style="gap:14px;align-self:stretch"><button class="btn sec" style="flex:1;padding:0" onclick="exoVa(${JSON.stringify(l).replace(/"/g, "'")},${d},1)">Encore une fois</button><button class="btn" style="flex:1.2;padding:0" onclick="recolte()">Continuer</button></div>`);
+  [$('.tete'), $('#fexo')].forEach(patiente);
 }
