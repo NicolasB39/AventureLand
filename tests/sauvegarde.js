@@ -236,6 +236,18 @@ const essais = {
     await chrono(); r = await note(10); ok('un nouveau chrono relance la question', r.n === 3 && r.q, r);
     await p.click('button:has-text("C’était avant")'); await passe(2); await p.evaluate(() => noteExo(7, 60, jour())); r = await note(10);
     ok('un exercice aussi', r.n === 5 && r.q, r);
+    const neuf = o => p.evaluate(o => { SERIE = 0; S.log = o ? [{ id: Date.now() - 12 * 6e4, j: jour(), a: 3, m: 30, r: 1, x: S.max, ami: '', ...o }] : []; }, o);
+    await neuf({ o: 'chrono', id: Date.now() + 1e9 }); r = await note(10);
+    ok('horloge reculée : jamais de minutes négatives', r.q && /moins d’1 min/.test(await texte()) && !/Plutôt/.test(await texte()), await texte());
+    await neuf(); await p.evaluate(() => { S.cours = [{ a: 1, m: 60, d: new Date().getDay() }]; SERIE = Date.now(); seance(0); valider(); }); r = await note(60, 0, 1);
+    ok('juste après un cours : la question', r.n === 1 && r.q, r);
+    await neuf(); await p.evaluate(() => { SERIE = Date.now(); S.chrono = { a: 3, t: Date.now() - 180 * 6e4 }; fini(); }); await p.click('text=Je ne sais plus'); await p.evaluate(() => { D.r = 1; points(); }); await p.click('text=C’est fait !');
+    await note(30, 0, 3); ok('après un chrono oublié : déjà noté', await nb(p) === 1 && /Marche, 30 min : le chrono l’a déjà noté/.test(await texte()), await texte());
+    await neuf({ o: 'chrono' }); await note(30, 0, 3);
+    ok('même activité, 12 minutes plus tard : le temps écoulé aussi', /le chrono l’a déjà noté/.test(await texte()) && /Temps écoulé12 min/.test(await texte()), await texte());
+    await p.click('button:has-text("Plutôt 12 min")'); ok('et « Plutôt 12 min » les note', await p.evaluate(() => S.log.length === 2 && S.log.at(-1).m === 12));
+    await neuf({ o: 'chrono' }); await p.evaluate(() => noteExo(7, 60, jour())); await note(30, 0, 3);
+    ok('un exercice entre les deux ne cache pas le chrono', /Marche, 30 min : le chrono l’a déjà noté/.test(await texte()), await texte());
   },
   async autreDuree(b) {
     const m = await monde(b), p = await m.page('', ipad(0)), { passe, texte } = memoire(p);
