@@ -1,5 +1,5 @@
 /* ---------- Compter le temps : le chrono, un cours, ou de mémoire ---------- */
-const OUBLI = 120, MINUTES = [5, 10, 15, 20, 30, 45, 60];
+const OUBLI = 120, MEMOIRE_MAX = 120, MINUTES = [5, 10, 15, 20, 30, 45, 60];
 // L'activité en cours : a, m, r, j = jour, o = compté par, k = activité du cours, c = ligne corrigée
 let D;
 
@@ -22,7 +22,7 @@ const autres = () => S.log.filter(e => e.id !== D.c);
 // La dernière activité notée aujourd'hui peut se corriger : rien ne change avant « C'est corrigé ! »
 const derniere = () => S.oups?.j === jour() ? S.log.find(e => e.id === S.oups.id) : undefined;
 // Seul ce qui est noté de mémoire garde une durée à choisir
-function corrige(dit, sur) { (D.o === 'memoire' && D.m <= 120 ? deja : choix)(dit, sur); }
+function corrige(dit, sur) { (D.o === 'memoire' && D.m <= MEMOIRE_MAX ? deja : choix)(dit, sur); }
 function oups() {
   const e = derniere();
   if (!e) return carte();
@@ -90,12 +90,12 @@ const visages = (f, cl = '') => VISAGES.map((v, i) => `<button class="tuile ${cl
 /* ---------- C'est déjà fait : de mémoire, autant de fois qu'elle veut ---------- */
 // La dernière ligne d’aujourd’hui notée sur l’iPad
 const recente = () => S.log.filter(e => e.j === jour() && e.o !== 'parent').sort((a, b) => b.id - a.id)[0];
-const ajuste = d => { D.m = Math.max(1, Math.min(120, D.m + d)); deja(); };
+const ajuste = d => { D.m = borne(D.m + d, 1, MEMOIRE_MAX); deja(); };
 // Les durées toutes faites, ou le réglage à la minute
 function durees() {
-  const autre = D.m > 0 && !MINUTES.includes(D.m), b = d => `<button class="btn sec" style="width:84px;height:68px;padding:0;font-size:28px" onclick="ajuste(${d})" aria-label="${d > 0 ? 'Ajouter' : 'Enlever'} ${Math.abs(d)}">${d > 0 ? '+' : '−'}${Math.abs(d)}</button>`;
+  const autre = D.m > 0 && !MINUTES.includes(D.m), b = d => boutonPas('ajuste', d, 84, 68, 28);
   if (D.reg) return `${b(-5)}${b(-1)}<span class="f" role="status" style="flex:1;text-align:center;font-size:38px;white-space:nowrap">${duree(D.m)}</span>${b(1)}${b(5)}<button class="btn sec" style="height:68px;padding:0 6px;font-size:15px" onclick="D.reg=0;deja()">Durées<br>toutes faites</button>`;
-  return MINUTES.map(m => `<button class="tuile" style="flex:1;height:68px;font-size:20px" aria-pressed="${D.m === m}" onclick="D.m=${m};deja()">${duree(m)}</button>`).join('') + `<button class="tuile" style="flex:1;height:68px;font-size:${autre ? 17 : 20}px;white-space:nowrap" aria-pressed="${autre}" onclick="D.reg=1;D.m=Math.min(120,D.m||10);deja()">Autre${autre ? '<br>' + duree(D.m) : ''}</button>`;
+  return MINUTES.map(m => `<button class="tuile" style="flex:1;height:68px;font-size:20px" aria-pressed="${D.m === m}" onclick="D.m=${m};deja()">${duree(m)}</button>`).join('') + `<button class="tuile" style="flex:1;height:68px;font-size:${autre ? 17 : 20}px;white-space:nowrap" aria-pressed="${autre}" onclick="D.reg=1;D.m||=10;deja()">Autre${autre ? '<br>' + duree(D.m) : ''}</button>`;
 }
 function deja(dit, sur) {
   D.o = 'memoire';
@@ -202,7 +202,7 @@ function revelation() {
   // Sans pari (elle a passé), p est absent : ni repère pour elle, ni couronne
   const v = D.m, p = D.p, a = p > 0, [q, dq] = D.q, ep = Math.abs(p - v), eq = Math.abs(q - v), pres = ep <= Math.max(3, v * .2), toi = a && ep <= eq, lui = a && eq <= ep;
   const [pts] = gain(), f = EFFORT[ACTIVITES[D.a].effort], vieux = battus(autres(), ligne()).seance;
-  const calcule = pts === gagne(D.a, v, D.o) ? `${duree(v)} × ${String(f).replace('.', ',')} point${s_(f)} par minute${D.o === 'chrono' ? `, + ${100 * BONUS_CHRONO} % grâce au chrono` : ''} = <span style="white-space:nowrap">+${pts}</span>` : pts ? `+${pts} point${s_(pts)} : tu as fait le plein pour cette journée !` : 'Tu avais déjà fait le plein pour cette journée. Quelle forme !';
+  const calcule = pts === gagne(D.a, v, D.o) ? `${duree(v)} × ${String(f).replace('.', ',')} point${s_(f)} par minute, + ${100 * BONUS_CHRONO} % grâce au chrono = <span style="white-space:nowrap">+${pts}</span>` : pts ? `+${pts} point${s_(pts)} : tu as fait le plein pour cette journée !` : 'Tu avais déjà fait le plein pour cette journée. Quelle forme !';
   const max = [30, 60, 90, 120].find(m => m >= Math.max(p || 0, v)), pas = { 30: 5, 60: 10, 90: 15, 120: 30 }[max], X = m => 840 * m / max, hors = q > max, cache = calme ? '' : 'apres';
   const mot = vieux ? 'Un record battu ! Je le grave sur un coquillage. Il n’avait rien demandé.' : !a ? 'Tu passes ? Moi, je parie quand même. J’adore avoir raison tout seul.' : pres ? 'Tu as avalé une horloge ? Penche-toi, j’écoute. Oui, ça fait tic-tac.' : p > v ? 'Le temps s’étire quand on saute. C’est scientifique.' : 'Le temps a filé pendant que tu t’amusais. Il me fait ça à chaque sieste.';
   const prix = !a ? '' : toi && lui ? 'Égalité. On coupe la couronne en deux.' : toi ? 'La couronne est pour toi. Elle est en carton, ne la mouille pas.' : 'La couronne est pour moi. Enfin un peu de justice.';
@@ -217,7 +217,7 @@ function revelation() {
   <div class="abs repere fin ${cache}" id="rvrai" style="left:${110 + X(v)}px;top:364px"><span style="top:0;margin-left:-32px">${CHRONO(64)}</span><span class="eti" style="top:92px;background:#FBD98A">Vrai temps</span></div>
   <div class="abs" style="left:26px;bottom:14px">${img('pincette', 136)}</div><div class="abs bulle fin ${cache}" data-de="img[src*=pincette]" style="left:184px;bottom:24px;width:560px;font-size:18px;color:var(--k)" role="status">${mot} ${prix}</div>
   <div class="abs col" style="right:28px;bottom:24px;width:380px;gap:10px;align-items:center;text-align:center"><b id="calc" class="f fin ${cache}" style="font-size:22px;line-height:1.3;text-wrap:balance">${calcule}</b><button class="btn" style="width:320px;height:82px" onclick="valider()">Continuer</button></div>
-  ${D.o === 'chrono' ? `<div class="abs row carte fin ${cache}" id="note" style="left:22px;top:24px;width:280px;padding:8px 10px;gap:10px;color:var(--k);font:700 18px/1.25 Mali">${COCHE}<span>${ACTIVITES[D.a].nom}, ${duree(v)} : c’est noté. Tu n’as rien à ajouter.</span></div>` : ''}
+  <div class="abs row carte fin ${cache}" style="left:22px;top:24px;width:280px;padding:8px 10px;gap:10px;color:var(--k);font:700 18px/1.25 Mali">${COCHE}<span>${ACTIVITES[D.a].nom}, ${duree(v)} : c’est noté. Tu n’as rien à ajouter.</span></div>
   ${vieux ? `<div class="abs ruban fin ${cache}" role="status"><div>${MEDAILLE}<b class="f">Nouveau record !</b><span>${duree(v - vieux)} de mieux que ton ancien record ${deRecord(D.a)}</span></div></div>` : ''}`);
   const fanfare = () => { if (!vieux || !$('.ruban')) return; bip([784, 1047, 1319, 1047, 1568]); lance(1000, 130, 70); };
   if (calme) return fanfare();

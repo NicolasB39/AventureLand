@@ -190,7 +190,7 @@ const essais = {
     ok('le décalage est enregistré quand l’écran se cache', garde === await p.evaluate(() => S.chrono.t));
     await cache(false);
     // L'iPad endormi : le temps saute, les battements avec
-    let a = await ecoule(); await p.evaluate(() => { const n = window.vraiNow = Date.now; Date.now = () => n() + 6e5; }); await attends(1500);
+    let a = await ecoule(); await memoire(p).passe(10); await attends(1500);
     ok('et après un long sommeil', await ecoule() - a > 6e5); await p.evaluate(() => { Date.now = vraiNow; });
     await lance(); await p.evaluate(() => carte()); await attends(1500);
     a = await p.evaluate(() => { const a = S.chrono.t; noteExo(7, 600, jour()); return S.chrono.t - a; });

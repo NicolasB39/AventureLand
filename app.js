@@ -38,7 +38,7 @@ function calcul(log = S.log) {
     if (!e.m) continue;
     for (const [id, t] of nees) if (t < e.id) xp[id] ??= 0;
     const type = ACTIVITES[e.a].type;
-    const pts = e.p ?? Math.max(0, Math.min(gagne(e.a, e.m, e.o), (e.x || S.max) - (parJour[e.j] || 0)));
+    const pts = ptsLigne(e, parJour[e.j] || 0, S.max);
     parJour[e.j] = (parJour[e.j] || 0) + pts;
     parType[type] = (parType[type] || 0) + pts;
     total += pts;
@@ -936,15 +936,13 @@ function parent(msg = '') {
   $('#droite').scrollTop = droite;
   $('#journal').scrollTop = defil;
 }
-// Le meilleur essai de chaque test ; à égalité, le dernier, comme le fanion rouge
 function sesRecords() {
-  const l = TESTS.flatMap((T, t) => essais(t).length ? [[T, essais(t).reduce((m, e) => e.n >= m.n ? e : m)]] : []);
-  return l.length ? `<div class="col" style="gap:10px;flex:none"><h2>Ses records</h2>${l.map(([T, e]) => `<div class="row" style="gap:12px"><span style="flex:1"><b>${T.nom}</b><br>${compte(e.n, T)}, le ${court(e.j)}</span><button class="b" onclick="effaceRecord(this,${e.t},'${e.j}')">Effacer</button></div>`).join('')}</div>` : '';
+  const l = TESTS.map((_, t) => record(t)).filter(Boolean);
+  return l.length ? `<div class="col" style="gap:10px;flex:none"><h2>Ses records</h2>${l.map(e => `<div class="row" style="gap:12px"><span style="flex:1"><b>${TESTS[e.t].nom}</b><br>${compte(e.n, TESTS[e.t])}, le ${court(e.j)}</span><button class="b" onclick="effaceRecord(this,${e.t},'${e.j}')">Effacer</button></div>`).join('')}</div>` : '';
 }
 function effaceRecord(b, t, j) {
   if (b.textContent === 'Effacer') return b.textContent = 'Oui, effacer';
-  S.tests = S.tests.filter(e => e.t !== t || e.j !== j);
-  sauver(); parent('Record effacé');
+  oteEssai(t, j); parent('Record effacé');
 }
 const boite = h => app.insertAdjacentHTML('beforeend', `<div class="voile par"><div class="boite">${h}</div></div>`);
 function corriger(id) {

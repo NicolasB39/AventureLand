@@ -59,17 +59,20 @@ const blasonsGagnes = (avant, apres) => ACTIVITES.flatMap((a, i) => { const n = 
 
 /* Les records : elle ne se mesure qu'à elle-même */
 const essais = t => S.tests.filter(e => e.t === t).sort((a, b) => a.j.localeCompare(b.j));
+// Le meilleur essai ; à égalité, le dernier
+const record = t => essais(t).reduce((m, e) => m?.n > e.n ? m : e, undefined);
+const oteEssai = (t, j) => { S.tests = S.tests.filter(e => e.t !== t || e.j !== j); sauver(); };
 function records(t = records.t || 0) {
   records.t = t;
   const J = plusGros(range(faites(), e => e.j)), W = plusGros(range(faites(), e => semaineDe(e.j))), lundi = semaineDe(jour()), nd = S.defis.filter(d => semaineDe(d.j) === lundi).length;
   const rec = (im, t, v, s) => `<div class="carte rec">${im}<span class="col" style="gap:3px;align-items:flex-start"><b style="font-size:17px;white-space:nowrap">${t}</b><span class="f titre" style="font-size:42px;--o:3px;white-space:nowrap">${v}</span><span style="font-size:16px;line-height:1.2">${s}</span></span></div>`;
-  const T = TESTS[t], l = essais(t), top = Math.max(...l.map(e => e.n)), rouge = l.findLastIndex(e => e.n === top), plus = top - l[0]?.n;
+  const T = TESTS[t], l = essais(t), rouge = record(t), top = rouge?.n, plus = top - l[0]?.n;
   // Six fanions au plus : le premier, le record et les derniers
-  const six = new Set([l[0], l[rouge]]);
+  const six = new Set([l[0], rouge]);
   for (let i = l.length - 1; i >= 0 && six.size < 6; i--) six.add(l[i]);
   const vus = l.filter(e => six.has(e));
   const drapeau = e => {
-    const h = (serre ? 200 : 290) * Math.max(serre ? .21 : .17, e.n / (top || 1)), or = e === l[rouge], w = or ? 88 : 78;
+    const h = (serre ? 200 : 290) * Math.max(serre ? .21 : .17, e.n / (top || 1)), or = e === rouge, w = or ? 88 : 78;
     return `<button class="mat" onclick="enlever(${t},'${e.j}')" aria-label="Fanion du ${court(e.j)} : ${compte(e.n, T)}"><span style="height:${h}px"></span><svg style="bottom:${h - 2}px" width="${w}" height="46" viewBox="0 0 ${w} 46"><path d="M2 3Q${w / 2} 12 ${w - 4} 4L${w - 15} 22 ${w - 4} 40Q${w / 2} 34 2 42Z" fill="${or ? '#C9503F' : '#F3E3C0'}" stroke="#3B2436" stroke-width="3" stroke-linejoin="round"/><text x="${w / 2 - 6}" y="31" text-anchor="middle" font-family="Chelsea Market" font-size="24" fill="${or ? '#FFF6DE' : '#3B2436'}">${e.n}</text></svg><b>${e.j === jour() ? 'Aujourd’hui' : court(e.j)}</b></button>`;
   };
   // La plus longue séance au chrono de chaque activité ; la page se resserre pour lui faire de la place
@@ -79,13 +82,13 @@ function records(t = records.t || 0) {
   <div class="row" style="flex:1;gap:16px;align-items:stretch;min-height:0"><div class="carte col" style="flex:1;padding:${serre ? '10px 24px' : '16px 24px 14px'};gap:4px"><div class="row" style="justify-content:space-between;min-height:38px"><h2 style="font-size:26px">${T.titre}</h2>${l.length ? `<span class="f" style="padding:5px 14px;border-radius:99px;background:var(--j);font-size:18px">${plus > 0 ? `${compte(plus, T)} de plus qu’au début !` : 'Premier fanion planté !'}</span>` : ''}</div><p style="font-size:17px">${l.length ? 'Un fanion par essai. Une erreur ? Touche le fanion pour l’enlever.' : T.but}</p>
   ${l.length ? `<div class="mats">${vus.map(drapeau).join('')}</div>` : `<div class="col" style="flex:1;align-items:center;justify-content:center;gap:12px"><div class="flotte">${img('balise', 230)}</div><b style="font-size:19px">Plante ton premier fanion ici !</b></div>`}
   <div class="row" style="gap:16px"><button class="btn" style="height:66px;font-size:26px;flex:none" onclick="test(${t})">${l.length ? 'Refaire le test !' : 'Premier essai !'}</button><span style="font-size:17px">Une fois par semaine, c’est parfait. Les jours fatigués, on laisse les fanions tranquilles.</span></div></div>
-  <div class="col" style="width:330px;gap:12px"><h2 style="color:#FFF6DE;font-size:22px">Mes petits tests</h2>${TESTS.map((T, i) => { const l = essais(i), m = Math.max(...l.map(e => e.n)); return `<button class="tuile row" aria-pressed="${i === t}" style="gap:12px;padding:0 14px;height:${serre ? 76 : 92}px;text-align:left" onclick="records(${i})">${img('t_' + T.type, 54)}<span class="col" style="gap:4px"><span class="f" style="font-size:19px">${T.nom}</span><span style="font:600 17px Mali">${l.length ? `Record : <b class="rg">${compte(m, T)}</b>` : 'À essayer'}</span></span></button>`; }).join('')}<div style="flex:1;position:relative"><div class="abs" id="pin" style="left:-6px;bottom:-14px">${img('pincette', serre ? 112 : 134)}</div><div class="abs bulle" data-de="#pin img" style="left:${serre ? 112 : 136}px;right:0;bottom:${serre ? 4 : 22}px;font-size:16px;padding:9px 13px">Mon record de sieste tient toujours.</div></div></div></div>`);
+  <div class="col" style="width:330px;gap:12px"><h2 style="color:#FFF6DE;font-size:22px">Mes petits tests</h2>${TESTS.map((T, i) => { const m = record(i); return `<button class="tuile row" aria-pressed="${i === t}" style="gap:12px;padding:0 14px;height:${serre ? 76 : 92}px;text-align:left" onclick="records(${i})">${img('t_' + T.type, 54)}<span class="col" style="gap:4px"><span class="f" style="font-size:19px">${T.nom}</span><span style="font:600 17px Mali">${m ? `Record : <b class="rg">${compte(m.n, T)}</b>` : 'À essayer'}</span></span></button>`; }).join('')}<div style="flex:1;position:relative"><div class="abs" id="pin" style="left:-6px;bottom:-14px">${img('pincette', serre ? 112 : 134)}</div><div class="abs bulle" data-de="#pin img" style="left:${serre ? 112 : 136}px;right:0;bottom:${serre ? 4 : 22}px;font-size:16px;padding:9px 13px">Mon record de sieste tient toujours.</div></div></div></div>`);
 }
 
 // Enlever un fanion planté par erreur
 function enlever(t, j) {
   const e = essais(t).find(e => e.j === j), v = document.createElement('div');
-  v.className = 'voile'; v.innerHTML = `<div class="boite carte" style="text-align:center;font-size:19px"><h2 style="font-size:27px">Enlever ce fanion ?</h2><p>${compte(e.n, TESTS[t])}, le ${court(j)}</p><div class="row" style="gap:12px;justify-content:center"><button class="btn sec" style="height:64px" onclick="records()">Je le garde</button><button class="btn" style="height:64px;font-size:24px" onclick="S.tests=S.tests.filter(e=>e.t!==${t}||e.j!=='${j}');sauver();records()">Je l’enlève</button></div></div>`;
+  v.className = 'voile'; v.innerHTML = `<div class="boite carte" style="text-align:center;font-size:19px"><h2 style="font-size:27px">Enlever ce fanion ?</h2><p>${compte(e.n, TESTS[t])}, le ${court(j)}</p><div class="row" style="gap:12px;justify-content:center"><button class="btn sec" style="height:64px" onclick="records()">Je le garde</button><button class="btn" style="height:64px;font-size:24px" onclick="oteEssai(${t},'${j}');records()">Je l’enlève</button></div></div>`;
   app.append(v);
 }
 
@@ -105,9 +108,10 @@ function testFin() {
   X.n = Math.min(T.max, essais(X.test).at(-1)?.n ?? 10);
   saisie();
 }
-const plusMoins = d => { X.n = Math.max(0, Math.min(TESTS[X.test].max, X.n + d)); $('#nb').textContent = X.n; bip([d > 0 ? 659 : 494]); };
+const plusMoins = d => { X.n = borne(X.n + d, 0, TESTS[X.test].max); $('#nb').textContent = X.n; bip([d > 0 ? 659 : 494]); };
+const boutonPas = (f, d, l, h, p) => `<button class="btn sec" style="width:${l}px;height:${h}px;padding:0;font-size:${p}px" onclick="${f}(${d})" aria-label="${d > 0 ? 'Ajouter' : 'Enlever'} ${Math.abs(d)}">${d > 0 ? '+' : '−'}${Math.abs(d)}</button>`;
 function saisie() {
-  const T = TESTS[X.test], b = d => `<button class="btn sec" style="width:96px;height:96px;padding:0;font-size:34px" onclick="plusMoins(${d})" aria-label="${d > 0 ? 'Ajouter' : 'Enlever'} ${Math.abs(d)}">${d > 0 ? '+' : '−'}${Math.abs(d)}</button>`;
+  const T = TESTS[X.test], b = d => boutonPas('plusMoins', d, 96, 96, 34);
   ambiance('');
   rayons('#2F6F84', '#3D8296', titre(`Combien de ${T.unite} ?`, 'Mets le nombre que tu as compté. Pincette te croit sur parole.'),
     `<div class="row" style="gap:16px;color:var(--k)">${b(-5)}${b(-1)}<span id="nb" class="f titre" role="status" style="font-size:170px;width:330px;--o:7px">${X.n}</span>${b(1)}${b(5)}</div>`, '<button class="btn" onclick="noter(X.n)">C’est mon score !</button>');

@@ -120,10 +120,10 @@ function journal() {
 const encore = l => l.filter(e => e.att !== 'retrait');
 // Comme dans le jeu : le maximum du jour s'applique
 function pointsDe(a, m, j) {
-  const max = sauvegarde().max, pts = (a, m, x, o) => Math.max(0, Math.min(gagne(a, m, o), x - t));
+  const { max } = sauvegarde();
   let t = 0;
-  for (const e of encore(journal()).filter(e => e.j === j).reverse()) t += e.p ?? pts(e.a, e.m, e.x || max, e.o);
-  return pts(a, m, max);
+  for (const e of encore(journal()).filter(e => e.j === j).reverse()) t += ptsLigne(e, t, max);
+  return ptsLigne({ a, m }, t, max);
 }
 
 /* ---------- Affichage ---------- */
@@ -198,7 +198,7 @@ function semaine() {
   <div class="col dessous">
     ${P.S ? '' : LUE ? '<section class="col carte"><h2 style="font-size:21px">C’est relié !</h2><p>L’iPad n’a encore rien envoyé. Sur l’iPad : Espace parent, puis « Relier un dépôt GitHub », avec ce même dépôt.</p></section>' : ''}
     ${dus.map(i => { const o = remis.find(o => o.i === i); return `<section class="row cadeau"><img class="pack" src="../img/booster.webp" alt=""><div class="plein"><h2>${esc(s.cadeau || 'Un booster')}</h2><p style="margin-top:3px">${o ? 'C’est noté' : 'À lui donner'}</p>${o ? EN_ROUTE : ''}</div><button class="clair" onclick="${o ? `annule(${o.id})` : `remettre(${i})`}">${o ? 'Annuler' : 'C’est fait'}</button></section>`; }).join('')}
-    ${js.map(j => aVerifier(tout, j)).filter(Boolean).reverse().map(carteVerif).join('')}
+    ${js.map(j => aVerifier(log, j)).filter(Boolean).reverse().map(carteVerif).join('')}
     ${SEM ? '' : prochain(dus.length)}
     <div class="row" style="justify-content:space-between;min-height:44px"><h2 style="font-size:23px">Ce qu’elle a fait</h2>${JOUR < 0 ? '' : '<button class="lien" onclick="JOUR=-1;peindre()">Toute la semaine</button>'}</div>
     <div class="col" style="gap:8px">${js.map((j, i) => { const l = vues.filter(e => e.j === j), df = JOUR < 0 || JOUR === i ? defis.filter(d => d.j === j) : []; return l.length || df.length ? `<div class="row jourT"><h3>${[jour(), jour(-1)].includes(j) ? quand(j) : `${LONGS[date(j).getDay()]} ${date(j).getDate()}`}</h3>${l.length ? `<b class="f">${duree(mins[i])}</b>` : ''}</div>${groupes(l).map(g => g.length > 1 ? groupe(g) : ligne(g[0])).join('')}${df.length ? ligneDefis(df, l.length) : ''}` : ''; }).reverse().join('') || `<p class="gris">${JOUR < 0 && !SEM ? 'La semaine commence. Ses activités arriveront ici.' : 'Rien de noté. Les jours de repos comptent aussi.'}</p>`}</div>

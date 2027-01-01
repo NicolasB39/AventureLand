@@ -125,6 +125,8 @@ const VIE = {
 // Les points d’une durée ; au chronomètre, un petit bonus
 const BONUS_CHRONO = .1;
 const gagne = (a, m, o) => Math.round(m * EFFORT[ACTIVITES[a].effort] * (o === 'chrono' ? 1 + BONUS_CHRONO : 1));
+// Ceux d’une ligne du journal, sachant ceux déjà gagnés ce jour-là
+const ptsLigne = (e, deja, max) => e.p ?? Math.max(0, Math.min(gagne(e.a, e.m, e.o), (e.x || max) - deja));
 // Défis : points gagnés, et combien par jour en donnent
 const DEFI = 15, DEFIS_JOUR = 3;
 // Durée d’un défi, réglée par le parent (en secondes)
